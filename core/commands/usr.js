@@ -1,7 +1,7 @@
 // 使用者指令：狀態、說話、名單、說明、別名、設定、存檔、離開。
 
 import { Player } from '../entity.js';
-import { REALMS, ORIGINS } from '../sect-registry.js';
+import { REALMS, ORIGINS } from '../realms.js';
 import { fanrenStageOf } from '../fanren-realms.js';
 import { bar, pad, fmtNum } from '../text.js';
 import { WIZ_NAMES } from '../daemons/rank.js';
@@ -18,9 +18,9 @@ const PURE_CMD_HELP = {
   hunt: '列出附近適合目前境界的妖獸與對手：等級、習性、估計勝算與怎麼走；travel 練功 可直接前往。',
   supply: '列出附近最近的休息處、食物商店、水源與打工處，以及怎麼走。',
   time: '查看目前靈界曆時間、天候與靈潮湧動狀態。',
-  bai: '拜師入門：到靈界師門駐地向入門師父 bai〈師父〉；同一世界最多拜入四門，不同師門可並行。二階掌門需師門貢獻達標且經驗足夠。',
+  bai: '拜師入門：到師門駐地向入門師父 bai〈師父〉；師門名額依位面計——人界同一世界最多拜入 4 門、靈界 4 門、仙界 3 門（三界合計最多同時保有 11 門），不同師門可並行。二階掌門需師門貢獻達標且經驗足夠。',
   contribute: '查看師門貢獻用途；在本門師父面前 contribute exchange 可兌換本派秘笈、信物、靈汐晶或專屬稱號。',
-  sect: '查詢靈界 22 大勢力師門：sect 看總覽，sect〈世界／門派／師父名〉看詳情，sect all 看文字名單。',
+  sect: '查詢師門：sect 看總覽，sect〈世界／門派／師父名〉看詳情，sect all 看文字名單；師門名額依位面計——人界 4 門、靈界 4 門、仙界 3 門（三界合計最多 11 門）。',
   body: '查看法體雙修狀態：體修境界、法體共鳴％、流派架勢與淬體聖地；temper 在淬體聖地淬體，stance 切換架勢。',
   temper: '在靈界淬體聖地使用淬體藥散、妖血或靈石淬體，提升體修境界；靈潮湧動時效率額外 +30%。',
 };
@@ -35,17 +35,19 @@ export default [
       const unifiedRealm = fanrenStageOf(curLevel);
       const realmCap = w.d.leveling?.realmInfoFor?.(me, curLevel)?.cap ?? 458;
       const L = (s) => `  ${s}\n`;
-      const sects = me.sectList?.() || (me.family ? [{ family: me.family, master: me.master, contrib: me.contrib, region: '靈界'}] : []);
+      const sects = me.sectList?.() || (me.family ? [{ family: me.family, master: me.master, contrib: me.contrib, region: w.pureLingjie ? '靈界' : '靈界' }] : []);
       const sectText = sects.length ? sects.map((s) => `${R.familyName(s.family)}（${s.region}）`).join('、') : R.familyName(null);
       const masterText = sects.length ? sects.map((s) => (s.master ? w.protos.get(s.master)?.name || '？' : '無')).join('、') : '無';
       const contribText = sects.length <= 1 ? (sects[0]?.contrib || 0) : sects.map((s) => `${R.familyName(s.family)} ${s.contrib}`).join('、');
       const originName = ORIGINS[me.origin]?.name || w.d.lingjie?.originOf?.(me)?.name || '？';
-      const coinName = '靈石';
+      const coinName = w.pureLingjie ? '靈石' : '靈界幣';
       let o = `${R.title(me)} ${me.short()}\n`;
       o += ' ─────────────────────────────────────────\n';
       o += L(`性別：${me.gender === 'female' ? '女' : '男'}　出身：${originName}　境界：{HIY}${unifiedRealm}{NOR}・L${curLevel}（鎖頂 L${realmCap}）　門派：${sectText}${sects.length > 1 ? `（共 ${sects.length} 門）` : ''}`);
       o += L(`師父：${masterText}　師門貢獻：${contribText}　叛師：${me.betrayals} 次`);
       o += L(`身負師門：${w.d.quest?.sectSummary?.(me) || '無'}`);
+      const jobLine = w.d.careerTree?.scoreLine?.(me);
+      if (jobLine) o += L(jobLine);
       const regionHere = w.d.ui?.worldOf?.(me.room()?.zone) || R.regionOfZone(me.room()?.zone);
       const titleCount = R.titleCountInRegion(me, regionHere);
       if (titleCount.total) o += L(`區域稱號：${regionHere} 共 ${titleCount.total} 個（師門 ${titleCount.sect}＋其他 ${titleCount.story}）→ 複數型主動怪高出你 ${titleCount.total * 10} 級以內不主動出手`);
@@ -66,6 +68,11 @@ export default [
         const pct = Math.round((Number(bm.ratio) || 0) * 100);
         o += L(`體修：{HIY}L${me.fanren?.body?.tiLevel || 1} ${bs.name || bm.stage || '銅皮境'}{NOR}　法體共鳴：{HIY}${pct}%${bm.resonance ? '・共鳴中' : ''}{NOR}（${sc.name || '法體雙修'}）`);
         if (me.spouse || me.sworn?.length) o += L(`道侶：${me.spouse?.name || '無'}　結拜：${me.sworn?.length ? me.sworn.map((s) => s.name).join('、') : '無'}`);
+      } else {
+        const f = me.lingqi;
+        o += L(`靈契：${f ? `{HIM}${f.name}{NOR}（好感 ${f.affinity}）` : '無'}　MH：${me.mhOwned.length ? me.mhOwned.map((m) => w.d.rigdaemon.modelName(m)).join('、') : '無'}${me.rig ? '　{HIW}搭乘中{NOR}' : ''}`);
+        const nation = me.nation ? w.state.nations[me.nation] : null;
+        o += L(`國家：${nation ? `${nation.name}（${nation.members[me.id]}）` : '無'}　配偶：${me.spouse?.name || '無'}　結拜：${me.sworn.length ? me.sworn.map((s) => s.name).join('、') : '無'}`);
       }
       if (me.titles.length) o += L(`稱號：${me.titles.join('、')}`);
       o += ' ─────────────────────────────────────────\n';
@@ -81,6 +88,7 @@ export default [
       o += `${c(me.jing, me.maxJing)}精神 ${me.jing}/${me.maxJing}{NOR}　`;
       o += `{HIC}內力 ${me.neili}/${me.maxNeili}{NOR}\n`;
       o += `食物 ${bar(me.food, me.maxFood, 6)}　飲水 ${bar(me.water, me.maxWater, 6)}　經驗 ${fmtNum(me.exp)}　潛能 ${me.pot}`;
+      if (!w.pureLingjie && me.rig) o += `\n{HIW}MH ${me.rig.name} 耐久 ${bar(me.rig.hp, me.rig.maxHp)} ${me.rig.hp}/${me.rig.maxHp}{NOR}`;
       me.tell(o + '\n');
     },
   },
@@ -132,7 +140,7 @@ export default [
     name: 'who', aliases: ['名單'], free: true, help: '列出線上的玩家。',
     fn(me, arg, w) {
       const list = w.onlinePlayers().sort((a, b) => (b.wiz - a.wiz) || (b.exp - a.exp));
-      let o = '{HIC}◎ 三界・線上人物 ◎{NOR}\n';
+      let o = w.pureLingjie ? '{HIC}◎ 靈界・線上人物 ◎{NOR}\n' : '{HIC}◎ 星海太陽靈界・線上人物 ◎{NOR}\n';
       for (const p of list) o += `  ${w.d.rank.title(p)} ${p.short()}${p.ghost ? ' {CYN}（魂魄）{NOR}' : ''}\n`;
       o += `共有 ${list.length} 位玩家在線上。\n`;
       me.tell(o);
@@ -149,12 +157,16 @@ export default [
       const fams = data.families && Object.keys(data.families).length
         ? Object.values(data.families).map((s) => w.d.rank.familyName(s.family)).join('、')
         : w.d.rank.familyName(data.family);
-      {
+      if (w.pureLingjie) {
         const shown = p || data;
         const lvl = w.d.leveling?.levelOf?.(shown) ?? data.level ?? 0;
         me.tell(`${data.name}(${data.id})　${fams}　境界：${fanrenStageOf(lvl)}
   ${p?.session ? '{HIG}目前在線上{NOR}' : '目前不在線上'}　遊戲時間：${Math.floor((data.playTime || 0) / 60)} 小時
   名聲：${data.fame || 0}　稱號：${(data.titles || []).join('、') || '無'}\n`);
+      } else {
+        me.tell(`${data.name}(${data.id})　${fams}　境界：${REALMS[data.realm || 0].name}
+  ${p?.session ? '{HIG}目前在線上{NOR}' : '目前不在線上'}　遊戲時間：${Math.floor((data.playTime || 0) / 60)} 小時
+  配偶：${data.spouse?.name || '無'}　靈契：${data.lingqi?.name || '無'}　名聲：${data.fame || 0}\n`);
       }
     },
   },
@@ -163,7 +175,7 @@ export default [
     fn(me, arg, w) {
       if (w.pureLingjie) {
         me.tell(`現在是${w.d.nature.timeText()}。${w.d.nature.lingchaoActive?.() ? '{HIY}靈潮湧動中！打坐與淬體效率 +30%。{NOR}' : ''}\n`);
-      }
+      } else me.tell(`現在是${w.d.nature.timeText()}。${w.state.crystal?.active ? '{HIY}古星星流正在接近中！{NOR}' : ''}\n`);
     },
   },
   {
@@ -196,7 +208,7 @@ export default [
           for (const [id, e] of byFamily) {
             extra += `  ${pad(w.d.rank.familyName(id), 14)}${e.r1.join('、')} → ${e.r2.join('、') || '（尚無）'}\n`;
           }
-          extra += `二階掌門要師門貢獻 20 點、經驗 5000，向本派 rank1 入門師父拜師後再 bai 掌門；contribute 看貢獻用途與兌換（本派秘笈 12、信物 8、靈汐晶 6、專屬稱號 30）。\n`;
+          extra += `二階掌門要師門貢獻 20 點、經驗 5000，向本派 rank1 入門師父拜師後再 bai 掌門；contribute 看貢獻用途與兌換（本派秘笈 12、信物 8、${w.pureLingjie ? '靈汐晶' : '星流碎晶'} 6、專屬稱號 30）。\n`;
           extra += '\n{HIY}◎ 區域稱號威懾 ◎{NOR}\n';
           extra += '每個師門稱號（以及在該區取得的劇情稱號、contribute 換到的「薪火傳人」）都會威懾該區複數型主動怪：\n';
           extra += '  1 個稱號 → 比玩家高 10 級以內不主動出手；2 個 → 20 級以內；3 個 → 30 級以內，依此類推。\n';

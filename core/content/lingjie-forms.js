@@ -43,7 +43,7 @@ export const JINGZHE_FORMS = Object.freeze([
   },
   {
     id: 'wuse', no: 5, name: '五色孔雀', aliases: ['五光孔雀', '孔雀', '五色神光', 'wuse', 'five-color peacock'],
-    tier: '頂級真靈', minLevel: 987, source: '五光族遺跡／五行靈光進階', sourceRoom: 'w-lingjie-leiming/guanghan-ruin',
+    tier: '頂級真靈', minLevel: 987, source: '五光族遺跡／五行靈光進階', sourceRoom: 'w-lingjie-guanghan/guanghan-ruin',
     bloodItem: 'wuse-kongque-xue', bloodName: '五色孔雀真血殘片',
     desc: '五色神光無物不刷，五行法寶一照即落；五行靈氣圍身，萬法難侵。',
     passive: '五行法術傷害減免 35%；展開五色神光可刷落敵方五行法寶',

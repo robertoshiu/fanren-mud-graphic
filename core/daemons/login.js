@@ -1,7 +1,66 @@
 // LOGIN_D：新角色初始化、進入遊戲、斷線、重連、離開、存檔、狀態列資料。
 
-import { REALMS } from '../sect-registry.js';
+import { REALMS } from '../realms.js';
 import { fanrenStageOf } from '../fanren-realms.js';
+
+// ── v124 三界登入：依角色出身／存檔位置掛載對應位面，並以位面決定 fallback 起點與文案 ──
+const PLANE_LABELS = { renjie: '人界', lingjie: '靈界', xianjie: '仙界' };
+const PLANE_START_ROOMS = {
+  renjie: 'w-renjie-jingzhou/qixuan-outer-court',
+  lingjie: 'w-lingjie-tianyuan/feisheng-platform',
+  xianjie: 'w-xianjie-linghuan/luopo-valley',
+};
+const LOCAL_LINGJIE_START = 'w-lingjie-mortal/border-town';
+
+function planeOfRoomId(id) {
+  const s = String(id || '');
+  if (s.startsWith('w-renjie-')) return 'renjie';
+  if (s.startsWith('w-lingjie-')) return 'lingjie';
+  if (s.startsWith('w-xianjie-')) return 'xianjie';
+  return null;
+}
+
+function planeOfOrigin(origin) {
+  const o = String(origin || '');
+  if (o === 'fanren-renjie') return 'renjie';
+  if (o === 'fanren-xianjie') return 'xianjie';
+  if (['fanren-import', 'fanren-ascended', 'fanren-mortal', 'fanren-lingjie'].includes(o)) return 'lingjie';
+  return null;
+}
+
+function planeOfLingjieOrigin(key) {
+  if (key === 'renjie') return 'renjie';
+  if (key === 'xian') return 'xianjie';
+  if (key) return 'lingjie';
+  return null;
+}
+
+// 由存檔位置、出身、靈界篇狀態研判角色所屬位面；判斷不到才回 null（舊靈界世界）。
+function planeOfPlayer(p) {
+  if (!p) return null;
+  const fromRoom = planeOfRoomId(p.savedLocation) || planeOfRoomId(p.recall) || planeOfRoomId(p.startRoom);
+  if (fromRoom) return fromRoom;
+  const originPlane = planeOfOrigin(p.origin);
+  if (originPlane) return originPlane;
+  const lj = p.fanren?.lingjie;
+  if (lj?.active) return planeOfLingjieOrigin(lj.origin) || 'lingjie';
+  const lv = Number(p.level) || 0;
+  if (lv >= 2027 || p.fanren?.xianjie?.plane === 'xianjie') return 'xianjie';
+  if (lv >= 987) return 'lingjie';
+  return null;
+}
+
+function realmLabelOfRoom(room) {
+  return PLANE_LABELS[planeOfRoomId(room?.zone) || planeOfRoomId(room?.id)] || null;
+}
+
+function fallbackStartRoom(p, plane) {
+  if (!plane) return null;
+  if (plane === 'renjie' || plane === 'xianjie') return PLANE_START_ROOMS[plane];
+  const ljOrigin = p?.fanren?.lingjie?.origin;
+  if (ljOrigin === 'local' || p?.origin === 'fanren-mortal') return LOCAL_LINGJIE_START;
+  return PLANE_START_ROOMS.lingjie;
+}
 
 export default {
   init(world) {
@@ -10,6 +69,7 @@ export default {
 
   initNewPlayer(p, origin, opts = {}) {
     const w = this.world;
+    // 《凡人修仙傳・靈界篇》續作三種出身：不發放靈界舊新手包，由 lingjie daemon 配發靈界資產。
     if (w.d.lingjie?.isSequelOrigin?.(origin)) {
       if (origin === 'fanren-import') {
         p.gold = 1000;
@@ -47,16 +107,47 @@ export default {
 
   async enter(p, session, isNew) {
     const w = this.world;
-    // 讀入靈界篇存檔時即使世界未預載，也要還原續作區域與 45 位模擬玩家再落地。
-    if (p?.fanren?.lingjie?.active && !w.lingjieInstalled) {
-      try { w.d.lingjie?.install?.(); } catch { /* 掛載失敗時仍容許舊區登入 */ }
+    // v124：依角色出身／存檔位置補掛對應位面（掛載冪等），再解析登入房間；
+    // 找不到房間時依角色位面 fallback，不再一律掉回靈界飛昇台。
+    const LJ = w.d.lingjie;
+    const originPlane = planeOfOrigin(p?.origin);
+    const hintPlanes = new Set([p?.savedLocation, p?.recall, p?.startRoom].map(planeOfRoomId).filter(Boolean));
+    const lv = Number(p?.level) || 0;
+    const xianState = p?.fanren?.xianjie?.plane === 'xianjie';
+    const needLingjie = !!p?.fanren?.lingjie?.active || originPlane === 'lingjie' || hintPlanes.has('lingjie')
+      || (!originPlane && lv >= 987) || lv >= 2027 || xianState;
+    if (needLingjie && !w.lingjieInstalled) {
+      try { LJ?.install?.(); } catch { /* 掛載失敗時仍容許舊區登入 */ }
+    }
+    if ((originPlane === 'renjie' || hintPlanes.has('renjie')) && !w.renjieInstalled) {
+      try { LJ?.installRenjie?.(); } catch { /* 人界掛載失敗時退回可用位面 */ }
+    }
+    if ((originPlane === 'xianjie' || hintPlanes.has('xianjie') || lv >= 2027 || xianState) && !w.xianjieInstalled) {
+      try { LJ?.installXianjie?.(); } catch { /* 仙界掛載失敗時退回可用位面 */ }
     }
     session.attach(p);
     w.addPlayer(p);
-    let roomId = isNew ? (p.startRoom || w.config.startRoom) : (p.savedLocation || p.recall);
-    if (p.ghost) roomId = 'ghost/entry';
-    let room = w.room(roomId) || w.room(p.recall) || w.room(w.config.startRoom);
+    let room = null;
+    if (p.ghost) {
+      const ghostRoom = w.room('ghost/entry');
+      if (ghostRoom) room = ghostRoom;
+      else {
+        // v124 fanren 世界沒有 ghost 區：登入即依死亡位面安全復活，不再卡在魂魄狀態或掉回靈界飛昇台。
+        p.ghost = false;
+        p.knockedOut = false;
+        room = w.d.death?.reviveRoom?.(p) || null;
+      }
+    }
+    const candidates = isNew
+      ? [p.startRoom, w.pureLingjie ? null : w.config.startRoom, p.recall]
+      : [p.savedLocation, p.recall, p.startRoom];
+    for (const id of candidates) { if (!room && id) room = w.room(id); }
+    const plane = planeOfPlayer(p) || planeOfRoomId(room?.zone) || planeOfRoomId(room?.id);
+    if (!room && isNew) room = w.room(w.config.startRoom);
+    if (!room) room = w.room(fallbackStartRoom(p, plane) || '') || null;
+    if (!room) room = w.room(w.config.startRoom);
     p.moveTo(room);
+    const hereLabel = realmLabelOfRoom(p.room());
     // 直接在異界裡上線：立刻生成那個區域的模擬玩家
     w.d.sim?.onEnter(p, room);
     p.hp = Math.min(Math.max(1, p.hp), p.maxHp);
@@ -69,15 +160,28 @@ export default {
     if (isNew) {
       if (p.origin === 'fanren-import') {
         p.tell('\n{HIC}靈界飛昇台雲海翻湧，空間波動漸息——你自人界飛昇而來。{NOR}\n');
-      } else if (p.pendingIntro) {
-        p.tell(String(p.pendingIntro));
-        p.pendingIntro = null;
+      } else if (String(p.origin).startsWith('fanren-')) {
+        if (p.pendingIntro) { p.tell(String(p.pendingIntro)); p.pendingIntro = null; }
+        else if (hereLabel) p.tell(`\n{HIG}你踏上${hereLabel}修仙路，${p.name}。{NOR}\n\n`);
+      } else {
+        p.tell(`
+{HIW}……{NOR}
+你在一陣刺鼻的焦味中醒來。記憶的最後一幕，是運輸船的警報聲，以及舷窗外那道越來越亮的星流尾光。
+古星星流的碎片擊中了船身，你搭乘的救生艙一路燃燒著墜向玄界・貝倫的大地。
+你的手心緊緊握著一枚發著微光的晶片碎片——你不記得它是從哪裡來的。
+
+{HIY}（輸入 help newbie 看新手導覽；輸入 quest 看目前的任務。）{NOR}
+
+`);
       }
     } else {
-      p.tell(`\n{HIG}歡迎回到三界，${p.name}。{NOR}\n\n`);
+      p.tell(hereLabel
+        ? `\n{HIG}歡迎回到${hereLabel}，${p.name}。{NOR}\n\n`
+        : (w.pureLingjie ? `\n{HIG}歡迎回到靈界，${p.name}。{NOR}\n\n` : `\n{HIG}歡迎回到星海太陽靈界，${p.name}。{NOR}\n\n`));
     }
     room.broadcast(`${p.name}連線進入這個世界。\n`, p);
     w.d.move.look(p);
+    w.d.lingqi?.onLogin(p);
     w.d.social?.onLogin(p);
     w.d.social?.notifyFriends(p, true);
     if (p.unequipped?.length) {
@@ -87,7 +191,11 @@ export default {
     if (p.settings?.screenreader) session.data('mode', { screenreader: true });
     w.d.quest?.onLogin(p, isNew);
     if (isNew) {
-      w.d.channel?.system(`{HIG}【三界】新人 ${p.name}(${p.id}) 踏上三界修仙路。{NOR}`);
+      w.d.channel?.system(hereLabel
+        ? `{HIG}【${hereLabel}】新人 ${p.name}(${p.id}) 踏上${hereLabel}修仙路。{NOR}`
+        : (w.pureLingjie
+          ? `{HIG}【靈界】新人 ${p.name}(${p.id}) 踏上靈界修仙路。{NOR}`
+          : `{HIG}【新手】新人 ${p.name}(${p.id}) 墜落在玄界・貝倫，大家多多照顧！{NOR}`));
       await this.save(p);
     }
     // v101：舊存檔武功落後於已落地等級時，登入自動補齊基本功／已激發特殊功，不必重載。
@@ -139,8 +247,10 @@ export default {
 
   async quit(p, silent = false) {
     const w = this.world;
+    if (p.rig) w.d.rigdaemon?.disembark?.(p, true);
     w.d.combat.stopAll(p);
     await this.save(p);
+    w.d.lingqi?.onLogout(p);
     w.d.team?.leave(p, true);
     w.d.social?.notifyFriends(p, false);
     p.travelling = null;
@@ -150,7 +260,10 @@ export default {
       p.leader.followers = p.leader.followers.filter((x) => x !== p);
       p.leader = null;
     }
-    if (!silent) p.tell('\n歡迎下次再來靈界。\n');
+    const quitLabel = realmLabelOfRoom(p.room());
+    if (!silent) p.tell(quitLabel
+      ? `\n歡迎下次再來${quitLabel}。\n`
+      : (w.pureLingjie ? '\n歡迎下次再來靈界。\n' : '\n歡迎下次再來星海太陽靈界。\n'));
     p.room()?.broadcast(`${p.name}離開了這個世界。\n`, p);
     w.removeLiving(p);
     const s = p.session;
@@ -198,7 +311,8 @@ export default {
       neili: p.neili, maxNeili: p.maxNeili, food: p.food, maxFood: p.maxFood, water: p.water, maxWater: p.maxWater,
       exp: p.exp, pot: p.pot, gold: p.gold, realm: fanrenStageOf(level), power: level,
       body,
-      lingchao: { active: !!w.d.nature?.lingchaoActive?.(), left: w.state.lingchao?.left || 0, bonus: w.d.nature?.lingchaoBonus?.() || 1 },
+      lingchao: w.pureLingjie ? { active: !!w.d.nature?.lingchaoActive?.(), left: w.state.lingchao?.left || 0, bonus: w.d.nature?.lingchaoBonus?.() || 1 } : null,
+      rig: p.rig ? { name: p.rig.name, hp: p.rig.hp, maxHp: p.rig.maxHp } : null,
       fighting: p.isFighting(),
       target: this.targetInfo(p),
       performs: p.isFighting() ? this.world.d.skills.performStatus(p) : [],
@@ -209,9 +323,10 @@ export default {
   targetInfo(p) {
     const t = p.targets.find((x) => x.env && x.room() === p.room());
     if (!t) return null;
+    const m = t.rig;
     return {
       name: t.name, rank: t.rank || null,
-      hp: Math.max(0, t.hp), maxHp: t.maxHp,
+      hp: Math.max(0, m ? m.hp : t.hp), maxHp: m ? m.maxHp : t.maxHp,
       charging: t.charging ? t.charging.name : null,
     };
   },

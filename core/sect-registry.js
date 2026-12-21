@@ -27,15 +27,39 @@ export const ORIGINS = {
   'fanren-import': { name: '本傳飛昇玉簡', desc: '匯入 fanren-mud 舊存檔或飛昇玉簡，無損延續角色進度。' },
 };
 
-// 師門名額：靈界世界同時開放四門師承（四派並修）；每個世界只收一位師父。
-export const EXTRA_SECT_WORLDS = Object.freeze(['凡人修仙傳・靈界篇']);
+// 師門名額（v129）：人界 4 門、靈界 4 門、仙界 3 門，三界合計最多同時保有 11 門。
+export const EXTRA_SECT_WORLDS = Object.freeze([]);
 export const SECT_SLOTS_PER_REGION = 2;
+export const RENJIE_WORLD_REGION = '凡人修仙傳・人界篇';
+export const RENJIE_WORLD_ALIASES = Object.freeze(['凡人修仙・人界篇']);
 export const LINGJIE_WORLD_REGION = '凡人修仙傳・靈界篇';
+export const XIANJIE_WORLD_REGION = '凡人修仙傳・仙界篇';
+export const RENJIE_SECT_SLOTS = 4;
 export const LINGJIE_SECT_SLOTS = 4;
-export const sectLimit = (region) => (region === LINGJIE_WORLD_REGION ? LINGJIE_SECT_SLOTS : 1);
-export const SECT_TOTAL_SLOTS = 10 + EXTRA_SECT_WORLDS.length;
-export const TOTAL_SECT_SLOTS = SECT_TOTAL_SLOTS + LINGJIE_SECT_SLOTS;
+export const XIANJIE_SECT_SLOTS = 3;
+export const SANJIE_TOTAL_SECT_SLOTS = RENJIE_SECT_SLOTS + LINGJIE_SECT_SLOTS + XIANJIE_SECT_SLOTS; // 11
+export const isRenjieWorldRegion = (region) => region === RENJIE_WORLD_REGION || RENJIE_WORLD_ALIASES.includes(region);
+export const normalizeSectRegion = (region) => (isRenjieWorldRegion(region) ? RENJIE_WORLD_REGION : region);
+export const sectLimit = (region) => (
+  isRenjieWorldRegion(region) ? RENJIE_SECT_SLOTS
+    : region === LINGJIE_WORLD_REGION ? LINGJIE_SECT_SLOTS
+      : region === XIANJIE_WORLD_REGION ? XIANJIE_SECT_SLOTS : 1
+);
+export const SECT_TOTAL_SLOTS = 13;
+export const TOTAL_SECT_SLOTS = 17;
 export const SECT_TOTAL_SLOTS_WITH_LINGJIE = TOTAL_SECT_SLOTS;
+// 人界 25 派（rj-*）註冊時的舊大界名即時正規化為 RENJIE_WORLD_REGION（冪等）。
+export function normalizeRenjieFamilyWorlds() {
+  let changed = 0;
+  for (const id of Object.keys(FAMILIES)) {
+    if (!id.startsWith('rj-')) continue;
+    const fam = FAMILIES[id];
+    if (!fam || fam.world === RENJIE_WORLD_REGION || !isRenjieWorldRegion(fam.world)) continue;
+    FAMILIES[id] = { ...fam, world: RENJIE_WORLD_REGION };
+    changed++;
+  }
+  return changed;
+}
 
 // ── 14 階統一境界（凡人→道祖）的屬性成長表：REALMS[realmIndex] 供氣血／精神／內力與技能上限倍率使用。
 // 0–8 為凡人～大乘九階；9–13（真仙～道祖）由 IMMORTAL_REALMS 提供（entity.js immortalRealmStat）。

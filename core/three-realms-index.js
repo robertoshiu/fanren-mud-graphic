@@ -1,11 +1,12 @@
 // 凡人修仙傳・三界篇 統一純血入口（core/three-realms-index.js）。
 // 伺服器版（server/）、單機版（web/local-three-realms.js）與打包單檔共用：
-// 註冊人界／靈界／仙界所需的全部引擎、daemon 與指令，掛載三界 32 大板塊，
+// 註冊人界／靈界／仙界所需的全部引擎、daemon 與指令，掛載三界 39 大板塊 856 房（11／12／16），
 import { World } from './world.js';
 import { Session } from './session.js';
 import { threeRealmsContent, THREE_REALMS_ITEMS } from './content/index.js';
 import { registerZoneLandmarks } from './content/atlas.js';
 import { RENJIE_ZONE_IDS } from './content/renjie-world.js';
+import { LINGJIE_ZONE_IDS } from './content/lingjie-sects.js';
 import { XIANJIE_ZONE_IDS } from './content/xianjie-world.js';
 import skills from './daemons/skills.js';
 import combat from './daemons/combat.js';
@@ -84,12 +85,12 @@ export function createWorld(opts = {}) {
   const content = opts.content || threeRealmsContent();
   w.load({ ...content, zones: [...(content.zones || [])] });
   for (const [id, proto] of Object.entries(THREE_REALMS_ITEMS)) if (!w.protos.has(id)) w.protos.set(id, { ...proto });
-  // 依序掛載三界：靈界（含地淵擴充）→ 人界 9 板塊 → 仙界 15 板塊。
+  // 依序掛載三界：靈界 12 板塊（287 房）→ 人界 11 板塊（200 房）→ 仙界 16 板塊（369 房）。
   w.d.lingjie.install();
   w.d.lingjie.installRenjie();
   w.d.lingjie.installXianjie();
   // 三界全房登錄為 travel 地標（travel／path 指令）。
-  registerZoneLandmarks(w, ['w-lingjie-mortal', 'w-lingjie-tianyuan', 'w-lingjie-fengyuan-clans', 'w-lingjie-leiming', 'w-lingjie-xuetian', 'w-lingjie-lingzu', 'w-lingjie-wilds', 'w-lingjie-mojie']);
+  registerZoneLandmarks(w, [...LINGJIE_ZONE_IDS]);
   registerZoneLandmarks(w, [...RENJIE_ZONE_IDS]);
   registerZoneLandmarks(w, [...XIANJIE_ZONE_IDS]);
   if (w.config) {

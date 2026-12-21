@@ -81,11 +81,11 @@ test('離線 vm sandbox（無 DOM／無網路）啟動引擎並透過單機橋�
   assert.equal(packets.gfx_scene.tiles.length, 24 * 24);
   assert.ok(packets.gfx_scene.entities.some((e) => e.isPlayer && e.name === '韓跑跑'));
   assert.ok(packets.gfx_scene.entities.length >= 2, '場景應含房內 NPC／模擬修士');
-  assert.equal(packets.three_realms_map.boards.renjie.length, 9);
-  assert.equal(packets.three_realms_map.boards.lingjie.length, 8);
-  assert.equal(packets.three_realms_map.boards.xianjie.length, 15);
-  assert.equal(packets.three_realms_map.totals.zones, 32);
-  assert.equal(packets.three_realms_map.totals.rooms, 709);
+  assert.equal(packets.three_realms_map.boards.renjie.length, 11);
+  assert.equal(packets.three_realms_map.boards.lingjie.length, 12);
+  assert.equal(packets.three_realms_map.boards.xianjie.length, 16);
+  assert.equal(packets.three_realms_map.totals.zones, 39);
+  assert.equal(packets.three_realms_map.totals.rooms, 856);
   assert.equal(packets.realm_state.realmIndex, 0);
   assert.equal(packets.realm_state.realmName, '凡人');
   assert.equal(packets.realm_state.stages.length, 14);

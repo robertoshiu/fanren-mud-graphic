@@ -1,12 +1,16 @@
 // SECT_D：師門索引與查詢層（供 sect 指令、help family、nav 尋路、UI 師門面板共用）。
 // 所有資料由目前世界實際存在的 FAMILIES、師尊 proto、房間、w.content.skills 動態組裝並快取：
 // - shared 世界：人界各派（＋已 install 靈界時的 22 派）
-// - 純靈界（w.pureLingjie）：只列靈界 22 派，世界名「凡人修仙傳・靈界篇」，名額 4。
+// - 純三界（w.pureLingjie）：人界 25 派（4 門）＋靈界 22 派（4 門）＋仙界 17 派（3 門），合計 11 門。
 
 import {
-  FAMILIES, EXTRA_SECT_WORLDS, SECT_TOTAL_SLOTS, TOTAL_SECT_SLOTS, LINGJIE_WORLD_REGION, sectLimit,
-} from '../sect-registry.js';
+  FAMILIES, EXTRA_SECT_WORLDS, SECT_TOTAL_SLOTS, TOTAL_SECT_SLOTS,
+  LINGJIE_WORLD_REGION, LINGJIE_SECT_SLOTS, RENJIE_WORLD_REGION, RENJIE_SECT_SLOTS,
+  XIANJIE_WORLD_REGION, XIANJIE_SECT_SLOTS, SANJIE_TOTAL_SECT_SLOTS,
+  isRenjieWorldRegion, normalizeSectRegion, normalizeRenjieFamilyWorlds, sectLimit,
+} from '../realms.js';
 import LODGES from '../content/lodges.js';
+import { LINGJIE_SECT_MASTERS } from '../content/lingjie-sects.js';
 
 export const SECT_CONTRIB_COSTS = Object.freeze({ rank2: 20, manual: 12, token: 8, crystal: 6, title: 30 });
 
@@ -16,6 +20,25 @@ const CAT_LABEL = {
 };
 
 const isLingjieFamily = (id) => String(id || '').startsWith('lj-');
+const LINGJIE_MASTER_BY_FAMILY = Object.freeze(Object.fromEntries(
+  LINGJIE_SECT_MASTERS.map((m) => [m.family, m.masterId]),
+));
+
+// v126：三界門派與師尊 NPC 建立後，依 proto.master.family 反向歸戶，
+// 回填該派代表師尊（rank1／掌門）的 full proto id；先看 FAMILIES.master／
+// 靈界師尊表／人界 -leader，再退回 rank1 清單首位。
+function pickSectMasterId(famId, famDef, masters = [], rank1 = []) {
+  const pool = rank1.length ? rank1 : masters;
+  if (!pool.length) return null;
+  const byId = (wanted) => (wanted
+    ? pool.find((m) => m.id === wanted || String(m.id).endsWith(`/${wanted}`))
+    : null);
+  const canonical = byId(famDef?.master)
+    || byId(LINGJIE_MASTER_BY_FAMILY[famId])
+    || byId(`${famId}-leader`)
+    || pool.find((m) => String(m.id).endsWith('-leader'));
+  return canonical?.id || pool[0]?.id || null;
+}
 
 export default {
   init(world) {
@@ -39,25 +62,74 @@ export default {
     return out;
   },
 
+  // 尋路用的交通說明；v2.2 靈界八板塊同屬「凡人修仙傳・靈界篇」，不可被誤判為靈界本土。
+  // v129：人界（w-renjie-*）／靈界（w-lingjie-*）／仙界（w-xianjie-*）各回傳對應大界名與名額（4／4／3）。
   transportInfo(roomId) {
     const w = this.world;
     const nav = w?.d?.nav;
-    if (!roomId || !nav) return { kind: 'local', label: '未知', cmd: null, planetName: '三界' };
+    if (!roomId || !nav) return { kind: 'local', label: '未知', cmd: null, planetName: '靈界' };
+    const zoneId = String(roomId).split('/')[0];
+    const sanjie = zoneId.startsWith('w-renjie-')
+      ? { key: 'renjie', label: '人界', world: RENJIE_WORLD_REGION, slots: RENJIE_SECT_SLOTS }
+      : zoneId.startsWith('w-lingjie-')
+        ? { key: 'lingjie', label: '靈界', world: LINGJIE_WORLD_REGION, slots: LINGJIE_SECT_SLOTS }
+        : zoneId.startsWith('w-xianjie-')
+          ? { key: 'xianjie', label: '仙界', world: XIANJIE_WORLD_REGION, slots: XIANJIE_SECT_SLOTS }
+          : null;
+    if (sanjie) {
+      // 純三界世界以傳送陣 travel 直達；共享舊世界（有傳送陣大廳）才走傳送陣 portal。
+      const pure = w.pureLingjie === true || !w.rooms?.has('gate/hall');
+      return {
+        kind: 'portal',
+        label: pure
+          ? `${sanjie.label}「${sanjie.world}」傳送陣（travel 直達；本界師門名額 ${sanjie.slots} 門）`
+          : `異界「${sanjie.world}」（傳送陣 portal ${sanjie.key}）`,
+        cmd: pure ? null : `portal ${sanjie.key}`,
+        key: sanjie.key,
+        planetName: sanjie.world,
+      };
+    }
     const p = nav.planet(roomId);
-    const planetName = nav.planetName(p) || '三界';
-    return { kind: 'realm', label: `${planetName}（travel 直達）`, cmd: null, key: p, planetName };
+    const planetName = nav.planetName(p) || '靈界';
+    if (p === 'delta') {
+      return { kind: 'delta', label: '靈界本土（可直接 travel）', cmd: null, planetName };
+    }
+    if (String(p).startsWith('world:')) {
+      const zone = String(p).slice(6);
+      const wInfo = (nav.worlds?.() || []).find((x) => x.zone === zone);
+      const key = wInfo?.key || zone.replace(/^w-/, '');
+      return {
+        kind: 'portal',
+        label: `異界「${planetName}」（傳送陣 portal ${key}）`,
+        cmd: `portal ${key}`,
+        key,
+        planetName,
+      };
+    }
+    return {
+      kind: 'fly',
+      label: `外星系「${planetName}」（渡口 fly ${p}）`,
+      cmd: `fly ${p}`,
+      key: p,
+      planetName,
+    };
   },
 
   _buildIndex() {
     const w = this.world;
+    normalizeRenjieFamilyWorlds();
     const skills = w.content?.skills || {};
     const key = `${w.protos.size}:${w.rooms.size}:${Object.keys(skills).length}:${Object.keys(FAMILIES).length}`;
     if (this._cache && this._cacheKey === key) return this._cache;
 
     const nav = w.d.nav;
-    const worldOrder = [];
+    // v129：三界順序固定（人界→靈界→仙界），再排其他舊世界（靈界等）。
+    const navNames = (nav?.worlds?.() || []).map((x) => normalizeSectRegion(x.name));
+    const worldOrder = [...new Set([
+      RENJIE_WORLD_REGION, LINGJIE_WORLD_REGION, XIANJIE_WORLD_REGION, '靈界', ...navNames,
+    ])];
     const orderIdx = (worldName) => {
-      const idx = worldOrder.indexOf(worldName);
+      const idx = worldOrder.indexOf(normalizeSectRegion(worldName));
       return idx >= 0 ? idx : worldOrder.length;
     };
 
@@ -107,7 +179,7 @@ export default {
       // 只收本世界實際有師尊或房產的師門：純靈界只會留下 22 派，shared 則收人界＋已安裝靈界。
       if (!rawMasters.length && !hasHome) continue;
 
-      const worldName = fam.world || '三界';
+      const worldName = normalizeSectRegion(fam.world || '靈界');
       const masters = rawMasters.map((mp) => {
         const roomId = nav?.spawnRoomOf?.(mp.id) || fam.home || null;
         const roomName = roomId ? (w.room(roomId)?.name || roomId) : '未知';
@@ -221,6 +293,8 @@ export default {
 
       const forceDef = fam.force ? skills[fam.force] : null;
       const primaryRoomId = rank1[0]?.roomId || rank2[0]?.roomId || fam.home || null;
+      const masterId = pickSectMasterId(id, fam, masters, rank1);
+      const masterInfo = masters.find((m) => m.id === masterId) || null;
       const entry = {
         id,
         name: fam.name,
@@ -236,6 +310,9 @@ export default {
         primaryRoomId,
         primaryRoomName: primaryRoomId ? (w.room(primaryRoomId)?.name || primaryRoomId) : '未知',
         transport: this.transportInfo(primaryRoomId),
+        master: masterId,
+        masterName: masterInfo?.name || fam.masterName || null,
+        masterRoomId: masterInfo?.roomId || null,
         lodge,
         masters,
         rank1,
@@ -279,11 +356,12 @@ export default {
     return this._buildIndex().worlds;
   },
 
-  // 本世界師門總名額：shared（人界＋靈界）=TOTAL_SECT_SLOTS 17、純靈界=sectLimit(靈界) 4、
-  // 未載入靈界的 shared 人界=SECT_TOTAL_SLOTS 13。
+  // 本世界師門總名額：純三界＝各掛載界 limit 相加（人界 4＋靈界 4＋仙界 3＝11）；
+  // shared（人界＋靈界）=TOTAL_SECT_SLOTS 17、未載入靈界的 shared 人界=SECT_TOTAL_SLOTS 13。
   totalSlots() {
     const worlds = this.worlds();
     if (!worlds.length) return 0;
+    if (this.world?.pureLingjie) return worlds.reduce((sum, wg) => sum + (wg.limit || 1), 0);
     const hasHuman = worlds.some((wg) => wg.world !== LINGJIE_WORLD_REGION);
     const hasLingjie = worlds.some((wg) => wg.world === LINGJIE_WORLD_REGION);
     if (hasHuman && hasLingjie) return TOTAL_SECT_SLOTS;
@@ -291,7 +369,7 @@ export default {
     return SECT_TOTAL_SLOTS;
   },
 
-  // 依關鍵字查世界（支援世界中文名、w-xxx zone、nav key 與部分關鍵字）。
+  // 依關鍵字查世界（支援世界中文名、新舊人界名、w-xxx zone 三界前綴、短名／nav key 與部分關鍵字）。
   findWorld(query) {
     const q = String(query || '').trim();
     if (!q) return null;
@@ -299,14 +377,25 @@ export default {
     const worlds = this.worlds();
     const exact = worlds.find((wg) => wg.world === q || wg.world.toLowerCase() === lower);
     if (exact) return exact;
+    // 舊人界大界名（少「傳」字）雙向相容。
+    if (isRenjieWorldRegion(q)) return worlds.find((wg) => wg.world === RENJIE_WORLD_REGION) || null;
     const navWorld = (this.world?.d?.nav?.worlds?.() || []).find((nw) => nw.key?.toLowerCase() === lower
       || nw.zone?.toLowerCase() === lower || nw.name === q || nw.name?.toLowerCase() === lower);
     if (navWorld) {
-      const hit = worlds.find((wg) => wg.world === navWorld.name);
+      const hit = worlds.find((wg) => wg.world === navWorld.name || wg.world === normalizeSectRegion(navWorld.name));
       if (hit) return hit;
     }
-    // 靈界八板塊共用同一世界名：w-lingjie-* 一律對應靈界師門一覽。
+    // v129：三界板塊前綴（w-renjie-／w-lingjie-／w-xianjie-）一律對應對應大界師門一覽。
+    if (q.startsWith('w-renjie-')) return worlds.find((wg) => wg.world === RENJIE_WORLD_REGION) || null;
     if (q.startsWith('w-lingjie-')) return worlds.find((wg) => wg.world === LINGJIE_WORLD_REGION) || null;
+    if (q.startsWith('w-xianjie-')) return worlds.find((wg) => wg.world === XIANJIE_WORLD_REGION) || null;
+    // 短名：人界／靈界／仙界（含「篇」）。
+    const shortWorld = {
+      人界: RENJIE_WORLD_REGION, 人界篇: RENJIE_WORLD_REGION,
+      靈界: LINGJIE_WORLD_REGION, 靈界篇: LINGJIE_WORLD_REGION,
+      仙界: XIANJIE_WORLD_REGION, 仙界篇: XIANJIE_WORLD_REGION,
+    }[q];
+    if (shortWorld) return worlds.find((wg) => wg.world === shortWorld) || null;
     const part = worlds.filter((wg) => wg.world.includes(q) || wg.world.toLowerCase().includes(lower));
     return part.length === 1 ? part[0] : null;
   },
@@ -323,13 +412,15 @@ export default {
     const exactSect = list.find((s) => s.id.toLowerCase() === lower || s.name === q);
     if (exactSect) return { sect: exactSect, matches: [exactSect], matchedMaster: null };
 
-    // 2. 精確匹配師父名稱／proto id／英文代號
-    for (const s of list) {
-      const m = s.masters.find((mm) => mm.name === q
-        || String(mm.id).toLowerCase() === lower
-        || String(mm.engName || '').toLowerCase() === lower
-        || (mm.ids || []).some((i) => String(i).toLowerCase() === lower));
-      if (m) return { sect: s, matches: [s], matchedMaster: m };
+    // 2. 精確匹配師父名稱／proto id／英文代號（先本名／id，再查別名 ids；三界排序後不讓他人道侶別名搶先）
+    for (const strict of [true, false]) {
+      for (const s of list) {
+        const m = s.masters.find((mm) => mm.name === q
+          || String(mm.id).toLowerCase() === lower
+          || String(mm.engName || '').toLowerCase() === lower
+          || (!strict && (mm.ids || []).some((i) => String(i).toLowerCase() === lower)));
+        if (m) return { sect: s, matches: [s], matchedMaster: m };
+      }
     }
 
     // 3. 部分匹配門派名或 id
@@ -411,14 +502,27 @@ export default {
     const joined = me?.sectList?.() || [];
     const worlds = this.worlds();
     const total = this.totalSlots();
+    const pure = this.world?.pureLingjie === true;
     const singleCount = worlds.filter((wg) => wg.limit === 1).length;
     const extras = EXTRA_SECT_WORLDS.filter((world) => worlds.some((wg) => wg.world === world));
     const lingjie = worlds.find((wg) => wg.world === LINGJIE_WORLD_REGION);
-    const crystalName = '靈汐晶';
+    const renjie = worlds.find((wg) => wg.world === RENJIE_WORLD_REGION);
+    const xianjie = worlds.find((wg) => wg.world === XIANJIE_WORLD_REGION);
+    const crystalName = this.world?.pureLingjie ? '靈汐晶' : '星流碎晶';
     const quotaParts = [];
-    if (singleCount) quotaParts.push('各界板塊每區可拜 1 門');
-    if (extras.length) quotaParts.push(`{HIY}${extras.join('、')}{NOR} 門派較大，各可多拜 1 門（每區最多 2 門）`);
-    if (lingjie) quotaParts.push(`{HIY}${LINGJIE_WORLD_REGION}{NOR}可拜 ${lingjie.limit} 門`);
+    const sanjie = [renjie, lingjie, xianjie].filter(Boolean);
+    if (pure && sanjie.length) {
+      // 純三界：人界 4 門、靈界 4 門、仙界 3 門，三界合計最多 11 門（依實際掛載界動態）。
+      const parts = [];
+      if (renjie) parts.push(`人界 ${renjie.limit} 門`);
+      if (lingjie) parts.push(`靈界 ${lingjie.limit} 門`);
+      if (xianjie) parts.push(`仙界 ${xianjie.limit} 門`);
+      quotaParts.push(`${parts.join('、')}，${sanjie.length === 3 ? '三界合計最多' : '目前合計最多'} ${total} 門`);
+    } else {
+      if (singleCount) quotaParts.push('靈界與多數異界每區可拜 1 門');
+      if (extras.length) quotaParts.push(`{HIY}${extras.join('、')}{NOR} 門派較大，各可多拜 1 門（每區最多 2 門）`);
+      if (lingjie) quotaParts.push(`{HIY}${LINGJIE_WORLD_REGION}{NOR}可拜 ${lingjie.limit} 門`);
+    }
     const quota = quotaParts.join('；');
     return `{HIY}◎ 師門拜師與進階規則摘要 ◎{NOR}
   ・拜師入門：找各派入門師父（rank 1）輸入 {HIW}bai 〈師父〉{NOR}，即可拜入（不限經驗；可 ask 師父 about 拜師）。
@@ -429,7 +533,7 @@ export default {
 
 {HIC}▶ 快速查詢各派師父、房間、武功與一鍵尋路：{NOR}
   ・{LINK=sect|cmd}sect{/LINK}                    依世界總覽師門與各區剩餘名額
-  ・{HIW}sect 〈世界名〉{NOR}           只列該世界所有師門與師父位置（如：sect ${worlds[0]?.world || '三界'}）
+  ・{HIW}sect 〈世界名〉{NOR}           只列該世界所有師門與師父位置（如：sect ${worlds[0]?.world || '靈界'}）
   ・{HIW}sect 〈門派或師父名〉{NOR}     單一師門詳情卡（簡介、師父、房間、武功絕招、裝備、travel 連結）
   ・{HIW}travel 〈門派或師父名〉{NOR}   直接自動導航前往該門派師父所在地
   ・{LINK=sect all|cmd}sect all{/LINK}（或 {HIW}help family all{/LINK}）顯示本世界全部師門文字名單\n`;
@@ -443,9 +547,10 @@ export default {
     const total = this.totalSlots();
     const pure = this.world?.pureLingjie === true
       || (worlds.length === 1 && worlds[0].world === LINGJIE_WORLD_REGION);
+    const sanjie = worlds.filter((wg) => [RENJIE_WORLD_REGION, LINGJIE_WORLD_REGION, XIANJIE_WORLD_REGION].includes(wg.world));
     const title = pure
-      ? `${LINGJIE_WORLD_REGION}・師門總覽`
-      : '三界師門總覽';
+      ? (sanjie.length > 1 ? '凡人修仙傳・三界師門總覽（人界／靈界／仙界）' : `${sanjie[0]?.world || LINGJIE_WORLD_REGION}・師門總覽`)
+      : '靈界與九大異界師門總覽';
     let o = `{HIY}◎ ${title}（共 ${list.length} 派，已拜 ${joinedSet.size}/${total} 門）◎{NOR}\n`;
     for (const wg of worlds) {
       const usedInWorld = (me?.sectsInRegion?.(wg.world) || []).length;
@@ -533,7 +638,7 @@ export default {
     const ex = [];
     if (s.items.manual) ex.push(`秘笈：${s.items.manual.name}（${SECT_CONTRIB_COSTS.manual} 點）`);
     if (s.items.token) ex.push(`信物：${s.items.token.name}（${SECT_CONTRIB_COSTS.token} 點）`);
-    ex.push(`靈汐晶（${SECT_CONTRIB_COSTS.crystal} 點）`);
+    ex.push(`${this.world?.pureLingjie ? '靈汐晶' : '星流碎晶'}（${SECT_CONTRIB_COSTS.crystal} 點）`);
     ex.push(`專屬稱號「${s.title}」（${SECT_CONTRIB_COSTS.title} 點）`);
     o += `  ・貢獻兌換（contribute exchange）：${ex.join('、')}\n`;
     if (s.items.gear.length) {

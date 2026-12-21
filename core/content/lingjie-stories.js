@@ -10,6 +10,8 @@ const M = 'w-lingjie-mojie/';
 const B = 'w-lingjie-mortal/';
 const L = 'w-lingjie-leiming/';
 const FC = 'w-lingjie-fengyuan-clans/';
+const GB = 'w-lingjie-guanghan/';
+const DY = 'w-lingjie-diyuan/';
 
 // 第零章：L1 凡人入道（v2.1 新增）；接取者與所有目標皆在凡人可安全抵達的區域。
 const STORY_MORTAL_PATH = {
@@ -51,23 +53,23 @@ const STORY_MORTAL_PATH = {
       done: '藥谷妖蟒頹然倒地，峽谷中藥香重歸清寧。你帶著一身淬體後的筋骨回到鎮上，鎮老含笑點頭：「凡途已上路，往後外城坊市、礦洞與四宗分脈，都有你的去處。」',
       reward: { exp: 520, pot: 180, gold: 260, title: '凡途入道' } },
   ],
-  finale: '你以凡人之身完成測靈、擇師、淬體與除妖，L1 凡途正式入道。外城坊市與四宗分脈的大門已開，接下來可往天淵城見識人妖兩族的局勢。',
+  finale: '你以凡人之身完成測靈、擇師、淬體與除妖，L1 凡途正式入道。外城坊市與四宗分脈的大門已開，接下來可往天淵城見識人妖兩族的風起雲湧。',
   thanks: '鎮老送你到界碑前：「別忘了靈米餅與靈泉葫蘆，也別忘了辟穀丹——修到結丹便不用再為吃喝奔波。去吧，後生。」',
 };
 
 // 第一章：L459–986 天淵初立（v2.1 新增；接續凡途，L987 與天淵主線匯流）。
 const STORY_OUTER_RISE = {
   id: 'w-lingjie-outer-rise',
-  title: '天淵初立・人妖大勢',
+  title: '天淵初立・人妖風起',
   giver: `${T}qingming-aide`,
-  topic: '外城|人妖大勢|天淵初立|青冥預備',
+  topic: '外城|人妖風起|天淵初立|青冥預備',
   min: 459,
   levels: '459–986',
   requires: ['w-lingjie-mortal-path'],
   intro: '天淵城青冥衛任務殿中，執事白果兒將一封薦信交給你：「結丹之後，外城已留不住你。持此信入天淵外城坊市，先去靈獸深林斬野豬歷練，再看人妖兩族如何在界碑前結盟；若你能登聚靈試煉塔，化神之門便為你開。」',
   steps: [
     { title: '青冥預備營報到', desc: '向青冥衛執事打聽外城推薦與人妖近況（ask 青冥衛執事 about 外城）。',
-      goal: { type: 'ask', npc: `${T}qingming-aide`, topic: '外城|人妖大勢|天淵初立' },
+      goal: { type: 'ask', npc: `${T}qingming-aide`, topic: '外城|人妖風起|天淵初立' },
       done: '執事展開天淵外城圖：「青冥預備役先在坊市置辦中階妖血與丹藥，再往靈獸深林。近來人妖界碑震動，天靈城與萬妖谷的使者往來頻繁，你可去見銀狼妖帥。」',
       reward: { exp: 5200, pot: 1800, gold: 1800 } },
     { title: '持薦信入天淵坊市', desc: '進入天淵城・外城坊市，見識靈界腹地的繁華。',
@@ -113,7 +115,7 @@ const STORY_TIANYUAN = {
     },
     {
       title: '深入地淵妖巢', desc: '自天淵城往地淵妖巢入口，踏入妖氣翻湧的甬道。',
-      goal: { type: 'enter', room: `${T}diyuan-lair` },
+      goal: { type: 'enter', room: `${DY}diyuan-lair` },
       done: '甬道中妖氣如墨，耳畔盡是低沉妖吼；你握緊青冥衛令牌，循著金青標出的巡邏路線一路向巢穴深處行去。',
       reward: { exp: 180000, pot: 45000, gold: 60000 },
     },
@@ -149,7 +151,7 @@ const STORY_TIANYUAN = {
     },
     {
       title: '探訪廣寒界殘門', desc: '前往雷鳴大陸極東的廣寒界殘門。',
-      goal: { type: 'enter', room: `${L}guanghan-ruin` },
+      goal: { type: 'enter', room: `${GB}guanghan-ruin` },
       done: '月白殘門孤立荒原，石壁上的五光族孔雀浮雕在月光下彷彿活了過來；殘門深處猛地傳來一聲清越雀鳴，五色靈光沖天而起。',
       reward: { exp: 220000, pot: 50000, gold: 80000 },
     },

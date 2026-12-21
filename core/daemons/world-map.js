@@ -10,20 +10,50 @@ const DIR_NAMES = { north: '北', south: '南', east: '東', west: '西', up: '�
 const REALM_ORDER = ['renjie', 'lingjie', 'xianjie'];
 const REALMS = Object.freeze({
   renjie: {
-    key: 'renjie', label: '人界篇（下界）', prefix: 'w-renjie-', scale: 'L1–L1110', size: '基礎凡人界（1.0×）',
+    key: 'renjie', label: '人界篇（下界）', prefix: 'w-renjie-', scale: 'L1–L1110',
     view: '極北小極宮 → 中北大晉 → 西側慕蘭 → 東南天南 → 遠東無邊海 → 極東南亂星海',
     zones: () => RENJIE_ZONE_META, coord: (m) => m.center, quota: (m) => m.rooms,
   },
   lingjie: {
-    key: 'lingjie', label: '靈界篇（中界）', prefix: 'w-lingjie-', scale: 'L1–L2026', size: '廣袤百族靈界（1.1×）',
-    view: '風元天淵城為心，北雷鳴、南蠻荒、東木族、下層地淵六層、跨界廣寒／冥河／魔界',
-    zones: () => LINGJIE_BLOCKS, coord: () => null, quota: (m, w) => w?.zones?.get(m.zone)?.rooms.length || LINGJIE_ROOM_QUOTA[m.zone] || 0,
+    key: 'lingjie', label: '靈界篇（中界）', prefix: 'w-lingjie-', scale: 'L1–L2026',
+    view: '風元大陸為心（人族邊陲四宗外門／天淵城聖島萬妖谷），東飛靈聖城天鵬聖山、西角蚩雲城外海、下層地淵深層七層、北雷鳴洗靈池、血天十三族黃泉地火、東南靈族木族空魚、南蠻荒真靈八族，外掛廣寒界・冥河苦靈島・魔界聖域前線飛昇台',
+    zones: () => LINGJIE_BLOCKS, coord: (m) => m.center || null, quota: (m, w) => w?.zones?.get(m.zone)?.rooms.length || LINGJIE_ROOM_QUOTA[m.zone] || 0,
   },
   xianjie: {
-    key: 'xianjie', label: '仙界篇（至高大界）', prefix: 'w-xianjie-', scale: 'L2027–L4599', size: '真仙至高大界（1.87× 靈界）',
-    view: '中土仙域為核心，北寒・黑山・大金源・古荒・蠻荒・靈寰環繞四方，外掛冥寒仙府・太歲府・修羅城・積鱗空境・輪迴殿・北冥虛空・天庭三十六重天',
+    key: 'xianjie', label: '仙界篇（至高大界）', prefix: 'w-xianjie-', scale: 'L2027–L4599',
+    view: '中土仙域為核心，北寒內陸・黑風海域・黑山・大金源・古雲・蠻荒・靈寰環繞四方，外掛冥寒仙府・太歲府・修羅城・積鱗空境・輪迴殿・北冥虛空・天庭三十六重天',
     zones: () => XIANJIE_REGIONS, coord: (m) => m.coords, quota: (m) => m.rooms,
   },
+});
+
+// v127：界域規模倍數改依「實際已掛載該界房數」即時算出（沒掛載時用該界 meta 配額總和），保留 2 位小數；
+// 分母為 0 時不除（回 '—'），避免 NaN／Infinity。
+function realmRoomTotal(world, key) {
+  const R = REALMS[key];
+  if (!R) return 0;
+  let mounted = 0;
+  for (const r of world?.rooms?.values?.() || []) if (String(r.zone || '').startsWith(R.prefix)) mounted++;
+  if (mounted > 0) return mounted;
+  return R.zones().reduce((n, m) => n + Number(R.quota(m, world) || 0), 0);
+}
+function ratio2(num, den) {
+  return den > 0 && Number.isFinite(num) && Number.isFinite(den) ? (Math.round((num / den) * 100) / 100).toFixed(2) : '—';
+}
+function realmSizeText(world, key) {
+  if (key === 'renjie') return '基礎凡人界（1.0×）';
+  const ren = realmRoomTotal(world, 'renjie');
+  const ling = realmRoomTotal(world, 'lingjie');
+  const xian = realmRoomTotal(world, 'xianjie');
+  if (key === 'lingjie') return `廣袤百族靈界（${ratio2(ling, ren)}× 人界）`;
+  if (key === 'xianjie') return `真仙至高大界（${ratio2(xian, ren)}× 人界・${ratio2(xian, ling)}× 靈界）`;
+  return '';
+}
+
+// v124 可達性檢核起點：人界七玄門外院、靈界人族邊陲小鎮、仙界靈寰界落魄山谷（皆為各界定義的開局起點）。
+const REALM_STARTS = Object.freeze({
+  renjie: ['w-renjie-jingzhou/qixuan-outer-court', 'w-renjie-jingzhou/tainan-gate'],
+  lingjie: ['w-lingjie-mortal/border-town', 'w-lingjie-tianyuan/feisheng-platform'],
+  xianjie: ['w-xianjie-linghuan/luopo-valley', 'w-xianjie-zhongtu/zhongtu-teleport-city'],
 });
 
 // 單軸走廊鏈：沿同一軸向（東／西 或 南／北）連續相接、且本身無垂直岔路的房間數。
@@ -120,6 +150,32 @@ export default {
         const hasPortal = (room.portals || []).length > 0;
         if (!hasExit && !hasPortal && !(incoming.get(room.id) > 0)) errors.push(`孤立房間：${room.id}`);
       }
+      // v124：同位面可達性檢核——自起點經 exits＋portals 必須覆蓋本位面全部房間（抓跨板塊斷鏈）。
+      let reachable = 0;
+      let reachStart = null;
+      if (rooms.length) {
+        reachStart = (REALM_STARTS[key] || []).find((id) => w.rooms.has(id)) || null;
+        if (!reachStart) {
+          errors.push(`缺少起點：${REALMS[key].label} 無可用起點房（${(REALM_STARTS[key] || []).join('／')}）`);
+        } else {
+          const seen = new Set([reachStart]);
+          const queue = [reachStart];
+          while (queue.length) {
+            const cur = w.rooms.get(queue.shift());
+            if (!cur) continue;
+            const nexts = [...Object.values(cur.exits || {}), ...(cur.portals || []).map((q) => q?.to)];
+            for (const to of nexts) {
+              if (!to || seen.has(to) || !w.rooms.has(to)) continue;
+              seen.add(to);
+              queue.push(to);
+            }
+          }
+          for (const r of rooms) if (seen.has(r.id)) reachable++;
+          for (const r of rooms) {
+            if (!seen.has(r.id)) errors.push(`不可達：${r.id}（自 ${reachStart} 經 exits+portals 無法抵達）`);
+          }
+        }
+      }
       for (const [zoneId, zr] of zones) {
         for (const room of zr) {
           for (const dir of ['east', 'south']) {
@@ -134,7 +190,7 @@ export default {
       totalZones += zoneCount;
       totalPortals += portals;
       if (corridor > maxCorridor) maxCorridor = corridor;
-      summary[key] = { rooms: rooms.length, zones: zoneCount, portals, maxCorridor: corridor };
+      summary[key] = { rooms: rooms.length, zones: zoneCount, portals, maxCorridor: corridor, reachable, start: reachStart };
     }
     return { ok: errors.length === 0, errors, zones: totalZones, rooms: totalRooms, portals: totalPortals, maxCorridor, realms: summary };
   },
@@ -147,7 +203,7 @@ export default {
       const meta = R.zones();
       const quota = meta.reduce((n, m) => n + Number(R.quota(m, w) || 0), 0);
       const mounted = this.realmRooms(key).length;
-      lines.push(`${R.label}｜${meta.length} 大板塊／${quota} 房（實際掛載 ${mounted} 房）｜${R.scale}｜${R.size}`);
+      lines.push(`${R.label}｜${meta.length} 大板塊／${quota} 房（實際掛載 ${mounted} 房）｜${R.scale}｜${realmSizeText(w, key)}`);
       lines.push(`  格局：${R.view}`);
       for (const m of meta) {
         const c = R.coord(m);
@@ -166,7 +222,7 @@ export default {
     const meta = R.zones();
     const anyMounted = meta.some((m) => w?.zones?.has(m.zone));
     const lines = [`══════ 三界星圖・${R.label}（${R.scale}）══════`];
-    lines.push(`  ${meta.length} 大板塊／${meta.reduce((n, m) => n + Number(R.quota(m, w) || 0), 0)} 房｜${R.size}${anyMounted ? '' : '｜（尚未掛載此界）'}`);
+    lines.push(`  ${meta.length} 大板塊／${meta.reduce((n, m) => n + Number(R.quota(m, w) || 0), 0)} 房｜${realmSizeText(w, key)}${anyMounted ? '' : '｜（尚未掛載此界）'}`);
     for (const m of meta) {
       const z = w?.zones?.get(m.zone);
       const c = R.coord(m);
@@ -223,9 +279,9 @@ export default {
 
   checkText() {
     const r = this.audit('all');
-    const parts = REALM_ORDER.map((k) => `${REALMS[k].label.split('（')[0]} ${r.realms?.[k]?.rooms ?? 0} 房／${r.realms?.[k]?.zones ?? 0} 板塊`);
+    const parts = REALM_ORDER.map((k) => `${REALMS[k].label.split('（')[0]} ${r.realms?.[k]?.rooms ?? 0} 房／${r.realms?.[k]?.zones ?? 0} 板塊（可達 ${r.realms?.[k]?.reachable ?? 0}）`);
     if (r.ok) {
-      return `{HIG}【三界星圖座標檢核】通過{NOR}：${parts.join('、')}（共 ${r.rooms} 房、${r.portals} 座傳送陣）；出口與傳送陣全雙向對稱、無孤立房、無重複座標、最長單軸走廊 ${r.maxCorridor} 房（≤5）。\n`;
+      return `{HIG}【三界星圖座標檢核】通過{NOR}：${parts.join('、')}（共 ${r.rooms} 房、${r.portals} 座傳送陣）；出口與傳送陣全雙向對稱、無孤立房、無重複座標、各界自起點經 exits+portals 全員可達、最長單軸走廊 ${r.maxCorridor} 房（≤5）。\n`;
     }
     const head = `{HIR}【三界星圖座標檢核】未通過{NOR}：${parts.join('、')}（共 ${r.rooms} 房）；最長單軸走廊 ${r.maxCorridor} 房；問題 ${r.errors.length} 項：\n`;
     return head + r.errors.slice(0, 20).map((e) => `  ✖ ${e}`).join('\n') + (r.errors.length > 20 ? `\n  ……其餘 ${r.errors.length - 20} 項` : '') + '\n';

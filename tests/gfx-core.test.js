@@ -6,18 +6,18 @@ import { BIOME_DEFS, biomeDef, bakeBiome } from '../gfx/biomes.js';
 import { buildPackets, biomeOf, planeOfRoom } from '../gfx/bridge.js';
 import { makeWorld, createPlayer } from './_helpers.mjs';
 
-test('三界星圖拓撲：32 板塊、709 房、傳送陣雙向、走廊 ≤5、validate 零問題', () => {
+test('三界星圖拓撲：39 板塊、856 房、傳送陣雙向、走廊 ≤5、validate 零問題', () => {
   const w = makeWorld({ seed: 5 });
   const audit = w.d.worldmap.audit('all');
   assert.equal(audit.ok, true, JSON.stringify(audit.errors));
-  assert.equal(audit.zones, 32);
-  assert.equal(audit.rooms, 709);
-  assert.equal(audit.realms.renjie.zones, 9);
-  assert.equal(audit.realms.renjie.rooms, 168);
-  assert.equal(audit.realms.lingjie.zones, 8);
-  assert.equal(audit.realms.lingjie.rooms, 205);
-  assert.equal(audit.realms.xianjie.zones, 15);
-  assert.equal(audit.realms.xianjie.rooms, 336);
+  assert.equal(audit.zones, 39);
+  assert.equal(audit.rooms, 856);
+  assert.equal(audit.realms.renjie.zones, 11);
+  assert.equal(audit.realms.renjie.rooms, 200);
+  assert.equal(audit.realms.lingjie.zones, 12);
+  assert.equal(audit.realms.lingjie.rooms, 287);
+  assert.equal(audit.realms.xianjie.zones, 16);
+  assert.equal(audit.realms.xianjie.rooms, 369);
   assert.ok(audit.portals >= 60, `傳送陣應雙向成對，實際 ${audit.portals}`);
   assert.ok(audit.maxCorridor <= 5, `最長單軸走廊 ${audit.maxCorridor} 應 ≤ 5`);
   const val = w.validate();
@@ -142,12 +142,12 @@ test('六組三界圖形封包：gfx_scene／three_realms_map／realm_state／ca
 
   const mp = pk.three_realms_map;
   assert.equal(mp.activePlane, 'renjie');
-  assert.equal(mp.boards.renjie.length, 9);
-  assert.equal(mp.boards.lingjie.length, 8);
-  assert.equal(mp.boards.xianjie.length, 15);
+  assert.equal(mp.boards.renjie.length, 11);
+  assert.equal(mp.boards.lingjie.length, 12);
+  assert.equal(mp.boards.xianjie.length, 16);
   assert.ok(mp.planes.renjie && mp.planes.lingjie && mp.planes.xianjie);
-  assert.equal(mp.totals.zones, 32);
-  assert.equal(mp.totals.rooms, 709);
+  assert.equal(mp.totals.zones, 39);
+  assert.equal(mp.totals.rooms, 856);
 
   const rs = pk.realm_state;
   assert.equal(rs.realmIndex, 0);

@@ -23,7 +23,8 @@ import {
   LINGJIE_ZONES, LINGJIE_ITEM_IDS, LINGJIE_NPC_PROTOS,
   LINGJIE_STORIES, LINGJIE_STORY_IDS, LINGJIE_STORY_META,
 } from '../content/lingjie-world.js';
-import { FAMILIES } from '../sect-registry.js';
+import { LINGJIE_ROOM_MOVES } from '../content/lingjie-v21-world.js';
+import { FAMILIES } from '../realms.js';
 import { Player } from '../entity.js';
 import { LANDMARKS, AREAS } from '../content/atlas.js';
 import { installLingjieArts, installLingjieArtItems } from '../content/lingjie-arts.js';
@@ -68,18 +69,18 @@ export const LINGJIE_LANDMARK_SPECS = Object.freeze([
   ['聖島', 'w-lingjie-tianyuan/shengdao-hall'], ['青元山門', 'w-lingjie-tianyuan/qingyuan-mountain-gate'],
   ['萬妖谷', 'w-lingjie-tianyuan/wanyao-valley'], ['天靈城', 'w-lingjie-tianyuan/tianling-market'],
   ['天靈聖殿', 'w-lingjie-tianyuan/tianling-palace'], ['妖血淬體潭', 'w-lingjie-tianyuan/yaoxue-pool'],
-  ['地淵入口', 'w-lingjie-tianyuan/diyuan-gate'], ['冥河陰潭', 'w-lingjie-tianyuan/minghe-bank'],
+  ['地淵入口', 'w-lingjie-diyuan/diyuan-gate'], ['冥河陰潭', 'w-lingjie-minghe/minghe-bank'],
   ['青冥衛任務殿', 'w-lingjie-tianyuan/qingming-hall'], ['百造閣', 'w-lingjie-tianyuan/baizao-pavilion'],
-  ['地淵妖巢', 'w-lingjie-tianyuan/diyuan-lair'],
-  ['飛靈聖城', 'w-lingjie-fengyuan-clans/feiling-sacred-city'], ['天鵬聖殿', 'w-lingjie-fengyuan-clans/tianpeng-hall'],
-  ['五光靈台', 'w-lingjie-fengyuan-clans/wuguang-altar'], ['巨猿演武崖', 'w-lingjie-fengyuan-clans/juyuan-cliff'],
-  ['木族聖樹林', 'w-lingjie-fengyuan-clans/muzu-sacred-grove'], ['影族暗市', 'w-lingjie-fengyuan-clans/yingzu-dark-market'],
+  ['地淵妖巢', 'w-lingjie-diyuan/diyuan-lair'],
+  ['飛靈聖城', 'w-lingjie-feiling/feiling-sacred-city'], ['天鵬聖殿', 'w-lingjie-feiling/tianpeng-hall'],
+  ['五光靈台', 'w-lingjie-feiling/wuguang-altar'], ['巨猿演武崖', 'w-lingjie-wilds/juyuan-cliff'],
+  ['木族聖樹林', 'w-lingjie-lingzu/muzu-sacred-grove'], ['影族暗市', 'w-lingjie-fengyuan-clans/yingzu-dark-market'],
   ['夜叉鬼淵', 'w-lingjie-fengyuan-clans/yecha-abyss'], ['海王珊瑚殿', 'w-lingjie-fengyuan-clans/jiaochi-coral-hall'],
   ['萬族拍賣會', 'w-lingjie-fengyuan-clans/ten-thousand-auction'], ['萬族議事壇', 'w-lingjie-fengyuan-clans/ten-thousand-council'],
   ['雷鳴大陸', 'w-lingjie-leiming/leiming-continent'], ['雷鳴渡口', 'w-lingjie-leiming/leiming-continent'],
   ['千雷谷', 'w-lingjie-leiming/thousand-thunder-core'], ['天雷宗', 'w-lingjie-leiming/tianlei-temple'],
   ['雷鳴洗靈池', 'w-lingjie-leiming/wash-spirit-pool'], ['洗靈池', 'w-lingjie-leiming/wash-spirit-pool'],
-  ['廣寒界殘門', 'w-lingjie-leiming/guanghan-ruin'], ['廣寒宮遺址', 'w-lingjie-leiming/guanghan-palace-ruins'],
+  ['廣寒界殘門', 'w-lingjie-guanghan/guanghan-ruin'], ['廣寒宮遺址', 'w-lingjie-guanghan/guanghan-palace-ruins'],
   ['血天赤原', 'w-lingjie-xuetian/xuetian-crimson-border'], ['血骨門', 'w-lingjie-xuetian/xuegu-main-hall'],
   ['血骨煉血堂', 'w-lingjie-xuetian/xuegu-blood-hall'], ['血煞煉體淵', 'w-lingjie-xuetian/blood-sha-temper-abyss'],
   ['天雲聖城', 'w-lingjie-xuetian/tianyun-sacred-market'], ['晶族聖殿', 'w-lingjie-xuetian/tianyun-crystal-palace'],
@@ -101,21 +102,12 @@ export const LINGJIE_LANDMARK_SPECS = Object.freeze([
   ['洗煞池', 'w-lingjie-mojie/sha-temper-pool'], ['六極魔壇', 'w-lingjie-mojie/six-extremes-altar'],
   ['血光魔海', 'w-lingjie-mojie/blood-light-sea'], ['涅槃聖祖前殿', 'w-lingjie-mojie/nirvana-front-hall'],
   ['涅槃始祖殿', 'w-lingjie-mojie/nirvana-palace'], ['寶花始祖行宮', 'w-lingjie-mojie/baohua-palace'],
-  ['元魘始祖魔域', 'w-lingjie-mojie/yuanyan-domain'], ['人族青元宮', 'w-lingjie-mojie/qingyuan-palace'],
-  ['青元宮', 'w-lingjie-mojie/qingyuan-palace'], ['靈皇聖殿', 'w-lingjie-lingzu/linghuang-temple'],
+  ['元魘始祖魔域', 'w-lingjie-mojie/yuanyan-domain'], ['人族青元宮', 'w-lingjie-tianyuan/qingyuan-palace'],
+  ['青元宮', 'w-lingjie-tianyuan/qingyuan-palace'], ['靈皇聖殿', 'w-lingjie-lingzu/linghuang-temple'],
   ['風元血祭祭壇', 'w-lingjie-mojie/fengyuan-blood-altar'], ['血祭祭壇', 'w-lingjie-mojie/fengyuan-blood-altar'],
   ['飛昇仙界接引台', 'w-lingjie-mojie/feisheng-immortal-dais'], ['接引台', 'w-lingjie-mojie/feisheng-immortal-dais'],
 ]);
-export const LINGJIE_AREA_SPECS = Object.freeze([
-  { zone: 'w-lingjie-mortal', levels: '1–458', how: '靈界本土凡人開局／四宗外城分脈' },
-  { zone: 'w-lingjie-tianyuan', levels: '230–1368', how: '靈界飛昇台、天淵城、聖島、天靈城與地淵' },
-  { zone: 'w-lingjie-fengyuan-clans', levels: '459–1500', how: '風元異族疆域・萬族議事壇' },
-  { zone: 'w-lingjie-leiming', levels: '666–1450', how: '雷鳴渡口・天雷宗・廣寒界' },
-  { zone: 'w-lingjie-xuetian', levels: '459–1750', how: '血天赤原邊城・血骨門與天雲晶族' },
-  { zone: 'w-lingjie-lingzu', levels: '1–1850', how: '靈境青門・五行靈泉谷與化靈閣' },
-  { zone: 'w-lingjie-wilds', levels: '1111–1920', how: '蠻荒邊境・八荒山與神識秘境' },
-  { zone: 'w-lingjie-mojie', levels: '1500–2026', how: '魔劫前線・洗煞池與血祭祭壇' },
-]);
+export const LINGJIE_AREA_SPECS = Object.freeze(LINGJIE_BLOCKS.map((b) => Object.freeze({ zone: b.zone, levels: b.levels, how: b.desc })));
 
 export const LINGJIE_ORIGINS = Object.freeze({
   import: {
@@ -157,8 +149,8 @@ export const LINGJIE_HINTS = Object.freeze({
   lingjie_jingzhe: '【靈界靈氣充沛】天地元氣濃郁得近乎實質！《驚蟄十二變》已解鎖：輸入 {HIY}blood list{NOR} 檢視已收集真靈精血，戰鬥中輸入 {HIY}transform <真靈名>{NOR}（例：transform 五色孔雀）展開完整神獸法相；transform off 可收法相。',
   lingjie_wash: '【雷鳴大陸・洗靈池】洗靈池可以真靈精血提純主靈根（純度 +8%），或額外覺醒 1 種副異靈根（風／雷／冰／暗，終身一次）。輸入 {HIY}wash{NOR} 查看池畔說明；wash purify 提純、wash awaken 風 覺醒副靈根。偽靈根於大乘後期（L1688+）可倚副靈根反超。',
   lingjie_maliang: '【風元血祭・戰前整備】血祭魔王馬良乃真仙下界，血祭護盾極厚！出戰前確認：① 已習並激發《辟邪神雷》破血祭護盾（青元宮本脈）；② 三槽化身部署蟹道人／天煞魔屍／五子同心魔（以魔匣／魔幡操縱的 deploy 實體，五魔合擊）；③ 出戰靈獸位換上火須子（L1688+）；④ 神識海寄宿魔光（L1688+，免疫幻術並破馬良血祭法陣 +25%）；⑤ 六格法寶輪盤四寶齊出與驚蟄十二變法相就緒。',
-    lingjie_feisheng: '你已立於靈界大乘巔峰（L2026）！仙界篇已開啟（L2027–L4599）：渡飛昇雷劫入真仙，踏入仙界十五大板塊；所有真靈血脈、法寶與破境底蘊皆可帶入仙界。',
-  lingjie_started: '【靈界篇 v2.2 浩瀚靈界】你已踏入獨立續作 fanren-mud：8 大板塊 168 房、22 可拜師門派、99 位模擬玩家、L1–L2026 六章主線。輸入 lingjie 看狀態、guide sects 看勢力、body 看法體雙修、temper 淬體、reset 重置回起點；map 面板可切換靈界總覽圖。',
+    lingjie_feisheng: '你已立於靈界大乘巔峰（L2026）！仙界篇已開啟（L2027–L4599）：渡飛昇雷劫入真仙，踏入仙界十六大板塊；所有真靈血脈、法寶與破境底蘊皆可帶入仙界。',
+  lingjie_started: '【靈界篇 v1.26 浩瀚靈界】你已踏入獨立續作 fanren-mud：12 大板塊 287 房、22 可拜師門派、99 位模擬玩家、L1–L2026 六章主線。輸入 lingjie 看狀態、guide sects 看勢力、body 看法體雙修、temper 淬體、reset 重置回起點；map 面板可切換靈界總覽圖。',
 });
 
 export const MALIANG_CHECKLIST = Object.freeze([
@@ -358,12 +350,13 @@ const lingjieDaemon = {
     try { installLingjieBreakthrough(w); } catch (e) { w.log?.('突破丹注入失敗', e?.stack || e); }
     // v110：21 件原著通天靈寶／玄天之寶可裝備原型，並把玄天斬靈劍升格為終局神兵（含首領掉落來源）。
     try { installLingjieTreasures(w); } catch (e) { w.log?.('通天靈寶注入失敗', e?.stack || e); }
-    // v2.1：雷鳴三房由風元天淵板塊移隸雷鳴板塊，舊存檔 savedLocation／舊指令以別名解析到新板塊。
+    // v1.26：12 大板塊正名與擴容；所有被搬房保留原 zone 舊 full id 作為 roomAliases（舊存檔 savedLocation／舊指令相容）。
     if (!w.roomAliases) w.roomAliases = new Map();
-    for (const local of ['leiming-continent', 'wash-spirit-pool', 'guanghan-ruin']) {
-      w.roomAliases.set(`w-lingjie-tianyuan/${local}`, `w-lingjie-leiming/${local}`);
+    for (const [full, targetZone] of Object.entries(LINGJIE_ROOM_MOVES)) {
+      const [srcZone, local] = full.split('/');
+      const dest = `${targetZone}/${local}`;
+      if (srcZone && w.rooms.has(dest)) w.roomAliases.set(full, dest);
     }
-    w.roomAliases.set('w-lingjie-mojie/linghuang-temple', 'w-lingjie-lingzu/linghuang-temple');
     // 舊世界若已讀過 story.lines，快取只含舊區；掛載靈界後清快取，4 條主線才會被 story/quest/ui 看到。
     if (w.d.story) w.d.story.cache = null;
     // 導航地標：讓 travel 靈界地名可用（不影響舊世界既有 landmarks）。
@@ -620,13 +613,26 @@ const lingjieDaemon = {
     const o = LINGJIE_ORIGINS[s.origin];
     const root = this.world.d.fanren.rootOf(p);
     const L = this.world.d.fanren.levelOf(p);
+    // v124：依實際出身／位面輸出開局摘要（人界／靈界／仙界），不再一律寫「靈界篇開局完成」。
+    const plane = s.origin === 'renjie' ? 'renjie' : s.origin === 'xian' ? 'xianjie' : 'lingjie';
+    const planeName = { renjie: '人界篇', lingjie: '靈界篇', xianjie: '仙界篇' }[plane];
+    const startTxt = this.world.room(p.startRoom || o?.start)?.name || o?.start || '未知起點';
+    const rootHint = plane === 'lingjie'
+      ? '尚未測靈根（可於世家測靈廳或 linggen test <root>）'
+      : '尚未測靈根（可於 linggen test <root>）';
     return [
-      `【靈界篇開局完成】出身：${o?.name || s.origin}｜等級 L${L}（${fanrenStageOf(L)}）｜起點：${this.world.room(p.startRoom || o?.start)?.name || o?.start}`,
-      `  靈根：${root ? `${root.name}（${root.rate} 倍・純度 ${root.rate * 100 === 0 ? '' : this.world.d.fanren.purityOf(p)}%）` : '尚未測靈根（可於世家測靈廳或 linggen test <root>）'}`,
+      `【${planeName}開局完成】出身：${o?.name || s.origin}｜等級 L${L}（${fanrenStageOf(L)}）｜起點：${startTxt}`,
+      `  靈根：${root ? `${root.name}（${root.rate} 倍・純度 ${root.rate * 100 === 0 ? '' : this.world.d.fanren.purityOf(p)}%）` : rootHint}`,
       s.origin === 'ascended' ? '  配發：標準化神過渡套裝（已著裝）、基礎本命飛劍（已持握）、標準銀罡傀儡（第 1 槽）。' : '',
       s.origin === 'local' ? `  靈界靈氣加速：×${this.expMultiplier(p).toFixed(2)}（本土凡人專屬 3x–5x；L987 與飛昇路線匯流）。` : '',
       s.origin === 'import' ? '  已繼承本傳靈根、掌天瓶、本命劍、法寶、傀儡、靈獸、神識海與丹武印記；下界武道真意（初入靈界神識／體魄 +5%）。' : '',
-      '  下一步：guide sects 選派拜師｜guide jingzhe 驚蟄十二變｜guide wash 洗靈池｜quest 看主線四部曲。',
+      s.origin === 'renjie' ? '  配發：掌天瓶（綠液態）、入門乾糧水袋、桃木劍與曲魂（第 1 槽）。' : '',
+      s.origin === 'xian' ? '  配發：掌天瓶（仙界解封態）、青竹蜂雲劍、300 仙元石與無常盟面具。' : '',
+      plane === 'renjie'
+        ? '  下一步：quest 看人界主線｜map 看三界星圖｜guide sects 選派拜師｜L1110 空間節點飛昇靈界。'
+        : plane === 'xianjie'
+          ? '  下一步：quest 看仙界主線｜mask 催動無常盟面具｜lingjie xianjie 看仙界狀態與冥寒仙府｜map 看三界星圖。'
+          : '  下一步：guide sects 選派拜師｜guide jingzhe 驚蟄十二變｜guide wash 洗靈池｜quest 看主線四部曲。',
     ].filter(Boolean).join('\n') + '\n';
   },
 
@@ -1075,7 +1081,7 @@ const lingjieDaemon = {
     const aura = this.world.d.fanren.auraOf(p);
     fire('lingjie_started', this.isActive(p) && aura === 'spirit_rich');
     fire('lingjie_jingzhe', aura === 'spirit_rich' && L >= 987);
-    fire('lingjie_wash', room?.zone === 'w-lingjie-leiming' && (room?.id.endsWith('/wash-spirit-pool') || room?.id.endsWith('/leiming-continent')));
+    fire('lingjie_wash', (room?.zone === 'w-lingjie-leiming' && room?.id.endsWith('/wash-spirit-pool')) || (room?.zone === 'w-lingjie-leiming' && room?.id.endsWith('/leiming-continent')) || (room?.zone === 'w-lingjie-xuetian' && room?.id.endsWith('/tianjing-city')));
     fire('lingjie_maliang', room?.id === 'w-lingjie-mojie/fengyuan-blood-altar' || room?.id === 'w-lingjie-lingzu/linghuang-temple');
     fire('lingjie_feisheng', room?.id === START_IMMORTAL_DAIS || L >= 2026);
     return fired;
@@ -1599,7 +1605,7 @@ const lingjieDaemon = {
     const a = this._abyssEnsure(p);
     if (!a) return '修仙系統尚未開啟。\n';
     if (a.huntun && a.baolin) return '混沌二氣早已抽取煉化，豹麟獸亦已化形；可 lingjie abyss jilei 習《祭雷術》。\n';
-    if (!a.huangliang) return '尚未捕捉天地異靈【黃粱石靈】：請至黃泉地火之地（w-lingjie-mojie/huangquan-earthfire）擊敗它。\n';
+    if (!a.huangliang) return '尚未捕捉天地異靈【黃粱石靈】：請至黃泉地火之地（w-lingjie-xuetian/huangquan-earthfire）擊敗它。\n';
     if (!(a.zhenmo || this._abyssInvHas(p, 'zhenmo-suo'))) return '你身上沒有上古魔寶【鎮魔鎖】，無法抽取混沌二氣。\n';
     const lines = [];
     if (!a.huntun) {
@@ -1630,7 +1636,7 @@ const lingjieDaemon = {
     if (!a) return '修仙系統尚未開啟。\n';
     if (a.musheng) return `你已煉化【木生珠】：${a.mushengUsed ? '不滅之體已觸發過一次（本局用盡）' : '致命傷害時將自動觸發一次「不滅之體」滿血再生'}。\n`;
     const room = p?.room?.()?.id || '';
-    if (room !== 'w-lingjie-fengyuan-clans/mumian-tree-core') return '須潛入木族聖地「木棉聖樹核心」（w-lingjie-fengyuan-clans/mumian-tree-core）方能奪取保命神珠木生珠。\n';
+    if (room !== 'w-lingjie-lingzu/mumian-tree-core') return '須潛入木族聖地「木棉聖樹核心」（w-lingjie-lingzu/mumian-tree-core）方能奪取保命神珠木生珠。\n';
     const L = this.world.d.fanren.levelOf(p);
     if (L < 1688) return `【境界不足】潛入木棉城奪木生珠須大乘期（L1688+），目前 L${L}。\n`;
     a.musheng = true;
@@ -2139,7 +2145,7 @@ const lingjieDaemon = {
       `  梵聖真魔功：${s.nirvanaThree ? '三頭六臂・涅槃三變已補全（3/3）' : '涅槃三變未補全（可至涅槃始祖殿 ask 涅槃始祖 about 梵聖真魔功）'}`,
       `  下界武道真意：${s.legacyPassive ? '已繼承（神識／體魄 +5%）' : '無'}｜丹武印記：${s.legacyMarks.length ? s.legacyMarks.map((m) => m.name).join('、') : '無'}`,
       `  本土凡人靈氣加速：×${this.cultivationMultiplier(p)}｜六大原作主線：${LINGJIE_STORY_IDS.map((id) => `${LINGJIE_STORY_META[id].title.slice(0, 8)}${p.quests?.linesDone?.includes(id) ? '✔' : p.quests?.lines?.[id] ? '…' : '○'}`).join('｜')}`,
-      `  仙界：${IMMORTAL_REALMS.map((r) => `${r.name}L${r.min}–${r.max}`).join('、')}（已開啟，突破真仙後可掛載十五大仙界板塊 336 房）｜laws: ${JSON.stringify(s.laws || [])}｜tier: immortal`,
+      `  仙界：${IMMORTAL_REALMS.map((r) => `${r.name}L${r.min}–${r.max}`).join('、')}（已開啟，突破真仙後可掛載十六大仙界板塊 369 房）｜laws: ${JSON.stringify(s.laws || [])}｜tier: immortal`,
       '╚══════════════════════════════════════════════════════════════╝',
       '  指令：guide sects｜guide jingzhe｜guide wash｜guide maliang｜blood list｜transform <真靈>｜wash｜fabao natal <法寶>｜lingjie forms。',
     ];
@@ -2160,7 +2166,20 @@ const lingjieDaemon = {
     try { return installRenjieWorld(w); } catch (e) { w.log?.('人界篇世界掛載失敗', e?.stack || e); return { rooms: 0, portals: 0, zones: 0, error: String(e?.message || e) }; }
   },
   isRenjieInstalled() { return !!this.world?.renjieInstalled; },
+  // v124：玩家原出身位面（renjie／lingjie／xianjie）；無靈界篇出身資料的舊世界回 null。
+  homePlaneOf(p) {
+    const key = p?.fanren?.lingjie?.origin;
+    if (key === 'renjie') return 'renjie';
+    if (key === 'xian') return 'xianjie';
+    if (key === 'local' || key === 'ascended' || key === 'import') return 'lingjie';
+    const origin = String(p?.origin || '');
+    if (origin === 'fanren-renjie') return 'renjie';
+    if (origin === 'fanren-xianjie') return 'xianjie';
+    if (['fanren-mortal', 'fanren-ascended', 'fanren-import'].includes(origin)) return 'lingjie';
+    return null;
+  },
   // ── v117 三界逆向回溯：travel plane <renjie|lingjie|xianjie> ──────────────
+  // v124：改依玩家個人條件放行（出身位面、飛昇里程碑、等級或仙界狀態），不再以全域 active／已掛載旗標放行。
   travelPlane(p, ref = '') {
     const target = normalizePlane(ref);
     if (!target) return '用法：travel plane <renjie|lingjie|xianjie>（人界／靈界／仙界）。';
@@ -2169,22 +2188,30 @@ const lingjieDaemon = {
     const w = this.world;
     const L = Number(w?.d?.leveling?.levelOf?.(p) || p.level || 1);
     const s = this.ensureState(p);
+    const home = this.homePlaneOf(p);
+    const xs = p?.fanren?.xianjie || null;
+    // 已飛昇靈界：出身靈界、人界位階已達化神 L987+、或仙界返降；未飛昇的人界 L1 不可偷渡。
+    const ascendedLingjie = home === 'lingjie' || home === 'xianjie' || L >= 987
+      || s?.origin === 'ascended' || s?.origin === 'import';
+    const ascendedXian = home === 'xianjie' || L >= 2027 || xs?.plane === 'xianjie' || xs?.trueImmortal === true;
     let dest = null;
     let via = '';
     if (target === 'renjie') {
-      if (!(s?.active || L > 1110)) return '尚未飛昇靈界，無法由高位面回溯人界。';
+      const canRenjie = home === 'renjie' || home === 'xianjie' || L >= 987
+        || s?.origin === 'ascended' || s?.origin === 'import' || (home == null && (s?.active || L > 1110));
+      if (!canRenjie) return '尚未飛昇或化神，無法回溯人界（須出身人界、完成飛昇或 L987+）。';
       if (!w.renjieInstalled) this.installRenjie();
       dest = w.room('w-renjie-kunwu/space-node-storm-eye') || w.room('w-renjie-jingzhou/tainan-gate');
       via = '昆吾山空間節點';
     } else if (target === 'lingjie') {
-      if (L <= 1110 && !s?.active && !w.lingjieInstalled) return '尚未解鎖靈界（須達煉虛 L1111+ 或完成飛昇）。';
+      if (!ascendedLingjie) return '尚未飛昇靈界（須出身靈界、完成飛昇、化神 L987+ 或通關對應主線）。';
       if (!w.lingjieInstalled && typeof this.install === 'function') {
         try { this.install(); } catch { /* 非純靈界共用世界可能無需掛載 */ }
       }
-      dest = w.room('w-lingjie-tianyuan/feisheng-platform') || w.room('w-lingjie-mojie/feisheng-immortal-dais') || w.room('w-lingjie-tianyuan/feisheng-platform');
+      dest = w.room('w-lingjie-tianyuan/feisheng-platform') || w.room('w-lingjie-mojie/feisheng-immortal-dais');
       via = '靈界飛昇台';
     } else if (target === 'xianjie') {
-      if (!(w.xianjieInstalled || L >= 2027 || p.fanren?.xianjie)) return '尚未飛昇仙界（須突破真仙或完成仙界飛昇）。';
+      if (!ascendedXian) return '尚未飛昇仙界（須出身仙界、突破真仙 L2027+ 或完成仙界飛昇）。';
       if (!w.xianjieInstalled) this.installXianjie();
       dest = w.room('w-xianjie-linghuan/linghuan-dais') || w.room('w-xianjie-linghuan/luopo-valley');
       via = '仙界接引台';
@@ -2427,7 +2454,7 @@ const lingjieDaemon = {
     const sts = xs.story || {};
     const sc = (pre) => Object.keys(sts.events || {}).filter((k) => k.startsWith(pre)).length;
     return [
-      `  當前位面：${L >= 2027 ? '仙界（xianjie）' : '靈界（lingjie）'}｜仙界十五大板塊 336 房（含冥寒仙府、修羅城、太歲仙府、金源仙宮廢墟、積鱗空境、北冥虛空星海）${this.world?.xianjieInstalled ? '已掛載' : '尚未掛載'}`,
+      `  當前位面：${L >= 2027 ? '仙界（xianjie）' : '靈界（lingjie）'}｜仙界十六大板塊 369 房（含黑風海域、冥寒仙府、修羅城、太歲仙府、金源仙宮廢墟、積鱗空境、北冥虛空星海）${this.world?.xianjieInstalled ? '已掛載' : '尚未掛載'}`,
       `  仙竅 ${xs.xianqiao}/1800｜玄竅 ${xs.xuankong}/1800（大周天星元功：${xs.xingyuan ? '已修成・上限 720+' : '未修成'}）｜法則晶絲 ${xs.silk}/10＋`,
       `  冥寒仙府九大事件：${Object.keys(xs.minghan?.events || {}).length}/9 完成｜仙界三大劇情：修羅城 ${sc('x')}/4｜金源仙宮 ${sc('j')}/5（${sts.jinyuan?.state === 'ruins' ? 'jinyuan_ruins' : 'jinyuan_intact'}）｜太歲仙府 ${sc('t')}/4（lingjie xianjie story）｜仙元石 ${xs.xianyuanShi || 0}`,
       `  三法合一：${xs.sanfa ? '已達成✔' : '未達成'}`,
@@ -2442,7 +2469,7 @@ const lingjieDaemon = {
       `  位面：仙界 active=${this.world?.d?.lingjie ? 'true' : 'true'}｜仙元石（1＝10,000 靈石）｜經驗吸收率 ×10｜仙竅／玄竅上限各 1,800`,
       ...this.xianjieProgressText(p).split('\n'),
       `  突破：L2026 大乘圓滿 → 真仙（渡飛昇雷劫＋仙竅≥36）→ 金仙（法則晶絲≥10＋法則入門）→ 太乙（太乙玉仙丹＋三衰劫）→ 大羅（玄竅≥360）→ 道祖（斬盡三屍＋三法合一）`,
-      `  十五大仙界板塊（336 房，含 v119 冥寒仙府＋v120 修羅城／太歲仙府／金源廢墟＋v122 黑山・積鱗・北冥等新板塊）：${installed ? '已掛載' : '未掛載（突破真仙或輸入 lingjie xianjie install 掛載）'}`,
+      `  十六大仙界板塊（369 房，含 v119 冥寒仙府＋v120 修羅城／太歲仙府／金源廢墟＋v122 黑山・積鱗・北冥＋v123 黑風海域與各域擴容）：${installed ? '已掛載' : '未掛載（突破真仙或輸入 lingjie xianjie install 掛載）'}`,
       ...XIANJIE_REGIONS.map((r) => `    Zone ${r.zoneNo}・${r.name}（${r.levels}，${r.rooms} 房）`),
       `  17 勢力：${XIANJIE_SECTS.map((s) => s.name).join('、')}`,
       `  仙界藝術 ${XIANJIE_ART_IDS.length + 1} 門（含《大周天星元功》）、仙界奇物 ${XIANJIE_ITEM_IDS.length + 15} 件、核心角色 ${XIANJIE_CHARACTERS.length} 位、NPC ${XIANJIE_NPC_IDS.length} 位。`,
@@ -2671,7 +2698,7 @@ const lingjieDaemon = {
       const r = rest.trim();
       if (/^(install|掛載|挂载|enter|進入|进入)$/i.test(r)) {
         const res = this.installXianjie();
-        return p.tell(`仙界十五大板塊已掛載：${res.rooms || 0} 房、${res.portals || 0} 座傳送陣${res.error ? `（錯誤：${res.error}）` : ''}。\n`);
+        return p.tell(`仙界十六大板塊已掛載：${res.rooms || 0} 房、${res.portals || 0} 座傳送陣${res.error ? `（錯誤：${res.error}）` : ''}。\n`);
       }
       if (/^(law|法則|法则)\s*/i.test(r)) {
         const res = this.masterXianLaw(p, r.replace(/^(law|法則|法则)\s*/i, '').trim() || 'shijian');

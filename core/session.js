@@ -183,7 +183,7 @@ export class Session {
           const tier = k === 'renjie' ? '【人界】' : k === 'xian' ? '【仙界】' : '【靈界】';
           return `  ${i + 1}) {HIY}${tier}${o.name}{NOR}｜${o.level}｜起點：${w.room(o.start)?.name || o.start}\n     ${o.assets}`;
         }).filter(Boolean).join('\n');
-        return this.ask(`{HIC}凡人修仙・三界星圖{NOR}（上：仙界 15 板塊 336 房／中：靈界 8 板塊／下：人界 9 板塊 168 房；map atlas 看三界疆域）\n\n{HIY}── 《凡人修仙傳・三界篇》開局出身（人界／靈界／仙界）──{NOR}\n${list}\n  {CYN}（1 人界凡人正傳 L1；2 靈界化神飛昇 L987（可加靈根：wind、thunder、ice、dark、tian、zhen）；3 靈界本土凡人 L1；4 仙界真仙直通 L2027；本傳飛昇玉簡匯入請輸入 import <玉簡JSON>。）{NOR}\n\n請輸入 1–4（或 import）：`);
+        return this.ask(`{HIC}凡人修仙・三界星圖{NOR}（上：仙界 16 板塊 369 房／中：靈界 12 板塊 287 房／下：人界 11 板塊 200 房；三界 39 板塊 856 房；map atlas 看三界疆域）\n\n{HIY}── 《凡人修仙傳・三界篇》開局出身（人界／靈界／仙界）──{NOR}\n${list}\n  {CYN}（1 人界凡人正傳 L1；2 靈界化神飛昇 L987（可加靈根：wind、thunder、ice、dark、tian、zhen）；3 靈界本土凡人 L1；4 仙界真仙直通 L2027；本傳飛昇玉簡匯入請輸入 import <玉簡JSON>。）{NOR}\n\n請輸入 1–4（或 import）：`);
       }
       case 'origin': {
         const raw = String(line || '').trim();

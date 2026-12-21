@@ -1,9 +1,9 @@
 // 三界篇內容組裝：純人界／靈界／仙界共用。不引入任何舊世界 zone、武功或文案。
 // 世界掛載順序（見 core/three-realms-index.js）：
 //   1) 基本功＋靈界 68 門藝術表（此檔）
-//   2) lingjie.install() 掛載靈界八大板塊 168 房主幹＋地淵擴充房、22 派、99 模擬玩家
-//   3) lingjie.installRenjie() 掛載人界九大板塊 168 房（24 宗門）
-//   4) lingjie.installXianjie() 掛載仙界十五大板塊 336 房（17 勢力、真仙～道祖）
+//   2) lingjie.install() 掛載靈界 12 大板塊 287 房、22 派、84 模擬修士
+//   3) lingjie.installRenjie() 掛載人界 11 大板塊 200 房（25 宗門）
+//   4) lingjie.installXianjie() 掛載仙界 16 大板塊 369 房（17 勢力、真仙～道祖）
 import skills from './skills.js';
 import {
   installLingjieArts, lingjieManualItems, LINGJIE_ARTS, LINGJIE_INHERITED_ARTS, LINGJIE_OPPORTUNITY_ARTS,

@@ -11,23 +11,23 @@ export const AURAS = Object.freeze({
     desc: '凡人修仙傳・靈界篇：靈氣充盈，修仙系統全開，《驚蟄十二變》完整真靈法相可用；由飛昇玉簡或本土凡途進入。',
     cultivation: true, battle: 'spirit', jingzhe: true, systems: true,
   },
-  xianjie_immortal: {
-    id: 'xianjie_immortal', name: '仙界仙靈氣', short: '仙界',
-    desc: '凡人修仙傳・仙界篇：仙靈之氣貫通仙竅，真仙至道祖五階全面開啟；仙元石計價、時間法則與天庭三十六重天盡在其中。',
-    cultivation: true, battle: 'immortal', jingzhe: true, systems: true,
+  xian_qi: {
+    id: 'xian_qi', name: '仙界仙靈氣', short: '仙界',
+    desc: '凡人修仙傳・仙界篇：仙界 16 大板塊仙靈之氣濃郁遠勝靈界，修仙系統與仙法體系全開，《驚蟄十二變》完整變身可用；仙界另有仙元石與仙術。',
+    cultivation: true, battle: 'xian', jingzhe: true, systems: true, xian: true, hybrid: true, bixie: true,
   },
 });
 
 export const AURA_RULES = Object.freeze({
   mortal_thin: { systems: true, cultivation: true, jingzhe: false, battle: 'mortal_thin', hybrid: true, bixie: true },
   spirit_rich: { systems: true, cultivation: true, jingzhe: true, battle: 'spirit', hybrid: true, bixie: true },
-  xianjie_immortal: { systems: true, cultivation: true, jingzhe: true, battle: 'immortal', hybrid: true, bixie: true, immortal: true },
+  xian_qi: { systems: true, cultivation: true, jingzhe: true, battle: 'xian', hybrid: true, bixie: true, xian: true },
 });
 
 // 三界板塊前綴 → 靈氣界域。
 export function auraForZone(zoneId) {
   const id = String(zoneId || '');
-  if (id.startsWith('w-xianjie')) return 'xianjie_immortal';
+  if (id.startsWith('w-xianjie')) return 'xian_qi';
   if (id.startsWith('w-renjie')) return 'mortal_thin';
   return 'spirit_rich';
 }

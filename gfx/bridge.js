@@ -40,6 +40,10 @@ export function biomeOf(world, room) {
   }
   if (plane === 'lingjie') {
     if (zone.includes('leiming')) return 'ling_thunder';
+    if (zone.includes('feiling')) return 'ling_wild';
+    if (zone.includes('diyuan')) return 'ling_demon';
+    if (zone.includes('guanghan')) return 'ling_jade';
+    if (zone.includes('minghe')) return 'ling_blood';
     if (zone.includes('xuetian')) return 'ling_blood';
     if (zone.includes('wilds')) return 'ling_wild';
     if (zone.includes('mojie')) return 'ling_demon';
@@ -47,7 +51,8 @@ export function biomeOf(world, room) {
     if (zone.includes('tianyuan')) return 'ling_jade';
     return 'ling_mortal';
   }
-  if (flags.includes('water') || /海|島|港|江/.test(room?.name || '')) return 'ren_sea';
+  if (zone.includes('wubianhai') || zone.includes('neixinghai') || zone.includes('waixinghai') || flags.includes('water') || /海|島|港|江/.test(room?.name || '')) return 'ren_sea';
+  if (zone.includes('zhuimo')) return 'ren_mountain';
   if (zone.includes('beiji') || /冰|雪|寒/.test(room?.name || '')) return 'ren_ice';
   if (/山|谷|林|峰|門/.test(room?.name || '')) return 'ren_mountain';
   return 'ren_plain';
