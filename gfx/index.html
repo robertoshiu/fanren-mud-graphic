@@ -1,0 +1,78 @@
+﻿<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>凡人修仙傳・三界篇｜fanren-mud-graphic</title>
+<meta name="description" content="凡人修仙傳・三界篇 終極優化 2.5D 等角圖形版：人界九大板塊／靈界八大板塊／仙界十五大板塊，672 房主幹（實掛 709 房）。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c1018'/%3E%3Cpath d='M16 4l10 6v12l-10 6-10-6V10z' fill='none' stroke='%23d9b86c' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%235cc8b8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <span class="brand">凡人修仙傳・三界篇</span>
+    <span class="sub">2.5D 等角圖形版</span>
+    <div id="plane-tabs" title="三界星圖切換">
+      <button class="tab-btn" data-plane="renjie">人界</button>
+      <button class="tab-btn" data-plane="lingjie">靈界</button>
+      <button class="tab-btn" data-plane="xianjie">仙界</button>
+    </div>
+    <div id="panel-buttons">
+      <button class="panel-btn" data-panel="atlas">三界星圖</button>
+      <button class="panel-btn" data-panel="realm">境界突破</button>
+      <button class="panel-btn" data-panel="companion">靈獸傀儡</button>
+      <button class="panel-btn" data-panel="invskill">背包武功</button>
+      <button class="panel-btn" data-panel="cave">修仙洞府</button>
+      <button class="panel-btn" data-panel="furnace">天火煉寶爐</button>
+      <button class="panel-btn" data-panel="wuchang">無常盟</button>
+    </div>
+    <span id="lingchao-chip"></span>
+    <span id="realm-badge">凡人 L1</span>
+  </header>
+  <main id="stage">
+    <canvas id="scene"></canvas>
+    <div id="vignette"></div>
+    <div id="hud">
+      <div class="hud-card" id="vitals-card">
+        <div class="hud-name"><span id="v-name">修士</span><span id="v-realm">凡人</span></div>
+        <div class="bar hp"><i id="v-hp"></i><span id="v-hp-t">氣血 0/0</span></div>
+        <div class="bar jing"><i id="v-jing"></i><span id="v-jing-t">精神 0/0</span></div>
+        <div class="bar neili"><i id="v-neili"></i><span id="v-neili-t">法力 0/0</span></div>
+        <div class="bar reson"><i id="v-reson"></i><span id="v-reson-t">法體共鳴 0%</span></div>
+      </div>
+      <div class="hud-card" id="target-hud">
+        <div class="hud-name"><span id="t-name">目標</span><span id="t-realm"></span></div>
+        <div class="bar hp"><i id="t-hp"></i><span id="t-hp-t">0/0</span></div>
+      </div>
+    </div>
+    <div id="hotbar">
+      <div id="hotbar-tabs"></div>
+      <div id="hotbar-chips"></div>
+    </div>
+    <div id="tooltip"></div>
+    <div id="panels"></div>
+  </main>
+  <footer id="logdock">
+    <div id="log-head">
+      <span class="title">天機閣誌</span>
+      <div id="log-tabs">
+        <button class="tab-btn active" data-channel="all">全部</button>
+        <button class="tab-btn" data-channel="say">方圓</button>
+        <button class="tab-btn" data-channel="channel">傳音</button>
+        <button class="tab-btn" data-channel="sect">宗門</button>
+        <button class="tab-btn" data-channel="wuchang">無常盟</button>
+        <button class="tab-btn" data-channel="sys">系統</button>
+      </div>
+      <button class="tab-btn" id="log-toggle">收合</button>
+    </div>
+    <div id="log-body"></div>
+    <div id="log-input-row">
+      <input id="cmd-input" type="text" autocomplete="off" spellcheck="false" placeholder="輸入指令（look／kill／travel／quest／cave／furnace／map atlas…），Enter 送出">
+      <button id="send-btn">送出</button>
+    </div>
+  </footer>
+</div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

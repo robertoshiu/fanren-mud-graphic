@@ -1,0 +1,239 @@
+// LOGIN_D：新角色初始化、進入遊戲、斷線、重連、離開、存檔、狀態列資料。
+
+import { REALMS } from '../sect-registry.js';
+import { fanrenStageOf } from '../fanren-realms.js';
+
+export default {
+  init(world) {
+    this.world = world;
+  },
+
+  initNewPlayer(p, origin, opts = {}) {
+    const w = this.world;
+    if (w.d.lingjie?.isSequelOrigin?.(origin)) {
+      if (origin === 'fanren-import') {
+        p.gold = 1000;
+        p.food = p.maxFood;
+        p.water = p.maxWater;
+        p.hp = p.maxHp;
+        p.jing = p.maxJing;
+        p.isNew = true;
+        p.recall = 'w-lingjie-tianyuan/feisheng-platform';
+        return;
+      }
+      w.d.lingjie.initializePlayer(p, origin, opts);
+      p.isNew = true;
+      return;
+    }
+    p.gold = origin === 'noble' ? 600 : 100;
+    if (origin === 'commoner') p.skills.force = 5;
+    if (origin === 'drifter') p.skills.dodge = 5;
+    if ((w.config.admins || []).includes(p.id)) p.wiz = 5;
+    for (const id of ['common/cloth', 'common/bread', 'common/bread', 'common/waterskin', 'village/crystal-shard']) {
+      if (!w.protos.has(id)) continue;
+      const it = w.clone(id);
+      it.moveTo(p);
+      if (it.armor) {
+        it.equipped = it.armor.slot;
+        p.equip[it.armor.slot] = it;
+      }
+    }
+    p.food = p.maxFood;
+    p.water = p.maxWater;
+    p.hp = p.maxHp;
+    p.jing = p.maxJing;
+    p.isNew = true;
+  },
+
+  async enter(p, session, isNew) {
+    const w = this.world;
+    // 讀入靈界篇存檔時即使世界未預載，也要還原續作區域與 45 位模擬玩家再落地。
+    if (p?.fanren?.lingjie?.active && !w.lingjieInstalled) {
+      try { w.d.lingjie?.install?.(); } catch { /* 掛載失敗時仍容許舊區登入 */ }
+    }
+    session.attach(p);
+    w.addPlayer(p);
+    let roomId = isNew ? (p.startRoom || w.config.startRoom) : (p.savedLocation || p.recall);
+    if (p.ghost) roomId = 'ghost/entry';
+    let room = w.room(roomId) || w.room(p.recall) || w.room(w.config.startRoom);
+    p.moveTo(room);
+    // 直接在異界裡上線：立刻生成那個區域的模擬玩家
+    w.d.sim?.onEnter(p, room);
+    p.hp = Math.min(Math.max(1, p.hp), p.maxHp);
+    p.jing = Math.min(p.jing, p.maxJing);
+    p.neili = Math.min(p.neili, p.maxNeili);
+    p.lastLogin = Date.now();
+    // v106：敗戰鎖定（lostTo／rematch）不跨登入，舊存檔重登即刻解鎖。
+    p.lostTo = {};
+    p.rematch = {};
+    if (isNew) {
+      if (p.origin === 'fanren-import') {
+        p.tell('\n{HIC}靈界飛昇台雲海翻湧，空間波動漸息——你自人界飛昇而來。{NOR}\n');
+      } else if (p.pendingIntro) {
+        p.tell(String(p.pendingIntro));
+        p.pendingIntro = null;
+      }
+    } else {
+      p.tell(`\n{HIG}歡迎回到三界，${p.name}。{NOR}\n\n`);
+    }
+    room.broadcast(`${p.name}連線進入這個世界。\n`, p);
+    w.d.move.look(p);
+    w.d.social?.onLogin(p);
+    w.d.social?.notifyFriends(p, true);
+    if (p.unequipped?.length) {
+      p.tell(`{YEL}裝備有了境界需求，你的修為還駕馭不了${p.unequipped.join('、')}，先收進背包了。（help items）{NOR}\n`);
+      p.unequipped = null;
+    }
+    if (p.settings?.screenreader) session.data('mode', { screenreader: true });
+    w.d.quest?.onLogin(p, isNew);
+    if (isNew) {
+      w.d.channel?.system(`{HIG}【三界】新人 ${p.name}(${p.id}) 踏上三界修仙路。{NOR}`);
+      await this.save(p);
+    }
+    // v101：舊存檔武功落後於已落地等級時，登入自動補齊基本功／已激發特殊功，不必重載。
+    if (w.d.leveling?.syncSkillsToPower && p.level != null && Number.isFinite(Number(p.level))) {
+      const power = Number(w.d.skills?.power?.(p));
+      if (Number.isFinite(power) && Number(p.level) > power) w.d.leveling.syncSkillsToPower(p, p.level);
+    }
+    // v106：既有存檔登入即套用主等級的氣血／精神成長與丹田基礎上限。
+    if (p.level != null && Number.isFinite(Number(p.level))) w.d.leveling?.syncVitalsToLevel?.(p, p.level);
+    // v111：舊存檔 p.level 與 p.realm 脫鉤（如 L216 卻是凡人 0 階）登入自動校準，裝備門檻與顯示一致。
+    try { if (p.level != null && Number.isFinite(Number(p.level))) w.d.leveling?.calibrateRealm?.(p); } catch { /* 選配 */ }
+    try { if (p.fanren?.lingjie?.active) w.d.lingjie?.syncSaga?.(p); } catch { /* 原著劇情同步為選配 */ }
+    this.sendVitals(p);
+    this.sendRoom(p);
+    this.world.d.ui?.push(p, null, true);
+    if (isNew && String(p.origin).startsWith('fanren-') && w.d.guide?.onEnterRoom) {
+      try { w.d.guide.onEnterRoom(p, room); } catch { /* 提示失敗不影響登入 */ }
+    }
+  },
+
+  reconnect(p, session) {
+    const w = this.world;
+    session.attach(p);
+    p.tell('\n{HIG}你重新連線，回到了自己的身體裡。{NOR}\n');
+    // v106：重連同樣清空敗戰鎖定，不讓「不可挑戰」跨連線殘留。
+    p.lostTo = {};
+    p.rematch = {};
+    p.room()?.broadcast(`${p.name}重新連線回來了。\n`, p);
+    if (p.level != null && Number.isFinite(Number(p.level))) {
+      try { w.d.leveling?.calibrateRealm?.(p); } catch { /* 選配 */ }
+      try { if (p.fanren?.lingjie?.active) w.d.lingjie?.syncSaga?.(p); } catch { /* 原著劇情同步為選配 */ }
+    }
+    w.d.move.look(p);
+    this.sendVitals(p);
+    this.sendRoom(p);
+    this.world.d.ui?.push(p, null, true);
+  },
+
+  linkdead(p) {
+    const w = this.world;
+    p.session = null;
+    p.linkdead = true;
+    p.room()?.broadcast(`${p.name}斷線了。\n`, p);
+    this.save(p);
+    w.callOut(() => {
+      if (p.linkdead && !p.session && w.players.get(p.id) === p) this.quit(p, true);
+    }, 180);
+  },
+
+  async quit(p, silent = false) {
+    const w = this.world;
+    w.d.combat.stopAll(p);
+    await this.save(p);
+    w.d.team?.leave(p, true);
+    w.d.social?.notifyFriends(p, false);
+    p.travelling = null;
+    for (const f of [...p.followers]) f.leader = null;
+    p.followers = [];
+    if (p.leader) {
+      p.leader.followers = p.leader.followers.filter((x) => x !== p);
+      p.leader = null;
+    }
+    if (!silent) p.tell('\n歡迎下次再來靈界。\n');
+    p.room()?.broadcast(`${p.name}離開了這個世界。\n`, p);
+    w.removeLiving(p);
+    const s = p.session;
+    p.session = null;
+    if (s) {
+      s.player = null;
+      s.close();
+    }
+  },
+
+  async save(p) {
+    const w = this.world;
+    try {
+      await w.storage.savePlayer(p.id, p.toJSON());
+      w.state.top[p.id] = {
+        name: p.name, exp: p.exp, realm: p.realm, wealth: p.gold + p.bank, fame: p.fame,
+        family: p.family, kills: p.kills, tower: p.tower || 0,
+      };
+    } catch (e) {
+      w.log('存檔失敗', p.id, e?.stack || e);
+      p.tell('{HIR}存檔失敗，請通知巫師。{NOR}\n');
+    }
+  },
+
+  sendVitals(p) {
+    if (!p.session) return;
+    const w = this.world;
+    const level = w.d.leveling?.levelOf?.(p) ?? w.d.skills.power(p);
+    // 純靈界 HUD：體修境界／法體共鳴％（共享舊世界 p.fanren.body 不存在時為 null，仍保留 legacy vitals）。
+    let body = null;
+    const fb = p.fanren?.body;
+    if (fb && w.d.body?.modifiers) {
+      const mod = w.d.body.modifiers(p) || {};
+      const sch = w.d.body.school?.(p) || {};
+      body = {
+        tiLevel: Number(fb.tiLevel) || 1, faLevel: Number(fb.faLevel) || 1,
+        stage: mod.stage || w.d.body.stage?.(p)?.name || '',
+        school: mod.school || sch.id || 'dual', schoolName: sch.name || '',
+        ratio: Number.isFinite(Number(mod.ratio)) ? Number(mod.ratio) : 1,
+        resonance: !!mod.resonance, resonanceBonus: Number(mod.resonanceBonus) || 1,
+      };
+    }
+    p.session.data('vitals', {
+      name: p.name, hp: p.hp, maxHp: p.maxHp, jing: p.jing, maxJing: p.maxJing,
+      neili: p.neili, maxNeili: p.maxNeili, food: p.food, maxFood: p.maxFood, water: p.water, maxWater: p.maxWater,
+      exp: p.exp, pot: p.pot, gold: p.gold, realm: fanrenStageOf(level), power: level,
+      body,
+      lingchao: { active: !!w.d.nature?.lingchaoActive?.(), left: w.state.lingchao?.left || 0, bonus: w.d.nature?.lingchaoBonus?.() || 1 },
+      fighting: p.isFighting(),
+      target: this.targetInfo(p),
+      performs: p.isFighting() ? this.world.d.skills.performStatus(p) : [],
+    });
+  },
+
+  // 目前的戰鬥對象（網頁客戶端畫敵人血條用）
+  targetInfo(p) {
+    const t = p.targets.find((x) => x.env && x.room() === p.room());
+    if (!t) return null;
+    return {
+      name: t.name, rank: t.rank || null,
+      hp: Math.max(0, t.hp), maxHp: t.maxHp,
+      charging: t.charging ? t.charging.name : null,
+    };
+  },
+
+  sendRoom(p) {
+    const room = p.room();
+    if (!room || !p.session) return;
+    p.session.data('room', {
+      id: room.id, num: this.roomNum(room.id), name: room.name, zone: this.world.zones.get(room.zone)?.name, area: room.zone,
+      exits: Object.keys(room.exits),
+      exitMap: Object.fromEntries(Object.entries(room.exits).map(([d, to]) => [d, this.roomNum(to)])),
+      danger: this.world.d.service?.exitDangers(p, room) || {},
+    });
+    this.world.d.ui?.push(p, 'map');
+    this.world.d.ui?.push(p, 'shop');
+  },
+
+  // GMCP 地圖客戶端（Mudlet 等）需要數字房號：依房間 id 排序給號，重開也不變
+  roomNum(id) {
+    if (!this._nums) {
+      this._nums = new Map([...this.world.rooms.keys()].sort().map((k, i) => [k, i + 1]));
+    }
+    return this._nums.get(id) || 0;
+  },
+};

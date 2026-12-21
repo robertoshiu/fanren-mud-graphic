@@ -1,0 +1,113 @@
+﻿// tools/bundle.mjs — 單檔離線打包器：把純血三界引擎（web/local-three-realms.js 起點）與 gfx 圖形外殼
+// 全部內嵌成 dist/fanren-three-realms-graphic.html（GitHub Pages 直接開玩、離線可用，零外部相依）。
+// 支援的 ESM 語法：import {a, b as c} / import X / import * as N；export default / export function|class|const|let / export {a, b as c} / export * from。
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const rel = (p) => path.relative(ROOT, p).split(path.sep).join('/');
+
+function parseClause(clause) {
+  clause = clause.trim();
+  const out = { def: null, ns: null, named: [] };
+  const ns = clause.match(/^\*\s+as\s+(\w+)$/);
+  if (ns) { out.ns = ns[1]; return out; }
+  const brace = clause.match(/\{([\s\S]*)\}/);
+  const before = clause.replace(/\{[\s\S]*\}/, '').replace(/,\s*$/, '').trim();
+  if (before) out.def = before.replace(/,$/, '').trim();
+  if (brace) {
+    for (const part of brace[1].split(',').map((s) => s.trim()).filter(Boolean)) {
+      const m = part.match(/^(\w+)(?:\s+as\s+(\w+))?$/);
+      if (!m) throw new Error(`看不懂的 import：${part}`);
+      out.named.push([m[1], m[2] || m[1]]);
+    }
+  }
+  return out;
+}
+
+export function transform(src, file, resolve) {
+  const deps = [];
+  const exportsList = [];
+  let code = src.replace(/^import\s+([\s\S]*?)\s+from\s+'([^']+)';?[ \t]*$/gm, (_, clause, spec) => {
+    const target = resolve(spec);
+    deps.push(target);
+    const c = parseClause(clause);
+    const lines = [];
+    const req = `__require(${JSON.stringify(target)})`;
+    if (c.ns) lines.push(`const ${c.ns} = ${req};`);
+    if (c.def) lines.push(`const ${c.def} = ${req}.default;`);
+    if (c.named.length) lines.push(`const { ${c.named.map(([a, b]) => (a === b ? a : `${a}: ${b}`)).join(', ')} } = ${req};`);
+    return lines.join(' ');
+  });
+  code = code.replace(/^export\s+\*\s+from\s+'([^']+)';?[ \t]*$/gm, (_, spec) => {
+    const target = resolve(spec);
+    deps.push(target);
+    return `(function(){const __m=${`__require(${JSON.stringify(target)})`};for(const k of Object.keys(__m)){if(k==='default'||k==='__esModule')continue;if(!Object.prototype.hasOwnProperty.call(__exports,k))Object.defineProperty(__exports,k,{enumerable:true,get:()=>__m[k]});}})();`;
+  });
+  if (/^import\s/m.test(code)) throw new Error(`${file} 有打包器看不懂的 import`);
+  code = code.replace(/^export\s+default\s+/gm, '__exports.default = ');
+  code = code.replace(/^export\s+((?:async\s+)?function\*?|class|const|let)\s+(\w+)/gm, (_, kw, name) => { exportsList.push([name, name]); return `${kw} ${name}`; });
+  code = code.replace(/^export\s*\{([^}]*)\};?[ \t]*$/gm, (_, list) => {
+    for (const part of list.split(',').map((s) => s.trim()).filter(Boolean)) {
+      const m = part.match(/^(\w+)(?:\s+as\s+(\w+))?$/);
+      if (!m) throw new Error(`${file} 看不懂的 export { ${part} }`);
+      exportsList.push([m[1], m[2] || m[1]]);
+    }
+    return '';
+  });
+  if (/^export\s/m.test(code)) throw new Error(`${file} 有打包器看不懂的 export`);
+  const getters = exportsList.map(([local, name]) => `Object.defineProperty(__exports, ${JSON.stringify(name)}, { enumerable: true, get: () => ${local} });`).join('\n');
+  return { code: `${code}\n${getters}`, deps };
+}
+
+export async function bundle(entry, { expose = null } = {}) {
+  const mods = new Map();
+  async function visit(abs) {
+    const key = rel(abs);
+    if (mods.has(key)) return key;
+    mods.set(key, null);
+    const src = (await fs.readFile(abs, 'utf8')).replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
+    const resolve = (spec) => {
+      if (!spec.startsWith('.')) throw new Error(`${key} 引用了外部模組 ${spec}（單檔版不支援）`);
+      return rel(path.resolve(path.dirname(abs), spec));
+    };
+    const { code, deps } = transform(src, key, resolve);
+    mods.set(key, code);
+    for (const d of deps) await visit(path.join(ROOT, d));
+    return key;
+  }
+  const entryKey = await visit(path.join(ROOT, entry));
+  let out = '(function () {\n"use strict";\nconst __defs = {}, __cache = {};\n';
+  out += 'function __require(id) { if (__cache[id]) return __cache[id]; const e = (__cache[id] = {}); __defs[id](e, __require); return e; }\n';
+  for (const [key, code] of mods) out += `__defs[${JSON.stringify(key)}] = function (__exports, __require) {\n${code}\n};\n`;
+  out += `const __entry = __require(${JSON.stringify(entryKey)});\n`;
+  if (expose) out += `globalThis[${JSON.stringify(expose)}] = __entry;\n`;
+  out += '})();\n';
+  return out;
+}
+
+export async function build() {
+  const [engineJs, mainJs, css, html] = await Promise.all([
+    bundle('web/local-three-realms.js', { expose: '__FANREN_LOCAL_MOD__' }),
+    bundle('gfx/main.js'),
+    fs.readFile(path.join(ROOT, 'gfx/style.css'), 'utf8').then((s) => s.replace(/^\uFEFF/, '')),
+    fs.readFile(path.join(ROOT, 'gfx/index.html'), 'utf8').then((s) => s.replace(/^\uFEFF/, '')),
+  ]);
+  const safe = (s) => s.replace(/<\/script/gi, '<\\/script');
+  const page = html
+    .replace('<link rel="stylesheet" href="style.css">', () => `<style>\n${css}\n</style>`)
+    .replace('<script type="module" src="main.js"></script>', () => `<script>\nwindow.__FANREN_LOCAL__ = true;\n${safe(engineJs)}\n</script>\n<script type="module">\n${safe(mainJs)}\n</script>`);
+  if (page.includes('href="style.css"') || page.includes('src="main.js"')) throw new Error('內嵌失敗：index.html 的樣式或腳本參考未被替換。');
+  return page;
+}
+
+async function main() {
+  const page = await build();
+  const dist = path.join(ROOT, 'dist');
+  await fs.mkdir(dist, { recursive: true });
+  await fs.writeFile(path.join(dist, 'fanren-three-realms-graphic.html'), page.replace(/\r\n/g, '\n'), 'utf8');
+  console.log(`已產出單檔 dist/fanren-three-realms-graphic.html（${(page.length / 1024 / 1024).toFixed(2)} MB，離線可用）`);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

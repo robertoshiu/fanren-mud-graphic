@@ -1,0 +1,347 @@
+// 連線狀態機：登入 → 建角（三界開局） → 遊戲中。conn 介面：send(text)、data(type,obj)、echo(on)、close()。
+// 三界開局出處：1 人界凡人正傳 L1、2 靈界化神飛昇 L987、3 靈界本土凡人 L1、4 仙界真仙直通 L2027；
+// 亦支援 import <飛昇玉簡／fanren-mud 存檔 JSON> 無損匯入。
+
+import { Player } from './entity.js';
+import { execute } from './parser.js';
+import { sanitizeInput, forScreenReader } from './text.js';
+
+const BANNER = `
+{HIY}            ★　凡　人　修　仙　傳　★{NOR}
+{HIC}        ──  三　界　篇 ・ fanren-mud-graphic  ──{NOR}
+{WHT}      人界 ・ 靈界 ・ 仙界　純血修仙圖文泥巴{NOR}
+
+  靈氣自天淵而下，越國山門晨鐘初響；人界九大板塊、靈界百族疆域與仙界十五仙域，皆待你一步步踏出。
+  由凡人 L1 起步，渡劫破境、開闢洞府、溫養本命法寶，終至道祖 L4599。
+`;
+
+const GIFT_NAMES = ['膂力', '悟性', '根骨', '身法'];
+const ORIGIN_ORDER = ['renjie', 'ascended', 'local', 'xian'];
+const ORIGIN_PLAYER_ORIGIN = {
+  renjie: 'fanren-renjie', ascended: 'fanren-ascended', local: 'fanren-mortal', xian: 'fanren-xianjie',
+};
+
+export class Session {
+  constructor(world, conn) {
+    this.world = world;
+    this.conn = conn;
+    this.state = 'id';
+    this.player = null;
+    this.tmp = {};
+    this.queue = Promise.resolve();
+    this.fails = 0;
+    this.closed = false;
+    this.cmdTimes = [];
+  }
+
+  start() {
+    this.write(this.world.config?.banner || BANNER);
+    this.ask('請輸入你的英文代號（3–12 個小寫英文字母）：');
+  }
+
+  write(text) {
+    if (this.closed) return;
+    this.conn.send(this.player?.settings?.screenreader ? forScreenReader(text) : text);
+  }
+
+  // 客戶端回報的螢幕寬度（字元欄數），小地圖等版面會依此縮放
+  get cols() {
+    return this.conn.cols || 80;
+  }
+
+  data(type, obj) {
+    if (!this.closed && this.conn.data) this.conn.data(type, obj);
+  }
+
+  ask(q) {
+    this.write(q);
+  }
+
+  input(line) {
+    this.queue = this.queue
+      .then(() => this.handle(String(line ?? '')))
+      .catch((e) => {
+        this.world.log('session 錯誤', e?.stack || e);
+        this.write('{HIR}發生內部錯誤。{NOR}\n');
+      });
+    return this.queue;
+  }
+
+  async handle(line) {
+    if (this.closed) return;
+    line = sanitizeInput(line.replace(/[\r\n]/g, '')).trim();
+    const w = this.world;
+    switch (this.state) {
+      case 'id': {
+        const id = line.toLowerCase();
+        if (!id) return this.ask('請輸入你的英文代號：');
+        if (!/^[a-z]{3,12}$/.test(id)) return this.ask('代號只能是 3–12 個小寫英文字母，請重新輸入：');
+        this.tmp.id = id;
+        const online = w.players.get(id);
+        let data = null;
+        if (!online) {
+          try {
+            data = await w.storage.loadPlayer(id);
+          } catch (e) {
+            w.log('讀檔失敗', id, e?.message || e);
+            this.write('{HIR}這個角色的存檔讀取失敗，為了保護資料暫時無法登入，請聯絡巫師。{NOR}\n');
+            return this.close();
+          }
+        }
+        if (online || data) {
+          this.tmp.data = data;
+          if (w.storage.passwordless) return this.login();
+          this.state = 'password';
+          this.conn.echo?.(false);
+          return this.ask('請輸入密碼：');
+        }
+        this.state = 'confirm-new';
+        return this.ask(`找不到「${id}」這個角色。要建立新角色嗎？(y/n) `);
+      }
+      case 'password': {
+        this.conn.echo?.(true);
+        this.write('\n');
+        const online = w.players.get(this.tmp.id);
+        const hash = online ? online.pwHash : this.tmp.data?.pwHash;
+        if (await w.storage.verify(line, hash)) return this.login();
+        this.fails++;
+        if (this.fails >= 3) {
+          this.write('密碼錯誤太多次，再見。\n');
+          return this.close();
+        }
+        this.conn.echo?.(false);
+        return this.ask('密碼錯誤，請重新輸入：');
+      }
+      case 'confirm-new': {
+        if (!/^y/i.test(line)) {
+          this.state = 'id';
+          return this.ask('請輸入你的英文代號：');
+        }
+        if (w.storage.passwordless) {
+          this.state = 'cname';
+          return this.ask('請為你的角色取一個中文名字（2–6 個漢字）：');
+        }
+        this.state = 'new-password';
+        this.conn.echo?.(false);
+        return this.ask('請設定密碼（至少 5 個字元）：');
+      }
+      case 'new-password': {
+        if (line.length < 5) return this.ask('\n密碼太短，請重新設定（至少 5 個字元）：');
+        this.tmp.pw = line;
+        this.state = 'confirm-password';
+        return this.ask('\n請再輸入一次密碼：');
+      }
+      case 'confirm-password': {
+        this.conn.echo?.(true);
+        if (line !== this.tmp.pw) {
+          this.state = 'new-password';
+          this.conn.echo?.(false);
+          return this.ask('\n兩次輸入不同，請重新設定密碼：');
+        }
+        this.tmp.pwHash = await w.storage.hash(line);
+        this.tmp.pw = null;
+        this.state = 'cname';
+        return this.ask('\n請為你的角色取一個中文名字（2–6 個漢字）：');
+      }
+      case 'cname': {
+        if (!/^[一-鿿]{2,6}$/.test(line)) return this.ask('名字必須是 2–6 個漢字，請重新輸入：');
+        this.tmp.name = line;
+        this.state = 'gender';
+        return this.ask('你的性別？ 1) 男　2) 女：');
+      }
+      case 'gender': {
+        if (line !== '1' && line !== '2' && line !== '男' && line !== '女') return this.ask('請輸入 1 或 2：');
+        this.tmp.gender = line === '1' || line === '男' ? 'male' : 'female';
+        this.state = 'gift';
+        return this.askGift();
+      }
+      case 'gift': {
+        let vals;
+        if (/^r$/i.test(line) || line === '') vals = this.randomGift();
+        else vals = line.split(/[\s,，]+/).map(Number);
+        if (vals.length !== 4 || vals.some((v) => !Number.isInteger(v) || v < 10 || v > 30) || vals.reduce((a, b) => a + b, 0) !== 80) {
+          return this.ask('格式不對：要四個 10–30 的整數，總和 80（例如 20 25 15 20），或輸入 r 隨機：');
+        }
+        this.tmp.gift = vals;
+        this.state = 'gift-confirm';
+        this.write('\n你的先天天賦：\n' + GIFT_NAMES.map((n, i) => `  ${n}：{HIW}${vals[i]}{NOR}`).join('\n') + '\n');
+        return this.ask('滿意嗎？ y) 確定　r) 重骰　其他) 重新分配：');
+      }
+      case 'gift-confirm': {
+        if (!/^y/i.test(line)) {
+          if (/^r/i.test(line)) {
+            this.state = 'gift';
+            return this.handle('r');
+          }
+          this.state = 'gift';
+          return this.askGift();
+        }
+        this.state = 'origin';
+        const list = ORIGIN_ORDER.map((k, i) => {
+          const o = w.d.lingjie?.LINGJIE_ORIGINS?.[k];
+          if (!o) return '';
+          const tier = k === 'renjie' ? '【人界】' : k === 'xian' ? '【仙界】' : '【靈界】';
+          return `  ${i + 1}) {HIY}${tier}${o.name}{NOR}｜${o.level}｜起點：${w.room(o.start)?.name || o.start}\n     ${o.assets}`;
+        }).filter(Boolean).join('\n');
+        return this.ask(`{HIC}凡人修仙・三界星圖{NOR}（上：仙界 15 板塊 336 房／中：靈界 8 板塊／下：人界 9 板塊 168 房；map atlas 看三界疆域）\n\n{HIY}── 《凡人修仙傳・三界篇》開局出身（人界／靈界／仙界）──{NOR}\n${list}\n  {CYN}（1 人界凡人正傳 L1；2 靈界化神飛昇 L987（可加靈根：wind、thunder、ice、dark、tian、zhen）；3 靈界本土凡人 L1；4 仙界真仙直通 L2027；本傳飛昇玉簡匯入請輸入 import <玉簡JSON>。）{NOR}\n\n請輸入 1–4（或 import）：`);
+      }
+      case 'origin': {
+        const raw = String(line || '').trim();
+        if (/^(import|匯入|汇入)(\s|$)/i.test(raw)) return this.createPendingImport();
+        const pick = raw.match(/^([1-9])(?:\s+(.+))?$/);
+        if (!pick) return this.ask('請輸入 1–4（1 人界開局 L1、2 靈界化神飛昇 L987、3 靈界本土凡人 L1、4 仙界開局 L2027；2／3／4 可加靈根名，匯入玉簡請輸入 import）。');
+        const n = Number(pick[1]);
+        const root = (pick[2] || '').trim();
+        const key = ORIGIN_ORDER[n - 1];
+        if (!key) return this.ask('請輸入 1–4（或 import）：');
+        return this.create(ORIGIN_PLAYER_ORIGIN[key], { root: root || (key === 'ascended' || key === 'xian' ? 'zhen' : null) });
+      }
+      case 'ascend-import': {
+        const raw = String(line || '').trim();
+        if (/^(cancel|取消|quit|放棄)$/i.test(raw)) {
+          this.pendingPlayer = null;
+          this.state = 'id';
+          return this.ask('已取消本傳飛昇匯入。請重新輸入你的英文代號：');
+        }
+        let input = raw.replace(/^ascend\s+import\s+/i, '').trim();
+        if (input.length >= 2 && ((input.startsWith('"') && input.endsWith('"')) || (input.startsWith("'") && input.endsWith("'")))) input = input.slice(1, -1);
+        const p = this.pendingPlayer;
+        const w = this.world;
+        const res = w.d.lingjie.importJade(p, input, { teleport: false });
+        if (!res.ok) {
+          return this.ask(`\n{HIR}【飛昇玉簡匯入失敗】${res.error}{NOR}\n請重新貼上完整玉簡 JSON（或輸入 cancel 取消／改選其他出身）：`);
+        }
+        this.pendingPlayer = null;
+        await w.d.login.enter(p, this, true);
+        p.tell(res.message);
+        p.tell('{HIC}你已於三界起點立足；輸入 lingjie、guide sects、map atlas 展開三界篇。{NOR}\n');
+        return;
+      }
+      case 'playing': {
+        if (!this.player) return;
+        if (this.rateLimited()) return this.write('{HIR}你的指令太快了，請稍候。{NOR}\n');
+        await execute(w, this.player, line);
+        this.afterCommand();
+        return;
+      }
+      default:
+        return;
+    }
+  }
+
+  rateLimited() {
+    const now = Date.now();
+    this.cmdTimes = this.cmdTimes.filter((t) => now - t < 1000);
+    this.cmdTimes.push(now);
+    return this.cmdTimes.length > 20;
+  }
+
+  askGift() {
+    this.write(`
+先天天賦決定你一生的資質，建角後很難再改變：
+  {HIW}膂力{NOR}：攻擊力、傷害、能吃多少東西
+  {HIW}悟性{NOR}：學習速度、技能上限
+  {HIW}根骨{NOR}：氣血上限、突破成功率
+  {HIW}身法{NOR}：閃避、命中、逃跑
+每項 10–30，四項總和必須是 80。
+`);
+    return this.ask('請輸入四個數字（膂力 悟性 根骨 身法），或輸入 r 隨機分配：');
+  }
+
+  randomGift() {
+    const r = this.world.rng;
+    for (;;) {
+      const v = [0, 0, 0].map(() => r.range(10, 30));
+      const last = 80 - v[0] - v[1] - v[2];
+      if (last >= 10 && last <= 30) return [...v, last];
+    }
+  }
+
+  async createPendingImport() {
+    const w = this.world;
+    const [str, int, con, dex] = this.tmp.gift;
+    const p = new Player(w, {
+      id: this.tmp.id, name: this.tmp.name, gender: this.tmp.gender, pwHash: this.tmp.pwHash || '', origin: 'fanren-import',
+    });
+    p.attrs = { str, int, con, dex, luck: w.rng.range(10, 30) };
+    w.d.login.initNewPlayer(p, 'fanren-import');
+    this.tmp = {};
+    this.pendingPlayer = p;
+    this.state = 'ascend-import';
+    return this.ask('\n{HIY}【本傳飛昇匯入檔】{NOR}請貼上 fanren-mud 舊存檔或 ascend export 匯出的完整飛昇玉簡 JSON（可含 ascend import 前綴；HMAC 驗證通過才會落地）：\n');
+  }
+
+  async create(originKey, extra = {}) {
+    const w = this.world;
+    const [str, int, con, dex] = this.tmp.gift;
+    const data = {
+      id: this.tmp.id, name: this.tmp.name, gender: this.tmp.gender, pwHash: this.tmp.pwHash || '', origin: originKey,
+    };
+    const p = new Player(w, data);
+    p.attrs = { str, int, con, dex, luck: w.rng.range(10, 30) };
+    w.d.login.initNewPlayer(p, originKey, extra);
+    this.tmp = {};
+    await w.d.login.enter(p, this, true);
+  }
+
+  async login() {
+    const w = this.world;
+    const id = this.tmp.id;
+    const online = w.players.get(id);
+    if (online) {
+      if (online.session && online.session !== this) {
+        online.session.write('\n{HIR}有人從別的地方連線進入了你的角色。{NOR}\n');
+        online.session.detach();
+      }
+      this.tmp = {};
+      return w.d.login.reconnect(online, this);
+    }
+    let p;
+    try {
+      p = Player.fromJSON(w, this.tmp.data);
+    } catch (e) {
+      w.log('讀檔失敗', id, e?.stack || e);
+      this.write('{HIR}你的存檔讀取失敗，請聯絡巫師。{NOR}\n');
+      return this.close();
+    }
+    this.tmp = {};
+    await w.d.login.enter(p, this, false);
+  }
+
+  attach(player) {
+    this.player = player;
+    player.session = this;
+    player.linkdead = false;
+    this.state = 'playing';
+  }
+
+  afterCommand() {
+    if (this.player) {
+      this.world.d.login.sendVitals(this.player);
+      this.world.d.ui?.push(this.player);
+    }
+    if (this.conn.prompt) this.conn.prompt();
+  }
+
+  // 連線中斷（不是 quit）
+  disconnected() {
+    if (this.closed) return;
+    this.closed = true;
+    const p = this.player;
+    if (p && p.session === this) this.world.d.login.linkdead(p);
+  }
+
+  // 被別的連線取代
+  detach() {
+    const p = this.player;
+    this.player = null;
+    if (p && p.session === this) p.session = null;
+    this.close();
+  }
+
+  close() {
+    if (this.closed) return;
+    this.closed = true;
+    this.conn.close?.();
+  }
+}

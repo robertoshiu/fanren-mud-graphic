@@ -1,0 +1,13 @@
+{
+  "name": "fanren-mud-graphic",
+  "host": "127.0.0.1",
+  "httpPort": 8088,
+  "telnetPort": 4010,
+  "dataDir": "data",
+  "startRoom": "w-renjie-jingzhou/qixuan-outer-court",
+  "lingchaoEveryMin": 60,
+  "lingchaoLastMin": 10,
+  "auctionEveryMin": 15,
+  "auctionLastSec": 30,
+  "autosaveMin": 5
+}

@@ -1,0 +1,14 @@
+{
+  "name": "fanren-mud-graphic",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "description": "凡人修仙傳・三界篇 終極優化圖形版（fanren-mud-graphic）：純血三界修仙 2.5D 等角圖形 MUD，核心零第三方相依（Node.js >= 18 ESM + 原生 Canvas/SVG），單檔離線 dist/fanren-three-realms-graphic.html。",
+  "scripts": {
+    "start": "node server/main.js",
+    "test": "node --test tests/*.test.js",
+    "build": "node tools/bundle.mjs",
+    "check-world": "node tools/check-world.mjs"
+  },
+  "engines": { "node": ">=18" }
+}
