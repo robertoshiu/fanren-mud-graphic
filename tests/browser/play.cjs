@@ -80,13 +80,18 @@ const T = {
       ok(`${name}：文字區不低於 ${min * 100}%`, h.out >= min, `${Math.round(h.out * 100)}%，場景 ${h.stage}px`);
       ok(`${name}：無水平溢出、場景不是空白`, !h.over && (await colors(p)) > 40);
       const overlapping = () => p.evaluate(() => { const r = [...document.querySelectorAll('.gfx-actor .nm, .gfx-title, .gfx-exit, .gfx-fold')].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect()); let n = 0; for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) if (r[i].left < r[j].right - 2 && r[j].left < r[i].right - 2 && r[i].top < r[j].bottom - 2 && r[j].top < r[i].bottom - 2) n++; return n; });
-      const first = await overlapping();
-      await run(p, 'east', 900);
-      const second = await overlapping();
-      ok(`${name}：兩間房的名牌、標題、按鈕都不重疊`, first + second === 0, `${first}、${second}`);
+      const crowded = [];
+      for (const step of ['', 'north', 'east', 'east', 'west', 'south', 'east', 'west', 'north', 'west', 'south']) {
+        if (step) await run(p, step, 700);
+        const n = await overlapping();
+        if (n) crowded.push(`${await p.textContent('.gfx-title')}×${n}`);
+        if (!step) await run(p, 'east', 900);
+      }
+      ok(`${name}：沿路 8 間房的名牌、標題、按鈕都不重疊`, crowded.length === 0, crowded.join('、'));
+      ok(`${name}：走回落日峰`, /落日峰/.test(await p.textContent('.gfx-title')));
       if (process.env.SHOT) await p.screenshot({ path: `${process.env.SHOT}-${name.replace(/\W/g, '')}.png` });
       await fight(p);
-      await p.waitForTimeout(1500);
+      await p.waitForTimeout(800);
       ok(`${name}：戰鬥中文字區不低於 45%`, (await heights(p)).out >= 0.45, Math.round((await heights(p)).out * 100));
       ok(`${name}：沒有錯誤`, p.errors.length === 0, p.errors[0]);
     }

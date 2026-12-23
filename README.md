@@ -39,7 +39,7 @@ ext/                    圖形版擴充：洞府、煉寶爐、圖形封包（pa
 gfx/                    圖形層（不匯入引擎）
   index.js              入口：接收資料、錯誤退回純文字、自動畫質、設定視窗
   stage.js              場景橫幅與戰鬥舞台；battle.js 戰鬥時間軸；fightlog.js 戰鬥文字合併
-  landscape.js ink.js   多層山水與筆法；biomes.js 地貌與地標（新增地貌加在這裡）
+  landscape.js ink.js   多層山水與筆法；biomes.js 地標與地貌登錄；biomes-*.js 各地貌
   figures.js            七種體型剪影與姿態；particles.js 天氣、靈氣、火花
   palette.js            十二時辰、靈根配色；icons.js 64 個圖示；theme.css 樣式
   panels.js             洞府、煉寶爐分頁

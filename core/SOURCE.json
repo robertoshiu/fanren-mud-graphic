@@ -1,7 +1,7 @@
 {
  "repo": "robertoshiu/fanren-mud",
- "commit": "c988cc10ecb18a6a89f617c3d7bac6cdaab0e9cb",
- "subject": "docs: 圖形規格與交接依 v158 更新",
+ "commit": "83c0ab152192b43737f86a1fedbbb7ddc819d4cc",
+ "subject": "docs: 圖形階段四驗收完成",
  "files": {
   "core/commands/avatar.js": "5eccd927eaf7d0e1",
   "core/commands/body.js": "b635bb883e8587e5",
@@ -18,8 +18,8 @@
   "core/content/atlas.js": "54a8199f9ba94278",
   "core/content/aura.js": "c661286b41130b08",
   "core/content/awe-shock.js": "03334a7fa1d9f72b",
-  "core/content/biome-types.js": "4b58f035858900a4",
-  "core/content/biomes.js": "38e23223acf012e4",
+  "core/content/biome-types.js": "de63b47c16e90b98",
+  "core/content/biomes.js": "301a15f5f46504ec",
   "core/content/extra-sects.js": "3922cc239d403a95",
   "core/content/fanren-sect-families.js": "de0da898d306fade",
   "core/content/fanren-sects.js": "02bc2a29c88347c9",

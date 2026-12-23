@@ -315,3 +315,102 @@ export function paperTile(R) {
   }
   return c;
 }
+
+// 光暈：燈火、熔岩、裂隙、靈光
+export function halo(ctx, x, y, r, color, alpha = 0.5, sy = 1) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(1, sy);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+  g.addColorStop(0, rgba(color, alpha)); g.addColorStop(0.4, rgba(color, alpha * 0.4)); g.addColorStop(1, rgba(color, 0));
+  ctx.fillStyle = g;
+  ctx.fillRect(-r, -r, r * 2, r * 2);
+  ctx.restore();
+}
+
+// 依點列填色（多邊形）
+export function shape(ctx, pts, fill) {
+  ctx.beginPath();
+  pts.forEach(([a, b], i) => (i ? ctx.lineTo(a, b) : ctx.moveTo(a, b)));
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+}
+
+// 上下兩色的漸層
+export function fade(ctx, y0, y1, c0, c1, a0 = 1, a1 = 1) {
+  const g = ctx.createLinearGradient(0, y0, 0, y1);
+  g.addColorStop(0, rgba(c0, a0)); g.addColorStop(1, rgba(c1, a1));
+  return g;
+}
+
+// 枯樹與虬幹：遞迴分枝；tips 收集枝梢位置，供加葉
+export function branch(ctx, x, y, len, angle, width, color, R, depth = 4, tips = null) {
+  const bend = R.range(-0.35, 0.35);
+  const mx = x + Math.cos(angle + bend) * len * 0.55, my = y + Math.sin(angle + bend) * len * 0.55;
+  const ex = x + Math.cos(angle) * len, ey = y + Math.sin(angle) * len;
+  ctx.strokeStyle = color; ctx.lineCap = 'round';
+  ctx.lineWidth = Math.max(0.6, width);
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(mx, my, ex, ey); ctx.stroke();
+  if (depth <= 0) { tips?.push([ex, ey]); return; }
+  const n = R() < 0.35 ? 3 : 2;
+  for (let i = 0; i < n; i++) {
+    const a = angle + (i - (n - 1) / 2) * R.range(0.55, 1) + R.range(-0.25, 0.25);
+    branch(ctx, ex, ey, len * R.range(0.62, 0.8), lerp(a, -Math.PI / 2, 0.12), width * 0.62, color, R, depth - 1, tips);
+  }
+}
+
+// 把折線打碎成岩石般的毛邊（中點位移）
+export function crag(pts, R, amp = 0.16, depth = 3) {
+  let list = pts;
+  for (let d = 0; d < depth; d++) {
+    const out = [list[0]];
+    for (let i = 1; i < list.length; i++) {
+      const [a, b] = list[i - 1], [c, e] = list[i];
+      const k = R.range(-amp, amp);
+      out.push([(a + c) / 2 - (e - b) * k, (b + e) / 2 + (c - a) * k], [c, e]);
+    }
+    list = out;
+  }
+  return list;
+}
+
+// 填一個（橢）圓
+export function oval(ctx, x, y, rx, ry = rx, rot = 0) {
+  ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); ctx.fill();
+}
+
+// 描一條折線：seg(ctx, x1, y1, x2, y2, …)
+export function seg(ctx, ...p) {
+  ctx.beginPath(); ctx.moveTo(p[0], p[1]);
+  for (let i = 2; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1]);
+  ctx.stroke();
+}
+
+// 依 seed 決定左右鏡射：at(0..1) 回傳水平座標
+export function mirror(R, w) {
+  const side = R() < 0.5 ? 0 : 1;
+  return { side, at: (t) => (side ? 1 - t : t) * w };
+}
+
+export const pale = (c, k) => mix(c, '#ffffff', k);
+
+// 填一個矩形
+export function box(ctx, color, x, y, w, h) {
+  ctx.fillStyle = color; ctx.fillRect(x, y, w, h);
+}
+
+// 設定筆色與線寬
+export function pen(ctx, color, width) {
+  ctx.strokeStyle = color; ctx.lineWidth = width;
+}
+
+// 描一段二次曲線
+export function quad(ctx, x0, y0, cx, cy, x, y) {
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(cx, cy, x, y); ctx.stroke();
+}
+
+// 描一個橢圓
+export function ring(ctx, x, y, rx, ry, rot = 0, a0 = 0, a1 = Math.PI * 2) {
+  ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot, a0, a1); ctx.stroke();
+}

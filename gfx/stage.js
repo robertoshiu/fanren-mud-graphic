@@ -10,8 +10,9 @@ const DIR_CN = { north: '北', south: '南', east: '東', west: '西', northeast
 const EDGE = { west: 'l', northwest: 'l', southwest: 'l', east: 'r', northeast: 'r', southeast: 'r' };
 // 人物站位：主角在左中，其餘依序由近到遠
 const SPOTS = [0.62, 0.75, 0.2, 0.87, 0.5];
-const NARROW = [0.49, 0.66, 0.83];
-const TINY = [0.5, 0.71]; // 寬度不足 360 或只剩窄帶
+const NARROW = [0.42, 0.585, 0.75]; // 右緣留給出口按鈕
+const NARROW_EXITS = [0.45, 0.62]; // 右上角有兩個以上的出口按鈕時再讓一格
+const TINY = [0.47, 0.68]; // 寬度不足 360 或只剩窄帶
 const WASH = { player: '#6FB4E8', puppet: '#A98BB8', partner: '#F2A3B5', sim: '#8FD9C8' };
 const FADE_MS = 480;
 
@@ -74,9 +75,14 @@ export function createStage({ client, settings }) {
     wake();
   }
 
-  const spots = () => (V.w < 360 || (narrow() && V.h < 100) ? TINY : narrow() ? NARROW : SPOTS);
+  const centreExits = () => (V.room?.exits || []).filter((d) => !EDGE[d]).length;
+  const spots = () => {
+    if (!narrow()) return SPOTS;
+    if (V.w < 360 || V.h < 100) return TINY;
+    return centreExits() > 1 ? NARROW_EXITS : NARROW;
+  };
   const spotX = (i) => spots()[i] * V.w;
-  const meX = () => V.w * (battle.on ? (narrow() ? 0.26 : 0.29) : narrow() ? 0.3 : 0.36);
+  const meX = () => V.w * (battle.on ? (narrow() ? 0.26 : 0.29) : narrow() ? 0.24 : 0.36);
   // 傀儡與道侶在戰鬥中站在主角身後
   const allies = () => V.actors.filter((a) => a.kind === 'puppet' || a.kind === 'partner').slice(0, narrow() ? 1 : 3);
 
@@ -166,7 +172,7 @@ export function createStage({ client, settings }) {
     const [sx, sy] = battle.shake();
     const layer = (i) => ctx.drawImage(land.layers[i], -MARGIN + V.px * PARALLAX[i] * 12 + sx, sy, land.W, h);
     layer(0); layer(1); layer(2);
-    if (V.sky?.weather === 'thunder' && settings.flash && !V.scene.indoor && V.t % 9000 < 130) { ctx.fillStyle = 'rgba(214,226,255,.16)'; ctx.fillRect(0, 0, w, h); }
+    if (V.sky?.weather === 'thunder' && settings.flash && !V.scene.indoor && V.scene.biome !== 'void' && V.t % 9000 < 130) { ctx.fillStyle = 'rgba(214,226,255,.16)'; ctx.fillRect(0, 0, w, h); }
     if (battle.on) {
       ctx.fillStyle = `rgba(8,12,22,${(0.2 + battle.dim()).toFixed(3)})`; ctx.fillRect(0, 0, w, h);
       for (const a of allies().reverse()) fighter(a, a.ref, 1);

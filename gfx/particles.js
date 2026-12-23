@@ -18,13 +18,14 @@ export function createWeather() {
     setup(w, h, sky, scene, scale) {
       const kinds = [];
       if (scale > 0) {
-        if (!scene?.indoor) {
+        const sheltered = scene?.indoor || scene?.biome === 'void'; // 室內與虛空沒有天氣，只有光塵
+        if (!sheltered) {
           if (sky?.weather === 'rain' || sky?.weather === 'thunder') kinds.push('rain');
           if (sky?.weather === 'mist' || sky?.weather === 'clouds') kinds.push('mist');
           if (sky?.weather === 'breeze') kinds.push('leaf');
         }
         // 靈氣：夜晚、靈潮、靈界與仙界才有光塵；人界白天保持乾淨
-        if (sky?.night || sky?.lingchao || scene?.qi !== 'thin') kinds.push('mote');
+        if (sky?.night || sky?.lingchao || scene?.qi !== 'thin' || scene?.biome === 'void') kinds.push('mote');
       }
       const k = [Math.round(w), Math.round(h), kinds, scale].join();
       if (k === key) return;

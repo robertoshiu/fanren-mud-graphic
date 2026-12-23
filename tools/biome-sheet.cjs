@@ -104,7 +104,7 @@ window.ready = true;
       if (ms.at(-2) > 150) fail(`${biome}：繪製過慢 ${ms.at(-2).toFixed(0)}ms`);
       const lo = (n) => Math.min(...r.rows.filter((x) => x.night === n).map((x) => x.contrast)).toFixed(0);
       console.log(bad === before ? 'PASS' : '    ', biome, `繪製 ${ms[6].toFixed(0)}ms，人物明暗差 日 ${lo(false)}／夜 ${lo(true)}`);
-      if (biome === PICK[0]) { const need = ['gate', 'hall', 'market', 'cave', 'tree', 'altar', 'boat', 'tower', 'bridge', 'peak'].filter((f) => !r.features.includes(f)); if (need.length) fail(`地標尚未繪製：${need.join('、')}`); }
+      if (biome === PICK[0]) { const need = ['gate', 'hall', 'market', 'cave', 'tree', 'altar', 'boat', 'tower', 'bridge', 'peak', 'tent'].filter((f) => !r.features.includes(f)); if (need.length) fail(`地標尚未繪製：${need.join('、')}`); }
       for (const [f, ok] of Object.entries(r.marks)) if (!ok) fail(`${biome}：地標 ${f} 沒有畫出來`);
     }
   } finally { await b.close(); server.close(); }

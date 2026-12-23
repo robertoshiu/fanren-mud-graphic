@@ -2,7 +2,7 @@
 import { rng, noise1 } from './util.js';
 import { skyPalette } from './palette.js';
 import { ground, luminary, mist, paperTile, ridge, ridgeLine, sky as paintSky } from './ink.js';
-import { FAR, FEATURES, foreground, painterOf } from './biomes.js';
+import { FAR, FEATURES, FLOOR, foreground, FRONT, painterOf } from './biomes.js';
 
 export const PARALLAX = [0, 0.18, 0.5, 1];
 export const MARGIN = 14; // 視差位移的左右餘裕
@@ -24,7 +24,7 @@ export function paintLandscape({ w, h, dpr, scene, sky }) {
   const seed = (scene?.seed || 1) * 7919;
   const P = skyPalette(sky, scene);
   const gy = h * GROUND;
-  const kit = (salt) => { const R = rng(seed + salt); return { P, R, noise: noise1(rng(seed + salt + 1)), gy, glow: P.night ? 1 : 0.18 }; };
+  const kit = (salt) => { const R = rng(seed + salt); return { P, R, noise: noise1(rng(seed + salt + 1)), gy, glow: P.night ? 1 : 0.18, biome: scene?.biome }; };
   paper ||= paperTile(rng(20261223));
 
   const layers = [
@@ -40,11 +40,12 @@ export function paintLandscape({ w, h, dpr, scene, sky }) {
     make((x) => {
       const k = kit(3);
       painterOf(scene?.biome)(x, W, h, k);
-      ground(x, W, h, gy, P, k.R, k.noise);
+      if (FLOOR[scene?.biome]) FLOOR[scene.biome](x, W, h, k);
+      else ground(x, W, h, gy, P, k.R, k.noise);
       const f = FEATURES[scene?.feature];
       if (f) f(x, W, h, k, k.R() < 0.5 ? 0.13 : 0.87);
     }),
-    make((x) => foreground(x, W, h, kit(4))),
+    make((x) => (FRONT[scene?.biome] || foreground)(x, W, h, kit(4))),
   ];
   // 宣紙紋理與四邊墨暈直接燒進最前層
   const x = layers[3].getContext('2d');
