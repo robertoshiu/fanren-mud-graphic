@@ -4,6 +4,7 @@ import { clamp, ease, lerp } from './util.js';
 import { ELEMENTS, GOLD } from './palette.js';
 import { POSES, poseMix, HEIGHT, RANK_SCALE } from './figures.js';
 import { drawCut, sparkOf } from './effects.js';
+import { LOOK_HEIGHT } from './looks.js';
 
 export const MAX_LAG = 2000;
 const HIT_MS = 340;
@@ -60,8 +61,11 @@ export function createBattle({ settings, sparks }) {
       to.hp = e.left;
       Object.assign(to, { pose: 'hurt', poseT: 0, poseLen: 260, flash: settings.flash ? 1 : 0, knock: dir * (e.big ? 16 : 8) });
       S.floats.push({ ref: e.to, text: `${e.n > 1 ? `×${e.n} ` : ''}${e.dmg}`, t: 0, color: e.to === 'me' ? '#ff8a78' : e.big || e.crit ? GOLD : '#f4f1e6', size: e.big || e.crit ? 23 : 16, dy: 0 });
-      sparks.burst(tx, ty - size * 0.55, c.color, e.big ? 34 : 12, { dir, shape: sparkOf(e.el), speed: e.big ? 220 : 130 });
+      // 墨點先畫，屬性火花疊在上面才看得清形狀
       if (e.to !== 'me' || e.big) sparks.burst(tx, ty - size * 0.5, '#0b0f18', e.big ? 14 : 5, { dir, shape: 'ink', speed: 90 });
+      // 屬性火花圖形較大：少放幾枚、少往前衝，免得糊成一團或蓋住傷害數字
+      const shaped = e.el && sparkOf(e.el) !== 'dot';
+      sparks.burst(tx - (shaped ? dir * size * 0.12 : 0), ty - size * 0.55, c.color, e.big ? (shaped ? 24 : 34) : shaped ? 9 : 12, { dir: shaped ? dir * 0.2 : dir, shape: sparkOf(e.el), speed: e.big ? 220 : 130 });
       if (e.big && settings.shake) S.shakeT = 260;
     } else {
       const parry = e.result === 'parry';
@@ -134,7 +138,7 @@ export function createBattle({ settings, sparks }) {
       return { pose, dx: lunge + (u.knock || 0), dodge: u.dodge || 0, flash: u.flash || 0, fall: u.falling || 0, gone: u.dead && u.falling >= 1, enter: ease(u.enter) };
     },
     draw(ctx, x, y, size, w, h) {
-      for (const c of S.cuts) if (c.t > 0) drawCut(ctx, c, x, y, size);
+      for (const c of S.cuts) if (c.t > 0 || c.e.swords) drawCut(ctx, c, x, y, size); // 飛劍在出手前就要升起
       for (const f of S.floats) {
         const k = f.t / 900;
         // 從胸口往上飄，不進入上方血條區
@@ -149,11 +153,13 @@ export function createBattle({ settings, sparks }) {
       if (S.banner) {
         const k = S.banner.t / S.banner.len;
         const a = k < 0.15 ? k / 0.15 : k > 0.7 ? 1 - (k - 0.7) / 0.3 : 1;
-        const fs = Math.min(40, h * 0.21);
+        // 窄畫面：上方是血條，招式名放在雙方之間，字數多就縮小
+        const slim = w < 560;
+        const fs = slim ? Math.min(24, (w * 0.34) / S.banner.text.length) : Math.min(40, h * 0.21);
         ctx.globalAlpha = a;
         ctx.font = `700 ${fs}px "Noto Serif TC","Songti TC","PMingLiU",serif`;
         ctx.textAlign = 'center'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(6,9,16,.9)';
-        const bx = w / 2 + (k - 0.5) * 26, by = h * 0.34;
+        const bx = w / 2 + (k - 0.5) * (slim ? 8 : 26), by = h * (slim ? 0.68 : 0.34);
         ctx.strokeText(S.banner.text, bx, by); ctx.fillStyle = S.banner.color; ctx.fillText(S.banner.text, bx, by);
         ctx.globalAlpha = 1;
       }
@@ -172,4 +178,4 @@ export function createBattle({ settings, sparks }) {
   function finish() { S.ending = 700; }
 }
 
-export const topOf = (a) => (HEIGHT[a?.shape] || 1) * (RANK_SCALE[a?.rank] || 1);
+export const topOf = (a) => (LOOK_HEIGHT[a?.look] || HEIGHT[a?.shape] || 1) * (RANK_SCALE[a?.rank] || 1);

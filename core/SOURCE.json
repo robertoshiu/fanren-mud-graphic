@@ -1,7 +1,7 @@
 {
  "repo": "robertoshiu/fanren-mud",
- "commit": "82b4fcf2bdb20e920fcd51b7a1659ab8d31f9815",
- "subject": "feat(圖形版): 送出要角外觀與飛劍數量；修正 4 位仙界人物性別",
+ "commit": "924a562b5c15b9d59bbb1ea11f60c7f756834f58",
+ "subject": "docs: 圖形階段六驗收完成",
  "files": {
   "core/commands/avatar.js": "5eccd927eaf7d0e1",
   "core/commands/body.js": "b635bb883e8587e5",

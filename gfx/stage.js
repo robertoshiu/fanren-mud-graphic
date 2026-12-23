@@ -1,7 +1,7 @@
 // 舞台：場景橫幅與戰鬥舞台共用同一塊畫布。名牌、血條、出口用 DOM 疊上，點擊等同點文字中的同一個連結。
 import { clamp, ease, el, lerp } from './util.js';
 import { ELEMENTS, GOLD } from './palette.js';
-import { drawFigure, figureColors, POSES } from './figures.js';
+import { drawFigure, figureColors, POSES, RANK_SCALE } from './figures.js';
 import { GROUND, MARGIN, paintLandscape, PARALLAX } from './landscape.js';
 import { createSparks, createWeather } from './particles.js';
 import { createBattle, topOf } from './battle.js';
@@ -72,6 +72,14 @@ export function createStage({ client, settings }) {
       V.old = c; V.fade = 0;
     }
     V.land = paintLandscape({ w: V.w, h: V.h, dpr: V.dpr, scene: V.scene, sky: V.sky });
+    // 只有華麗畫質有視差；其餘把三層背景合成一張，每格少畫兩張全幅圖
+    if (settings.level !== 'rich') {
+      const [base, ...rest] = V.land.layers.splice(0, 3);
+      const x = base.getContext('2d');
+      x.setTransform(1, 0, 0, 1, 0, 0);
+      for (const c of rest) x.drawImage(c, 0, 0);
+      V.land.layers.unshift(base, null, null);
+    }
     weather.setup(V.w, V.h, V.sky, V.scene, settings.still ? 0 : settings.level === 'rich' ? 3 : 1);
     layout();
     wake();
@@ -95,7 +103,8 @@ export function createStage({ client, settings }) {
     const i = Math.max(0, foes.findIndex((f) => f.ref === ref));
     if (foes.findIndex((f) => f.ref === ref) < 0) { const k = Math.max(0, allies().findIndex((a) => a.ref === ref)); return meX() - V.w * (narrow() ? 0.15 : 0.09) * (k + 1); }
     const n = foes.length;
-    return V.w * (0.73 + (i - (n - 1) / 2) * Math.min(0.13, 0.4 / n));
+    const mid = narrow() ? 0.73 : n === 1 ? 0.67 : 0.71; // 單獨一名敵人站在血條左側，不被擋住
+    return V.w * (mid + (i - (n - 1) / 2) * Math.min(0.13, 0.4 / n));
   }
 
   // ---------- DOM 疊層 ----------
@@ -172,7 +181,7 @@ export function createStage({ client, settings }) {
     if (!land) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const [sx, sy] = battle.shake();
-    const layer = (i) => ctx.drawImage(land.layers[i], -MARGIN + V.px * PARALLAX[i] * 12 + sx, sy, land.W, h);
+    const layer = (i) => land.layers[i] && ctx.drawImage(land.layers[i], -MARGIN + V.px * PARALLAX[i] * 12 + sx, sy, land.W, h);
     layer(0); layer(1); layer(2);
     if (V.sky?.weather === 'thunder' && settings.flash && !V.scene.indoor && V.scene.biome !== 'void' && V.t % 9000 < 130) { ctx.fillStyle = 'rgba(214,226,255,.16)'; ctx.fillRect(0, 0, w, h); }
     if (battle.on) {
@@ -196,6 +205,9 @@ export function createStage({ client, settings }) {
       ctx.restore();
     }
   }
+  // 高大的首領縮到臉部落在血條下方
+  const barsBottom = () => (V.h < 100 ? 30 : narrow() ? 50 : 60);
+  const fitSize = (a) => Math.min(figure(), (groundY() - barsBottom()) / (0.86 * (RANK_SCALE[a.rank] || 1)));
   function fighter(a, ref, dir) {
     const s = battle.stance(ref);
     if (s.gone) return;
@@ -203,8 +215,8 @@ export function createStage({ client, settings }) {
     const wash = ref === 'me' ? WASH.player : hashWash(a);
     const alpha = (1 - s.fall * 0.9) * s.enter;
     const u = battle.unit(ref);
-    if (s.dodge > 0) drawActor(a, ref, x, { dir, pose: s.pose, alpha: 0.28 * s.dodge, wash, shadow: false });
-    drawActor({ ...a, phase: u.phase }, ref, x - dir * s.dodge * 26 - dir * (1 - s.enter) * 40, { dir, pose: s.pose, alpha, rot: -dir * s.fall * 1.2, flash: s.flash * 0.7, wash });
+    if (s.dodge > 0) drawActor(a, ref, x, { dir, size: fitSize(a), pose: s.pose, alpha: 0.28 * s.dodge, wash, shadow: false });
+    drawActor({ ...a, phase: u.phase }, ref, x - dir * s.dodge * 26 - dir * (1 - s.enter) * 40, { dir, size: fitSize(a), pose: s.pose, alpha, rot: -dir * s.fall * 1.2, flash: s.flash * 0.7, wash });
   }
 
   function frame(ts) {

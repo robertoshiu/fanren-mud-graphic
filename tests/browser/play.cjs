@@ -134,12 +134,12 @@ const T = {
       // 固定負載：每半秒一則事件，含大招與兩名敵人（真實戰鬥長短不一，量測不穩）
       await p.evaluate(() => {
         const stage = window.FANREN_GFX.stage;
-        const cats = ['sword', 'blade', 'staff', 'unarmed', 'spells', 'magic'], els = ['metal', 'fire', 'ice', 'thunder', 'dark'];
+        const cats = ['sword', 'blade', 'whip', 'staff', 'unarmed', 'spells'], els = ['metal', 'wood', 'water', 'fire', 'earth', 'wind', 'thunder', 'ice', 'dark'];
         let n = 0;
         setInterval(() => {
           const hp = 100 - (n % 20) * 4, big = n % 4 === 0;
-          stage.combat({ v: 1, fightId: 'perf', seq: n, foes: [{ ref: '@1', name: '甲', shape: 'beast', hostile: true, hp }, { ref: '@2', name: '乙', shape: 'serpent', hostile: true, hp: 100 }],
-            events: [{ t: 'attack', from: 'me', to: '@1', cat: cats[n % 6], el: els[n % 5], skill: '試招', result: 'hit', dmg: 9, big, left: hp }, { t: 'attack', from: '@2', to: 'me', cat: 'unarmed', result: 'hit', dmg: 1, left: 90 }] });
+          stage.combat({ v: 1, fightId: 'perf', seq: n, foes: [{ ref: '@1', name: '甲', shape: 'human', look: 'yuancha', hostile: true, hp }, { ref: '@2', name: '乙', shape: 'human', look: 'baohua', hostile: true, hp: 100 }],
+            events: [{ t: 'attack', from: 'me', to: '@1', cat: big ? 'sword' : cats[n % 6], el: els[n % 9], skill: '試招', result: 'hit', dmg: 9, big, left: hp, ...(big ? { swords: 12 } : {}) }, { t: 'attack', from: '@2', to: 'me', cat: 'unarmed', result: 'hit', dmg: 1, left: 90 }] });
           n++;
         }, 500);
       });

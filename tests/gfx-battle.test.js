@@ -62,3 +62,19 @@ test('圖示 64 個、路徑合法；姿態參數一致；偽亂數可重現', (
   const n = noise1(rng(1));
   for (let x = -3; x < 140; x += 0.7) assert.ok(n(x) >= 0 && n(x) <= 1);
 });
+
+test('要角與特效登錄完整：12 位要角、九靈根火花各不同、飛劍不影響血量', async () => {
+  const { LOOK, LOOK_WASH, LOOK_HEIGHT } = await import('../gfx/looks.js');
+  const { LOOKS } = await import('../core/content/looks.js');
+  const { SPARKS, sparkOf } = await import('../gfx/effects.js');
+  const { ELEMENTS } = await import('../gfx/palette.js');
+  for (const table of [LOOK, LOOK_WASH, LOOK_HEIGHT]) assert.deepEqual(Object.keys(table).sort(), [...LOOKS].sort(), '引擎與畫面的要角清單必須一致');
+  const shapes = Object.keys(ELEMENTS).map(sparkOf);
+  assert.equal(new Set(shapes).size, 9);
+  for (const s of shapes) assert.equal(typeof SPARKS[s].draw, 'function', s);
+  const b = make();
+  b.push({ fightId: 'f1', seq: 0, foes: [foe(40)], events: [hit(40, { big: true, el: 'thunder', skill: '大庚劍陣', swords: 12 })] });
+  run(b, 3000);
+  assert.equal(b.unit('@7').shown, 40);
+  assert.equal(b.cuts.length, 0);
+});

@@ -67,7 +67,9 @@ export function createSparks(limit = () => 120) {
       for (let i = 0; i < Math.min(n, room); i++) {
         const a = R() * Math.PI * 2;
         const v = speed * R.range(0.25, 1);
-        list.push({ x, y, vx: Math.cos(a) * v + dir * speed * 0.7, vy: Math.sin(a) * v * 0.8 - up, t: 0, life: life * R.range(0.6, 1.2), r: R.range(1, 2.6), color, shape, a });
+        const p = { x, y, vx: Math.cos(a) * v + dir * speed * 0.7, vy: Math.sin(a) * v * 0.8 - up, t: 0, life: life * R.range(0.6, 1.2), r: R.range(1, 2.6), color, shape, a };
+        SPARKS[shape]?.init?.(p); // 個別形狀可改起點與初速（如暗系向內收）
+        list.push(p);
       }
     },
     step(dt) {
