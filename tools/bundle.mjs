@@ -1,4 +1,4 @@
-// tools/bundle.mjs — 單檔離線打包器：把純血三界引擎（web/local-three-realms.js 起點）與 gfx 圖形外殼
+// 單檔離線打包器：把引擎（web/local-graphic.js 起點）、文字版介面與 gfx 圖形層
 // 全部內嵌成 dist/fanren-three-realms-graphic.html（GitHub Pages 直接開玩、離線可用，零外部相依）。
 // 支援的 ESM 語法：import {a, b as c} / import X / import * as N；export default / export function|class|const|let / export {a, b as c} / export * from。
 import fs from 'node:fs/promises';
@@ -88,27 +88,40 @@ export async function bundle(entry, { expose = null } = {}) {
   return out;
 }
 
-export async function build() {
-  const [engineJs, mainJs, css, html] = await Promise.all([
-    bundle('web/local-three-realms.js', { expose: '__FANREN_LOCAL_MOD__' }),
-    bundle('gfx/main.js'),
-    fs.readFile(path.join(ROOT, 'gfx/style.css'), 'utf8').then((s) => s.replace(/^\uFEFF/, '')),
-    fs.readFile(path.join(ROOT, 'gfx/index.html'), 'utf8').then((s) => s.replace(/^\uFEFF/, '')),
+// 圖形層只算 gfx/ 的程式與樣式，不含引擎與文字版介面
+export const GFX_BUDGET = 700 * 1024;
+
+// 頁面＝文字版外殼（web/fanren.html、client、登入舞台）＋圖形層。local：內嵌引擎的單機版；否則連伺服器。
+export async function build({ local = true } = {}) {
+  const read = async (f) => (await fs.readFile(path.join(ROOT, f), 'utf8')).replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
+  const [html, css, theme, loginCss, client, loginJs, iconSvg, gfx, engine] = await Promise.all([
+    read('web/fanren.html'), read('web/client.css'), read('gfx/theme.css'), read('web/fanren-login.css'), read('web/client.js'), read('web/fanren-login.js'), read('web/icon.svg'),
+    bundle('gfx/index.js'), local ? bundle('web/local-graphic.js') : '',
   ]);
-  const safe = (s) => s.replace(/<\/script/gi, '<\\/script');
-  const page = html
-    .replace('<link rel="stylesheet" href="style.css">', () => `<style>\n${css}\n</style>`)
-    .replace('<script type="module" src="main.js"></script>', () => `<script>\nwindow.__FANREN_LOCAL__ = true;\n${safe(engineJs)}\n</script>\n<script type="module">\n${safe(mainJs)}\n</script>`);
-  if (page.includes('href="style.css"') || page.includes('src="main.js"')) throw new Error('內嵌失敗：index.html 的樣式或腳本參考未被替換。');
-  return sanitizePureArtifact(page);
+  const size = Buffer.byteLength(gfx) + Buffer.byteLength(theme);
+  if (size > GFX_BUDGET) throw new Error(`圖形層 ${(size / 1024).toFixed(0)} KB，超過上限 ${GFX_BUDGET / 1024} KB`);
+  const script = (s) => `<script>\n${s.replace(/<\/script/gi, '<\\/script')}\n</script>`;
+  const swap = (page, from, to) => {
+    if (!page.includes(from)) throw new Error(`內嵌失敗：fanren.html 找不到 ${from}`);
+    return page.replace(from, () => to);
+  };
+  let page = html;
+  page = swap(page, '<link rel="stylesheet" href="client.css">', `<style>\n${css}\n${theme}\n</style>`);
+  page = swap(page, '<link rel="stylesheet" href="fanren-login.css">', `<style>\n${loginCss}\n</style>`);
+  page = swap(page, '<link rel="icon" href="icon.svg" type="image/svg+xml">', `<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(iconSvg.trim())}" type="image/svg+xml">`);
+  page = swap(page, '<script src="client.js"></script>', `${local ? script(engine) : ''}\n${script(client)}\n${script(gfx)}`);
+  // 連線版由伺服器負責登入，不使用單機登入舞台
+  page = swap(page, '<script src="fanren-login.js"></script>', local ? script(loginJs) : script("document.getElementById('login-stage')?.remove();"));
+  page = page.replace(/<title>[^<]*<\/title>/, '<title>凡人修仙傳・三界篇｜圖形版</title>').replace(/(<span class="sub">)fanren-mud/, '$1圖形版');
+  return { page: sanitizePureArtifact(page), gfxBytes: size };
 }
 
 async function main() {
-  const page = await build();
+  const { page, gfxBytes } = await build();
   const dist = path.join(ROOT, 'dist');
   await fs.mkdir(dist, { recursive: true });
   await fs.writeFile(path.join(dist, 'fanren-three-realms-graphic.html'), page.replace(/\r\n/g, '\n'), 'utf8');
-  console.log(`已產出單檔 dist/fanren-three-realms-graphic.html（${(page.length / 1024 / 1024).toFixed(2)} MB，離線可用）`);
+  console.log(`已產出單檔 dist/fanren-three-realms-graphic.html（${(page.length / 1024 / 1024).toFixed(2)} MB，離線可用；圖形層 ${(gfxBytes / 1024).toFixed(0)} KB）`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

@@ -1,0 +1,116 @@
+// 圖形層入口：接上文字版客戶端的擴充介面，把資料分派給舞台、戰鬥紀錄與分頁。
+// 任何圖形錯誤都在這裡攔下：記錄一次、切到純文字，遊戲繼續。
+import { el } from './util.js';
+import { icon, installIcons } from './icons.js';
+import { createSettings } from './settings.js';
+import { createStage } from './stage.js';
+import { createFightLog } from './fightlog.js';
+import { installPanels } from './panels.js';
+
+function start(client) {
+  const settings = createSettings();
+  installIcons();
+  const stage = createStage({ client, settings });
+  const log = createFightLog({ client, settings });
+  let failed = false;
+  const safe = (fn) => (...a) => {
+    if (failed) return undefined;
+    try { return fn(...a); } catch (e) {
+      failed = true;
+      console.error('[gfx] 圖形發生錯誤，改用純文字', e);
+      stage.root.remove();
+      document.body.classList.add('gfx-off');
+      client.print('\n{YEL}（畫面效果發生錯誤，已改用純文字；遊戲與存檔不受影響。）{NOR}\n');
+      return undefined;
+    }
+  };
+  // 舞台的逐格錯誤也要攔
+  window.addEventListener('error', (e) => { if (/gfx/.test(`${e.error?.stack || ''}`) && !failed) safe(() => { throw e.error; })(); });
+
+  installPanels(client);
+  decorate(client);
+  const dialog = settingsDialog(settings);
+  const more = document.getElementById('tools-menu');
+  const open = el('button', { type: 'button', id: 'gfx-settings', title: '畫質、動態與戰鬥文字' }, '畫面設定');
+  open.addEventListener('click', () => dialog.showModal());
+  more?.insertBefore(open, document.getElementById('save-export'));
+
+  client.mount(stage.root);
+  safe(stage.applyOpen)();
+  detectQuality(stage, settings, client);
+
+  // 戰鬥敘述必須印得出來：圖形失敗時直接輸出原文
+  const routes = {
+    room: safe((d) => { stage.setRoom(d); if (d.scene?.me) stage.setMe(d.scene.me); }),
+    actors: safe((d) => stage.setActors(d)),
+    sky: safe((d) => stage.setSky(d)),
+    vitals: safe((d) => stage.setVitals(d)),
+    combat: safe((d) => { log.combat(d); stage.combat(d); }),
+    fightText: (d) => (failed ? client.print(d.text) : log.text(d)),
+    ceremony: safe((d) => stage.ceremony?.(d)),
+  };
+  client.onData((t, d) => { if (d != null) routes[t]?.(d); });
+  settings.onChange((k) => { if (k === 'merge' || k === 'quality') log.flush(); });
+  // 測試與除錯用
+  window.FANREN_GFX = { settings, stage, get failed() { return failed; } };
+}
+
+// 自動畫質：入場後量一秒的實際耗時，夠快才開華麗；之後連續 3 秒低於 30 格就降檔
+function detectQuality(stage, settings, client) {
+  const frames = [];
+  let slow = 0;
+  let decided = false;
+  stage.view.onFrame = (dt, ms) => {
+    if (!decided && settings.get('quality') === 'auto') {
+      frames.push(ms);
+      if (frames.length >= 45) {
+        decided = true;
+        frames.sort((a, b) => a - b);
+        const p95 = frames[Math.floor(frames.length * 0.95)];
+        const strong = p95 < 4 && (navigator.hardwareConcurrency || 2) >= 6 && !window.matchMedia('(pointer: coarse)').matches;
+        if (strong && !settings.still) { settings.auto = 'rich'; stage.applyOpen(); }
+      }
+    }
+    slow = ms > 33 ? slow + ms : Math.max(0, slow - dt);
+    if (slow > 3000 && settings.level === 'rich') { slow = 0; client.print('\n{YEL}（畫面效果較吃力，已自動改為「標準」畫質；可在「畫面設定」調整。）{NOR}\n'); settings.auto = 'standard'; if (settings.get('quality') === 'rich') settings.set('quality', 'standard'); else stage.applyOpen(); }
+  };
+}
+
+// 分頁與常用按鈕加上圖示
+function decorate() {
+  for (const b of document.querySelectorAll('#tabs [data-tab]')) if (!b.querySelector('.ico')) b.prepend(icon(b.dataset.tab === 'feed' ? 'news' : b.dataset.tab));
+  const cmds = { look: 'look', hp: 'hp', score: 'status', flee: 'flee', defend: 'defend', help: 'help', 'get all': 'take', kill: 'attack', 'eat salve': 'pill', 'exert recover': 'sit' };
+  for (const b of document.querySelectorAll('#chips [data-cmd], #combat-chips [data-cmd]')) { const k = cmds[b.dataset.cmd]; if (k && !b.classList.contains('center')) b.prepend(icon(k)); }
+  const stat = { hp: 'hp', jing: 'jing', neili: 'neili', food: 'food', water: 'water', body: 'body', cult: 'level' };
+  for (const s of document.querySelectorAll('.stat[data-k]')) if (stat[s.dataset.k]) s.querySelector('label')?.prepend(icon(stat[s.dataset.k]));
+}
+
+function settingsDialog(settings) {
+  const row = (label, note, control) => el('label', { class: 'gfx-row' }, el('span', {}, el('b', {}, label), note ? el('small', {}, note) : ''), control);
+  const check = (k) => {
+    const c = el('input', { type: 'checkbox' });
+    c.checked = settings.get(k);
+    c.addEventListener('change', () => settings.set(k, c.checked));
+    settings.onChange((key, v) => { if (key === k) c.checked = v; });
+    return c;
+  };
+  const sel = el('select', {}, [['auto', '自動'], ['text', '純文字'], ['standard', '標準'], ['rich', '華麗']].map(([v, t]) => el('option', { value: v }, t)));
+  sel.value = settings.get('quality');
+  sel.addEventListener('change', () => settings.set('quality', sel.value));
+  const close = el('button', { type: 'button', class: 'primary' }, '完成');
+  const d = el('dialog', { class: 'gfx-dialog', 'aria-labelledby': 'gfx-dlg-title' },
+    el('h2', { id: 'gfx-dlg-title' }, '畫面設定'),
+    row('畫質', '純文字會完全關閉場景', sel),
+    row('顯示場景', '也可以用場景右下角的按鈕收合', check('open')),
+    row('合併普通攻擊文字', '每回合收成一行，可點開看細節', check('merge')),
+    row('震動', '首領大招與渡劫', check('shake')),
+    row('閃光', '命中與雷光', check('flash')),
+    el('p', { class: 'note' }, '這些設定只存在這個瀏覽器，不寫入角色存檔。系統若要求減少動態，會自動關閉震動、閃光與持續飄動的效果。'),
+    close);
+  close.addEventListener('click', () => d.close());
+  d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+  document.body.append(d);
+  return d;
+}
+
+if (window.FANREN_CLIENT) start(window.FANREN_CLIENT);

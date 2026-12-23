@@ -12,7 +12,10 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MANIFEST = path.join(ROOT, 'core', 'SOURCE.json');
 // 從這些檔案出發，複製所有用到的 core 模組；EXTRA 是 core 以外的共用檔。
 const ENTRIES = ['core/fanren-index.js', 'core/storage-memory.js', 'core/save-schema.js'];
-const EXTRA = ['web/save-guard.js', 'web/save-ui.js', 'tools/pure-text.mjs'];
+const EXTRA = [
+  'web/edition.js', 'web/local-fanren.js', 'web/save-store-fanren.js', 'web/tab-lock-fanren.js', 'web/save-transfer-fanren.js',
+  'web/client.js', 'web/client.css', 'web/fanren.html', 'web/fanren-login.js', 'web/fanren-login.css', 'web/icon.svg', 'tools/pure-text.mjs',
+];
 
 const read = (root, f) => fs.readFileSync(path.join(root, f), 'utf8').replace(/\r\n/g, '\n');
 const sha = (text) => crypto.createHash('sha256').update(text).digest('hex').slice(0, 16);

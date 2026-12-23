@@ -28,7 +28,7 @@ test('洞府與煉寶爐寫入存檔；重開後離線收益照常結算，舊�
   w.d.caveAbode.build(p, 'array', 1, 1);
   w.d.furnace.open(p);
   const data = JSON.parse(JSON.stringify(p.toJSON()));
-  assert.equal(data.v, SAVE_SCHEMA);
+  assert.equal(data.schemaVersion, SAVE_SCHEMA);
   const w2 = makeWorld();
   const q = Player.fromJSON(w2, data);
   assert.equal(q.furnace.opened, true);

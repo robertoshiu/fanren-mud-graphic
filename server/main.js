@@ -26,7 +26,7 @@ for (const p of problems) log('[內容警告]', p);
 world.start();
 
 const telnet = startTelnet(world, { port: telnetPort, host }, log);
-const web = startHttp(world, { port: httpPort, host }, log);
+const web = await startHttp(world, { port: httpPort, host }, log);
 log(`《凡人修仙傳・三界篇》fanren-mud-graphic 啟動：${world.rooms.size} 個房間、${world.livings.size} 個在場活物、${world.cmdList.length} 個指令。存檔目錄 ${dataDir}`);
 
 let stopping = false;

@@ -217,7 +217,7 @@ export default {
   },
 
   push(p) {
-    if (p?.session?.data) p.session.data('furnace_ui', this.snapshot(p));
+    this.world.d.ui.push(p, 'furnace');
   },
 
   statusText(p) {

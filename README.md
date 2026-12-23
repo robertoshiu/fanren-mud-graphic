@@ -36,35 +36,33 @@ core/                   文字版引擎（同步而來，勿改）
   commands/             指令
   content/              人／靈／仙三界內容（板塊、勢力、藝術、法寶、靈草、劇情、無常盟…）
 ext/                    圖形版擴充：洞府、煉寶爐、圖形封包（packets.js）
-gfx/                    2.5D 等角圖形外殼（非侵入）
-  index.html / style.css 水墨玄墨＋鎏金靈光主題（#0c1018／#d9b86c／#5cc8b8）
-  main.js                WS 多人／Browser Local 單機雙模式啟動器
-  bridge.js              6 組三界封包組裝＋文字→VFX 非侵入 hook
-  renderer.js / biomes.js / camera.js    等角渲染、程序化三界地磚、鏡頭縮放／點地 A* 尋路
-  paperdoll.js / vfx.js  修士紙娃娃（道袍／飛劍輪／靈獸／deploy 傀儡／法相）與修仙粒子
-  hud.js / log-dock.js   氣血／精神／法力／體修共鳴、兩層招式熱鍵列、多頻道文字日誌與指令列
-  panels/                atlas／realm／companion／cave／furnace／wuchang／inv-skill 七大面板
+gfx/                    圖形層（不匯入引擎）
+  index.js              入口：接收資料、錯誤退回純文字、自動畫質、設定視窗
+  stage.js              場景橫幅與戰鬥舞台；battle.js 戰鬥時間軸；fightlog.js 戰鬥文字合併
+  landscape.js ink.js   多層山水與筆法；biomes.js 地貌與地標（新增地貌加在這裡）
+  figures.js            七種體型剪影與姿態；particles.js 天氣、靈氣、火花
+  palette.js            十二時辰、靈根配色；icons.js 64 個圖示；theme.css 樣式
+  panels.js             洞府、煉寶爐分頁
+  iso/                  舊等角畫面，保留給斜角地圖階段使用
 web/
-  local-three-realms.js  單機核心橋接、PrefixedStorage（fanren-gfx: 命名空間）
-  save-transfer.js       fanren-mud 舊存檔與飛昇玉簡無損遷移、checksum、原子回滾、原地 reset
+  local-graphic.js       單機入口（命名空間 fanren-gfx:）
+  save-transfer.js       文字版與舊圖形版存檔轉換
+  其餘檔案               由文字版同步的介面、登入與存檔
 server/                  http.js（靜態＋WS）、ws.js、telnet.js、storage-fs.js、main.js
 tools/
   bundle.mjs             ESM→IIFE 單檔打包器（引擎＋外殼＋CSS 全內嵌）
   check-world.mjs        三界世界拓撲與內容靜態檢核
-tests/                   純度、遷移、打包、圖形核心、洞府煉寶測試
+tests/                   單元測試；tests/browser/play.cjs 為瀏覽器實測
 dist/                    建置輸出 dist/fanren-three-realms-graphic.html
 ```
 
-## 圖形封包協定（延伸既有 out／vitals／room／inv／skills／quest／shop／map／mode）
+## 圖形資料
 
-| 封包 | 欄位 |
-|---|---|
-| `gfx_scene` | `plane, roomId, biome, aura, gridW, gridH, tiles[], entities[{uid,name,realm,x,y,dir,paperdoll,swords,pet,deploys[],form,hpPct}], vfx[]` |
-| `three_realms_map` | `activePlane, planes{renjie,lingjie,xianjie}, boards…, unlockedPortals[], currentRoom` |
-| `realm_state` | `realmIndex, realmName, level, cap, bodyLevel, resonancePct, forms[], yuanciUnlocked, tribulationReady, stages[14]` |
-| `cave_abode` | `unlocked, plane, tier, frozen, spiritStoneRate, grid[16][16], facilities[], gardenPlots[]` |
-| `furnace_ui` | `targetUid, flames[], activeFlame, materials[], manaCost, previewAffixes[], pityCount` |
-| `wuchang_ui` | `masks[], activeMask, points, alert, quests[], auction{cycle,items[],myBids}, barterOrders[]` |
+由引擎的 `view` 模組送出：`room.scene`、`actors`、`sky`、`combat`、`fightText`、`ceremony`。欄位見文字版 `docs/client-protocol.md` 的「圖形版資料」。產生這些資料不影響遊戲結果。
+
+## 畫質
+
+「⋯」或頂欄的「畫面設定」可選純文字、標準、華麗。圖形出錯時自動改用純文字，遊戲與存檔不受影響。
 
 ## 開局出身與存檔遷移
 
@@ -74,7 +72,7 @@ dist/                    建置輸出 dist/fanren-three-realms-graphic.html
 4. 仙界真仙直通：L2027（直接持有無常盟面具）。
 5. `import`：貼上 `fanren-mud` 舊存檔或 `ascend export` 飛昇玉簡 JSON。
 
-存檔使用獨立命名空間 `fanren-gfx:`，不覆寫 `fanren-mud:`。匯入時自動偵測舊封裝／角色紀錄／玉簡（HMAC-SHA256 驗證），補齊 14 階統一境界欄位與洞府初始結構；校驗失敗立即原子回滾。`resetCurrent()`／`resetCharacterInPlace()` 原地重置保留帳號 ID、角色名、密碼雜湊、存檔槽與 UI 偏好，可重新選擇三界出身。
+存檔使用獨立命名空間 `fanren-gfx:`，不覆寫文字版的 `fanren-mud:`。「匯入存檔」可讀文字版封包、單一角色存檔與舊圖形版封包，匯入時保留其他既有角色；內容損毀或被竄改會拒絕，不改動現有存檔。`reset` 可在保留帳號、角色名與偏好的情況下回到起點，洞府與煉寶爐會一併清空。
 
 ## 修仙洞府與天火煉寶爐
 
@@ -83,9 +81,10 @@ dist/                    建置輸出 dist/fanren-three-realms-graphic.html
 
 ## 無常盟與模擬修士
 
-- 仙界真仙取得無常盟面具（青級／紅級代號如貉九、貉十一），`wuchang-panel.js` 提供面具切換、神念懸賞、匿名拍賣出價與以物易物，並以警戒值（alert）提示風險。
-- `core/daemons/sim.js` 驅動 111 門派 624 位模擬修士，依玩家所在位面分片心跳（其他位面每 5 tick 輪詢一次），於等角地圖移動、擺攤、交流與參與無常盟暗拍。
+- 仙界真仙取得無常盟面具（青級／紅級代號如貉九、貉十一），「無常」分頁提供面具切換、神念懸賞、匿名拍賣出價與以物易物，並以警戒值（alert）提示風險。
+- `core/daemons/sim.js` 驅動 111 門派 624 位模擬修士，依玩家所在位面分片心跳（其他位面每 5 tick 輪詢一次），移動、擺攤、交流與參與無常盟暗拍。
 
-## 純血邊界
+## 測試
 
-`tests/fanren-gfx-purity.test.js` 掃描 `core/`、`gfx/`、`web/`、`server/`、`tools/` 與打包單檔，確保零 fss-mud／星團／法提瑪／機甲／西方奇幻等外來作品字樣；並驗證靈界藝術 `LINGJIE_ART_OWNERS`（青元劍訣／大庚劍陣／辟邪神雷僅屬青元宮一脈、元磁神光僅限 `special:yuanci` 機緣）與五子同心魔等 deploy 實體（1–3 槽）不列為法術技能。
+- `npm test`：單元測試。`npm run test:browser`：瀏覽器實測（需要 playwright），可只跑一項，例如 `node tests/browser/play.cjs phone`。
+- `npm run check-core`：確認引擎檔案與文字版同步來源一致。引擎本身的測試在文字版 repo。

@@ -316,7 +316,7 @@ export default {
   },
 
   push(p) {
-    if (p?.session?.data) p.session.data('cave_abode', this.snapshot(p));
+    this.world.d.ui.push(p, 'cave');
   },
 
   // 定時心跳（由 world.minute 呼叫）：對所有在線玩家結算洞府。

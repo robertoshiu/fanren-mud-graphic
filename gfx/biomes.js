@@ -1,141 +1,80 @@
-// gfx/biomes.js — 三界差異化程序化等角地磚與動態環境光（零外部 PNG，全部以 Canvas 2D 即時／離屏烘焙）。
-export const TILE_W = 64;
-export const TILE_H = 32;
+// 地貌：每種地貌畫中景與地面，地標（feature）畫在中景前。新增地貌時在 BIOMES 加一個函式即可。
+// 函式簽名：(ctx, w, h, { P, R, noise, gy, glow }) ；gy 為地面高度，glow 為燈火強度（夜晚 1、白天 0.15）
+import { lerp, mix, rgba } from './util.js';
+import { GOLD } from './palette.js';
+import { bamboo, grass, hall, mist, paifang, pine, ridge, ridgeLine, rock } from './ink.js';
 
-// 每個地貌：地板（雙色棋盤／紋理）、牆面、重點色、環境粒子型別。
-export const BIOME_DEFS = {
-  ren_plain:   { name: '人界・青石平原', top: '#3d4a3f', top2: '#36423a', edge: '#2a332c', wall: '#4a3f33', accent: '#d9b86c', ambient: 'leaf', fog: 'rgba(40,60,50,0.10)' },
-  ren_mountain:{ name: '人界・仙山林木', top: '#31463b', top2: '#2a3d34', edge: '#22302a', wall: '#4d4636', accent: '#7bd68a', ambient: 'leaf', fog: 'rgba(30,55,45,0.12)' },
-  ren_sea:     { name: '人界・島嶼碧浪', top: '#c9bd98', top2: '#bfb28c', edge: '#8e8468', wall: '#5a5040', accent: '#5cc8b8', ambient: 'wave', fog: 'rgba(60,140,150,0.10)' },
-  ren_ice:     { name: '人界・極北玄冰', top: '#b9d3dd', top2: '#a6c4d1', edge: '#7fa1b0', wall: '#55707d', accent: '#e8f6ff', ambient: 'snow', fog: 'rgba(160,200,220,0.12)' },
-  ling_mortal: { name: '靈界・風元邊陲', top: '#3f5548', top2: '#374b40', edge: '#2a3a32', wall: '#4f4a3c', accent: '#7bd68a', ambient: 'spirit', fog: 'rgba(70,150,120,0.10)' },
-  ling_jade:   { name: '靈界・白玉靈台', top: '#cfd8cf', top2: '#c2ccc4', edge: '#98a69c', wall: '#6f7d74', accent: '#5cc8b8', ambient: 'spirit', fog: 'rgba(120,200,190,0.10)' },
-  ling_thunder:{ name: '靈界・雷鳴紫岩', top: '#3b3550', top2: '#332e46', edge: '#272238', wall: '#4d4364', accent: '#b79cff', ambient: 'thunder', fog: 'rgba(90,70,160,0.12)' },
-  ling_blood:  { name: '靈界・血天赤原', top: '#5a2f2c', top2: '#4d2826', edge: '#3a1d1c', wall: '#563a34', accent: '#ff8a6a', ambient: 'ember', fog: 'rgba(150,50,40,0.12)' },
-  ling_wild:   { name: '靈界・蠻荒古林', top: '#3d4a2c', top2: '#354126', edge: '#28311d', wall: '#4f4a30', accent: '#c9d97a', ambient: 'spirit', fog: 'rgba(100,120,50,0.10)' },
-  ling_demon:  { name: '靈界・魔界墨紫煞岩', top: '#2c2338', top2: '#261d31', edge: '#1b1424', wall: '#3d2c4d', accent: '#e0625a', ambient: 'ember', fog: 'rgba(90,30,110,0.14)' },
-  ling_spirit: { name: '靈界・百族靈泉晶磚', top: '#2f4a52', top2: '#294147', edge: '#1f3439', wall: '#3e5a61', accent: '#5cc8b8', ambient: 'spirit', fog: 'rgba(80,190,180,0.12)' },
-  xian_cloud:  { name: '仙界・浮空雲海白玉階', top: '#d9d2c2', top2: '#cdc5b3', edge: '#a49a86', wall: '#b9a67a', accent: '#f0d79a', ambient: 'cloud', fog: 'rgba(230,215,170,0.12)' },
-  xian_frost:  { name: '仙界・北寒歲月冰晶陣紋', top: '#c2dbe6', top2: '#b2cedb', edge: '#86a8b8', wall: '#7c9aaa', accent: '#e8f6ff', ambient: 'snow', fog: 'rgba(190,225,240,0.12)' },
-  xian_flame:  { name: '仙界・五彩火池', top: '#5a3230', top2: '#4d2a28', edge: '#3a1f1d', wall: '#6a4136', accent: '#ffb05c', ambient: 'ember', fog: 'rgba(220,120,60,0.14)' },
-  xian_temple: { name: '仙界・太歲古廟金輝', top: '#4a4030', top2: '#403728', edge: '#2f281d', wall: '#7a6540', accent: '#f0d79a', ambient: 'cloud', fog: 'rgba(200,170,90,0.12)' },
-  xian_ash:    { name: '仙界・修羅灰界玄鐵', top: '#2f3238', top2: '#282b30', edge: '#1d1f24', wall: '#454a52', accent: '#a688e8', ambient: 'ember', fog: 'rgba(90,90,110,0.14)' },
-};
-
-export function biomeDef(id) {
-  return BIOME_DEFS[id] || BIOME_DEFS.ling_mortal;
-}
-
-function shade(hex, mul) {
-  const n = parseInt(hex.slice(1), 16);
-  const r = Math.max(0, Math.min(255, Math.round(((n >> 16) & 255) * mul)));
-  const g = Math.max(0, Math.min(255, Math.round(((n >> 8) & 255) * mul)));
-  const b = Math.max(0, Math.min(255, Math.round((n & 255) * mul)));
-  return `rgb(${r},${g},${b})`;
-}
-
-function diamond(ctx, ox, oy, w, h, fill, stroke) {
-  ctx.beginPath();
-  ctx.moveTo(ox, oy - h / 2);
-  ctx.lineTo(ox + w / 2, oy);
-  ctx.lineTo(ox, oy + h / 2);
-  ctx.lineTo(ox - w / 2, oy);
-  ctx.closePath();
-  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
-}
-
-// 離屏烘焙地磚變體（4 塊棋盤變體＋1 面牆）；瀏覽器外（Node 測試）回傳 null。
-export function bakeBiome(id) {
-  if (typeof document === 'undefined') return null;
-  const def = biomeDef(id);
-  const tiles = [];
-  for (let v = 0; v < 4; v++) {
-    const c = document.createElement('canvas');
-    c.width = TILE_W; c.height = TILE_H;
-    const g = c.getContext('2d');
-    const base = v % 2 === 0 ? def.top : def.top2;
-    diamond(g, TILE_W / 2, TILE_H / 2, TILE_W, TILE_H, base, def.edge);
-    // 紋理：依序號撒 3 點重點色與斜向石紋
-    g.globalAlpha = 0.20;
-    diamond(g, TILE_W / 2, TILE_H / 2, TILE_W - 14, TILE_H - 7, null, shade(def.top, 1.25));
-    g.globalAlpha = 1;
-    const spots = [[-14 + v * 3, -3, 2.2], [6 + v * 2, 4, 1.6], [-2, 7 - v, 2.6], [15 - v * 2, -4, 1.4]];
-    for (const [dx, dy, r] of spots) {
-      g.fillStyle = v % 2 ? def.accent : shade(def.top, 0.72);
-      g.globalAlpha = 0.35;
-      g.beginPath(); g.arc(TILE_W / 2 + dx, TILE_H / 2 + dy, r, 0, Math.PI * 2); g.fill();
-    }
-    g.globalAlpha = 1;
-    tiles.push(c);
+function mountain(ctx, w, h, { P, R, noise, gy, glow }) {
+  const side = R() < 0.5 ? 0 : 1;
+  const c = P.depth(0.34);
+  // 一側主崖
+  const X = side ? w * R.range(0.76, 0.86) : w * R.range(0.14, 0.24);
+  const line0 = ridgeLine(w, gy + h * 0.06, h * 0.3, R, noise, { peaks: 4, rough: 0.2 });
+  const spread = w * R.range(0.2, 0.27);
+  const line = (x) => Math.min(line0(x), gy + h * 0.05 - h * 0.74 * Math.max(0, 1 - (Math.abs(x - X) / spread) ** 1.35) * (0.88 + (noise((x / w) * 40) - 0.5) * 0.3 + (noise((x / w) * 130) - 0.5) * 0.1));
+  ridge(ctx, w, h, line, c, { fade: 0.95, cun: Math.round(w * 0.55), R, edge: 0.5 });
+  // 崖頂小亭
+  const px = X + R.range(-0.12, 0.12) * spread;
+  hall(ctx, px, line(px) + h * 0.03, h * 0.17, h * 0.17, P, { tiers: 1, color: P.depth(0.16), gold: mix(P.depth(0.16), GOLD, 0.4), glow });
+  for (let i = 0; i < 4; i++) {
+    const x = X + R.range(-0.6, 0.6) * spread;
+    pine(ctx, x, line(x) + 4, h * R.range(0.12, 0.2), P.depth(0.1), R, R.pick([-1, 1]), mix(P.depth(0.14), '#3f6a55', P.night ? 0.12 : 0.4));
   }
-  // 牆 / 阻擋塊
-  const wall = document.createElement('canvas');
-  wall.width = TILE_W; wall.height = TILE_H + 18;
-  const wg = wall.getContext('2d');
-  diamond(wg, TILE_W / 2, TILE_H / 2 + 18, TILE_W, TILE_H, shade(def.wall, 0.7), '#151a22');
-  wg.fillStyle = shade(def.wall, 0.9); wg.fillRect(0, TILE_H / 2 + 18, TILE_W / 2, 0);
-  wg.beginPath();
-  wg.moveTo(0, TILE_H / 2 + 18); wg.lineTo(TILE_W / 2, TILE_H + 18); wg.lineTo(TILE_W / 2, TILE_H + 18); wg.lineTo(0, TILE_H / 2 + 18);
-  wg.fillStyle = def.wall;
-  wg.beginPath();
-  wg.moveTo(2, TILE_H / 2 + 18); wg.lineTo(TILE_W / 2, TILE_H + 18); wg.lineTo(TILE_W / 2, TILE_H + 18 - 14); wg.lineTo(2, TILE_H / 2 + 18 - 14);
-  wg.closePath(); wg.fill();
-  wg.beginPath();
-  wg.moveTo(TILE_W / 2, TILE_H + 18); wg.lineTo(TILE_W - 2, TILE_H / 2 + 18); wg.lineTo(TILE_W - 2, TILE_H / 2 + 18 - 14); wg.lineTo(TILE_W / 2, TILE_H + 18 - 14);
-  wg.closePath(); wg.fillStyle = shade(def.wall, 0.8); wg.fill();
-  diamond(wg, TILE_W / 2, TILE_H / 2 + 4, TILE_W, TILE_H, shade(def.wall, 1.05), def.edge);
-  return { tiles, wall, def };
+  mist(ctx, w, gy - h * 0.06, h * 0.16, P.low, P.night ? 0.2 : 0.5, R, 6);
 }
 
-// ── 動態環境粒子（飄葉／飄雪／波光／火星／靈氣光粒／雷鳴／雲海）──
-export function makeAmbient(id, w, h, rng = Math.random) {
-  const def = biomeDef(id);
-  const parts = [];
-  const n = def.ambient === 'spirit' || def.ambient === 'snow' ? 46 : 30;
-  for (let i = 0; i < n; i++) {
-    parts.push({
-      x: rng() * w, y: rng() * h, vx: 0, vy: 0, s: 1 + rng() * 2.6, a: 0.25 + rng() * 0.55, phase: rng() * Math.PI * 2,
-      type: def.ambient, hue: rng(),
-    });
+function sect(ctx, w, h, { P, R, noise, gy, glow }) {
+  const far = P.depth(0.46);
+  const near = P.depth(0.2);
+  const gold = mix(near, GOLD, P.night ? 0.45 : 0.62);
+  const cx = w * R.range(0.5, 0.62);
+  const line = ridgeLine(w, gy + h * 0.04, h * 0.42, R, noise, { peaks: 5, rough: 0.16 });
+  ridge(ctx, w, h, line, P.depth(0.58), { fade: 0.9, cun: Math.round(w * 0.25), R });
+  // 依山而上的偏殿
+  for (const [dx, up, k] of [[-0.3, 0.2, 0.72], [0.27, 0.24, 0.66], [-0.43, 0.08, 0.6], [0.42, 0.1, 0.62]]) {
+    hall(ctx, cx + dx * w * 0.92, gy - h * up, h * 0.42 * k, h * 0.42 * k, P, { tiers: 1, color: far, gold: mix(far, GOLD, 0.3), glow: glow * 0.7 });
   }
-  return parts;
-}
-
-export function stepAmbient(parts, dt, w, h, id, rng = Math.random) {
-  const def = biomeDef(id);
-  const t = def.ambient;
-  for (const p of parts) {
-    const k = Math.min(0.06, dt * 0.06);
-    if (t === 'leaf') { p.x += 18 * k * 10 * 0.06; p.y += 22 * k * 10 * 0.06 + Math.sin(p.phase) * 0.2; }
-    else if (t === 'snow') { p.x += Math.sin(p.phase) * 0.25; p.y += 26 * k + 0.05; }
-    else if (t === 'ember') { p.x += Math.sin(p.phase + p.y * 0.02) * 0.2; p.y -= 30 * k + 0.08; }
-    else if (t === 'spirit') { p.x += Math.sin(p.phase + p.y * 0.015) * 0.15; p.y -= 14 * k + 0.03; }
-    else if (t === 'cloud') { p.x += 10 * k + 0.04; p.y += Math.sin(p.phase) * 0.06; }
-    else if (t === 'wave') { p.phase += dt * 0.002; }
-    else if (t === 'thunder') { p.x += 4 * k; p.y += 10 * k; }
-    p.phase += dt * 0.001 * (0.6 + p.hue);
-    if (p.y > h + 8) { p.y = -8; p.x = rng() * w; }
-    if (p.y < -10) { p.y = h + 6; p.x = rng() * w; }
-    if (p.x > w + 8) { p.x = -8; }
-  }
-}
-
-export function drawAmbient(ctx, parts, biomeId, tMs) {
-  const def = biomeDef(biomeId);
-  const t = def.ambient;
-  for (const p of parts) {
-    const pulse = 0.55 + 0.45 * Math.sin(p.phase * 2 + tMs * 0.002);
-    ctx.globalAlpha = p.a * pulse;
-    if (t === 'leaf') { ctx.fillStyle = p.hue > 0.5 ? '#c96b3c' : '#8fb05a'; ctx.beginPath(); ctx.ellipse(p.x, p.y, p.s * 1.6, p.s * 0.8, p.phase, 0, Math.PI * 2); ctx.fill(); }
-    else if (t === 'snow') { ctx.fillStyle = '#eef7ff'; ctx.beginPath(); ctx.arc(p.x, p.y, p.s * 0.7, 0, Math.PI * 2); ctx.fill(); }
-    else if (t === 'ember') { ctx.fillStyle = p.hue > 0.5 ? '#ffb05c' : '#e0625a'; ctx.beginPath(); ctx.arc(p.x, p.y, p.s * 0.6, 0, Math.PI * 2); ctx.fill(); }
-    else if (t === 'spirit') { ctx.fillStyle = p.hue > 0.6 ? '#8ff0e0' : '#d9f5a0'; ctx.beginPath(); ctx.arc(p.x, p.y, p.s * 0.55, 0, Math.PI * 2); ctx.fill(); }
-    else if (t === 'cloud') { ctx.fillStyle = '#f0e6cf'; ctx.beginPath(); ctx.ellipse(p.x, p.y, p.s * 5, p.s * 1.4, 0, 0, Math.PI * 2); ctx.fill(); }
-    else if (t === 'wave') { ctx.strokeStyle = '#dff6ff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + 14, p.y + 4 + Math.sin(p.phase) * 2); ctx.stroke(); }
-    else if (t === 'thunder') { ctx.strokeStyle = '#c9b4ff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + 10, p.y + 16); ctx.lineTo(p.x + 4, p.y + 30); ctx.stroke(); }
-  }
+  mist(ctx, w, gy - h * 0.14, h * 0.13, P.low, P.night ? 0.2 : 0.46, R, 6);
+  // 主殿與長階
+  hall(ctx, cx, gy - h * 0.13, h * 0.95, h * 0.72, P, { tiers: 2, color: near, gold, glow });
+  ctx.fillStyle = mix(near, P.low, 0.3);
+  for (let i = 0; i < 7; i++) { const ww = h * (0.26 + i * 0.045); ctx.globalAlpha = 0.95 - i * 0.05; ctx.fillRect(cx - ww / 2, gy - h * 0.13 + i * h * 0.024, ww, h * 0.015); }
   ctx.globalAlpha = 1;
+  mist(ctx, w, gy + h * 0.01, h * 0.08, P.low, P.night ? 0.12 : 0.3, R, 5);
 }
 
-export default { BIOME_DEFS, biomeDef, bakeBiome, makeAmbient, stepAmbient, drawAmbient, TILE_W, TILE_H };
+export const BIOMES = { mountain, sect };
+// 尚未繪製的地貌先借用相近的畫法，房間不會空白
+const FALLBACK = { altar: 'sect', town: 'sect' };
+export const painterOf = (biome) => BIOMES[biome] || BIOMES[FALLBACK[biome]] || mountain;
+
+// 前景地標；x 為 0..1 的水平位置
+export const FEATURES = {
+  gate(ctx, w, h, { P, gy }, x) {
+    const c = P.depth(0.05);
+    paifang(ctx, x * w, gy + h * 0.05, h * 0.92, h * 0.86, P, c, mix(c, GOLD, P.night ? 0.5 : 0.66));
+  },
+  peak(ctx, w, h, { P, R, gy }, x) {
+    const c = P.depth(0.04);
+    rock(ctx, x * w, gy + h * 0.1, h * 0.36, c, R, mix(c, P.low, P.night ? 0.12 : 0.34));
+    rock(ctx, x * w + h * 0.34, gy + h * 0.11, h * 0.2, c, R, mix(c, P.low, 0.2));
+    pine(ctx, x * w - h * 0.04, gy - h * 0.12, h * 0.52, c, R, x < 0.5 ? 1 : -1, mix(c, '#3f6a55', P.night ? 0.1 : 0.34));
+  },
+  tree(ctx, w, h, { P, R, gy }, x) {
+    const c = P.depth(0.06);
+    for (let i = 0; i < 6; i++) bamboo(ctx, x * w + (i - 3) * h * 0.09 + R.range(-3, 3), gy + h * 0.06, h * R.range(0.62, 0.95), mix(c, '#3f6a55', P.night ? 0.14 : 0.4), R);
+  },
+  hall(ctx, w, h, { P, gy, glow }, x) {
+    const c = P.depth(0.08);
+    hall(ctx, x * w, gy + h * 0.04, h * 0.7, h * 0.62, P, { tiers: 1, color: c, gold: mix(c, GOLD, 0.5), glow });
+  },
+};
+FEATURES.tower = (ctx, w, h, k, x) => { const c = k.P.depth(0.1); hall(ctx, x * w, k.gy + h * 0.03, h * 0.42, h * 0.95, k.P, { tiers: 4, color: c, gold: mix(c, GOLD, 0.5), glow: k.glow }); };
+
+// 最前景：黑色剪影壓住兩角
+export function foreground(ctx, w, h, { P, R }) {
+  const c = mix(P.ink, '#000000', 0.35);
+  rock(ctx, R.range(-0.02, 0.05) * w, h * 1.04, h * 0.3, c, R);
+  rock(ctx, R.range(0.95, 1.02) * w, h * 1.04, h * 0.26, c, R);
+  for (let i = 0; i < 7; i++) grass(ctx, (i < 4 ? R.range(0, 0.16) : R.range(0.84, 1)) * w, h * 1.01, h * R.range(0.12, 0.22), c, R);
+}
