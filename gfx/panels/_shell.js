@@ -1,4 +1,4 @@
-﻿export function mountPanel(id, title) {
+export function mountPanel(id, title) {
   if (typeof document === 'undefined') return { el: null, body: null };
   let el = document.getElementById(id);
   if (!el) {

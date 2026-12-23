@@ -1,10 +1,14 @@
 // tests/_helpers.mjs — 測試共用：以純血三界入口建立世界、開 Session、建立角色（無密碼 MemoryStorage）。
-import { createWorld } from '../core/three-realms-index.js';
+import { createWorld } from '../ext/index.js';
 import { Session } from '../core/session.js';
 import { MemoryStorage } from '../core/storage-memory.js';
 
 export function makeWorld({ seed = 11, passwordless = true } = {}) {
-  return createWorld({ storage: new MemoryStorage({ passwordless }), seed, logger: () => {} });
+  const w = createWorld({ storage: new MemoryStorage({ passwordless }), seed, logger: () => {} });
+  let t = 1_800_000_000_000;
+  w.clock = () => t; // 洞府以真實時間結算；測試用 skip 快轉
+  w.skip = (minutes) => { t += minutes * 60_000; };
+  return w;
 }
 
 export function newConn(out = []) {

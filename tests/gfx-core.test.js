@@ -1,23 +1,23 @@
-﻿// tests/gfx-core.test.js — 2.5D 等角圖形外殼核心：A*／BFS 尋路、鏡頭投影縮放、三界程序化地貌與六組封包。
+// tests/gfx-core.test.js — 2.5D 等角圖形外殼核心：A*／BFS 尋路、鏡頭投影縮放、三界程序化地貌與六組封包。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { findPath, Camera } from '../gfx/camera.js';
 import { BIOME_DEFS, biomeDef, bakeBiome } from '../gfx/biomes.js';
-import { buildPackets, biomeOf, planeOfRoom } from '../gfx/bridge.js';
+import { buildPackets, biomeOf, planeOfRoom } from '../ext/packets.js';
 import { makeWorld, createPlayer } from './_helpers.mjs';
 
-test('三界星圖拓撲：39 板塊、856 房、傳送陣雙向、走廊 ≤5、validate 零問題', () => {
+test('三界星圖拓撲：43 板塊、1115 房、傳送陣雙向、走廊 ≤5、validate 零問題', () => {
   const w = makeWorld({ seed: 5 });
   const audit = w.d.worldmap.audit('all');
   assert.equal(audit.ok, true, JSON.stringify(audit.errors));
-  assert.equal(audit.zones, 39);
-  assert.equal(audit.rooms, 856);
-  assert.equal(audit.realms.renjie.zones, 11);
-  assert.equal(audit.realms.renjie.rooms, 200);
-  assert.equal(audit.realms.lingjie.zones, 12);
-  assert.equal(audit.realms.lingjie.rooms, 287);
+  assert.equal(audit.zones, 43);
+  assert.equal(audit.rooms, 1115);
+  assert.equal(audit.realms.renjie.zones, 13);
+  assert.equal(audit.realms.renjie.rooms, 287);
+  assert.equal(audit.realms.lingjie.zones, 14);
+  assert.equal(audit.realms.lingjie.rooms, 369);
   assert.equal(audit.realms.xianjie.zones, 16);
-  assert.equal(audit.realms.xianjie.rooms, 369);
+  assert.equal(audit.realms.xianjie.rooms, 459);
   assert.ok(audit.portals >= 60, `傳送陣應雙向成對，實際 ${audit.portals}`);
   assert.ok(audit.maxCorridor <= 5, `最長單軸走廊 ${audit.maxCorridor} 應 ≤ 5`);
   const val = w.validate();
@@ -142,12 +142,12 @@ test('六組三界圖形封包：gfx_scene／three_realms_map／realm_state／ca
 
   const mp = pk.three_realms_map;
   assert.equal(mp.activePlane, 'renjie');
-  assert.equal(mp.boards.renjie.length, 11);
-  assert.equal(mp.boards.lingjie.length, 12);
+  assert.equal(mp.boards.renjie.length, 13);
+  assert.equal(mp.boards.lingjie.length, 14);
   assert.equal(mp.boards.xianjie.length, 16);
   assert.ok(mp.planes.renjie && mp.planes.lingjie && mp.planes.xianjie);
-  assert.equal(mp.totals.zones, 39);
-  assert.equal(mp.totals.rooms, 856);
+  assert.equal(mp.totals.zones, 43);
+  assert.equal(mp.totals.rooms, 1115);
 
   const rs = pk.realm_state;
   assert.equal(rs.realmIndex, 0);

@@ -1,6 +1,6 @@
 // RANK_D：依門派與境界給稱號；劍聖是全伺服器唯一的稱號。
 
-import { FAMILIES, NO_FAMILY_RANKS, REALMS } from '../sect-registry.js';
+import { FAMILIES, NO_FAMILY_RANKS, REALMS } from '../realms.js';
 
 export default {
   init(world) {
@@ -26,7 +26,12 @@ export default {
 
   title(p) {
     const parts = [];
-    if (p.wiz >= 1) parts.push(`{HIM}【${WIZ_NAMES[p.wiz]}】{NOR}`);
+    if (this.world.state.kensei === p.id) parts.push('{HIY}【劍聖】{NOR}');
+    else if (p.wiz >= 1) parts.push(`{HIM}【${WIZ_NAMES[p.wiz]}】{NOR}`);
+    if (p.nation) {
+      const n = this.world.state.nations[p.nation];
+      if (n) parts.push(`{HIG}${n.name}${n.members[p.id] || '國民'}{NOR}`);
+    }
     const sects = p.sectList?.() || (p.family ? [{ family: p.family }] : []);
     if (sects.length) parts.push(`{CYN}${sects.map((s) => `${this.familyName(s.family)}${this.rankNameFor(s.family, p.realm)}`).join('、')}{NOR}`);
     else parts.push(`{CYN}${this.familyName(null)}${this.rankNameFor(null, p.realm)}{NOR}`);
@@ -37,14 +42,24 @@ export default {
   // 玩家在某一區域實際擁有的稱號：每個師門一個稱號（例如「天下會幫主」），
   // 加上在該區劇情線／主線／試煉塔拿到的稱號。用於區域稱號的複數型主動怪威懾。
   regionOfZone(zoneId) {
-    return this.world.zones.get(zoneId)?.world?.name || '三界';
+    return this.world.zones.get(zoneId)?.world?.name || '星團';
+  },
+
+  // v131：三界板塊的稱號歸屬大界（人界篇／靈界篇／仙界篇），讓同區師門稱號可威懾主動怪（UAT-11）。
+  titleRegionOf(room) {
+    const z = String(room?.zone || '');
+    if (z.startsWith('w-renjie-')) return '凡人修仙傳・人界篇';
+    if (z.startsWith('w-lingjie-')) return '凡人修仙傳・靈界篇';
+    if (z.startsWith('w-xianjie-')) return '凡人修仙傳・仙界篇';
+    return this.world.d.ui?.worldOf?.(z) || this.regionOfZone(z);
   },
 
   titlesOfRegion(region) {
     const titles = new Set();
-    if (region === '三界') {
-      titles.add('三界行者');
-      titles.add('登仙者');
+    if (region === '星團') {
+      titles.add('星墜之子');
+      titles.add('萬界行者');
+      titles.add('登塔者');
     }
     const story = this.world.d.story;
     if (story?.lines) {

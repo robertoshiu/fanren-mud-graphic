@@ -1,4 +1,4 @@
-﻿// HTTP 外殼：提供 gfx/ 圖形客戶端、web/ 與 core/ 模組（開發用 ESM 直載），並在 /ws 升級為 WebSocket。
+// HTTP 外殼：提供 gfx/ 圖形客戶端、web/ 與 core/ 模組（開發用 ESM 直載），並在 /ws 升級為 WebSocket。
 // WS 協定：客戶端送 { type:'input', line }；伺服器送 { type:'text', text }／{ type:'vitals', data }／{ packets:{ gfx_scene, three_realms_map, ... } }。
 import http from 'node:http';
 import fs from 'node:fs/promises';
@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Session } from '../core/session.js';
 import { acceptKey, wrapSocket } from './ws.js';
-import { buildPackets } from '../gfx/bridge.js';
+import { buildPackets } from '../ext/packets.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8', '.png': 'image/png' };

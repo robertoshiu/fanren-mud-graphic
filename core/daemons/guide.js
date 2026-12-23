@@ -21,27 +21,27 @@ export const HINTS = {
   pot: '你累積了一些潛能，可以拿來學武功了：到星墜村的練武場 learn trainer sword 10（基本劍法學 10 次）。武功越高，打怪越輕鬆。',
   breakthrough: '你的經驗已經夠突破到「練氣」境界了！先 dazuo 打坐把內力上限練到 100，再輸入 breakthrough。境界越高，氣血越多，也能穿更好的裝備。',
   family: '拜師之後，用 skills 〈師父〉 看他能教什麼，learn 學門派武功，再用 enable 激發（例如 enable sword starlight-sword）才會生效。',
-  capital: '這裡是天南王都。不知道路的話，輸入 travel 看地標清單，travel 〈地標〉 會自動帶你過去。',
+  capital: '這裡是格利斯王都。不知道路的話，輸入 travel 看地標清單，travel 〈地標〉 會自動帶你過去。',
   gear: '你拿到了一件帶特殊屬性的裝備！look 它可以看詳細數值。到兵器鋪或防具鋪可以用 enhance 強化。',
   heavy: '你的背包快裝不下了。賣掉用不到的東西（當鋪 sell），或到錢莊用 store 寄存。',
-  gate: '跨界傳送陣通往九個異界，每個都有自己的劇情線。輸入 portal 看清單（含建議等級），stories 看劇情進度。大廳的帳房艾洛是錢莊分號，也收懸賞委託。',
-  features: '【系統總覽】原版復刻系統已陸續開放：押鏢、靈侍、六扇門緝捕、開鎖、兵器譜、MH 改裝、lingqi 共鳴、legacy 二轉／附魔／陣法、左右互搏／經脈等。輸入 features（或 功能／系統總覽）看依你實力已解鎖／未解鎖的入口與 travel 地點；help guide 看攻略總覽。',
+  gate: '萬界星門通往九個異界，每個都有自己的劇情線。輸入 portal 看清單（含建議等級），stories 看劇情進度。大廳的帳房艾洛是錢莊分號，也收懸賞委託。',
+  features: '【系統總覽】原版復刻系統已陸續開放：押鏢、式神、六扇門緝捕、開鎖、兵器譜、MH 改裝、Fatima 共鳴、KOK 二轉／附魔／陣法、左右互搏／經脈等。輸入 features（或 功能／系統總覽）看依你實力已解鎖／未解鎖的入口與 travel 地點；help guide 看攻略總覽。',
   duel: '檢定戰／公證決鬥：對有 spar 的人物可用 duel（或 fight）切磋；劇情 duel 採壓制功力，打掉對方半數氣血即過關，不必擊殺真身；survive 則撐過指定回合。',
-  sectContrib: '師門貢獻可用於兌換：本派秘笈 12、信物 8、星流碎晶 6、專屬稱號 30；二階掌門需師門貢獻 20、經驗 5000。輸入 contribute 看用途與兌換，ask 師父 about 任務 接師門任務。不同師門可同時各接 1 件師門任務（p.quests.sects 按門派分組），quest 看共幾件，quest cancel <門派名> 只放棄指定那門；靈界同一世界開放 4 門師門名額。',
-  forge: '裝備強化：到王都鐵匠鋪、防具鋪或各異界鑄兵師，輸入 enhance 〈裝備〉，最多 +10；+4 以上需星流碎晶。',
+  sectContrib: '師門貢獻可用於兌換：本派秘笈 12、信物 8、彗星碎晶 6、專屬稱號 30；二階掌門需師門貢獻 20、經驗 5000。輸入 contribute 看用途與兌換，ask 師父 about 任務 接師門任務。不同師門可同時各接 1 件師門任務（p.quests.sects 按門派分組），quest 看共幾件，quest cancel <門派名> 只放棄指定那門；靈界同一世界開放 4 門師門名額。',
+  forge: '裝備強化：到王都鐵匠鋪、防具鋪或各異界鑄兵師，輸入 enhance 〈裝備〉，最多 +10；+4 以上需彗星碎晶。',
   escort: '押鏢：到福威鏢局（travel 福威鏢局）輸入 escort 接鏢，三條路線各有劫鏢波次；完成可領賞，冷卻 1200 pulses。',
   hubo: '左右互搏：到百花谷（travel 百花谷）找周伯通 ask 周伯通 about 左右互搏，再用 hubo 學習；學會後有 18% 追擊。',
-  meridian: '奇經八脈：輸入 meridian 看八脈進度，chongxue 用潛能與靈界幣打通，增加五維／內力上限。',
-  spiritGuard: '靈侍：到平安京（travel 平安京）用 seal／收服 收服靈侍（最多 3 隻），spiritGuard 查看與召喚；參戰靈侍有強攻／護盾／治療／咒縛。',
+  meridian: '奇經八脈：輸入 meridian 看八脈進度，chongxue 用潛能與星團幣打通，增加五維／內力上限。',
+  shikigami: '式神：到平安京（travel 平安京）用 seal／收服 收服式神（最多 3 隻），shikigami 查看與召喚；參戰式神有強攻／護盾／治療／咒縛。',
   track: '六扇門緝捕：到天朝京城六扇門衙門（travel 六扇門衙門）輸入 track 接海捕文書，依 3 條線索追查江洋大盜，回報領賞。',
-  treasure: '開鎖：到遺跡、沉沒王宮、鎖妖塔等地的寶箱，用 search 搜尋、disarm 拆陷阱、picklock 開鎖；散修與工具可加成。',
-  careerTree: 'legacy 二轉職業樹：Lv120+ 到坦格拉美亞紅石城（travel 紅石城）輸入 careerTree 選二轉職業（4 基礎→12 進階）並取得被動。',
-  forge: '武器附魔：legacy 紅石城輸入 forge，可附火／冰／雷／聖光（1200 靈界幣＋碎晶）。',
-  refit: 'MH 改裝：在傀儡坊搭乘 MH 後輸入 refit／tuneup，引擎、裝甲、光劍各 3 階，永久保留。',
+  treasure: '開鎖：到遺跡、沉沒王宮、鎖妖塔等地的寶箱，用 search 搜尋、disarm 拆陷阱、picklock 開鎖；盜賊與工具可加成。',
+  jobtree: 'KOK 二轉職業樹：Lv120+ 到坦格拉美亞紅石城（travel 紅石城）輸入 jobtree 選二轉職業（4 基礎→12 進階）並取得被動。',
+  enchant: '武器附魔：KOK 紅石城輸入 enchant，可附火／冰／雷／聖光（1200 星團幣＋碎晶）。',
+  refit: 'MH 改裝：在機庫搭乘 MH 後輸入 refit／tuneup，引擎、裝甲、光劍各 3 階，永久保留。',
   formation: '陣法合招：組隊後輸入 formation，可佈天罡伏神陣（2–3 人）或三先天合招，對 Boss 有加成。',
-  resonance: 'lingqi 同步共鳴：搭 MH、靈契在身邊、同步率 ≥90%、能量 ≥30 時輸入 resonance（或 resonance guard 代償防禦）。',
+  resonance: 'Fatima 同步共鳴：搭 MH、法提瑪在身邊、同步率 ≥90%、能量 ≥30 時輸入 resonance（或 resonance guard 代償防禦）。',
   ranking: '百曉生兵器譜：輸入 ranking（兵器譜／實力榜）看線上玩家＋168 模擬玩家的實力排名；前十有稱號。',
-  gulong: '古修線：到風起城（travel 風起閣／天機閣）找天機老人、李尋歡、陸小鳳、西門吹雪、葉孤城、上官金虹、荊無命、花滿樓、阿飛、孫小紅；主線「王圖一夢」可從天機老人開始。',
+  gulong: '古龍線：到風雲城（travel 風雲閣／天機閣）找天機老人、李尋歡、陸小鳳、西門吹雪、葉孤城、上官金虹、荊無命、花滿樓、阿飛、孫小紅；主線「王圖一夢」可從天機老人開始。',
   poem: '詩號：look 或 look 〈人物〉 會顯示人物的詩號（天機老人、李尋歡、陸小鳳、西門吹雪、葉孤城等）；poems 系統已實作，人物介紹與詩號一併收錄。',
   mine: '開採／採集 mine／gather：規劃中／尚未開放；目前鍛造強化可用 enhance（王都鐵匠鋪、防具鋪或各異界鑄兵師）。',
   planned: '以下系統規劃中／尚未開放：科舉 exam、煉丹 alchemy、入魔／開光、祈禱 pray、建城 build、晉升 promote、化身 avatar、雅藝 play、正邪值等；features 會標示「規劃中」，目前請先體驗已解鎖系統。',
@@ -58,7 +58,7 @@ export const HINTS = {
   alignment: '正邪值：規劃中／尚未開放；目前可先看 features 的已解鎖系統。',
 };
 
-// 純靈界獨立版的系統總覽與下一步：只含靈界修仙實際可用的玩法，不列任何 legacy 舊系統。
+// 純靈界獨立版的系統總覽與下一步：只含靈界修仙實際可用的玩法，不列任何 FSS 舊系統。
 export const PURE_LINGJIE_FEATURES = Object.freeze([
   { id: 'lingjie-cultivate', name: '打坐・淬體・破境', min: 1, command: 'dazuo／temper／breakthrough／realm', where: '八大板塊任一靈氣充盈處', desc: '打坐累積內力與修為，淬體強化法體；修為達門檻後可破境，法體境界與等級同步成長。' },
   { id: 'lingjie-sect', name: '師門拜師與師門任務', min: 1, command: 'bai〈師尊〉／ask 師父 about 任務／contribute', where: '靈界 22 大勢力駐地', desc: '每位師尊可傳本門內功、武功與絕招；同一世界最多拜入四門。師門任務可多派並行，完成可累積貢獻與師門資源。' },
@@ -71,10 +71,10 @@ export const PURE_LINGJIE_FEATURES = Object.freeze([
   { id: 'lingjie-transport', name: '傳送陣與靈界尋路', min: 1, command: 'travel〈地標〉／path〈地標〉／sect', where: '各板塊傳送陣與師門', desc: '靈界各板塊以傳送陣互通；輸入 travel 或 sect 可查地標、師門與師父位置並自動導航。' },
 ]);
 
-// v129：純三界特有的人界 11 區／仙界 16 區系統總覽（依玩家所在位面切換；不混靈界 9 系統或舊靈界文案）。
+// v129：純三界特有的人界 13 區／仙界 16 區系統總覽（依玩家所在位面切換；不混靈界 9 系統或舊星團文案）。
 export const PURE_RENJIE_FEATURES = Object.freeze([
   { id: 'renjie-cultivate', name: '人界修仙・靈根與掌天瓶', min: 1, command: 'linggen／bottle／alchemy', where: '太南小會測靈根壇／各靈草園', desc: '測靈根、凝聚掌天瓶綠液催熟靈草煉丹；人界靈氣稀薄（mortal_thin），完整驚蟄十二變須飛昇靈界後啟用。' },
-  { id: 'renjie-sect', name: '人界師門與師門任務', min: 1, command: 'bai〈師尊〉／ask 師父 about 任務／contribute', where: '人界 11 區 25 派駐地', desc: '人界同一世界最多拜入四門；不同師門可同時各接 1 件師門任務，累積貢獻兌換秘笈、信物、靈石與稱號。' },
+  { id: 'renjie-sect', name: '人界師門與師門任務', min: 1, command: 'bai〈師尊〉／ask 師父 about 任務／contribute', where: '人界 13 區 26 派駐地', desc: '人界同一世界最多拜入四門；不同師門可同時各接 1 件師門任務，累積貢獻兌換秘笈、信物、靈石與稱號。' },
   { id: 'renjie-story', name: '人界六章主線（L1–L1110）', min: 1, command: 'quest／stories／travel quest', where: '越國七玄門→黃楓谷→亂星海→天南魔道→慕蘭草原→大晉昆吾山', desc: '由鏡州七玄門起步，經黃楓谷血色禁地、天星城虛天殿、魔道六宗墜魔谷、慕蘭草原，至大晉昆吾山鎮魔塔與空間節點飛昇裂隙。' },
   { id: 'renjie-fabao', name: '法寶輪盤與本命法寶', min: 1, command: 'fabao／fabao equip／fabao natal', where: '任何地方，戰鬥中自動生效', desc: '法修與體修相輔相成；達結丹、元嬰、化神可同時御使更多法寶，並可溫養本命法寶。' },
   { id: 'renjie-deploy', name: '三槽化身與傀儡', min: 1, command: 'deploy／avatar mode／slots', where: '戰鬥與神識海', desc: '以神識操控傀儡與化身三槽協戰；同一單位不可重複佔槽。' },
@@ -93,23 +93,23 @@ export const PURE_XIANJIE_FEATURES = Object.freeze([
 
 // v83：原版復刻系統總覽（依玩家 power 解鎖；planned 者誠實標示未開放）
 const FEATURES = [
-  { id: 'poem', name: '詩號 poem', min: 1, travel: '風起閣', where: '各地人物（look 人物）', command: 'look 〈人物〉', desc: '人物詩號收錄於 poems.js；look 或 look 人物可看到角色詩號與介紹。' },
+  { id: 'poem', name: '詩號 poem', min: 1, travel: '風雲閣', where: '各地人物（look 人物）', command: 'look 〈人物〉', desc: '人物詩號收錄於 poems.js；look 或 look 人物可看到角色詩號與介紹。' },
   { id: 'duel', name: '檢定戰與公證決鬥', min: 10, travel: '探花詩台', where: '各地 spar 人物（探花詩台、萬梅山莊等）', command: 'duel 〈對手〉（或 fight）', desc: '和 spar 人物切磋檢定；劇情 duel 壓制功力後打掉半數氣血即可過關，非擊殺真身。' },
   { id: 'sect', name: '師門與師門貢獻', min: 20, travel: '王都', where: '王都練武場／各異界師門', command: 'bai 〈師父〉；contribute；ask 師父 about 任務；quest cancel 〈門派名〉', desc: '拜師學藝、多師門任務並存（各門一件）、師門貢獻兌換秘笈／信物／碎晶／稱號，二階掌門需貢獻 20＋經驗 5000；靈界同一世界可拜四門。' },
-  { id: 'forge', name: '裝備強化 enhance', min: 20, travel: '王都', where: '王都鐵匠鋪／防具鋪、各異界鑄兵師', command: 'enhance 〈裝備〉', desc: '最多 +10；武器每級傷害 +6%，防具每級護甲 +1；+4 以上需星流碎晶。' },
+  { id: 'forge', name: '裝備強化 enhance', min: 20, travel: '王都', where: '王都鐵匠鋪／防具鋪、各異界鑄兵師', command: 'enhance 〈裝備〉', desc: '最多 +10；武器每級傷害 +6%，防具每級護甲 +1；+4 以上需彗星碎晶。' },
   { id: 'meridian', name: '奇經八脈 meridian', min: 30, travel: '王都', where: '隨處可輸入（建議先有內力基礎）', command: 'meridian；chongxue 〈脈〉', desc: '八脈逐步打通，增加五維與內力上限，永久保留。' },
   { id: 'escort', name: '押鏢 escort', min: 40, travel: '福威鏢局', where: '福威鏢局・揚州分號', command: 'escort（接鏢／查看／回報）', desc: '襄陽／蘇州／京師三路線，劫鏢波次；完成有賞，冷卻 1200 pulses。' },
   { id: 'hubo', name: '左右互搏 hubo', min: 45, travel: '百花谷', where: '俠客古道・百花谷', command: 'hubo；ask 周伯通 about 左右互搏', desc: '向周伯通學習；學成後 18% 機率追擊，每次攻擊多補一刀。' },
-  { id: 'spiritGuard', name: '靈侍 spiritGuard', min: 60, travel: '平安京', where: '異想世界・平安京一帶', command: 'seal／收服；spiritGuard', desc: '收服最多 3 隻靈侍、召喚 1 隻參戰（強攻／護盾／治療／咒縛）。' },
+  { id: 'shikigami', name: '式神 shikigami', min: 60, travel: '平安京', where: '異想世界・平安京一帶', command: 'seal／收服；shikigami', desc: '收服最多 3 隻式神、召喚 1 隻參戰（強攻／護盾／治療／咒縛）。' },
   { id: 'track', name: '六扇門緝捕 track', min: 90, travel: '六扇門衙門', where: '東方故事・六扇門衙門', command: 'track；track status／track go／track report', desc: '接海捕文書→3 條線索→江洋大盜→回報領賞；完成冷卻 1200 pulses。' },
-  { id: 'treasure', name: '開鎖 search／picklock', min: 100, travel: '星核之間', where: '遺跡、沉沒王宮、鎖妖塔等寶箱', command: 'search；disarm；picklock', desc: '六個一次性寶箱，普通鎖／機關鎖／陷阱箱；散修與工具加成，失敗會受傷。' },
-  { id: 'careerTree', name: 'legacy 二轉職業樹', min: 120, travel: '紅石城', where: '坦格拉美亞・紅石城', command: 'careerTree', desc: '4 基礎→12 進階職業，選職後取得二轉被動；限 w-legacy 進行。' },
-  { id: 'forge', name: '武器附魔 forge', min: 120, travel: '紅石城', where: '坦格拉美亞・紅石城', command: 'forge 〈屬性〉', desc: '火／冰／雷／聖光四種元素附魔，1200 靈界幣＋碎晶。' },
-  { id: 'refit', name: 'MH 改裝 refit', min: 150, travel: '傀儡坊', where: '王都衛士團傀儡坊／各傀儡坊', command: 'refit（engine／armor／sword）', desc: '引擎／裝甲／光劍各 3 階，花費靈界幣與星流碎晶／核晶，永久保留。' },
+  { id: 'treasure', name: '開鎖 search／picklock', min: 100, travel: '星核之間', where: '遺跡、沉沒王宮、鎖妖塔等寶箱', command: 'search；disarm；picklock', desc: '六個一次性寶箱，普通鎖／機關鎖／陷阱箱；盜賊與工具加成，失敗會受傷。' },
+  { id: 'jobtree', name: 'KOK 二轉職業樹', min: 120, travel: '紅石城', where: '坦格拉美亞・紅石城', command: 'jobtree', desc: '4 基礎→12 進階職業，選職後取得二轉被動；限 w-kok 進行。' },
+  { id: 'enchant', name: '武器附魔 enchant', min: 120, travel: '紅石城', where: '坦格拉美亞・紅石城', command: 'enchant 〈屬性〉', desc: '火／冰／雷／聖光四種元素附魔，1200 星團幣＋碎晶。' },
+  { id: 'refit', name: 'MH 改裝 refit', min: 150, travel: '機庫', where: '王都騎士團機庫／各機庫', command: 'refit（engine／armor／sword）', desc: '引擎／裝甲／光劍各 3 階，花費星團幣與彗星碎晶／核晶，永久保留。' },
   { id: 'formation', name: '陣法合招 formation', min: 170, travel: '王都', where: '組隊後隨處可用', command: 'formation', desc: '天罡伏神陣／三先天合招（2–3 人），減傷、定時合招、對 Boss 加成。' },
-  { id: 'resonance', name: 'lingqi 同步共鳴 resonance', min: 180, travel: '傀儡坊', where: '傀儡坊（搭 MH、靈契在身邊）', command: 'resonance；resonance guard', desc: '同步率 ≥90%、能量 ≥30：攻擊共鳴必中增傷，或代償防禦擋致命傷。' },
-  { id: 'gulong', name: '古修線人物與紫禁之巔', min: 250, travel: '天機閣', where: '風起城・天機閣／風起閣／萬梅山莊', command: 'ask 天機老人 about 紫禁之巔；stories', desc: '天機老人、李尋歡、陸小鳳、西門吹雪、葉孤城、上官金虹、荊無命、花滿樓、阿飛、孫小紅。' },
-  { id: 'ranking', name: '百曉生兵器譜 ranking', min: 250, travel: '風起閣', where: '風起城・風起閣（隨處可查）', command: 'ranking（兵器譜／實力榜）', desc: '線上玩家＋168 模擬玩家實力排行；前十名取得兵器譜稱號。' },
+  { id: 'resonance', name: 'Fatima 同步共鳴 resonance', min: 180, travel: '機庫', where: '機庫（搭 MH、法提瑪在身邊）', command: 'resonance；resonance guard', desc: '同步率 ≥90%、能量 ≥30：攻擊共鳴必中增傷，或代償防禦擋致命傷。' },
+  { id: 'gulong', name: '古龍線人物與紫禁之巔', min: 250, travel: '天機閣', where: '風雲城・天機閣／風雲閣／萬梅山莊', command: 'ask 天機老人 about 紫禁之巔；stories', desc: '天機老人、李尋歡、陸小鳳、西門吹雪、葉孤城、上官金虹、荊無命、花滿樓、阿飛、孫小紅。' },
+  { id: 'ranking', name: '百曉生兵器譜 ranking', min: 250, travel: '風雲閣', where: '風雲城・風雲閣（隨處可查）', command: 'ranking（兵器譜／實力榜）', desc: '線上玩家＋168 模擬玩家實力排行；前十名取得兵器譜稱號。' },
 ];
 const PLANNED_FEATURES = [
   { id: 'exam', name: '科舉 exam' }, { id: 'alchemy', name: '煉丹 alchemy' },
@@ -128,11 +128,11 @@ const FEATURE_RULES = [
   ['meridian', ({ power }) => power >= 30],
   ['escort', ({ power }) => power >= 40],
   ['hubo', ({ power, room }) => power >= 45 || room?.id === 'w-xiake/peach-cave'],
-  ['spiritGuard', ({ power }) => power >= 60],
+  ['shikigami', ({ power }) => power >= 60],
   ['track', ({ power }) => power >= 90],
   ['treasure', ({ power }) => power >= 100],
-  ['careerTree', ({ power }) => power >= 120],
-  ['forge', ({ power }) => power >= 120],
+  ['jobtree', ({ power }) => power >= 120],
+  ['enchant', ({ power }) => power >= 120],
   ['refit', ({ power, hasMech }) => power >= 150 || hasMech],
   ['formation', ({ power }) => power >= 170],
   ['resonance', ({ power, hasFatima }) => power >= 180 || (hasFatima && power >= 60)],
@@ -142,15 +142,15 @@ const FEATURE_RULES = [
 ];
 
 export const XIUXIAN_TOPICS = {
-  xiuxian: "【凡人修仙・三界篇 新功能總覽】人界（L1–L1110）／靈界（L1–L2026）／仙界（L2027–L4599）。入門六步：1) 測靈根 linggen；2) 掌天瓶 bottle／bottle drip／alchemy；3) 法寶 fabao／fabao equip／fabao temper；4) 化身 deploy／avatar mode；5) 靈獸 pet／spirit bind；6) 境界與飛昇 realm／breakthrough／ascend。輸入 guide <主題> 可隨時重看。",
+  xiuxian: "【凡人修仙・人界篇 新功能總覽】\n本總覽：guide xiuxian（help xiuxian 同文）｜各主題：guide linggen、guide bottle、guide fabao、guide deploy、guide pet／spirit、guide aura、guide realm、guide ascend。\n本傳修仙分三級靈氣：純武俠（mortal_wuxia）、丹武中轉／高武先天（xiuzhen_hybrid／pili_high_martial）、凡人人界（mortal_thin）。純武俠諸界關閉修仙系統；想修仙請往 w-xiuzhen（金庸修真錄）、w-pili（苦境武林）或 portal fanren 的凡人人界。\n入門六步：1) 測靈根：linggen（凡人人界太南小會測靈根壇）或 ask 書中仙 about 靈根（w-xiuzhen 蓬萊醉仙亭，詩詞全對 +10% 純度）／ask 書中仙 about 洗脈（+5%～8%）。2) 掌天瓶：bottle、bottle drip <靈草>、alchemy、alchemy use <丹>。3) 法寶：fabao、fabao temper、fabao equip [1-6] <法寶>、fabao auto <on|off|順序>。4) 化身：deploy、deploy <1-3> <單位>、deploy recall、avatar mode <攻伐|替劫>。5) 靈獸：pet summon <靈獸>、spirit bind <1|2> <殘靈>、spirit unbind <1|2|all>。6) 境界與飛昇：realm、realm aura、breakthrough、ascend check／export／verify。\n首次提示：踏入凡人人界或醉仙亭會提示測靈根與掌天瓶；成功 deploy／fabao equip／spirit bind 會有一次提示；輸入 guide <主題> 或 help <主題> 可隨時重看（xiuxian、linggen、bottle、fabao、deploy、pet、aura、realm、ascend）。\n數值核心：L459 結丹、L666 元嬰、L987 化神；越級單挑高出 10 級以上可跳級（傷害占比須 ≥30%，單次最多 60 級；同具名每境界只 1 次）；大境界瓶頸鎖頂（458／665／986／1110），溢出轉破境底蘊。",
   linggen: "【靈根玩法】\n取得：凡人太南小會坊市（tainan-market）輸入 linggen test [root]；或至 w-xiuzhen/penglai 醉仙亭 ask 書中仙 about 靈根（詩詞全對，免跑太南小會，純度 110%、附 1 次免費重選）；已有靈根者可 ask 書中仙 about 洗脈（純度 +5%～8%，得雷鳴大陸・洗靈池線索）。\n查詢：linggen／linggen list；重選：再向書中仙 ask 靈根（免費 reroll）。\n靈根：偽靈根 0.65x（五行零排斥）、真靈根 1.1x、天靈根 2.0x、風靈根 1.6x、雷靈根 1.7x、冰靈根 1.6x、暗靈根 1.6x。純度影響成長；純武俠諸界不可測靈根（請往 w-xiuzhen、w-pili、w-fanren-human）。",
-  bottle: "【掌天瓶與煉丹】\nbottle 看綠液（每 240 pulses 約 1 分鐘凝聚 1 滴，上限 120）；bottle collect 立即結算。\nbottle drip 100／bottle drip 1000：消耗 1 滴綠液＋1 株未催熟靈草，催熟為百年／千年靈草；bottle drip 靈草（或 bottle drip 千年）會自動選背包未催熟靈草，默認百年。\nalchemy 列丹方與材料；alchemy <丹名> 煉製：zhuji-dan 築基丹（百年靈草1＋綠液1）、jiangchen-dan 降塵丹（千年靈草1＋綠液1）、butian-dan 補天丹（千年靈草2＋綠液2）。alchemy use <丹名> 或 eat <丹名> 服用；結金丹／降塵丹／化神丹另推進當前境界 15%–25%（受瓶頸鎖頂）。\n材料：tainan-market／baicao-garden／w-xiuzhen 百藥園；靈草可於凡人人界與前朝修真錄採集或商店購買；掌天瓶在凡人人界與 w-xiuzhen／w-pili 可用。",
+  bottle: "【掌天瓶與煉丹】\nbottle 看綠液（每 240 pulses 約 1 分鐘凝聚 1 滴，上限 120）；bottle collect 立即結算。\nbottle drip 100／bottle drip 1000：消耗 1 滴綠液＋1 株未催熟靈草，催熟為百年／千年靈草；bottle drip 靈草（或 bottle drip 千年）會自動選背包未催熟靈草，默認百年。\nalchemy 列丹方與材料；alchemy <丹名> 煉製：zhuji-dan 築基丹（百年靈草1＋綠液1）、jiangchen-dan 降塵丹（千年靈草1＋綠液1）、butian-dan 補天丹（千年靈草2＋綠液2）。alchemy use <丹名> 或 eat <丹名> 服用；結金丹／降塵丹／化神丹另推進當前境界 15%–25%（受瓶頸鎖頂）。\n材料：tainan-market／baicao-garden／w-xiuzhen 百藥園；靈草可於凡人人界與金庸修真錄採集或商店購買；掌天瓶在凡人人界與 w-xiuzhen／w-pili 可用。",
   fabao: "【法寶輪盤與本命青竹蜂雲劍】\nfabao 看本命、溫養、6 格輪盤與 autoOrder；本命青竹蜂雲劍 72 口（溫養 0–5，不掉落；溫養 3 解鎖大庚劍陣、5 解鎖辟邪神雷；對魔修與五子同心魔 +40%）。\nfabao temper 溫養一級。fabao equip [1-6] <法寶>：指定槽位放入／替換（不重複同一法寶）；fabao equip <法寶> 自動找空槽；fabao unequip <法寶> 卸下。可祭法寶：虛天鼎、風雷翅、元磁神山、乾藍冰焰、山河珠、平天尺。取得地點：虛天殿寶光閣（虛天鼎）、外星海風希洞府（風雷翅）、元磁山秘殿（元磁神山）、小極宮寒驪大殿／虛天殿（乾藍冰焰）、大晉／墜魔谷（山河珠、平天尺）；未持有時 fabao equip 會提示可取得地點與 guide fabao。\nfabao auto on|off；fabao auto 虛天鼎,風雷翅 或 fabao auto 1,2,3 設定順序（不存在者略過）。\n依境界同時御使：結丹 1／元嬰 2／化神 3 件；每回合享 1 次「神識御寶」免費副動作。法寶不佔手腳兵器槽。辟邪神雷對苦境棄天帝本體（L900）與異度魔界 +40% 破魔。純武俠諸界（w-xiake 等）輪盤封印；請往 w-xiuzhen、w-pili 或凡人人界。",
   deploy: "【化身與傀儡 3 槽】\ndeploy 看可部署清單；deploy <1|2|3> <單位>（或 deploy <單位> <槽位>）部署；deploy recall <1|2|3|all>（或 slots recall）收回；slots 看三槽獨立 HP。\n可部署：天煞魔屍（HP 6000）、五子同心魔（HP 5200，單一操縱類實體：以五子魔匣／魔幡或《五子同心魔》煉魔圖譜祭煉解鎖，只佔 1 槽，於回合中由實體自行施展「五魔合擊」，不是角色法術技能）、大衍古傀（HP 4200）、銀罡傀儡（HP 7000）。\n嚴格唯一槽位：同一單位不可佔兩槽；重複時回【槽位衝突】。avatar mode <攻伐|替劫>（或 deploy mode <攻伐|替劫>）切換模式，預設攻伐；五子同心魔攻伐時全力五魔合擊，替劫時護主代承部分傷害；avatar 無參顯示 3 槽與模式。純武俠界不可部署；請往 w-xiuzhen、w-pili、w-fanren-human。神識海寄宿「大衍神君神念碎片」可使三槽傀儡攻防 +15%。",
   pet: "【靈獸與神識海】\n出戰（限 1）：pet summon <靈獸> 或 pet <靈獸>／pet active <靈獸>；可選 噬金蟲群、啼魂獸、豹麟獸；pet none 卸下。\n神識海（最多 2，純被動、不受傷害，不佔場上實體）：spirit bind <1|2> <殘靈> 設定第 1／2 位；spirit unbind <1|2|all>；spirit 查看。可選 養魂木殘靈、青竹劍靈雛形、辛如音陣道靈印、曲魂神識印記、大衍神君神念碎片、玄骨殘魂、銀月（玲瓏妖妃分魂）；各有被動加成。pet sea <名> 與 spirit bind 共用同一份神識海；出戰寵不可放入神識海，第 3 位會被拒。純武俠諸界封印。",
-  aura: "【三界靈氣與權限】mortal_thin 人界靈氣稀薄（L1–L1110）：完整《驚蟄十二變》須飛昇靈界；spirit_rich 靈界靈氣充盈（L1–L2026）：全開驚蟄十二變；xian_qi 仙界仙靈之氣（L2027–L4599）：仙界仙法與仙元石。realm aura 顯示目前 aura 與權限。",
-  realm: "【境界、越級跳級與瓶頸鎖頂】\nrealm（或 境界）顯示目前等級、境界（結丹 L459／元嬰 L666／化神 L987）、當前 cap、next、breakthroughBonus、leapfrogClaimed 摘要與破境提示；realm aura 顯示目前靈氣界與權限。\n單一等級口徑：等級＝max(p.level、實戰武功 skills.power、法修軌 fanren.level)；score／hp／realm／HUD 與越級判定全部共用，不再被技能上限或高額經驗誤導。跳級、破境與丹藥推進後同步補足 p.exp 至該級技能上限經驗下限，並把已學基本功與已激發特殊功拉升至目標戰力。\n大境界 cap：練氣～築基 458→459；結丹 665→666；元嬰 986→987；化神 1110→1111（靈界煉虛）；煉虛 1368→1369；合體 1687→1688；大乘 4599→4600（靈界篇現行只到 2026→2027，仙界 2027–4599 資料預留）。\n越級跳級：戰鬥結算前先快照戰前等級；擊殺高出自身 ≥10 級之敵人，傷害占比 k≥30%，ΔL=min(floor((Lm-Lp)/2×k),60)；單挑 k=1；組隊／NPC 助戰 k=自身傷害占比（靈契／靈侍／靈寵／傀儡的傷害計入其玩家主人，不歸 other）；<30% 不跳。同一具名對手在每個大境界只觸發 1 次（leapfrogClaimed[境界]），重複時提示【已領取越級頓悟】，不再靜默。\n瓶頸鎖頂：目標等級不得跨大境界；觸及 cap 強制鎖在該境界大圓滿，overflow 轉 breakthroughBonus=min(35, +overflow×2)；達 cap 後請輸入 breakthrough，備齊丹藥／結金丹／降塵丹／化神丹或完成試煉；突破須達該階等級門檻（例如築基 L229、結丹 L458）。\n破境：breakthrough 成功率受根骨、福緣、breakthroughBonus（≤+35%）影響；成功破入新大境界贈 +5 級靈氣灌體緩衝（例 666→671，受 cap 保護）；舊存檔若未落地等級不憑空跳級，登入會自動補齊落後武功。\n百分比推進：主線 w-fanren-xutian +20%、w-fanren-yuanci +25%、w-fanren-hulaoguai +30%；丹藥 結金丹 15%／降塵丹 20%／化神丹、補天丹 25%（受 cap 鎖頂）；p.level=null 預設玩家亦同。\n小幅越級：擊殺高 1–9 級敵人顯示【越級成功】，3–9 級經驗 ×1.5～×2.5；高出 10 級以上改觸發跳級（經驗倍率回 1，由頓悟跳級取代）。首次達 L450 或首次跳級會提示 realm；輸入 guide realm 可重看。",
-  ascend: "【飛昇玉簡】\n資格：等級 ≥ L987（化神初期）且完成《小極宮空間裂隙》（w-fanren-jixiao）；ascend check（或 ascend status）列出等級、主線、靈根、資格與缺項；未達時 ascend export 會顯示【飛昇資格未滿】。\nascend export：成功只輸出純 JSON 玉簡（format legacy-fanren-ascend-jade）；payload 白名單：level、realm、linggen、bottle、natalSword、treasures、puppets、pets、spiritItems、keptTitle（一等公侯公／星宮客卿優先）、legacyPassive 下界武道真意、legacyMarks（武道金丹→抗魔 +3%、佛道舍利→抗心魔 +3%）；武俠招式／裝備／銀兩僅以 filtered 計數、不進 payload。\nascend verify <json>（或 ascend verify last）驗 HMAC-SHA256，回 OK／FAIL；ascend inspect <json> 查看內容；竄改即 FAIL。\n取得條件：完成 w-fanren-hulaoguai→w-fanren-jixiao，於小極宮空間裂隙（feisheng-rift）取得飛昇玉簡；飛昇後獨立靈界保留化神等級 L987–L1110，武俠資產轉永久被動「下界武道真意（初入靈界神識／體魄 +5%）」並保留 1 個代表稱號。\n驚蟄十二變：人界無法啟動完整變身；輸入 jingzhe（或 驚蟄十二變）會提示【靈氣不足】，真靈古羽／精血殘片安全保存，飛昇靈界（spirit_rich）後解鎖。",
+  aura: "【三級靈氣與跨界權限】\nmortal_wuxia 純武俠（w-xiake、w-jianghu、w-fengyun、w-eastern、w-dream、w-kok、w-lost）：關閉修仙系統，只留武學招式／內功／兵器；法寶輪盤、3 槽化身、靈根、掌天瓶暫封印。\nxiuzhen_hybrid 丹武中轉（w-xiuzhen 金庸修真錄；星團等）：武學與修仙全面互通；w-xiuzhen 內既有內功總修為 ×15% 折算「武道真元抗性」，受擊減傷最多 35%；可 ask 書中仙 about 靈根／洗脈（醉仙亭）。\npili_high_martial 苦境高武先天（w-pili）：武學、三教先天神通與修仙法寶、3 槽化身全面互通；不強塞凡人 19 派；辟邪神雷對棄天帝本體（L900）／異度魔界 +40%。\nmortal_thin 凡人人界（w-fanren-human）：完整修仙（19 派、掌天瓶、三大主線、化神飛昇）；完整《驚蟄十二變》須飛昇靈界（spirit_rich）方能啟用；真靈古羽／精血殘片留背包。\nspirit_rich 靈界淨土（獨立續作）：全開，含完整驚蟄十二變。\n指令：realm aura 顯示目前 aura 與權限；跨界時會出現【靈氣界】橫幅；純武俠被阻時會提示前往「金庸修真錄」「苦境武林」或「凡人人界」。w-xiuzhen=xiuzhen_hybrid、w-pili=pili_high_martial、w-fanren-human=mortal_thin。",
+  realm: "【境界、越級跳級與瓶頸鎖頂】\nrealm（或 境界）顯示目前等級、境界（結丹 L459／元嬰 L666／化神 L987）、當前 cap、next、breakthroughBonus、leapfrogClaimed 摘要與破境提示；realm aura 顯示目前靈氣界與權限。\n單一等級口徑：等級＝max(p.level、實戰武功 skills.power、法修軌 fanren.level)；score／hp／realm／HUD 與越級判定全部共用，不再被技能上限或高額經驗誤導。跳級、破境與丹藥推進後同步補足 p.exp 至該級技能上限經驗下限，並把已學基本功與已激發特殊功拉升至目標戰力。\n大境界 cap：練氣～築基 458→459；結丹 665→666；元嬰 986→987；化神 1110→1111（靈界煉虛）；煉虛 1368→1369；合體 1687→1688；大乘 4599→4600（靈界篇現行只到 2026→2027，仙界 2027–4599 資料預留）。\n越級跳級：戰鬥結算前先快照戰前等級；擊殺高出自身 ≥10 級之敵人，傷害占比 k≥30%，ΔL=min(floor((Lm-Lp)/2×k),60)；單挑 k=1；組隊／NPC 助戰 k=自身傷害占比（法提瑪／式神／靈寵／傀儡的傷害計入其玩家主人，不歸 other）；<30% 不跳。同一具名對手在每個大境界只觸發 1 次（leapfrogClaimed[境界]），重複時提示【已領取越級頓悟】，不再靜默。\n瓶頸鎖頂：目標等級不得跨大境界；觸及 cap 強制鎖在該境界大圓滿，overflow 轉 breakthroughBonus=min(35, +overflow×2)；達 cap 後請輸入 breakthrough，備齊丹藥／結金丹／降塵丹／化神丹或完成試煉；突破須達該階等級門檻（例如築基 L229、結丹 L458）。\n破境：breakthrough 成功率受根骨、福緣、breakthroughBonus（≤+35%）影響；成功破入新大境界贈 +5 級靈氣灌體緩衝（例 666→671，受 cap 保護）；舊存檔若未落地等級不憑空跳級，登入會自動補齊落後武功。\n百分比推進：主線 w-fanren-xutian +20%、w-fanren-yuanci +25%、w-fanren-hulaoguai +30%；丹藥 結金丹 15%／降塵丹 20%／化神丹、補天丹 25%（受 cap 鎖頂）；p.level=null 預設玩家亦同。\n小幅越級：擊殺高 1–9 級敵人顯示【越級成功】，3–9 級經驗 ×1.5～×2.5；高出 10 級以上改觸發跳級（經驗倍率回 1，由頓悟跳級取代）。首次達 L450 或首次跳級會提示 realm；輸入 guide realm 可重看。",
+  ascend: "【飛昇玉簡】\n資格：等級 ≥ L987（化神初期）且完成《小極宮空間裂隙》（w-fanren-jixiao）；ascend check（或 ascend status）列出等級、主線、靈根、資格與缺項；未達時 ascend export 會顯示【飛昇資格未滿】。\nascend export：成功只輸出純 JSON 玉簡（format fss-fanren-ascend-jade）；payload 白名單：level、realm、linggen、bottle、natalSword、treasures、puppets、pets、spiritItems、keptTitle（一等鹿鼎公／星宮客卿優先）、legacyPassive 下界武道真意、legacyMarks（武道金丹→抗魔 +3%、佛道舍利→抗心魔 +3%）；武俠招式／裝備／銀兩僅以 filtered 計數、不進 payload。\nascend verify <json>（或 ascend verify last）驗 HMAC-SHA256，回 OK／FAIL；ascend inspect <json> 查看內容；竄改即 FAIL。\n取得條件：完成 w-fanren-hulaoguai→w-fanren-jixiao，於小極宮空間裂隙（feisheng-rift）取得飛昇玉簡；飛昇後獨立靈界保留化神等級 L987–L1110，武俠資產轉永久被動「下界武道真意（初入靈界神識／體魄 +5%）」並保留 1 個代表稱號。\n驚蟄十二變：人界無法啟動完整變身；輸入 jingzhe（或 驚蟄十二變）會提示【靈氣不足】，真靈古羽／精血殘片安全保存，飛昇靈界（spirit_rich）後解鎖。",
 };
 
 Object.assign(HINTS, {
@@ -286,7 +286,7 @@ export default {
         ? `① 人界主線下一步（${title}）：${hint}（quest 看進度；travel quest 自動帶路）`
         : `① 人界主線下一章（${title}，${chapter.levels}）：${hint}（quest 看六章總覽；travel quest 自動帶路）`);
     } else {
-      tips.push('① 人界六章主線已走完：可續探人界 11 區 25 派，或於昆吾山空間節點飛昇裂隙前往靈界。');
+      tips.push('① 人界六章主線已走完：可續探人界 13 區 26 派，或於昆吾山空間節點飛昇裂隙前往靈界。');
     }
     const spots = w.d.service?.huntSpots?.(p, 1) || [];
     const spot = spots[0];
@@ -409,7 +409,7 @@ export default {
     }
     const pw = power == null ? this.world.d.skills.power(p) : power;
     const list = this.featureList(p).filter((f) => f.implemented);
-    // 優先推薦「剛解鎖、最接近目前實力」的系統（Lv60→靈侍、Lv100→開鎖、Lv150→改裝、Lv250→古修）
+    // 優先推薦「剛解鎖、最接近目前實力」的系統（Lv60→式神、Lv100→開鎖、Lv150→改裝、Lv250→古龍）
     const unlocked = list.filter((f) => f.unlocked).sort((a, b) => b.min - a.min);
     if (unlocked.length) return unlocked.find((f) => !f.seen) || unlocked[0];
     const locked = list.filter((f) => !f.unlocked).sort((a, b) => a.min - b.min);
@@ -423,11 +423,11 @@ export default {
       case 'meridian': return !!(p.meridians && Object.keys(p.meridians).length);
       case 'escort': return !!(p.escortDone || p.escort?.done);
       case 'hubo': return !!(p.huboLearned || p.hubo?.learned);
-      case 'spiritGuard': return !!(p.spiritGuard?.length || p.shikigamiOwned?.length);
+      case 'shikigami': return !!(p.shikigami?.length || p.shikigamiOwned?.length);
       case 'track': return !!(p.trackDone || p.track?.done);
-      case 'careerTree': return !!p.advClass;
+      case 'jobtree': return !!p.advClass;
       case 'refit': return !!(p.mhTune && Object.keys(p.mhTune).length);
-      case 'resonance': return !!p.lingqi;
+      case 'resonance': return !!p.fatima;
       case 'ranking': return !!p.rankingTitle;
       default: return false;
     }
@@ -510,8 +510,8 @@ export default {
     const ctx = {
       power, room, contrib,
       hasSect: !!(sects.length || p.family),
-      hasMech: !!p.rig,
-      hasFatima: !!p.lingqi,
+      hasMech: !!p.mech,
+      hasFatima: !!p.fatima,
       hasSpar: !!(room?.livings?.().some((l) => l !== p && l.has?.('spar') && !l.isFatima)),
       hasDuelGoal: this.hasDuelGoal(p),
       hasPoem: !!(room?.livings?.().some((l) => l !== p && (l.proto?.poem?.length || l.poem?.length))),
@@ -576,25 +576,25 @@ export default {
         .sort((a, b) => gap(a.x.levels) - gap(b.x.levels))[0];
       if (pickWorld) {
         const { x, line } = pickWorld;
-        return `以你目前的實力（約 ${power}），可以去異界「${x.name.replace(/^異界・/, '')}」：到跨界傳送陣輸入 portal ${x.key}，那裡的劇情線「${line.title}」你還沒走過。`;
+        return `以你目前的實力（約 ${power}），可以去異界「${x.name.replace(/^異界・/, '')}」：到萬界星門輸入 portal ${x.key}，那裡的劇情線「${line.title}」你還沒走過。`;
       }
     }
     const home = (w.legacyAtlasAreas || []).filter((a) => (a.zone !== 'village' || power < 10) && fits(a.levels)).sort((a, b) => gap(a.levels) - gap(b.levels))[0];
     const z = home && w.zones.get(home.zone);
     if (z) return z.id === 'village' ? `以你目前的實力（約 ${power}），先在星墜村附近練練：村東的野豬、墜落地點的晶化野獸，再到練武場 learn trainer 學基本功。` : `以你目前的實力（約 ${power}），適合去「${z.name}」練功：${home.how}。`;
     const any = wantWorld && worlds.find((x) => fits(x.levels, 10));
-    if (any) return `以你目前的實力（約 ${power}），可以去異界「${any.name.replace(/^異界・/, '')}」練功（跨界傳送陣 portal ${any.key}）。`;
+    if (any) return `以你目前的實力（約 ${power}），可以去異界「${any.name.replace(/^異界・/, '')}」練功（萬界星門 portal ${any.key}）。`;
     return null;
   },
-  // v129：純三界 guide sects（依所在位面顯示該界師門；all／三界 看 64 派總覽；靈界沿用 22 勢力全文）。
+  // v133：純三界 guide sects（依所在位面顯示該界師門；all／三界 看 65 派總覽；靈界沿用 22 勢力全文）。
   pureSectsText(p, arg = '') {
     const w = this.world;
     const S = w.d.sect;
     const plane = this.planeOf(p);
     const q = String(arg || '').trim();
-    if (/^(all|全部|三界|三界64|64|總覽|三界總覽)$/i.test(q)) {
+    if (/^(all|全部|三界|三界64|64|三界65|65|總覽|三界總覽)$/i.test(q)) {
       const worlds = S?.worlds?.() || [];
-      const lines = ['{HIY}◎ 三界 64 派師門總覽（人界 25／靈界 22／仙界 17，合計 64 派）◎{NOR}'];
+      const lines = ['{HIY}◎ 三界 65 派師門總覽（人界 26／靈界 22／仙界 17，合計 65 派）◎{NOR}'];
       for (const wg of worlds) {
         lines.push(`{HIY}▸ ${wg.world}（${wg.sects.length} 派｜同一世界可拜 ${wg.limit} 門）{NOR}`);
         for (const s of wg.sects) {
@@ -610,7 +610,7 @@ export default {
     const wg = (S?.worlds?.() || []).find((x) => x.world === region);
     if (!wg) return `目前沒有可列出的${plane === 'renjie' ? '人界' : '仙界'}師門。\n`;
     const header = plane === 'renjie'
-      ? `{HIY}◎ 凡人修仙傳・人界篇 11 區 ${wg.sects.length} 派師門一覽（同一世界最多拜 ${wg.limit} 門）◎{NOR}`
+      ? `{HIY}◎ 凡人修仙傳・人界篇 13 區 ${wg.sects.length} 派師門一覽（同一世界最多拜 ${wg.limit} 門）◎{NOR}`
       : `{HIY}◎ 凡人修仙傳・仙界篇 16 區 ${wg.sects.length} 勢力師門一覽（同一世界最多拜 ${wg.limit} 門）◎{NOR}`;
     const lines = [header];
     for (const s of wg.sects) {
@@ -618,23 +618,23 @@ export default {
       const r2 = (s.rank2 || []).map((m) => m.name).join('、') || '（無）';
       lines.push(`  ・${s.name}（${s.id}）入門：${r1} → 掌門：${r2}｜${s.primaryRoomName || '—'}`);
     }
-    lines.push(`guide sects all 看三界 64 派總覽；sect〈門派或師父名〉看詳情；guide ${plane === 'renjie' ? 'renjie' : 'xianjie'} 看本界總覽。`);
+    lines.push(`guide sects all 看三界 65 派總覽；sect〈門派或師父名〉看詳情；guide ${plane === 'renjie' ? 'renjie' : 'xianjie'} 看本界總覽。`);
     return lines.join('\n') + '\n';
   },
 
-  // v129：guide renjie（人界 11 區／25 派／六章主線）。
+  // v133：guide renjie（人界 13 區／26 派／六章主線）。
   renjieTopic() {
     const zoneLines = RENJIE_ZONE_META.map((z) => `  ${z.no}. ${z.name}（${z.levels}，${z.rooms} 房）`).join('\n');
     const sectLines = RENJIE_SECTS.map((s) => `  ・${s.name}（${s.id}）掌門 ${s.leader}｜${s.region}`).join('\n');
     const mainLines = RENJIE_MAINLINE.map((c) => `  ${renjieChapterTitle(c)}（${c.levels}）：${c.hint || c.desc}`).join('\n');
-    return `{HIY}◎ 《凡人修仙傳・人界篇》人界 11 區 25 派・六章主線 ◎{NOR}
-【疆域】11 大板塊 ${RENJIE_REGION_ROOM_TOTAL} 房（2D 羅盤）：
+    return `{HIY}◎ 《凡人修仙傳・人界篇》人界 13 區 26 派・六章主線 ◎{NOR}
+【疆域】13 大板塊 ${RENJIE_REGION_ROOM_TOTAL} 房（2D 羅盤）：
 ${zoneLines}
-【師門】人界 25 派（同一世界最多可拜入 ${RENJIE_SECT_SLOTS} 門；靈界 ${LINGJIE_SECT_SLOTS} 門、仙界 ${XIANJIE_SECT_SLOTS} 門，三界合計最多 ${SANJIE_TOTAL_SECT_SLOTS} 門）：
+【師門】人界 26 派（同一世界最多可拜入 ${RENJIE_SECT_SLOTS} 門；靈界 ${LINGJIE_SECT_SLOTS} 門、仙界 ${XIANJIE_SECT_SLOTS} 門，三界合計最多 ${SANJIE_TOTAL_SECT_SLOTS} 門）：
 ${sectLines}
 【六章主線（L1–L1110）】
 ${mainLines}
-【指令】guide sects 看人界 25 派師門｜guide xianjie 看仙界｜guide lingjie 看靈界｜quest 看六章進度｜travel quest 自動帶路｜bai〈師尊〉拜師。
+【指令】guide sects 看人界 26 派師門｜guide xianjie 看仙界｜guide lingjie 看靈界｜quest 看六章進度｜travel quest 自動帶路｜bai〈師尊〉拜師。
 `;
   },
 
@@ -663,13 +663,84 @@ ${mhLines}
 `;
   },
 
+  sanjieTopicText(key) {
+    if (key === 'fabao') {
+      return `{HIY}◎ 三界法寶導引（本命飛劍・六格輪盤・自動御使） ◎{NOR}
+【本命法寶・青竹蜂雲劍（72 口）】
+  ・溫養：輸入 fabao temper（或於法寶面板點擊「溫養」），亦與體修《百脈煉寶訣》（L459+ 淬體）連動同步溫養（百脈煉寶上限 9 層）。
+  ・解鎖：劍陣溫養達 3 層解鎖【大庚劍陣】；達 5 層解鎖【辟邪神雷】（對魔修與五子同心魔傷害 +40%）。
+  ・第二本命槽：大乘期（L1688+）可於第二本命槽溫養玄天靈寶（fabao natal <法寶>）。
+【六格法寶輪盤與同時御使上限】
+  ・結丹期（L459+）：同時御使 1 件｜元嬰期（L666+）：2 件｜化神～合體（L987+）：3 件｜大乘（L1688+）：4 寶連攜。
+  ・裝卸指令：fabao equip [1-6] <法寶>｜fabao unequip <法寶>｜fabao list。
+【自動御使順序】
+  ・輸入 fabao auto on|off 開關自動輪轉；fabao auto 虛天鼎,風雷翅（或 1,2,3）指定出招順序。
+【三界核心古寶／靈寶／仙器取得地點】
+  ・人界：虛天鼎（亂星海・虛天殿）、風雷翅（大晉・萬妖谷／慕蘭戰場）、元磁神山（內星海・天星聖山）、乾藍冰焰（虛天殿・冰火道）。
+  ・靈界：玄天斬靈劍（混沌萬靈榜／地淵與魔劫主線）、山河珠（天淵城／雷鳴大陸）、平天尺（風元／血天大陸）、元合五極山（五山合一 refine fabao）。
+  ・仙界：時間法則仙器（中土／北寒／冥寒仙府／九元觀／天庭終局線）與無常盟拍賣會壓軸競拍（mask auction）。
+【常用指令】fabao｜fabao temper｜fabao equip｜fabao unequip｜fabao auto on|off｜body（百脈煉寶）。
+`;
+    }
+    if (key === 'partner') {
+      return `{HIY}◎ 三界雙修導引（《顛鳳培元功》・道侶同步成長・穿戴裝備） ◎{NOR}
+【修習條件與玉簡取得】
+  ・需達練氣初期（L20+），持有《顛鳳培元功》玉簡後輸入 partner learn。
+  ・玉簡出處（前期）：嘉元城墨府（墨府護院武師）、太南谷口（谷口攔路散修）與太南小會坊市（NPC 事件「舊簡奇緣」：ask 玉簡掮客・老七 about 玉簡，備金創藥×3＋回氣丹×2 即換）、燕家堡外圍（外圍巡哨護院）；（後期）合歡宗顛鳳秘殿、萬寶樓。
+  ・修成後即可開啟一階・芥子空間（L20+），收錄墨彩環、墨玉珠、墨鳳舞或燕如嫣後立即體驗雙修與空間安置。
+【五重功力反哺表】
+  ・第 1 重・培元固本・練氣（L20+）：反哺 6%
+  ・第 2 重・陰陽合鳴・築基（L230+）：反哺 12%（特殊體質 ×1.25–1.4 倍率開始生效）
+  ・第 3 重・金丹共鳴・金丹（L459+）：反哺 18%
+  ・第 4 重・顛鳳涅槃・元嬰（L666+）：反哺 25%
+  ・第 5 重・道侶圓滿・化神（L987+）：反哺 35%（後備欄光環額外 ×1.30）
+【三界可收錄女修池（全非掌門）】
+  ・人界（17 位）：涵蓋慕沛靈、南宮婉、紫靈、梅凝、銀月、元瑤等；駐地見 partner status，已收錄道侶隨主人飛昇靈／仙界後可一路同步突破至 L4599（不再鎖頂！）。
+  ・靈界（6 位・L1350–L1820）：六大流派（忘情訣／大乘冰魄／魔道／鬼道／修羅蛛／空魚族），詳見 partner styles。
+  ・仙界（冥寒仙府與仙界劇情線解鎖）：依對應劇情事件旗標開放收錄。
+【隨行位 vs 後備欄差異】
+  ・隨行出戰位（上限 3 人，partner active <女角>）：100% 反哺加成、於房間內實體化跟隨與點擊檢視、不會被 kill 誤傷、穿戴裝備直接提供協戰攻防加成。
+  ・後備欄（partner bench <女角>）：不佔出戰位，提供 30% 背景被動加成；切換後已穿裝備保留在該道侶身上不遺失。
+【道侶裝備規則】
+  ・支援武器／身甲／頭冠／靴履／護手／飾品 6 槽，穿戴門檻依道侶當前同步等級對應境界判定。
+  ・指令：partner equip <道侶> <裝備>｜partner unequip <道侶> <部位|all>｜partner inspect <道侶>。
+【常用指令】partner｜partner learn｜dualcult <女角>｜partner active/bench <女角>｜partner styles｜partner equip/unequip。
+`;
+    }
+    if (key === 'puppet' || key === 'quhun') {
+      return `{HIY}◎ 三界傀儡與曲魂導引（三槽同步・裝備修復・四階進化路線） ◎{NOR}
+【三槽部署與唯一性規則】
+  ・共 3 個獨立槽位，同一型號傀儡不可重複佔兩槽；所有已部署傀儡隨主人同步成長（effectiveLevel = max(基礎等級, 主人等級)），HP 與攻防等比縮放，絕不因飛昇過氣。
+  ・房間實體化：出場傀儡跟隨移動，於 look 與房間人物區顯示名稱／HP%，點擊可查看屬性，kill 自動略過己方傀儡。
+【攻伐／替劫模式與陣型】
+  ・攻伐（預設）：全力出擊（五子同心魔於回合中自行施展五魔合擊）。
+  ・替劫：降為七成輸出並以傀儡獨立 HP 最多代主人承受 35% 傷害。
+  ・魔晶傀儡陣型：lingjie abyss formation <重斬|盾牆>（重斬 +10% 傷／盾牆 -12% 承傷）。
+【傀儡裝備穿脫與 HP 恢復三途徑】
+  ・給裝備：puppet equip <槽|名> <裝備>｜卸裝備：puppet unequip <槽|名> <部位|all>（支援武器＋身甲＋頭冠＋靴履＋護手＋飾品 6 槽；收回 recall 時裝備自動退回背包，0 吞裝）。
+  ・恢復 HP：① 脫戰自然緩回（每心跳 8%）；② 安全區／打坐快速修復（20%）；③ 主動修復 puppet repair <槽|名|all>（優先消耗療傷丹／靈元丹，否則消耗靈石／仙元石立即補滿）。
+【曲魂 4 階進化表（輸入 quhun／quhun upgrade）】
+  ・第 1 階【曲魂・凡軀鐵屍】（L1+，1.0×）：技能【七玄鐵拳】，主動承傷 30%。
+  ・第 2 階【血煉曲魂・血煉築基】（L250+，1.25×）：解鎖【血煞重擊】。
+  ・第 3 階【玄骨煞妖曲魂・玄骨煞妖】（L500+，1.55×）：需《玄陰煉屍秘卷》（外星海極陰島／玄骨上人）＋煞妖丹（亂星海高階妖獸／萬寶樓）＋玄陰鬼火（外星海極陰島／玄骨上人）；解鎖【玄陰鬼爪／修羅鬼火盾／玄魂替死】。
+  ・第 4 階【血煞魔屍曲魂・血煞元嬰】（L750+，1.90×）：解鎖【大衍傀儡陣紋／血煞魔威】。
+【全三界傀儡進階路線圖】
+  ・人界：曲魂（4 階進化）→ 大衍古傀（大晉・千竹教／大衍宗）→ 銀罡傀儡／天煞魔屍／五子同心魔（操縱類實體，以魔匣／魔幡／煉魔圖譜祭煉，不是技能書）。
+  ・靈界：魔晶傀儡（地淵／魔劫，支援重斬／盾牆陣型）→ 蟹道人（雷鳴／真靈高階偽仙傀儡）。
+  ・仙界：金仙傀儡／聖傀門高階仙傀（北寒・聖傀門／冥寒仙府 Event 06）。
+【神識海被動】寄宿「大衍神君神念碎片」（spirit bind）可令三槽傀儡攻防額外 +15%。
+`;
+    }
+    return '';
+  },
+
   // ---------- v100：修仙主題導引、首次情境提示、aura 橫幅 ----------
   topic(p, arg) {
     const raw = String(arg || '').trim();
     if (!raw) return null;
     const low = raw.toLowerCase();
     const w = this.world;
-    const alias = { spirit: 'pet', '靈獸': 'pet', '神識海': 'spirit', '修仙': 'xiuxian', '靈根': 'linggen', '掌天瓶': 'bottle', '法寶': 'fabao', '化身': 'deploy', '境界': 'realm', '飛昇': 'ascend' };
+    const alias = { spirit: 'pet', '靈獸': 'pet', '神識海': 'spirit', '修仙': 'xiuxian', '靈根': 'linggen', '掌天瓶': 'bottle', '法寶': 'fabao', '法宝': 'fabao', '化身': 'deploy', '傀儡': 'puppet', '曲魂': 'quhun', '雙修': 'partner', '双修': 'partner', '道侶': 'partner', '道侣': 'partner', '境界': 'realm', '飛昇': 'ascend' };
     if (w?.pureLingjie) {
       // v129：純三界先處理位面專屬主題（guide renjie／xianjie 與依位面切換的 guide sects）。
       if (/^(sects|sect|師門|師門一覽|勢力|势力)$/i.test(low) || /^(sects|師門|勢力)\s+/i.test(raw)) {
@@ -678,6 +749,10 @@ ${mhLines}
       }
       if (/^(renjie|人界|人界篇)$/i.test(low)) { this.checkHints?.(p); return this.renjieTopic(p); }
       if (/^(xianjie|仙界|仙界篇)$/i.test(low)) { this.checkHints?.(p); return this.xianjieTopic(p); }
+      if (/^(fabao|法寶|法宝|本命法寶|本命法宝|輪盤|轮盘)$/i.test(low)) { this.checkHints?.(p); return this.sanjieTopicText('fabao'); }
+      if (/^(partner|雙修|双修|道侶|道侣|女修|顛鳳|颠凤)$/i.test(low)) { this.checkHints?.(p); return this.sanjieTopicText('partner'); }
+      if (/^(puppet|傀儡|操縱實體|人偶)$/i.test(low)) { this.checkHints?.(p); return this.sanjieTopicText('puppet'); }
+      if (/^(quhun|曲魂)$/i.test(low)) { this.checkHints?.(p); return this.sanjieTopicText('quhun'); }
     }
     const lkey = LINGJIE_TOPIC_ALIASES[raw] || LINGJIE_TOPIC_ALIASES[low] || (LINGJIE_HELP_TOPICS[low] ? low : null);
     if (lkey && LINGJIE_HELP_TOPICS[lkey]) {
@@ -695,9 +770,9 @@ ${mhLines}
         if (plane === 'xianjie') return '【仙界靈氣】\n仙界 aura＝xian_qi（仙靈之氣）：真仙至道祖五階、仙元石、仙器與無常盟暗網全面開啟。\n（即時狀態：realm aura；查看境界：realm；主線：quest）\n';
         return '【靈界靈氣】\n靈界八板塊靈氣充盈，aura＝spirit_rich（靈界淨土）：靈根吸納、掌天瓶、法寶輪盤、傀儡、靈獸神識海與完整《驚蟄十二變》全面開啟。\n（即時狀態：realm aura；查看境界：realm；法體雙修：body）\n';
       }
-      if (/^(deploy|化身|傀儡|操縱實體)$/i.test(low)) return '【靈界化身與操縱實體三槽】\ndeploy 看可部署清單；deploy 1|2|3 <單位> 部署、deploy recall <1|2|3|all> 收回、slots 看三槽獨立 HP；avatar mode <攻伐|替劫> 切換模式（預設攻伐）。\n可部署：天煞魔屍、大衍古傀、銀罡傀儡、蟹道人；五子同心魔是「操縱類實體」：以五子魔匣溫養、魔幡號令，持有《五子同心魔》煉魔圖譜或魔匣、魔幡即可祭煉解鎖，deploy 2 五子同心魔只佔 1 槽，於回合中由實體自行施展「五魔合擊」（不需角色技能、不靠角色武器）。攻伐模式全力出擊；替劫模式降為七成威力並以實體獨立 HP 最多代主人承受 35% 傷害。\n舊《五子同心魔》秘笈／卷軸已改為煉魔圖譜，不是技能書；角色不會習得名為五子同心魔的法術。\n（相關：deploy、slots、avatar、help deploy、guide yuanci）\n';
+      if (/^(deploy|化身)$/i.test(low)) return this.sanjieTopicText('puppet');
       if (/^(yuanci|元磁|元磁神光)$/i.test(low)) return w.d.lingjie?.yuanciText?.(p) || '【元磁神光・機緣秘術】須五行靈根、元磁神山或元磁神光玉簡，或本傳天星宮飛昇繼承；輸入 lingjie yuanci 查詢／參悟。\n';
-      p?.tell?.('{CYN}（未知主題；三界版可用：guide renjie／xianjie／sects／lingjie／features／next／realm／aura／deploy；靈界續作另見 jingzhe／wash／maliang）{NOR}\n');
+      p?.tell?.('{CYN}（未知主題；三界版可用：guide renjie／xianjie／lingjie／sects／fabao／partner／puppet／quhun／features／next／realm／aura／deploy；靈界續作另見 jingzhe／wash／maliang）{NOR}\n');
       return null;
     }
     const key = XIUXIAN_TOPICS[low] ? low : (alias[raw] || alias[low] || low);
@@ -712,7 +787,7 @@ ${mhLines}
 
   auraBanner(aura) {
     switch (aura) {
-      case 'mortal_thin': return '【靈氣稀薄】人界靈氣不足以支撐完整真靈變身，飛昇靈界後解鎖《驚蟄十二變》。';
+      case 'mortal_wuxia': return '【此界靈氣微弱】修仙法寶輪盤與化身傀儡暫時封印，回歸純武俠招式對決。';
       case 'xiuzhen_hybrid': return '【丹武／高武靈氣界】武學、先天神通與修仙法寶、3 槽化身傀儡全面互通！';
       case 'pili_high_martial': return '【丹武／高武靈氣界】苦境高武先天：武學、先天神通與修仙法寶、3 槽化身傀儡全面互通！';
       case 'mortal_thin': return '【凡人修仙人界】開放靈根、掌天瓶、法寶輪盤與化神飛昇；完整《驚蟄十二變》須飛昇靈界方能啟用。';
@@ -725,7 +800,7 @@ ${mhLines}
   onEnterRoom(l, target) {
     if (!l?.isPlayer || !target) return [];
     const w = this.world;
-    const aura = w.zones.get(target.zone)?.aura || 'mortal_thin';
+    const aura = w.zones.get(target.zone)?.aura || 'mortal_wuxia';
     if (l.lastAura !== aura) {
       l.lastAura = aura;
       l.tell?.('{HIC}' + this.auraBanner(aura) + '{NOR}\n');

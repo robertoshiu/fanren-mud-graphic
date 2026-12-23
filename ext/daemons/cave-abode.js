@@ -10,8 +10,9 @@
 //  - 單機模式可招募模擬散修任護洞弟子（cave guard），無需多人連署。
 
 const GRID = 16;
-const MAX_OFFLINE_PULSES = 8 * 60 * 4; // 8 小時（1 分鐘 = 4 pulses）
+// 計時用真實時間，單位 15 秒（1 分鐘 = 4）。不能用 world.pulses：重新開啟頁面就歸零，離線收益永遠不會結算。
 const PULSES_PER_MIN = 4;
+const MAX_OFFLINE_PULSES = 8 * 60 * PULSES_PER_MIN; // 8 小時
 
 export const CAVE_FACILITIES = Object.freeze({
   path: { name: '玉磚靈路', cost: 80, size: 1, key: 'path', desc: '鋪設靈脈玉磚，連結洞府各處設施。' },
@@ -54,8 +55,10 @@ export default {
     if (!c.storehouse || typeof c.storehouse !== 'object') c.storehouse = {};
     if (!Number.isFinite(Number(c.reserve))) c.reserve = 0;
     if (!Number.isFinite(Number(c.tier))) c.tier = 1;
-    if (!Number.isFinite(Number(c.settledPulses))) c.settledPulses = worldPulses(this.world);
-    if (!Number.isFinite(Number(c.lastRaid))) c.lastRaid = worldPulses(this.world);
+    const now = worldPulses(this.world);
+    c.settledPulses = stamp(c.settledPulses, now);
+    c.lastRaid = stamp(c.lastRaid, now);
+    for (const pl of c.plots) if (pl.planted) pl.plantedPulse = stamp(pl.plantedPulse, now);
     c.tier = Math.max(1, Math.min(CAVE_TIER_MAX, Math.round(c.tier)));
     return c;
   },
@@ -199,7 +202,7 @@ export default {
       got.push(`${def.name}→${it?.name || def.rewardName}`);
     }
     this.push(p);
-    return got.length ? `{HIG}【靈藥園收成】{NOR}${got.join('、')}已入囊中（可直接用於突破或煉丹）。\n` : '靈藥園裡的靈草尚未成熟（百年需 1 分鐘、千年 4 分鐘、萬年 12 分鐘）。\n';
+    return got.length ? `{HIG}【靈藥園收成】{NOR}${got.join('、')}已入囊中（可直接用於突破或煉丹）。\n` : '靈藥園裡的靈草尚未成熟（百年需 15 分鐘、千年 1 小時、萬年 3 小時）。\n';
   },
 
   // 招募模擬散修任護洞弟子（單機模式亦可）。
@@ -345,5 +348,8 @@ export default {
 };
 
 
-function worldPulses(world) { return Number(world?.pulses || 0); }
+function worldPulses(world) { return Math.floor((world?.clock?.() ?? Date.now()) / 15000); }
+// 舊存檔記的是開機後拍數，數值遠小於真實時間；一律視為「現在」，避免一次補滿 8 小時
+const EPOCH_MIN = 1e8;
+const stamp = (v, now) => (Number(v) >= EPOCH_MIN ? Number(v) : now);
 

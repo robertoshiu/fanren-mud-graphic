@@ -1,4 +1,4 @@
-﻿// gfx/log-dock.js — 可收合復古文字日誌、多頻道分頁（全部／方圓／傳音／宗門／無常盟／系統）與 MUD 指令列。
+// gfx/log-dock.js — 可收合復古文字日誌、多頻道分頁（全部／方圓／傳音／宗門／無常盟／系統）與 MUD 指令列。
 export function classify(text) {
   const t = String(text || '');
   if (/【傳音】|\[傳音\]|公頻|世界頻/.test(t)) return 'channel';

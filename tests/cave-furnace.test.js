@@ -1,8 +1,8 @@
-﻿// tests/cave-furnace.test.js — 修仙洞府（16×16 格網／聚靈大陣／靈藥園／護洞／凍結不毀損）與天火煉寶爐（異火詞綴／保底／不碎寶）。
+// tests/cave-furnace.test.js — 修仙洞府（16×16 格網／聚靈大陣／靈藥園／護洞／凍結不毀損）與天火煉寶爐（異火詞綴／保底／不碎寶）。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CAVE_FACILITIES, CAVE_TIER_MAX, HERB_STAGES } from '../core/daemons/cave-abode.js';
-import { FURNACE_FLAMES, FURNACE_PITY, FURNACE_MIN_LEVEL } from '../core/daemons/furnace.js';
+import { CAVE_FACILITIES, CAVE_TIER_MAX, HERB_STAGES } from '../ext/daemons/cave-abode.js';
+import { FURNACE_FLAMES, FURNACE_PITY, FURNACE_MIN_LEVEL } from '../ext/daemons/furnace.js';
 import { makeWorld, createPlayer } from './_helpers.mjs';
 
 test('洞府：L230 門檻、16×16 格網、開闢／建造／靈藥園種植收成', async () => {
@@ -50,11 +50,11 @@ test('洞府：L230 門檻、16×16 格網、開闢／建造／靈藥園種植�
   assert.equal(JSON.stringify(c.grid), snapshotBefore);
   assert.equal(c.grid[1][5], null);
 
-  // 靈藥園：種植 → 一分鐘後百年靈草 → 收成入囊
+  // 靈藥園：種植 → 十五分鐘後百年靈草 → 收成入囊
   p.gold = 100000;
   assert.match(cave.plant(p, 2, 1), /種下三界靈草/);
-  assert.equal(cave.harvest(p), '靈藥園裡的靈草尚未成熟（百年需 1 分鐘、千年 4 分鐘、萬年 12 分鐘）。\n');
-  w.advance(15); // 60 pulses = 1 分鐘
+  assert.equal(cave.harvest(p), '靈藥園裡的靈草尚未成熟（百年需 15 分鐘、千年 1 小時、萬年 3 小時）。\n');
+  w.skip(15);
   const harvested = cave.harvest(p);
   assert.match(harvested, /靈藥園收成/);
   assert.match(harvested, /百年靈草/);
@@ -67,7 +67,7 @@ test('洞府：L230 門檻、16×16 格網、開闢／建造／靈藥園種植�
 
   // 儲備不足（無聚靈大陣）→ 陣法休眠凍結，建築完好；補充靈石後立即恢復
   c.reserve = 0; c.frozen = false;
-  w.advance(20); // 20 分鐘
+  w.skip(20);
   const settled = cave.settle(p, true);
   assert.ok(settled && settled.frozen === true, '儲備耗尽應進入凍結');
   assert.equal(c.frozen, true);
@@ -93,7 +93,7 @@ test('洞府：L230 門檻、16×16 格網、開闢／建造／靈藥園種植�
   assert.match(cave.build(p, 'array', 1, 1), /建成聚靈大陣/);
   assert.ok(cave.spiritRate(p) > 0);
   const reserveBefore = c.reserve;
-  w.advance(20);
+  w.skip(20);
   cave.settle(p, true);
   assert.ok(c.reserve > reserveBefore, `聚靈大陣應使儲備增長（${reserveBefore} → ${c.reserve}）`);
   assert.equal(c.frozen, false);

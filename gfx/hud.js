@@ -1,4 +1,4 @@
-﻿// gfx/hud.js — 圖文雙軌 HUD：氣血／精神／法力／法體共鳴條、目標血條、境界徽章、靈潮提示與兩層式招式熱鍵列。
+// gfx/hud.js — 圖文雙軌 HUD：氣血／精神／法力／法體共鳴條、目標血條、境界徽章、靈潮提示與兩層式招式熱鍵列。
 // 兩層式：上層為固定戰鬥按鈕＋分類頁籤（#hotbar-tabs），下層為招式晶片（#hotbar-chips），綁定 1–9 與 F1–F12。
 const CMD_TABS = [
   { id: 'battle', label: '戰鬥', cmds: [['look', '察看'], ['kill', '攻擊'], ['fight', '切磋'], ['perform', '絕招'], ['flee', '逃跑'], ['dazuo', '打坐'], ['dodge', '閃避'], ['defend', '防禦'], ['loot', '摸屍']] },

@@ -1,4 +1,4 @@
-﻿// gfx/panels/furnace-panel.js — 天火煉寶爐與異火溫養介面（詞綴預覽／保底計數／防爆保護）。
+// gfx/panels/furnace-panel.js — 天火煉寶爐與異火溫養介面（詞綴預覽／保底計數／防爆保護）。
 import { mountPanel } from './_shell.js';
 export function createFurnacePanel(app) {
   const { el, body } = mountPanel('panel-furnace', '天火煉寶爐・異火溫養');

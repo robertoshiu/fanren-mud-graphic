@@ -1,4 +1,4 @@
-﻿/* 凡人修仙傳・三界篇 圖形版：宣紙玄墨＋鎏金靈光主題
+/* 凡人修仙傳・三界篇 圖形版：宣紙玄墨＋鎏金靈光主題
    深墨 #0c1018、玄金 #d9b86c、靈青 #5cc8b8、宣紙 #e9e0cb */
 :root {
   --ink: #0c1018; --ink2: #131a26; --ink3: #1c2636; --paper: #e9e0cb; --gold: #d9b86c; --gold2: #f0d79a;
@@ -100,3 +100,12 @@ html, body { margin: 0; height: 100%; background: var(--ink); color: var(--paper
   .panel-modal { right: 4px; top: 4px; width: calc(100% - 8px); max-height: 70%; }
   .slot-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* ---------- 存檔保護提示（與文字版相同） ---------- */
+.save-blocker { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 20px; background: rgba(4, 7, 12, 0.88); }
+.save-blocker-box { max-width: 420px; padding: 22px; border: 1px solid #a8873a; border-radius: 12px; background: #151d31; }
+.save-blocker-box h2 { margin: 0 0 8px; font-size: 18px; color: var(--gold); }
+.save-blocker-box p { margin: 0 0 16px; line-height: 1.7; }
+.save-blocker-actions { display: flex; gap: 8px; }
+.save-blocker-actions button { min-height: 44px; padding: 8px 18px; }
+.save-error { position: fixed; z-index: 190; left: 50%; top: 12px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; max-width: min(640px, calc(100vw - 24px)); padding: 10px 14px; border: 1px solid #d9534f; border-radius: 10px; background: #2e1010; color: #ffd0c6; }

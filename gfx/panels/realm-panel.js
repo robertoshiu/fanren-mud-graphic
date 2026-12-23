@@ -1,4 +1,4 @@
-﻿// gfx/panels/realm-panel.js — 14 階境界突破、法體雙修、驚蟄十二變血譜與元磁機緣面板。
+// gfx/panels/realm-panel.js — 14 階境界突破、法體雙修、驚蟄十二變血譜與元磁機緣面板。
 import { mountPanel } from './_shell.js';
 export function createRealmPanel(app) {
   const { el, body } = mountPanel('panel-realm', '境界突破・法體雙修');

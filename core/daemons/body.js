@@ -34,16 +34,26 @@ export const BODY_COMBO_SKILLS = Object.freeze([
   { id: 'seal-break', name: '禁法破局', minLevel: 666, effect: '金身／純體修免疫禁法抽藍，更可以肉身直破地獄冥河、血煞淵與馬良真仙的禁法陣眼。' },
 ]);
 
-// 八大淬體聖地（房名由 world flags 標 temper；level 是建議門檻）。
+// 三界淬體聖地（房名由 world flags 標 temper；level 是建議門檻；人界 4／靈界 8／仙界 3）。
 export const TEMPER_SITES = Object.freeze([
-  { id: 'w-lingjie-mortal/body-tempering-spring', name: '外城鐵血藥泉', min: 1, pill: 'mortal-temper-powder', mult: 1.0 },
-  { id: 'w-lingjie-mortal/tianmo-altar', name: '天魔煉體壇', min: 1, pill: 'mortal-temper-powder', mult: 1.05 },
-  { id: 'w-lingjie-tianyuan/yaoxue-pool', name: '妖血淬體潭', min: 230, pill: 'low-demon-blood', mult: 1.15 },
-  { id: 'w-lingjie-fengyuan-clans/juyuan-cliff', name: '巨猿演武崖', min: 459, pill: 'mid-demon-blood', mult: 1.25 },
-  { id: 'w-lingjie-leiming/thousand-thunder-core', name: '千雷谷核心', min: 666, pill: 'thunder-crystal', mult: 1.4 },
-  { id: 'w-lingjie-xuetian/blood-sha-temper-abyss', name: '血煞煉體淵', min: 987, pill: 'high-demon-blood', mult: 1.55 },
-  { id: 'w-lingjie-wilds/zhenling-blood-pool', name: '真靈血池遺址', min: 1111, pill: 'high-demon-blood', mult: 1.75, pool: true },
-  { id: 'w-lingjie-mojie/sha-temper-pool', name: '魔界洗煞池', min: 1500, pill: 'supreme-demon-blood', mult: 2.0 },
+  // ── 人界 4 座淬體聖地（L1–L986） ──
+  { id: 'w-renjie-jingzhou/shenshou-garden', plane: 'renjie', name: '鏡州鍛骨藥池', min: 1, pill: 'mortal-temper-powder', mult: 1.0 },
+  { id: 'w-renjie-zhengdao/huanglong-spirit-valley', plane: 'renjie', name: '黃龍靈泉煉體谷', min: 230, pill: 'low-demon-blood', mult: 1.15 },
+  { id: 'w-renjie-dajin/dajin-zhenguo-tower', plane: 'renjie', name: '大晉明王金剛煉體壇', min: 459, pill: 'mid-demon-blood', mult: 1.35 },
+  { id: 'w-renjie-beiji/xiaoji-jade-spring', plane: 'renjie', name: '極北寒髓洗骨潭', min: 666, pill: 'thunder-crystal', mult: 1.55 },
+  // ── 靈界 8 座淬體聖地（L1–L2026） ──
+  { id: 'w-lingjie-dajin-sects/body-tempering-spring', aliases: ['w-lingjie-mortal/body-tempering-spring'], plane: 'lingjie', name: '外城鐵血藥泉', min: 1, pill: 'mortal-temper-powder', mult: 1.0 },
+  { id: 'w-lingjie-dajin-sects/tianmo-altar', aliases: ['w-lingjie-mortal/tianmo-altar'], plane: 'lingjie', name: '天魔煉體壇', min: 1, pill: 'mortal-temper-powder', mult: 1.05 },
+  { id: 'w-lingjie-tianling/yaoxue-pool', aliases: ['w-lingjie-tianyuan/yaoxue-pool'], plane: 'lingjie', name: '妖血淬體潭', min: 230, pill: 'low-demon-blood', mult: 1.15 },
+  { id: 'w-lingjie-wilds/juyuan-cliff', aliases: ['w-lingjie-fengyuan-clans/juyuan-cliff'], plane: 'lingjie', name: '巨猿演武崖', min: 459, pill: 'mid-demon-blood', mult: 1.25 },
+  { id: 'w-lingjie-leiming/thousand-thunder-core', plane: 'lingjie', name: '千雷谷核心', min: 666, pill: 'thunder-crystal', mult: 1.4 },
+  { id: 'w-lingjie-xuetian/blood-sha-temper-abyss', plane: 'lingjie', name: '血煞煉體淵', min: 987, pill: 'high-demon-blood', mult: 1.55 },
+  { id: 'w-lingjie-wilds/zhenling-blood-pool', plane: 'lingjie', name: '真靈血池遺址', min: 1111, pill: 'high-demon-blood', mult: 1.75, pool: true },
+  { id: 'w-lingjie-mojie/sha-temper-pool', plane: 'lingjie', name: '魔界洗煞池', min: 1500, pill: 'supreme-demon-blood', mult: 2.0 },
+  // ── 仙界 3 座高階淬體聖地（L2027–L4500） ──
+  { id: 'w-xianjie-beihan/cangliu-coldmarrow-hall', plane: 'xianjie', name: '北寒冰髓淬體泉', min: 2027, pill: 'xianyuan-shi-sui', mult: 2.2 },
+  { id: 'w-xianjie-manhuang/wanling-blood-pool', plane: 'xianjie', name: '蠻荒真靈血池', min: 2601, pill: 'high-demon-blood', mult: 2.5, pool: true },
+  { id: 'w-xianjie-huijie/xisha-source-spring', plane: 'xianjie', name: '灰界混沌煉體壇', min: 3456, pill: 'supreme-demon-blood', mult: 2.8, pool: true },
 ]);
 
 export function bodyStageIndex(level) {
@@ -268,51 +278,215 @@ const bodyDaemon = {
     });
   },
 
+  planeOf(p) {
+    const z = String(p?.room?.()?.zone || '');
+    if (z.startsWith('w-renjie-')) return 'renjie';
+    if (z.startsWith('w-xianjie-')) return 'xianjie';
+    if (z.startsWith('w-lingjie-')) return 'lingjie';
+    const lo = p?.fanren?.lingjie?.origin;
+    if (lo === 'renjie') return 'renjie';
+    if (lo === 'xian') return 'xianjie';
+    const po = String(p?.origin || '');
+    if (po === 'fanren-renjie') return 'renjie';
+    if (po === 'fanren-xianjie') return 'xianjie';
+    return 'lingjie';
+  },
+
+  planeLabel(plane) {
+    return plane === 'renjie' ? '人界' : plane === 'xianjie' ? '仙界' : '靈界';
+  },
+
+  sitesFor(p) {
+    const plane = this.planeOf(p);
+    return TEMPER_SITES.filter((s) => s.plane === plane);
+  },
+
+  findSiteForRoom(room) {
+    if (!room) return null;
+    if (room.has?.('pocket') && (room.has?.('temper') || room.has?.('tempering-site'))) {
+      return { id: room.id, name: room.name || '煉器淬體室', plane: 'lingjie', min: 1, mult: 1.25, note: '隨身空間安全淬體密室' };
+    }
+    return TEMPER_SITES.find((s) => s.id === room.id || s.id === room.protoId || (s.aliases || []).includes(room.id) || (s.aliases || []).includes(room.protoId)) || null;
+  },
+
   // 在淬體聖地使用：消耗持有材料中最合適的一份，依境界、靈氣倍率、地點與共鳴成長。
   temper(p, materialArg = '') {
     const w = this.world;
     const b = this.ensure(p);
     if (!b) return { ok: false, error: '無法淬體。' };
     const room = p.room?.();
+    const plane = this.planeOf(p);
+    const pLabel = this.planeLabel(plane);
+    const localSites = this.sitesFor(p);
     if (!room || !(room.has?.('temper') || room.has?.('tempering-site'))) {
-      const msg = '這裡沒有淬體聖地。六大／八大淬體處：外城鐵血藥泉、天魔煉體壇、妖血淬體潭、巨猿演武崖、千雷谷核心、血煞煉體淵、真靈血池、魔界洗煞池（輸入 body 查詢）。';
+      const names = localSites.map((s) => `${s.name}(L${s.min}+)`).join('、');
+      const msg = `這裡沒有淬體聖地。${pLabel}淬體聖地（${localSites.length} 處）：${names}（輸入 body 查詢）。`;
       p.tell?.(`{YEL}${msg}{NOR}\n`);
       return { ok: false, error: msg };
     }
     if (p.isFighting?.()) { p.tell?.('戰鬥中不能淬體。\n'); return { ok: false, error: '戰鬥中不能淬體。' }; }
-    const site = TEMPER_SITES.find((s) => s.id === room.id) || TEMPER_SITES.find((s) => s.id === room.protoId);
+    const site = this.findSiteForRoom(room);
     const current = this.stage(p);
-    if (site && b.tiLevel < site.min && current.id !== 'bumie') {
-      const msg = `${site.name}至少要 L${site.min} 體修根基才承受得住（目前 L${b.tiLevel}）；先往低階淬體聖地，或提升法修境界。`;
+    const qualLevel = Math.max(b.tiLevel, this.faLevel(p));
+    if (site && qualLevel < site.min && current.id !== 'bumie') {
+      const msg = `${site.name}至少要 L${site.min} 根基才承受得住（目前體修 L${b.tiLevel}／法修 L${this.faLevel(p)}）；先往低階淬體聖地，或提升修為。`;
       p.tell?.(`{YEL}${msg}{NOR}\n`);
       return { ok: false, error: msg };
     }
-    // 找到可用的淬體材料：參數可指定，否則優先本聖地對應，其次背包中之淬體物。
+    // 三層防誤吃保護：① 硬性禁吃（已裝備／武器／防具／法寶／秘笈／任務／破境丹／傀儡靈寵素材／鎖定）
+    // ② 白名單專屬淬體耗材自動挑選（優先本聖地對應 → 最低階淬體耗材 → 靈石保底）
+    // ③ 高價稀缺耗材與白裝熔煉（temper melt <物> yes）強制二次確認
     const F = w.d.fanren;
-    const inv = (p.inv || []).filter((it) => it && (it.temperValue || it.temperTier !== undefined || it.bigu !== undefined));
-    const want = String(materialArg || '').trim().toLowerCase();
-    const pickMaterial = () => {
-      if (want) return F?.findItemInInv?.(p, want) || inv.find((it) => (it.name || '').includes(want) || (it.protoId || '').toLowerCase().includes(want)) || null;
-      if (site?.pill) {
-        const preferred = inv.find((it) => it.protoId?.endsWith(`/${site.pill}`) || it.protoId === site.pill || it.name === ({ 'mortal-temper-powder': '凡階淬體藥散', 'low-demon-blood': '低階妖血', 'mid-demon-blood': '中階妖血', 'high-demon-blood': '高階妖血', 'supreme-demon-blood': '頂階妖血', 'thunder-crystal': '天雷晶' }[site.pill]));
-        if (preferred) return preferred;
-      }
-      return inv[0] || null;
+    const pillNames = {
+      'mortal-temper-powder': '凡階淬體藥散',
+      'low-demon-blood': '低階妖血',
+      'mid-demon-blood': '中階妖血',
+      'high-demon-blood': '高階妖血',
+      'supreme-demon-blood': '頂階妖血',
+      'thunder-crystal': '天雷晶',
+      'xianyuan-shi-sui': '仙元石碎塊',
     };
-    let mat = pickMaterial();
+    const WHITELIST_IDS = new Set(Object.keys(pillNames));
+    const RARE_IDS = new Set(['supreme-demon-blood', 'thunder-crystal', 'xianyuan-shi-sui']);
+    const idTail = (it) => String(it?.protoId || '').split('/').pop();
+    const isHardBlocked = (it) => {
+      if (!it) return '無效物品';
+      if (it.equipped) return `「${it.name}」正在裝備中`;
+      if (it.locked) return `「${it.name}」已鎖定（輸入 keep ${it.name} off 解除）`;
+      if (it.has?.('quest') || it.proto?.flags?.includes?.('quest')) return `「${it.name}」為任務／劇情物品`;
+      if (it.fabao || it.type === 'fabao' || it.proto?.fabao) return `「${it.name}」為法寶`;
+      if (it.weapon || it.armor || it.type === 'weapon' || it.type === 'armor') return `「${it.name}」為武器／防具`;
+      if (it.book || it.type === 'book' || /manual|yujian|玉簡|秘笈|秘籍|圖譜|秘卷/.test(`${it.protoId || ''} ${it.name || ''}`)) return `「${it.name}」為功法玉簡／秘笈`;
+      if (it.pill?.effect === 'realm' || /結金丹|降塵丹|化神丹|補天丹|凝嬰丹|破境/.test(it.name || '')) return `「${it.name}」為破境丹藥`;
+      if (/煉屍胚|lianshi-pei|煞妖丹|玄陰鬼火|玄陰煉屍|分魂玉簡|魔令|魔幡/.test(`${it.protoId || ''} ${it.name || ''}`)) return `「${it.name}」為傀儡／靈寵／化身進階素材`;
+      return null;
+    };
+    const isTemperWhitelist = (it) => {
+      if (!it || isHardBlocked(it)) return false;
+      const tail = idTail(it);
+      return WHITELIST_IDS.has(tail) || Number(it.temperValue) > 0 || it.temperTier !== null && it.temperTier !== undefined || it.bigu === true;
+    };
+    const isWhiteGear = (it) => it && !it.equipped && !it.locked && !it.has?.('quest') && !it.fabao && (it.weapon || it.armor) && (!it.quality || it.quality === 'common') && !it.plus;
+    const rawArg = String(materialArg || '').trim();
+    const parts = rawArg.split(/\s+/).filter(Boolean);
+    const confirmed = parts.length > 0 && /^(yes|y|確認|確定)$/i.test(parts[parts.length - 1]);
+    const cleanParts = confirmed ? parts.slice(0, -1) : parts;
+    // 子指令：temper mark <未裝備白裝>（標記／取消淬體肥料）
+    if (cleanParts[0] && /^(mark|fertilizer|肥料|標記)$/i.test(cleanParts[0])) {
+      const targetName = cleanParts.slice(1).join(' ');
+      if (!targetName) {
+        const msg = '用法：temper mark <未裝備白裝>（標記／取消作為淬體肥料，新獲得裝備預設安全不吃）。';
+        p.tell?.(`${msg}\n`);
+        return { ok: false, error: msg };
+      }
+      const it = F?.findItemInInv?.(p, targetName) || (p.inv || []).find((x) => (x?.name || '').includes(targetName));
+      if (!it) { const msg = `背包中找不到「${targetName}」。`; p.tell?.(`${msg}\n`); return { ok: false, error: msg }; }
+      if (!isWhiteGear(it)) {
+        const msg = `「${it.name}」不能標記為淬體肥料（僅限未裝備、未鎖定、非強化、普通品質之白裝）。`;
+        p.tell?.(`{YEL}${msg}{NOR}\n`);
+        return { ok: false, error: msg };
+      }
+      it.temperFertilizer = !it.temperFertilizer;
+      const msg = it.temperFertilizer
+        ? `已將「${it.name}」標記為淬體肥料（下次無參數 temper 僅於無藥散時使用；亦可 temper melt ${it.name} yes）。`
+        : `已取消「${it.name}」的淬體肥料標記，恢復安全保護。`;
+      p.tell?.(`{CYN}${msg}{NOR}\n`);
+      return { ok: true, marked: it.temperFertilizer, item: it.name, msg };
+    }
+    // 子指令：temper melt <未裝備白裝> yes（明確熔煉白裝淬體，強制二次確認）
+    let meltMode = false;
+    let want = '';
+    if (cleanParts[0] && /^(melt|熔煉|熔)$/i.test(cleanParts[0])) {
+      meltMode = true;
+      want = cleanParts.slice(1).join(' ').toLowerCase();
+      if (!want) {
+        const msg = '用法：temper melt <未裝備白裝> yes';
+        p.tell?.(`${msg}\n`);
+        return { ok: false, error: msg };
+      }
+    } else {
+      want = cleanParts.join(' ').toLowerCase();
+    }
+    const inv = (p.inv || []).filter((it) => isTemperWhitelist(it));
+    const fertilizers = (p.inv || []).filter((it) => it?.temperFertilizer && isWhiteGear(it));
+    const tierOrder = (it) => {
+      const tail = idTail(it);
+      const idx = ['mortal-temper-powder', 'low-demon-blood', 'mid-demon-blood', 'high-demon-blood', 'supreme-demon-blood', 'thunder-crystal', 'xianyuan-shi-sui'].indexOf(tail);
+      if (idx >= 0) return idx;
+      if (Number.isFinite(Number(it?.temperTier))) return Number(it.temperTier);
+      return it?.bigu ? 1 : 2;
+    };
+    let mat = null;
+    if (meltMode) {
+      const target = F?.findItemInInv?.(p, want) || (p.inv || []).find((x) => (x?.name || '').toLowerCase().includes(want) || String(x?.protoId || '').toLowerCase().includes(want));
+      if (!target) { const msg = `背包中找不到「${want}」。`; p.tell?.(`${msg}\n`); return { ok: false, error: msg }; }
+      if (!isWhiteGear(target)) {
+        const msg = `不可熔煉：${target.name}（僅限未裝備、未鎖定、非強化、普通品質之武器／防具）。`;
+        p.tell?.(`{YEL}${msg}{NOR}\n`);
+        return { ok: false, error: msg };
+      }
+      if (!confirmed) {
+        const msg = `【確認熔煉淬體】即將熔煉白裝「${target.name}」轉化淬體進度，無法復原。確認請輸入：temper melt ${target.name} yes`;
+        p.tell?.(`{HIY}${msg}{NOR}\n`);
+        return { ok: false, needConfirm: true, item: target.name, error: msg };
+      }
+      mat = target;
+    } else if (want) {
+      const found = F?.findItemInInv?.(p, want) || (p.inv || []).find((x) => (x?.name || '').toLowerCase().includes(want) || String(x?.protoId || '').toLowerCase().includes(want));
+      if (!found) {
+        const msg = `背包中找不到淬體材料「${want}」。`;
+        p.tell?.(`{YEL}${msg}{NOR}\n`);
+        return { ok: false, error: msg };
+      }
+      const blockedReason = isHardBlocked(found);
+      if (blockedReason) {
+        const msg = `不可淬體：${blockedReason}。若要轉化多餘白裝，請先卸下後執行 temper melt <白裝名> yes。`;
+        p.tell?.(`{HIR}${msg}{NOR}\n`);
+        return { ok: false, blocked: true, error: msg };
+      }
+      if (!isTemperWhitelist(found)) {
+        const msg = `不可淬體：「${found.name}」不在淬體耗材白名單內（僅可使用凡階淬體藥散、妖血、天雷晶、仙元石碎塊、辟穀丹）。`;
+        p.tell?.(`{YEL}${msg}{NOR}\n`);
+        return { ok: false, blocked: true, error: msg };
+      }
+      mat = found;
+    } else {
+      if (site?.pill) {
+        const preferred = inv.find((it) => it.protoId?.endsWith(`/${site.pill}`) || it.protoId === site.pill || it.name === pillNames[site.pill]);
+        if (preferred) mat = preferred;
+      }
+      if (!mat && inv.length) {
+        // 先優先非稀缺的普通淬體耗材（最低階優先），以免默認自動吃掉天雷晶／頂階妖血／仙元石碎塊。
+        const normal = inv.filter((it) => !RARE_IDS.has(idTail(it))).sort((a, b) => tierOrder(a) - tierOrder(b));
+        const rare = inv.filter((it) => RARE_IDS.has(idTail(it))).sort((a, b) => tierOrder(a) - tierOrder(b));
+        mat = normal[0] || rare[0] || null;
+      }
+      if (!mat && fertilizers.length) mat = fertilizers[0];
+    }
     const fallbackCost = Math.max(10, Math.round(20 + b.tiLevel * 0.05));
     let materialUsed = null;
     let value = 0;
+    if (mat && !meltMode && RARE_IDS.has(idTail(mat)) && !confirmed) {
+      const msg = `【高階耗材確認】即將消耗稀缺材料「${mat.name} ×1」淬體。確認請輸入：temper yes（或 temper ${mat.name} yes）。`;
+      p.tell?.(`{HIY}${msg}{NOR}\n`);
+      return { ok: false, needConfirm: true, item: mat.name, error: msg };
+    }
     if (mat) {
-      value = Number(mat.temperValue) || (mat.bigu ? 8 : 0) || 10;
-      materialUsed = mat.name || mat.protoId;
+      const usedProto = mat.protoId;
+      const usedName = mat.name || mat.protoId;
+      value = meltMode || mat.temperFertilizer
+        ? Math.max(4, Math.min(10, Math.round((Number(mat.value) || 20) / 25)))
+        : (Number(mat.temperValue) || (mat.bigu ? 8 : 0) || (idTail(mat) === 'xianyuan-shi-sui' ? 16 : 0) || 10);
       mat.moveTo?.(null);
+      const remain = (p.inv || []).filter((it) => it && it.protoId === usedProto).length;
+      materialUsed = `【${usedName} ×1】（剩餘 ${remain} 份）`;
     } else if (p.gold >= fallbackCost) {
       p.gold -= fallbackCost;
       value = 10;
-      materialUsed = `靈石（${fallbackCost}）`;
+      materialUsed = `${plane === 'xianjie' ? '仙元石／靈石' : '靈石'}（${fallbackCost}）`;
     } else {
-      const msg = '你沒有淬體藥散、妖血或足夠靈石；可向各城掌櫃購買凡階淬體藥散／妖血，或到外城鐵血藥泉以靈石淬體。';
+      const firstSite = localSites[0]?.name || '淬體聖地';
+      const msg = `你沒有淬體藥散、妖血或足夠靈石；可向各城掌櫃購買凡階淬體藥散／妖血，或到${firstSite}以靈石淬體。`;
       p.tell?.(`{YEL}${msg}{NOR}\n`);
       return { ok: false, error: msg };
     }
@@ -328,19 +502,19 @@ const bodyDaemon = {
     b.temperCount++;
     try { this.world?.d?.lingjie?.noteSagaTemper?.(p, room); } catch { /* 劇情同步失敗不影響淬體 */ }
     b.temperPoints = (b.temperPoints || 0) + gain;
-    // L987+ 共鳴的被動百脈煉寶：同步溫養本命法寶。
+    // 百脈煉寶（L459+ 體修或法修達標且持有本命法寶）：同步溫養本命法寶。
     let fabaoNote = '';
-    if (b.tiLevel >= 459 && p.fanren?.fabao?.natal?.unlocked) {
+    if ((b.tiLevel >= 459 || this.faLevel(p) >= 459) && p.fanren?.fabao?.natal?.unlocked) {
       p.fanren.fabao.natal.temper = Math.min(9, (Number(p.fanren.fabao.natal.temper) || 0) + 1);
-      b.temperedFabao++;
-      fabaoNote = `本命法寶同步溫養至 ${p.fanren.fabao.natal.temper}/9。`;
+      b.temperedFabao = Math.min(9, (Number(b.temperedFabao) || 0) + 1);
+      fabaoNote = `本命法寶同步溫養（百脈煉寶 ${b.temperedFabao}/9，劍陣溫養 ${p.fanren.fabao.natal.temper}）。`;
     }
     const main = this.syncMain(p);
     const after = this.stage(p);
-    const msg = `你在${site?.name || room.name}以${materialUsed}淬體：體修 L${before} → L${b.tiLevel}（+${gain}）${lingchao > 1 ? '（靈潮加成 +30%）' : ''}，境界【${after.name}】，主等級 L${main} 不變（體修獨立鍛鍊，不再覆寫主等級）。${fabaoNote}`;
+    const msg = `你在${site?.name || room.name}消耗${materialUsed}淬體：體修 L${before} → L${b.tiLevel}（+${gain}）${lingchao > 1 ? '（靈潮加成 +30%）' : ''}，境界【${after.name}】，主等級 L${main} 不變（體修獨立鍛鍊，不再覆寫主等級）。${fabaoNote}`;
     p.tell?.(`{HIG}${msg}{NOR}\n`);
     w.d.login?.sendVitals?.(p);
-    return { ok: true, gain, from: before, to: b.tiLevel, tiLevel: b.tiLevel, mainLevel: main, stage: after.name, material: materialUsed, msg };
+    return { ok: true, gain, from: before, to: b.tiLevel, tiLevel: b.tiLevel, mainLevel: main, stage: after.name, material: materialUsed, fabaoTempered: !!fabaoNote, msg };
   },
 
   setStance(p, arg = '') {
@@ -362,17 +536,20 @@ const bodyDaemon = {
     const m = this.modifiers(p);
     const stage = this.stage(p);
     const idx = bodyStageIndex(b.tiLevel);
-    const progressText = idx >= BODY_STAGES.length - 1 ? '已達靈界體修最高階' : `下一階：${BODY_STAGES[idx + 1].name}（L${BODY_STAGES[idx + 1].min}）`;
-    let o = `{HIY}◎ 法體雙修・體修八階 ◎{NOR}\n`;
+    const plane = this.planeOf(p);
+    const pLabel = this.planeLabel(plane);
+    const localSites = this.sitesFor(p);
+    const progressText = idx >= BODY_STAGES.length - 1 ? '已達體修最高階' : `下一階：${BODY_STAGES[idx + 1].name}（L${BODY_STAGES[idx + 1].min}）`;
+    let o = `{HIY}◎ 法體雙修・體修八階（${pLabel}） ◎{NOR}\n`;
     o += `  主等級 L${this.faLevel(p)}（法修軌，僅由打怪／越級跳級／破境推進）｜體修 L${b.tiLevel}（獨立鍛鍊，不覆寫主等級）\n`;
     o += `  體修境界：{HIG}${stage.label}{NOR}（第 ${idx + 1}/${BODY_STAGES.length} 階）｜${progressText}\n`;
     o += `  被動：${stage.passive}\n`;
     o += `  流派：{HIY}${m.school ? BODY_SCHOOLS[m.school].name : ''}{NOR}（比例 ${(m.ratio * 100).toFixed(0)}%）｜法體共鳴 ${m.resonance ? `已觸發 ×${m.resonanceBonus.toFixed(3)}（+${Math.round((m.resonanceBonus - 1) * 100)}%）` : '未觸發（需雙修比例 ≥75%）'}\n`;
     o += `  實戰：氣血 ×${m.maxHpMult.toFixed(2)}｜法術 ×${m.spellDamageMult.toFixed(2)}｜近戰破甲 ${Math.round(m.armorPen * 100)}%｜${m.sealImmune ? '免疫禁法抽藍' : '禁法抗性依境界'}${m.school === 'pure_fa' ? '（禁法環境輸出 −50%）' : ''}\n`;
     o += `  辟穀：${m.autoBigu ? '{HIG}已自動辟穀，不扣飽食飲水{NOR}' : m.hungerMult < 1 ? '築基減半飢渴消耗' : '仍會飢渴（輸入 eat／drink 或 supply）'}${b.bigu ? '（辟穀丹效力）' : ''}\n`;
-    o += `  淬體：完成 ${b.temperCount} 次／累積 ${b.temperPoints} 點｜百脈煉寶溫養 ${b.temperedFabao} 次｜架勢：${b.stance}\n`;
+    o += `  淬體：完成 ${b.temperCount} 次／累積 ${b.temperPoints} 點｜百脈煉寶溫養 ${b.temperedFabao}/9 次｜架勢：${b.stance}\n`;
     o += `  {HIC}指令：{NOR}temper [藥散|妖血] 淬體｜stance fa|ti|dual 切換架勢｜body 檢視\n`;
-    o += `  {HIC}淬體聖地：{NOR}${TEMPER_SITES.map((s) => `${s.name}(L${s.min})+`).join('、')}\n`;
+    o += `  {HIC}${pLabel}淬體聖地（${localSites.length} 座）：{NOR}${localSites.map((s) => `${s.name}(L${s.min})+`).join('、')}\n`;
     o += `  {HIY}四大連攜：{NOR}${this.comboSkills(p).map((s) => `${s.available ? '【已解鎖】' : '【未解鎖】'}${s.name}(L${s.minLevel}+)`).join('、')}。\n`;
     return o;
   },

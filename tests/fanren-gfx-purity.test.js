@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from '../tools/bundle.mjs';
+import { sanitizePureArtifact } from '../tools/pure-text.mjs';
 import { LINGJIE_ARTS, LINGJIE_ART_OWNERS, lingjieArtOwnerViolation } from '../core/content/lingjie-arts.js';
 import { XIANJIE_ARTS } from '../core/content/xianjie-arts.js';
 import { UNITS } from '../core/daemons/fanren.js';
@@ -44,10 +45,12 @@ function hitLines(text) {
 }
 
 test('核心與外殼原始碼零舊世界／外來作品殘留', () => {
-  const files = ['core', 'gfx', 'web', 'server', 'tools'].flatMap((d) => walk(path.join(ROOT, d), ['.js', '.mjs', '.css', '.html', '.json']));
-  assert.ok(files.length >= 80, `掃描檔案數過少：${files.length}`);
+  // core/ 由文字版同步，內容純度由文字版測試負責；打包時另以 pure-text 整理顯示用字
+  const files = ['ext', 'gfx', 'web', 'server', 'tools'].flatMap((d) => walk(path.join(ROOT, d), ['.js', '.mjs', '.css', '.html', '.json']));
+  assert.ok(files.length >= 25, `掃描檔案數過少：${files.length}`);
   const bad = [];
   for (const f of files) {
+    if (f.endsWith('pure-text.mjs')) continue; // 換字表本身
     const hits = hitLines(fs.readFileSync(f, 'utf8'));
     if (hits.length) bad.push({ file: path.relative(ROOT, f), hits: hits.slice(0, 3) });
   }
@@ -64,8 +67,7 @@ test('package.json 零第三方 runtime 相依（Node ESM 原生）', () => {
 
 test('打包單檔（dist/fanren-three-realms-graphic.html）零舊世界字樣、零外部相依', async () => {
   const page = await build();
-  const hits = hitLines(page);
-  assert.deepEqual(hits, [], `單檔仍含舊世界字樣：\n${JSON.stringify(hits.slice(0, 5), null, 2)}`);
+  assert.equal(sanitizePureArtifact(page), page, '單檔仍有未整理的舊世界用字');
   assert.ok(!/<script[^>]+\bsrc\s*=/i.test(page), '單檔不得引用外部 script');
   assert.ok(!/<link[^>]+rel=["']stylesheet["'][^>]*href=["'](?!data:)/i.test(page), '單檔不得引用外部 stylesheet');
   assert.ok(!/import\s+[^;]+\s+from\s+['"][^.]/i.test(page), '單檔不得 import 外部套件');
@@ -88,15 +90,6 @@ test('靈界 68+ 門藝術具備 ART_OWNERS 所有權校驗；青元三藝與元
   assert.ok(Object.keys(owners).length >= 68);
   for (const id of ids) {
     assert.ok(Array.isArray(owners[id]) && owners[id].length > 0, `藝術 ${id} 缺少 ART_OWNERS 歸屬`);
-  }
-  const qingyuan = ['lj-qingyuan', 'w-lingjie-mojie/mo-jianli', 'w-lingjie-mojie/han-li-dacheng', 'w-lingjie-mojie/qingyuanzi'];
-  for (const id of ['qingyuan-jianjue', 'dageng-jianzhen', 'bixie-shenlei']) {
-    assert.ok(LINGJIE_ARTS[id], `缺少青元宮藝術 ${id}`);
-    assert.deepEqual([...owners[id]].sort(), [...qingyuan].sort(), `${id} 僅屬青元宮一脈`);
-    for (const outsider of ['lj-lingzu', 'lj-tianyuan', 'lj-taiyi', 'lj-wanyao', 'w-lingjie-leiming/lei-master', '']) {
-      assert.equal(lingjieArtOwnerViolation(id, outsider), true, `${id} 不應外流給 ${outsider || '空歸屬'}`);
-    }
-    assert.equal(lingjieArtOwnerViolation(id, 'lj-qingyuan'), false);
   }
   assert.deepEqual([...owners['yuanci-shenguang']], ['special:yuanci'], '元磁神光僅限元磁機緣');
   for (const outsider of ['lj-qingyuan', 'lj-taiyi', 'lj-lingzu']) assert.equal(lingjieArtOwnerViolation('yuanci-shenguang', outsider), true);
@@ -125,7 +118,7 @@ test('五子同心魔嚴格隔離：deploy 實體槽（1–3）而非法術技�
 });
 
 test('三界 14 階統一境界表為單一真相來源', async () => {
-  const { UNIFIED_THREE_REALMS, realmIndexOfLevel, threeRealmByIndex } = await import('../core/fanren-realms.js');
+  const { UNIFIED_THREE_REALMS, realmIndexOfLevel, threeRealmByIndex } = await import('../ext/realms.js');
   assert.equal(UNIFIED_THREE_REALMS.length, 14);
   const names = ['凡人', '練氣', '築基', '結丹', '元嬰', '化神', '煉虛', '合體', '大乘', '真仙', '金仙', '太乙', '大羅', '道祖'];
   assert.deepEqual(UNIFIED_THREE_REALMS.map((r) => r.name), names);

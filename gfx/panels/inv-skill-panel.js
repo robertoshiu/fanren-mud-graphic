@@ -1,4 +1,4 @@
-﻿// gfx/panels/inv-skill-panel.js — 紙娃娃裝備槽、靈草／秘笈／法寶分類背包、門派武學與激發（enable）。
+// gfx/panels/inv-skill-panel.js — 紙娃娃裝備槽、靈草／秘笈／法寶分類背包、門派武學與激發（enable）。
 import { mountPanel } from './_shell.js';
 const SLOTS = [['weapon', '兵器'], ['head', '頭部'], ['body', '道袍'], ['hands', '手部'], ['feet', '足部'], ['waist', '腰帶'], ['neck', '頸飾'], ['finger', '指環'], ['back', '披風']];
 export function createInvSkillPanel(app) {

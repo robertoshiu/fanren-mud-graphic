@@ -47,7 +47,7 @@ export default {
     p.deaths++;
     p.unconscious = 0;
     p.busy = 0;
-    if (p.rig) w.d.rigdaemon.destroyMech(p, true);
+    if (p.mech) w.d.mecha.destroyMech(p, true);
     // 不懲罰：原本會扣掉的經驗（2%）、潛能（一半）、技能等級（每項三成機率退一級），改成加上去
     const e = Math.max(1, Math.floor(p.exp * 0.02));
     p.exp += e;
@@ -87,7 +87,7 @@ export default {
       p.wanted = 0;
     }
     w.d.combat.stopAll(p);
-    w.d.lingqi?.onOwnerDeath(p);
+    w.d.fatima?.onOwnerDeath(p);
     p.ghost = true;
     p.hp = 1;
     const ghostRoom = w.room('ghost/entry');

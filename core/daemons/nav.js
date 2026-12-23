@@ -1,4 +1,4 @@
-// NAV_D：尋路（path）、自動旅行（travel）、回城（recall）、區域表（areas）、渡口航線（fly）。
+// NAV_D：尋路（path）、自動旅行（travel）、回城（recall）、區域表（areas）、星港航線（fly）。
 
 import { LANDMARKS, AREAS, ROUTES, PLANET_OF_ZONE, PLANET_NAMES, PORT_OF_PLANET } from '../content/atlas.js';
 import { RENJIE_MAINLINE } from '../content/renjie-stories.js';
@@ -14,7 +14,7 @@ export default {
     this.world = world;
   },
 
-  // 行星或異界：異界區域（區域檔有 world 欄位）各自獨立，只能經跨界傳送陣往返
+  // 行星或異界：異界區域（區域檔有 world 欄位）各自獨立，只能經萬界星門往返
   planet(roomId) {
     const zone = String(roomId).split('/')[0];
     if (this.world.zones.get(zone)?.world) return `world:${zone}`;
@@ -47,7 +47,7 @@ export default {
 
   canEnter(me, room) {
     if (!room || room.zone === 'ghost') return false;
-    if (me.rig && !room.mhAllowed()) return false;
+    if (me.mech && !room.mhAllowed()) return false;
     if (room.floor && room.floor > (me.tower || 0) + 1) return false;
     return true;
   },
@@ -306,11 +306,11 @@ export default {
     if (q) {
       const g = q.goal;
       if (g.type === 'ask' || g.type === 'give') return this.spawnRoomOf(g.npc);
-      if (g.type === 'kill' || g.type === 'mhkill') return g.type === 'mhkill' && !me.rig ? 'capital/hangar' : this.spawnRoomOf(g.target);
+      if (g.type === 'kill' || g.type === 'mhkill') return g.type === 'mhkill' && !me.mech ? 'capital/hangar' : this.spawnRoomOf(g.target);
       if (g.type === 'join') return 'capital/training-yard';
-      if (g.type === 'lingqi') return 'capital/lingqi-workshop';
+      if (g.type === 'fatima') return 'capital/fatima-workshop';
       if (g.type === 'enter') return g.room;
-      // 異界篇：還沒進過異界就帶去傳送陣；要累積劇情線時，有進行中的劇情就去那裡，否則回傳送陣挑一個
+      // 異界篇：還沒進過異界就帶去星門；要累積劇情線時，有進行中的劇情就去那裡，否則回星門挑一個
       if (g.type === 'world' || g.type === 'lines') return storyRoom || 'gate/hall';
     }
     const sectQuests = this.world.d.quest?.sectQuestList?.(me) || [];
@@ -334,7 +334,7 @@ export default {
     return storyRoom;
   },
 
-  // 把「靈契工房」「quest」「北境荒原」之類的字解析成房間
+  // 把「法提瑪工房」「quest」「北境荒原」之類的字解析成房間
   resolve(me, word) {
     const w = this.world;
     word = String(word || '').trim();
@@ -348,7 +348,7 @@ export default {
           : /^(打工|工作|work|job)$/i.test(word) ? 'work' : null;
     if (kind && S) return S.nearest(me, kind)?.room.id || null;
     if (/^(練功|打怪|練級|hunt|train)$/i.test(word) && S) return S.nearestHunt(me);
-    if (/^(傀儡坊|hangar|MH)$/i.test(word) && S) return S.nearest(me, 'hangar')?.room.id || null;
+    if (/^(機庫|hangar|MH)$/i.test(word) && S) return S.nearest(me, 'hangar')?.room.id || null;
     if (/^(錢莊|銀行|bank)$/i.test(word) && S) return S.nearest(me, 'bank')?.room.id || null;
     // 網頁地圖點房間時送房間 id（例如 village/store）
     if (/^[a-z0-9-]+\/[a-z0-9-]+$/.test(word)) {
@@ -394,7 +394,7 @@ export default {
       : `${n > 1 ? n : ''}${SHORT[d] || d}`).join(' ');
   },
 
-  // 跨行星時先導航到本星球的渡口
+  // 跨行星時先導航到本星球的星港
   plan(me, word) {
     const w = this.world;
     const dest = this.resolve(me, word);
@@ -407,16 +407,16 @@ export default {
     if (pFrom !== pTo) {
       if (pFrom.startsWith('world:')) {
         target = this.portOf(pFrom);
-        note = `你在異界「${this.planetName(pFrom)}」，要先回到入口用 portal home 返回跨界傳送陣。`;
+        note = `你在異界「${this.planetName(pFrom)}」，要先回到入口用 portal home 返回萬界星門。`;
       } else if (pTo.startsWith('world:')) {
         target = pFrom === 'delta' ? 'gate/hall' : this.portOf(pFrom);
         const key = this.worlds().find((x) => `world:${x.zone}` === pTo)?.key;
         note = pFrom === 'delta'
-          ? `${w.room(dest).name}在異界「${this.planetName(pTo)}」，到跨界傳送陣輸入 portal ${key}。`
-          : `${w.room(dest).name}在異界，要先回玄界・貝倫（fly），再到跨界傳送陣。`;
+          ? `${w.room(dest).name}在異界「${this.planetName(pTo)}」，到萬界星門輸入 portal ${key}。`
+          : `${w.room(dest).name}在異界，要先回德爾塔・貝倫（fly），再到萬界星門。`;
       } else {
         target = this.portOf(pFrom);
-        note = `${w.room(dest).name}在${this.planetName(pTo)}，要先到渡口搭航線（fly）。`;
+        note = `${w.room(dest).name}在${this.planetName(pTo)}，要先到星港搭航線（fly）。`;
       }
     }
     if (here.id === target) return { dirs: [], dest, target, note };
@@ -432,7 +432,7 @@ export default {
     if (dirs && !danger.length && S?.dangerFor(me, target) === 'deadly') danger = [target];
     if (!dirs) {
       let why = '找不到能走過去的路';
-      if (me.rig) why += '（MH 進不了室內與窄路，先下機看看）';
+      if (me.mech) why += '（MH 進不了室內與窄路，先下機看看）';
       else if (w.room(target)?.floor) why += '（試煉塔要一層一層打上去）';
       return { error: `${why}。` };
     }
@@ -545,7 +545,7 @@ export default {
     }
     const worlds = this.worlds();
     if (worlds.length) {
-      o += '{HIM}◎ 異界（王都中央廣場往下的跨界傳送陣，portal 〈代號〉）◎{NOR}\n';
+      o += '{HIM}◎ 異界（王都中央廣場往下的萬界星門，portal 〈代號〉）◎{NOR}\n';
       for (const x of worlds) o += `  ${pad(x.name, 18)}${pad(x.levels || '?', 10)}${pad(`portal ${x.key}`, 18)}${x.homage ? `致敬《${x.homage}》` : ''}\n`;
     }
     me.tell(o + `目前你的實力約 ${w.d.skills.power(me)}。\n`);
@@ -555,8 +555,8 @@ export default {
     const w = this.world;
     if (me.isFighting()) return me.tell('戰鬥中無法回城！\n');
     if (me.ghost) return me.tell('你的魂魄只能沿著迴廊往前走。\n');
-    if (me.rig) return me.tell('駕駛 MH 時不能使用回城，先下機吧。\n');
-    if (this.planet(me.room().id) !== this.planet(me.recall)) return me.tell(this.planet(me.room().id).startsWith('world:') ? '異界的時空和靈界不同，星符在這裡不管用。回到入口用 portal home 吧。\n' : '你的復活點在另一顆行星上，得搭渡口航線回去。\n');
+    if (me.mech) return me.tell('駕駛 MH 時不能使用回城，先下機吧。\n');
+    if (this.planet(me.room().id) !== this.planet(me.recall)) return me.tell(this.planet(me.room().id).startsWith('world:') ? '異界的時空和星團不同，星符在這裡不管用。回到入口用 portal home 吧。\n' : '你的復活點在另一顆行星上，得搭星港航線回去。\n');
     const wait = Math.ceil(((me.lastRecall ?? -Infinity) + RECALL_COOLDOWN * 4 - w.pulses) / 4);
     if (wait > 0) return me.tell(`回城的星符還在冷卻，還要 ${Math.ceil(wait / 60)} 分鐘。\n`);
     const room = w.room(me.recall) || w.room('w-lingjie-tianyuan/feisheng-platform') || w.room('village/temple');
@@ -566,63 +566,63 @@ export default {
     w.d.move.teleport(me, room, `${me.name}捏碎一枚星符，化作一道流光消失了。\n`, `一道流光落下，${me.name}出現在這裡。\n`);
   },
 
-  // ---------- 跨界傳送陣 ----------
+  // ---------- 萬界星門 ----------
   portal(me, arg) {
     const w = this.world;
     const room = me.room();
-    // 靈界八大板塊的傳送陣是獨立資料（room.portals）；不影響舊跨界傳送陣。
-    if (room?.zone?.startsWith('w-lingjie-') && w.d.lingjie?.portalCommand) return w.d.lingjie.portalCommand(me, arg);
+    // v131：三界（人界／靈界／仙界）的傳送陣皆為 room.portals；old 世界仍走萬界星門。
+    if (/^w-(renjie|lingjie|xianjie)-/.test(room?.zone || '') && (room?.portals || []).length && w.d.lingjie?.portalCommand) return w.d.lingjie.portalCommand(me, arg);
     const worlds = this.worlds();
     const inWorld = this.planet(room.id).startsWith('world:');
-    if (me.isFighting()) return me.tell('戰鬥中無法穩住心神穿越傳送陣！\n');
-    if (me.rig) return me.tell('MH 太巨大了，穿不過傳送陣。先下機吧。\n');
+    if (me.isFighting()) return me.tell('戰鬥中無法穩住心神穿越星門！\n');
+    if (me.mech) return me.tell('MH 太巨大了，穿不過星門。先下機吧。\n');
     if (inWorld) {
-      if (!room.has('portal')) return me.tell('這裡感覺不到傳送陣的波動，得回到你來時的入口。\n');
-      if (arg && arg !== 'home' && arg !== '回去') return me.tell('在異界只能 portal home 回到跨界傳送陣。\n');
+      if (!room.has('portal')) return me.tell('這裡感覺不到星門的波動，得回到你來時的入口。\n');
+      if (arg && arg !== 'home' && arg !== '回去') return me.tell('在異界只能 portal home 回到萬界星門。\n');
       me.travelling = null;
-      return w.d.move.teleport(me, w.room('gate/hall') || w.room('w-lingjie-tianyuan/feisheng-platform'), `${me.name}踏入光門，身影漸漸淡去。\n`, `傳送陣泛起漣漪，${me.name}從光中走了出來。\n`);
+      return w.d.move.teleport(me, w.room('gate/hall') || w.room('w-lingjie-tianyuan/feisheng-platform'), `${me.name}踏入光門，身影漸漸淡去。\n`, `星門泛起漣漪，${me.name}從光中走了出來。\n`);
     }
-    if (room.id !== 'gate/hall') return me.tell('只有在跨界傳送陣（王都中央廣場往下）才能開啟通往異界的門。\n');
+    if (room.id !== 'gate/hall') return me.tell('只有在萬界星門（王都中央廣場往下）才能開啟通往異界的門。\n');
     if (!arg) {
       const lines = worlds.map((x) => `  ${pad(x.key, 10)}${pad(x.name, 22)}建議 ${pad(x.levels || '?', 9)}${x.homage ? `（向${x.homage}致敬）` : ''}`);
-      return me.tell(`{HIM}跨界傳送陣映出 ${worlds.length} 個異界的光影{NOR}（portal 〈代號〉 前往，在異界入口 portal home 回來）：\n${lines.join('\n')}\n輸入 stories 看各異界的劇情線。\n`);
+      return me.tell(`{HIM}萬界星門映出 ${worlds.length} 個異界的光影{NOR}（portal 〈代號〉 前往，在異界入口 portal home 回來）：\n${lines.join('\n')}\n輸入 stories 看各異界的劇情線。\n`);
     }
     const dest = worlds.find((x) => x.key === arg || x.name.includes(arg) || x.homage === arg);
-    if (!dest) return me.tell('傳送陣裡沒有這個異界。輸入 portal 看清單。\n');
+    if (!dest) return me.tell('星門裡沒有這個異界。輸入 portal 看清單。\n');
     const target = w.room(dest.entry);
     if (!target) return me.tell('那個異界的入口似乎崩塌了。\n');
     me.travelling = null;
-    me.tell(`{HIM}你踏進傳送陣，四周的景物化作流動的光，耳邊響起另一個世界的風聲……{NOR}\n`);
-    w.d.move.teleport(me, target, `${me.name}踏入傳送陣，消失在光芒裡。\n`, `空間裂開一道光門，${me.name}從另一個世界走了進來。\n`);
+    me.tell(`{HIM}你踏進星門，四周的景物化作流動的光，耳邊響起另一個世界的風聲……{NOR}\n`);
+    w.d.move.teleport(me, target, `${me.name}踏入星門，消失在光芒裡。\n`, `空間裂開一道光門，${me.name}從另一個世界走了進來。\n`);
   },
 
-  // ---------- 渡口航線 ----------
+  // ---------- 星港航線 ----------
   fly(me, arg) {
     const w = this.world;
     const room = me.room();
     const routes = ROUTES[room.id];
-    if (!room.has('spaceport') || !routes) return me.tell('這裡不是渡口，沒有航線可以搭。\n');
+    if (!room.has('spaceport') || !routes) return me.tell('這裡不是星港，沒有航線可以搭。\n');
     if (!arg) {
-      return me.tell('可以搭乘的航線（fly 〈代號〉）：\n' + routes.map((r) => `  ${pad(r.key, 10)}${pad(r.name, 30)}${r.cost} 靈界幣`).join('\n') + '\n');
+      return me.tell('可以搭乘的航線（fly 〈代號〉）：\n' + routes.map((r) => `  ${pad(r.key, 10)}${pad(r.name, 30)}${r.cost} 星團幣`).join('\n') + '\n');
     }
     const r = routes.find((x) => x.key === arg || x.name.includes(arg));
     if (!r) return me.tell('沒有這條航線。輸入 fly 看清單。\n');
     if (me.isFighting()) return me.tell('戰鬥中不能登艦！\n');
-    if (me.rig) return me.tell('MH 要另外辦理貨運，先下機吧。\n');
-    if (me.gold < r.cost) return me.tell(`船票要 ${r.cost} 靈界幣，你的錢不夠。\n`);
+    if (me.mech) return me.tell('MH 要另外辦理貨運，先下機吧。\n');
+    if (me.gold < r.cost) return me.tell(`船票要 ${r.cost} 星團幣，你的錢不夠。\n`);
     me.gold -= r.cost;
     me.travelling = null;
-    const cabin = w.room('ferry/cabin') || w.room('w-lingjie-tianyuan/feisheng-platform');
-    if (!cabin) return me.tell('渡口關閉中，暫時沒有航班。\n');
+    const cabin = w.room('starport/cabin') || w.room('w-lingjie-tianyuan/feisheng-platform');
+    if (!cabin) return me.tell('星港關閉中，暫時沒有航班。\n');
     me.busy = 6;
-    w.d.move.teleport(me, cabin, `${me.name}出示船票，登上了跨界航船。\n`, null);
-    me.tell(`{HIC}你付了 ${r.cost} 靈界幣。航船緩緩升空，窗外的大地越來越小……{NOR}\n`);
+    w.d.move.teleport(me, cabin, `${me.name}出示船票，登上了星際航船。\n`, null);
+    me.tell(`{HIC}你付了 ${r.cost} 星團幣。航船緩緩升空，窗外的大地越來越小……{NOR}\n`);
     w.callOut(() => me.env && me.tell('{CYN}航船進入超空間航道，窗外的星光被拉成一條條銀線。{NOR}\n'), 4);
     w.callOut(() => {
       if (!me.env) return;
       me.busy = 0;
       me.tell('{HIC}一陣輕微的震動後，航船穩穩降落。{NOR}\n');
-      w.d.move.teleport(me, w.room(r.to), null, `一艘跨界航船降落在碼頭，${me.name}走下舷梯。\n`);
+      w.d.move.teleport(me, w.room(r.to), null, `一艘星際航船降落在碼頭，${me.name}走下舷梯。\n`);
     }, 10);
   },
 };

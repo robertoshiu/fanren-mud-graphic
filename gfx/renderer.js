@@ -1,4 +1,4 @@
-﻿// gfx/renderer.js — HTML5 Canvas 2.5D 等角主渲染循環：程序化地磚、建築牆體、出口／傳送陣標記、
+// gfx/renderer.js — HTML5 Canvas 2.5D 等角主渲染循環：程序化地磚、建築牆體、出口／傳送陣標記、
 // 修士紙娃娃（依深度排序）、環境粒子、粒子特效（VFX）與懸停／選取高亮。
 import { TILE_W, TILE_H, bakeBiome, biomeDef, makeAmbient, stepAmbient, drawAmbient } from './biomes.js';
 import { drawEntity } from './paperdoll.js';

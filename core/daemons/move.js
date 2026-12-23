@@ -2,7 +2,7 @@
 
 import { DIR_NAMES, DIR_VEC, DIRS, cnum, pad, width, link } from '../text.js';
 import { Item, Living, Npc, Player } from '../entity.js';
-import { REALMS } from '../sect-registry.js';
+import { REALMS } from '../realms.js';
 
 export default {
   init(world) {
@@ -19,6 +19,7 @@ export default {
     if (!target) return me.tell('那個方向似乎還沒有開放。\n');
     if (me.isFighting()) return me.tell('你正在戰鬥中，想脫身請用 flee。\n');
     if (me.ghost && target.zone !== 'ghost') return w.d.death.revive(me);
+    if (me.mech && !target.mhAllowed()) return me.tell('MH 的巨大機體開不進那裡。（要下機請用 disembark）\n');
     if (target.floor && target.floor > (me.tower || 0) + 1 && !(me.wiz >= 2)) {
       return me.tell(`一股無形的力量把你擋了回來——你還沒有擊敗第${cnum(target.floor - 1)}層的守關者。\n`);
     }
@@ -31,12 +32,19 @@ export default {
     const w = this.world;
     const from = l.room();
     const dname = DIR_NAMES[dir] || dir;
-    const who = l.name;
-    if (from && !opts.silent) from.broadcast(`${who}往${dname}離開。\n`, l);
+    const who = l.mech ? `${l.name}駕駛的${l.mech.name}` : l.name;
+    if (from && !opts.silent) from.broadcast(l.mech ? `${who}發出低沉的轟鳴，往${dname}邁步而去。\n` : `${who}往${dname}離開。\n`, l);
     l.moveTo(target);
-    if (!opts.silent) target.broadcast(`${who}走了過來。\n`, l);
+    if (l.isPlayer && from && from.zone !== target.zone) {
+      const warn = w.d.service?.zoneEntryWarning?.(l, from, target);
+      if (warn) l.tell(warn);
+    }
+    if (l.isPlayer) w.d.formation?.onMove?.(l, from, target);
+    if (!opts.silent) target.broadcast(l.mech ? `大地一陣震動，${who}走了過來。\n` : `${who}走了過來。\n`, l);
     if (l instanceof Player) {
       if (target.has('recall')) l.recall = target.id;
+      w.d.fanren?.followPuppets?.(l);
+      w.d.partner?.followPartners?.(l);
       this.look(l);
       this.poems(l, target);
       w.d.login.sendRoom(l);
@@ -48,6 +56,7 @@ export default {
     }
     for (const f of [...l.followers]) {
       if (f.room() === from && !f.isFighting() && f.unconscious <= 0) {
+        if (f.mech && !target.mhAllowed()) continue;
         this.moveLiving(f, target, dir);
       }
     }
@@ -59,9 +68,16 @@ export default {
     const from = l.room();
     if (from && msgOut) from.broadcast(msgOut, l);
     l.moveTo(target);
+    if (l instanceof Player && from && from.zone !== target.zone) {
+      const warn = this.world.d.service?.zoneEntryWarning?.(l, from, target);
+      if (warn) l.tell(warn);
+    }
+    if (l instanceof Player) this.world.d.formation?.onMove?.(l, from, target);
     if (msgIn) target.broadcast(msgIn, l);
     if (l instanceof Player) {
       if (target.has('recall')) l.recall = target.id;
+      this.world.d.fanren?.followPuppets?.(l);
+      this.world.d.partner?.followPartners?.(l);
       this.look(l);
       this.poems(l, target);
       this.world.d.login.sendRoom(l);
@@ -69,6 +85,7 @@ export default {
       this.world.d.guide?.onEnterRoom?.(l, target);
       if (from?.zone !== target.zone) this.world.d.sim?.onEnter(l, target);
     }
+    if (l.isPlayer) this.world.d.fatima?.follow(l);
   },
 
   // 詩號：玩家走進有詩號 NPC 的房間時唸出（同一個 NPC 對同一位玩家五分鐘一次）
@@ -96,6 +113,7 @@ export default {
     if (me.isPlayer) w.d.guide?.tick(me);
     const marks = me.isPlayer ? (w.d.ui?.npcMarks?.(me, room) || {}) : {};
     let out = `{HIC}${room.name}{NOR}`;
+    if (room.has?.('safe')) out += ' {HIG}[安全區]{NOR}';
     if (me.wiz > 0) out += ` {CYN}[${room.id}]{NOR}`;
     out += ' - \n';
     if (!me.settings?.brief) out += '    ' + room.desc.replace(/\n/g, '\n    ') + '\n';
@@ -103,10 +121,12 @@ export default {
       const t = w.d.nature?.describe(room);
       if (t) out += t + '\n';
     }
+    const claim = w.d.nation?.claimText(room);
+    if (claim) out += claim + '\n';
     const S = w.d.service;
     if (S && me.isPlayer) {
       const can = [];
-      if (S.canRestHere(room)) can.push(`${link('rest', 'rest', 'dir')} 休息${S.restCost(me) ? `（${S.restCost(me)} 靈石）` : '（免費）'}`);
+      if (S.canRestHere(room)) can.push(`${link('rest', 'rest', 'dir')} 休息${S.restCost(me) ? `（${S.restCost(me)} 星團幣）` : '（免費）'}`);
       if (S.jobAt(room)) can.push(`${link('work', 'work', 'dir')} 打工`);
       if (room.has('water')) can.push(`${link('fill', 'fill', 'dir')} 裝水`);
       if (can.length) out += `    {CYN}這裡可以：${can.join('、')}{NOR}\n`;
@@ -114,10 +134,31 @@ export default {
     }
     const exits = Object.keys(room.exits);
     const danger = me.isPlayer && S ? S.exitDangers(me, room) : {};
-    const exitText = (d) => danger[d] === 'deadly' ? `{HIR}${link(d, d, 'dir')}⚠{NOR}` : danger[d] === 'risky' ? `{YEL}${link(d, d, 'dir')}⚠{NOR}` : `{HIY}${link(d, d, 'dir')}{NOR}`;
+    const zoneLabel = (zid) => w.d.ui?.worldOf?.(zid) || w.zones.get(zid)?.name || '';
+    const exitLabel = (d) => {
+      const to = w.room(room.exits[d]);
+      if (!to || to.zone === room.zone) return link(d, d, 'dir');
+      const zn = zoneLabel(to.zone);
+      return `${link(d, d, 'dir')}→${to.name}${zn ? `【${zn}】` : ''}`;
+    };
+    const exitText = (d) => {
+      const label = exitLabel(d);
+      return danger[d] === 'deadly' ? `{HIR}${label}⚠{NOR}` : danger[d] === 'risky' ? `{YEL}${label}⚠{NOR}` : `{HIY}${label}{NOR}`;
+    };
     if (exits.length) out += `    這裡明顯的出口是 ${exits.map(exitText).join('、')}。\n`;
     else out += '    這裡沒有任何明顯的出路。\n';
-    if (room.has('dark') && !me.has?.('seedark')) {
+    if ((room.portals || []).length) {
+      const pItems = room.portals.map((po) => {
+        const to = w.room(po.to);
+        const zn = to ? zoneLabel(to.zone) : '';
+        const lv = me.isPlayer && S ? S.dangerFor(me, po.to) : null;
+        const label = `傳送至：${to?.name || po.to}${zn ? `（${zn}）` : ''}`;
+        const body = `${link(`portal ${po.to}`, label, 'dir')}${lv ? '⚠' : ''}`;
+        return lv === 'deadly' ? `{HIR}${body}{NOR}` : lv === 'risky' ? `{YEL}${body}{NOR}` : `{HIC}${body}{NOR}`;
+      });
+      out += `    這裡的跨區傳送／渡口：${pItems.join('、')}（點擊即執行對應 portal／travel 指令）。\n`;
+    }
+    if (room.has('dark') && !me.mech && !me.has?.('seedark')) {
       out += '    四周一片漆黑，你只能勉強分辨出一些輪廓。\n';
     }
     const items = this.groupItems(room.items(), true);
@@ -137,6 +178,7 @@ export default {
     return o.ids[0] || o.name;
   },
 
+
   groupItems(list, linked = false) {
     const groups = new Map();
     for (const it of list) {
@@ -155,13 +197,27 @@ export default {
   // viewer 有值時，可攻擊的 NPC 名字依難度上色（綠＝輕鬆、黃＝相當、紅＝危險、紫＝別碰）
   livingLine(l, linked = false, viewer = null, mark = null) {
     const w = this.world;
+    if (l.isPuppet && l.owner) {
+      const slot = l.owner.fanren?.slots?.[l.puppetSlot];
+      const pct = slot ? Math.max(0, Math.min(100, Math.round((slot.hp / Math.max(1, slot.maxHp)) * 100))) : 100;
+      const disp = `〈${l.owner.name}〉的${l.name}`;
+      const tag = l.isAvatar ? '化身' : '傀儡';
+      const body = linked ? link(`look ${l.ids?.[0] || l.name}`, disp, 'npc') : disp;
+      return `{HIC}${body}{NOR} {CYN}[${tag} HP ${pct}%]{NOR}`;
+    }
+    if (l.isPartner && l.owner) {
+      const disp = `〈${l.owner.name}〉的道侶・${l.name}`;
+      const body = linked ? link(`look ${l.partnerId || l.name}`, disp, 'npc') : disp;
+      return `{HIM}${body}{NOR} {MAG}[道侶 L${l.level || 1}]{NOR}`;
+    }
     let s = '';
+    if (l.mech) s += `{HIW}【${l.mech.name}】{NOR}`;
     if (l.rank === 'boss') s += '{HIR}《首領》{NOR}';
     else if (l.rank === 'elite') s += '{HIY}《菁英》{NOR}';
     const title = l instanceof Player ? w.d.rank.title(l) : l.title;
     if (title) s += `${title} `;
     const name = linked ? link(`look ${this.keyword(l)}`, l.short(), l instanceof Player ? 'player' : l.sim ? 'sim' : 'npc') : l.short();
-    const color = viewer && !(l instanceof Player) && !w.d.combat.isProtected(l) && !l.isFatima ? w.d.combat.diffColor(viewer, l) : '';
+    const color = viewer && !(l instanceof Player) && !w.d.combat.isProtected(l) && !l.isFatima && !l.isCompanion ? w.d.combat.diffColor(viewer, l) : '';
     s += color ? `${color}${name}{NOR}` : name;
     if (mark) s += ` ${[...mark].map((ch) => ch === '!' ? '{YEL}!{NOR}' : '{HIG}?{NOR}').join('')}`;
     // 可以打的 NPC 標出等級；剛輸給他或打不過的另外標記
@@ -171,6 +227,7 @@ export default {
       if (block?.kind === 'strong') s += ' {HIR}〔不可挑戰〕{NOR}';
       else if (block) s += ` {YEL}〔${block.rounds} 回合後可再戰〕{NOR}`;
     }
+    if (l.isFatima) s += ' {HIM}（法提瑪）{NOR}';
     if (l instanceof Player && l.linkdead) s += ' {HIR}〈斷線中〉{NOR}';
     if (l.unconscious > 0) s += ' {HIR}〈昏迷不醒〉{NOR}';
     else if (l.isFighting()) s += ' {HIR}〈戰鬥中〉{NOR}';
@@ -192,6 +249,18 @@ export default {
 
   lookAt(me, target) {
     const w = this.world;
+    if (target?.isPuppet && target.owner) {
+      if (target.owner === me && w.d.fanren?.inspectPuppetText) {
+        return me.tell(w.d.fanren.inspectPuppetText(me, target.puppetSlot));
+      }
+      return me.tell(`${this.livingLine(target, false, me)}\n${target.desc || ''}\n`);
+    }
+    if (target?.isPartner && target.owner) {
+      if (target.owner === me && w.d.partner?.inspectText) {
+        return me.tell(w.d.partner.inspectText(me, target.partnerId));
+      }
+      return me.tell(`${this.livingLine(target, false, me)}\n${target.desc || ''}\n`);
+    }
     if (target instanceof Living) {
       let out = target.proto?.poem?.length ? this.poemText(target) : '';
       out += `${this.livingLine(target)}\n`;
@@ -202,9 +271,10 @@ export default {
         out += '。\n';
         if (target.spouse) out += `${target.pro}已經和${target.spouse.name}結為夫妻。\n`;
       }
+      if (target.mech) out += `${target.pro}正駕駛著${target.mech.name}，機體耐久 ${target.mech.hp}/${target.mech.maxHp}。\n`;
       out += `${target.pro}${this.healthText(target)}\n`;
       // 敵方等級與狀態：NPC 一律看得到等級、氣血；能打的再附上勝算與能否挑戰
-      if (!(target instanceof Player) && !target.isFatima && me?.isPlayer) {
+      if (!(target instanceof Player) && !target.isFatima && !target.isCompanion && me?.isPlayer) {
         const C = w.d.combat;
         const lv = w.d.skills.power(target);
         const rank = target.rank === 'boss' ? '・首領' : target.rank === 'elite' ? '・菁英' : '';
@@ -235,17 +305,17 @@ export default {
         if (target.plus) out += `{HIC}強化 +${target.plus}：${I.plusText(target)}（每級武器傷害 +6%、防具護甲 +1，最多 +10）{NOR}\n`;
         if (target.env === me && I.smithIn(me.room()) && (target.plus || 0) < 10) {
           const c = I.enhanceCost(target);
-          out += `{CYN}在這裡強化到 +${(target.plus || 0) + 1}：${I.plusPreview(target, (target.plus || 0) + 1)}；要 ${c.gold} 靈石${c.crystals ? `＋靈汐晶 ${c.crystals} 塊` : ''}，成功率 ${Math.round(c.chance * 100)}%（enhance）{NOR}\n`;
+          out += `{CYN}在這裡強化到 +${(target.plus || 0) + 1}：${I.plusPreview(target, (target.plus || 0) + 1)}；要 ${c.gold} 星團幣${c.crystals ? `＋彗星碎晶 ${c.crystals} 塊` : ''}，成功率 ${Math.round(c.chance * 100)}%（enhance）{NOR}\n`;
         } else if ((target.plus || 0) < 10) out += '{CYN}可以到鐵匠那裡強化（help enhance）。{NOR}\n';
       } else {
         if (target.weapon) out += `（武器，使用${w.d.skills.name(target.weapon.skill)}，威力 ${target.weapon.damage}）\n`;
         if (target.armor) out += `（防具，穿在${SLOT_NAMES[target.armor.slot]}，防護 ${target.armor.ac}）\n`;
       }
-      if (target.weight) out += `重量 ${target.weight}　價值 ${target.value} 靈石\n`;
+      if (target.weight) out += `重量 ${target.weight}　價值 ${target.value} 星團幣\n`;
       if (target.drink) out += `（還能喝 ${target.uses} 口）\n`;
       if (target.isContainer) {
         const inside = this.groupItems(target.inv);
-        if (target.gold) inside.unshift(`${target.gold} 枚靈石`);
+        if (target.gold) inside.unshift(`${target.gold} 枚星團幣`);
         out += inside.length ? `裡面有：\n${inside.map((s) => '  ' + s).join('\n')}\n` : '裡面什麼也沒有。\n';
       }
       me.tell(out);
@@ -315,9 +385,35 @@ export default {
   },
 
   exits(me) {
+    const w = this.world;
     const room = me.room();
-    const list = DIRS.filter((d) => room.exits[d]).map((d) => `  ${pad(DIR_NAMES[d], 4)} ${pad(d, 10)} ${this.world.room(room.exits[d])?.name || '？'}`);
-    me.tell(list.length ? `這裡的出口：\n${list.join('\n')}\n` : '這裡沒有出口。\n');
+    const S = w.d.service;
+    const danger = me.isPlayer && S ? S.exitDangers(me, room) : {};
+    const zoneLabel = (zid) => w.d.ui?.worldOf?.(zid) || w.zones.get(zid)?.name || '';
+    const list = DIRS.filter((d) => room.exits[d]).map((d) => {
+      const to = w.room(room.exits[d]);
+      const cross = to && to.zone !== room.zone;
+      const zn = cross ? zoneLabel(to.zone) : '';
+      const lv = danger[d];
+      const mark = lv === 'deadly' ? ' {HIR}⚠{NOR}' : lv === 'risky' ? ' {YEL}⚠{NOR}' : '';
+      return `  ${pad(DIR_NAMES[d] || d, 4)} ${pad(d, 10)} ${to?.name || '？'}${zn ? `【${zn}】` : ''}${mark}`;
+    });
+    let out = list.length ? `這裡的出口：\n${list.join('\n')}\n` : '這裡沒有出口。\n';
+    const portals = room.portals || [];
+    if (portals.length) {
+      const plist = portals.map((po) => {
+        const to = w.room(po.to);
+        const zn = to ? zoneLabel(to.zone) : '';
+        const lv = me.isPlayer && S ? S.dangerFor(me, po.to) : null;
+        const label = `傳送至：${to?.name || po.to}${zn ? `（${zn}）` : ''}`;
+        const linkTxt = link(`portal ${po.to}`, label, 'dir');
+        if (lv === 'deadly') return `  {HIR}${linkTxt}⚠{NOR}`;
+        if (lv === 'risky') return `  {YEL}${linkTxt}⚠{NOR}`;
+        return `  {HIC}${linkTxt}{NOR}`;
+      });
+      out += `這裡的跨區傳送／渡口：\n${plist.join('\n')}\n（點擊即執行對應 portal／travel 指令）\n`;
+    }
+    me.tell(out);
   },
 };
 

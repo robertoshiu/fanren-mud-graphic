@@ -1,5 +1,7 @@
-// 任務導引：把三界主線／劇情／師門任務／懸賞的「去哪、找誰、怎麼做、前置條件」翻成玩家看得懂的提示。
-import { FAMILIES, SECT_TOTAL_SLOTS } from '../sect-registry.js';
+// REQUIRE_D：任務的額外條件與取得方法。主線、師門、懸賞、劇情遇到「需要 MH」「需要法提瑪」「要先拜師」
+// 「要先完成前一條劇情」「要交出某件東西」這類條件時，一律說清楚去哪裡、找誰、怎麼做。
+
+import { FAMILIES, EXTRA_SECT_WORLDS, SECT_TOTAL_SLOTS } from '../realms.js';
 
 export default {
   init(world) {
@@ -11,7 +13,8 @@ export default {
     return id ? this.world.room(id) : null;
   },
 
-  // 師門任務的指定覆命人：新任務由接任師父寫入 s.giver；舊存檔缺 s.giver 時以本門派實際師父補回。
+  // 師門任務的指定覆命人：新任務由接任師父寫入 s.giver；舊存檔缺 s.giver 時以本門派實際師父補回，
+  // 不用 p.master（多師門時 p.master 是最後拜入者，可能是別派）。
   sectGiverId(p, s) {
     return s?.giver || p?.masterForFamily?.(s?.family) || p?.master || null;
   },
@@ -21,8 +24,54 @@ export default {
     return id ? this.world.protos.get(id) : null;
   },
 
+  // ---------- MH ----------
+  // 這個怪物是不是 MH：生身打 MH 只有一成傷害，懸賞與主線都要搭 MH 去打
+  needsMH(proto) {
+    if (this.world?.pureLingjie) return false;
+    const f = proto?.flags || [];
+    return f.includes('machine') && /MH|座機/.test(proto.name || '');
+  },
+
+  mhHowTo(p) {
+    if (this.world?.pureLingjie) return '純靈界以法體、法寶與靈獸迎敵；提升境界、淬體與本命法寶後再挑戰。';
+    const w = this.world;
+    const MODELS = w.legacyModels || {};
+    const owned = [...(p.mhOwned || []), ...(p.mhLoan ? [p.mhLoan] : [])];
+    const hangars = [...w.rooms.values()].filter((r) => r.has('hangar')).map((r) => `「${r.name}」`).join('、');
+    if (owned.length) return `你已經有 MH（${owned.map((k) => MODELS[k]?.name || k).join('、')}）：到機庫（${hangars}；travel 機庫）輸入 board 搭乘，MH 只能在戶外行動。`;
+    const dealer = [...w.protos.values()].find((x) => x.kind === 'npc' && (x.flags || []).includes('mhdealer'));
+    const at = dealer ? this.roomOf(dealer.id) : null;
+    const cheapest = Math.min(...(dealer?.mhSale || []).map((k) => MODELS[k]?.price || Infinity));
+    const loanOk = p.hasFamily?.('knight') || p.family === 'knight' || w.d.quest.current(p)?.id === 'battle';
+    return `取得 MH：到${at ? `「${at.name}」` : '機庫'}（travel 機庫）向${dealer?.name || '機庫長'}買機（mhbuy 看機型與價錢，最便宜 ${Number.isFinite(cheapest) ? cheapest : '?'} 星團幣）`
+      + (loanOk ? `；你也可以免費借練習機（ask ${dealer?.name || '機庫長'} about 借機）` : '；格利斯騎士團弟子，或正在執行主線「荒野之戰」的人可以免費借練習機')
+      + '。在機庫輸入 board 搭乘；沒有法提瑪同乘只有五成性能。';
+  },
+
+  // ---------- 門派、法提瑪、異界 ----------
   familyHowTo(p) {
-    return `拜師：靈界 22 大勢力分布八大板塊，同一世界最多可同時拜入 ${SECT_TOTAL_SLOTS - 13} 門師門（合計最多 ${SECT_TOTAL_SLOTS} 門）。輸入 sect 或 help family 查各派師父、位置與傳授武功；到師父面前 bai 〈師父〉 入門，ask 師父 about 任務 接師門任務。`;
+    const w = this.world;
+    if (w?.pureLingjie) {
+      return `拜師：靈界 22 大勢力分布八大板塊，同一世界最多可同時拜入 ${SECT_TOTAL_SLOTS - 13} 門師門（合計最多 ${SECT_TOTAL_SLOTS} 門）。輸入 sect 或 help family 查各派師父、位置與傳授武功；到師父面前 bai 〈師父〉 入門，ask 師父 about 任務 接師門任務。想換師門可先 betray〈門派名〉yes，已學武功與絕招保留。`;
+    }
+    const groups = new Map();
+    for (const f of Object.values(FAMILIES)) {
+      const world = f.world || '星團';
+      if (!groups.has(world)) groups.set(world, []);
+      groups.get(world).push(f.name);
+    }
+    const here = p?.room?.() ? w.d.ui?.worldOf(p.room().zone) : null;
+    const local = here && groups.has(here) ? `${here}有：${groups.get(here).join('、')}。` : '';
+    return `拜師：每個區域通常可拜一位師父；${EXTRA_SECT_WORLDS.join('、')}因門派規模較大，各可多拜一位（每區最多兩位）。不同區域可以同時拜師，最多同時保有 ${SECT_TOTAL_SLOTS} 門師門（10 個區域＋3 個加拜名額）；靈界篇同一世界另開放 4 門師門名額（可同時拜入 4 個靈界勢力，合計最多 17 門）。同區已有兩位想換，先叛出其中一門（betray 門派名 yes）或整區（betray 該區 yes）。${local}其他區域的門派見 help family。找收新人的師父（look 看誰是師父，ask 師父 about 拜師 打聽條件），輸入 bai 〈師父〉 入門。`;
+  },
+
+  fatimaHowTo(p) {
+    if (this.world?.pureLingjie) return '靈界以法體雙修與本命法寶為核心；依靈界六章主線與師門修練前進即可。';
+    const w = this.world;
+    const meister = [...w.protos.values()].find((x) => x.kind === 'npc' && (x.flags || []).includes('meister')) || w.protos.get('capital/meister');
+    const at = meister ? this.roomOf(meister.id) : null;
+    const quest = w.d.quest.current(p)?.id === 'ceremony';
+    return `取得法提瑪：到${at ? `「${at.name}」` : '法提瑪工房'}（王都中央廣場往東）輸入 attend 報名披露會，由法提瑪選擇主人${quest ? '（這次大師替你保舉，一定會被選中）' : '；要練氣境界以上，沒被選上要等下一場'}。一位騎士只能擁有一位法提瑪（help fatima）。`;
   },
 
   // ---------- 物品從哪裡來 ----------
@@ -56,13 +105,17 @@ export default {
       if ((npc.shop?.sells || []).some((r) => ref(r) === itemId)) out.push(`${room.name}的${npc.name}有賣`);
     }
     for (const room of w.rooms.values()) if ((room.spawns || []).some((s) => s.kind === 'item' && s.id === itemId)) out.push(`「${room.name}」地上撿得到`);
+    // 沒有掉落者、商店或地上來源時，反查劇情發放者，避免把玩家導向不存在的取得管道。
     if (!out.length) {
       const giver = this.storyItemGiver(itemId);
-      if (giver) out.push(`由${giver.npc.name}${giver.room ? `（${giver.room.name}）` : ''}交付；若遺失可輸入 ask ${giver.npc.name} about 補發 重新領取`);
+      if (giver) {
+        out.push(`由${giver.npc.name}${giver.room ? `（${giver.room.name}）` : ''}交付；若遺失可輸入 ask ${giver.npc.name} about 補發 重新領取`);
+      }
     }
     return out.length ? `${it?.name || itemId}：${out.slice(0, 3).join('；')}。` : '';
   },
 
+  // ---------- 打怪：在哪裡、打不打得過、要不要 MH ----------
   killHint(p, targetId) {
     const w = this.world;
     const proto = w.protos.get(targetId);
@@ -70,11 +123,13 @@ export default {
     const out = [];
     const room = this.roomOf(targetId);
     if (room) out.push(`${proto.name}在「${room.name}」（travel ${room.id}）。`);
-    const power = w.d.leveling?.levelOf?.(p) ?? w.d.skills.power(p);
+    const power = w.pureLingjie ? (w.d.leveling?.levelOf?.(p) ?? w.d.skills.power(p)) : w.d.skills.power(p);
     if (proto.level && proto.level > power + 5) out.push(`${proto.name}約 ${proto.level} 級，你目前 ${power} 級——先練功（hunt 看附近適合的對手）或找人組隊（help team）。`);
+    if (this.needsMH(proto) && !p.mech) out.push(`${proto.name}是 MH，步行只能造成一成傷害，要搭乘 MH 去打。${this.mhHowTo(p)}`);
     return out;
   },
 
+  // ---------- 劇情的前置條件 ----------
   storyLock(p, line) {
     const S = this.world.d.story;
     const need = (line.requires || []).filter((id) => !p.quests.linesDone?.includes(id)).map((id) => S.lines.get(id)).filter(Boolean);
@@ -85,16 +140,43 @@ export default {
   goalHints(p, goal) {
     if (!goal) return [];
     const w = this.world;
+    if (w.pureLingjie) {
+      const pure = w.pureLingjie;
+      switch (goal.type) {
+        case 'kill':
+        case 'mhkill':
+          return this.killHint(p, goal.target);
+        case 'world':
+          return [(w.d.service?.worldHint?.(p) || '靈界八大板塊以傳送陣互通；travel 可前往各地').trim()];
+        case 'lines':
+          return ['靈界六章主線請輸入 quest 或 stories 查看；向各章關鍵人物打聽劇情。', (w.d.service?.worldHint?.(p) || '依主線提示前往各大陸傳送陣').trim()];
+        case 'fatima':
+          return ['純靈界沒有此舊系統；請依靈界六章主線與師門任務前進。'];
+        default:
+          break;
+      }
+      // 其餘 kill／duel／collect／ask／enter／join 共用通用提示；下面舊主線分支已被 pure 提前攔截。
+      void pure;
+    }
     switch (goal.type) {
-      case 'kill': return this.killHint(p, goal.target);
+      case 'kill':
+      case 'mhkill': {
+        const out = this.killHint(p, goal.target);
+        if (goal.type === 'mhkill' && !out.some((s) => s.includes('MH'))) out.push(`要搭乘 MH 擊毀。${p.mech ? '' : this.mhHowTo(p)}`);
+        return out;
+      }
       case 'duel':
       case 'survive': {
         const proto = w.protos.get(goal.target);
         const room = this.roomOf(goal.target);
         const out = [];
         if (room) out.push(`${proto?.name || goal.target}在「${room.name}」（travel ${room.id}）。`);
-        if (goal.type === 'duel') out.push(`劇情檢定戰：向${proto?.name || '對手'}切磋（fight ${proto?.name || ''} 或 duel ${proto?.name || ''}）；對方會壓制功力到你目前的實力，贏下切磋即推進，不必擊殺真身。`);
-        else out.push(`劇情撐招檢定：與${proto?.name || '對手'}交手並撐過 ${Math.max(1, Math.round(Number(goal.rounds) || 3))} 回合（fight ${proto?.name || ''}）；不可落敗或昏迷，撐過即推進，不必擊殺真身。`);
+        if (goal.type === 'duel') {
+          out.push(`劇情檢定戰：向${proto?.name || '對手'}切磋（fight ${proto?.name || ''} 或 duel ${proto?.name || ''}）；對方會壓制功力到你目前的實力，贏下切磋即推進，不必擊殺真身。`);
+        } else {
+          const rounds = Math.max(1, Math.round(Number(goal.rounds) || 3));
+          out.push(`劇情撐招檢定：與${proto?.name || '對手'}交手並撐過 ${rounds} 回合（fight ${proto?.name || ''}）；不可落敗或昏迷，撐過即推進，不必擊殺真身。`);
+        }
         return out;
       }
       case 'give':
@@ -115,12 +197,14 @@ export default {
         return r ? [`走到「${r.name}」（travel ${r.id}）。`] : [];
       }
       case 'join': return p.sectList?.().length || p.family ? [] : [this.familyHowTo(p)];
-      case 'world': return [(w.d.service?.worldHint?.(p) || '三界以傳送陣互通；travel 可前往各地').trim()];
-      case 'lines': return ['三界主線請輸入 quest 或 stories 查看；向各章關鍵人物打聽劇情。', (w.d.service?.worldHint?.(p) || '依主線提示前往傳送陣').trim()];
+      case 'fatima': return p.fatima ? [] : [this.fatimaHowTo(p)];
+      case 'world': return [w.d.service.worldHint(p).trim()];
+      case 'lines': return ['到各異界向當地的關鍵人物打聽劇情；quest 下方「可接的劇情・支線」與 stories 會列出從誰開始。', w.d.service.worldHint(p).trim()];
       default: return [];
     }
   },
 
+  // 懸賞：目標在哪、要不要 MH
   bountyHints(p, b) {
     return b ? this.killHint(p, b.target) : [];
   },
@@ -157,16 +241,29 @@ export default {
     return this.killHint(p, s.target);
   },
 
-  // ---------- 四欄任務導引（位置／等級／指令／前置） ----------
+  // ---------- v83：四欄任務導引（位置／等級／指令／前置） ----------
   worldKeyOf(zone) {
-    return null;
+    const list = this.world.d.nav?.worlds?.() || [];
+    return list.find((x) => x.zone === zone)?.key || null;
   },
 
   roomLocation(p, room) {
     if (!room) return '';
     const w = this.world;
-    const world = w.d.ui?.worldOf?.(room.zone) || '三界';
-    return `「${room.name}」（${world}）；travel ${room.name}`;
+    const world = w.d.ui?.worldOf?.(room.zone) || room.zone || '星團';
+    if (w.pureLingjie) return `「${room.name}」（${world}）；travel ${room.name}`;
+    let s = `「${room.name}」（${world}）；travel ${room.name}`;
+    const here = p?.room?.() ? w.d.nav.planet(p.room().id) : null;
+    const there = w.d.nav.planet(room.id);
+    if (here && there && here !== there) {
+      if (String(there).startsWith('world:')) {
+        const key = this.worldKeyOf(room.zone);
+        if (key) s += `（或先 portal ${key}，再 travel ${room.name}）`;
+      } else {
+        s += `（跨行星：先到星港 fly，再 travel ${room.name}）`;
+      }
+    }
+    return s;
   },
 
   goalRoomId(p, goal, ctx = {}) {
@@ -176,28 +273,55 @@ export default {
     if (ctx.sect) return this.sectRoomId(p, ctx.sect);
     if (ctx.bounty) return nav.spawnRoomOf(ctx.bounty.target);
     if (!goal) return null;
+    if (w.pureLingjie) {
+      switch (goal.type) {
+        case 'kill': case 'mhkill': case 'duel': case 'survive':
+          return goal.room || nav.spawnRoomOf(goal.target);
+        case 'ask': case 'give':
+          return goal.room || nav.spawnRoomOf(goal.npc);
+        case 'collect':
+          return goal.room || nav.spawnRoomOf(goal.item) || nav.dropRoomOf(goal.item);
+        case 'enter': return goal.room;
+        case 'join': {
+          const mid = p.master || p.sectList?.()[0]?.master || null;
+          return mid ? nav.spawnRoomOf(mid) : null;
+        }
+        case 'world': case 'lines':
+          return w.d.story?.goalRoom?.(p) || null;
+        default: return null;
+      }
+    }
     switch (goal.type) {
-      case 'kill': case 'duel': case 'survive':
+      case 'kill': case 'mhkill': case 'duel': case 'survive':
         return goal.room || nav.spawnRoomOf(goal.target);
       case 'ask': case 'give':
         return goal.room || nav.spawnRoomOf(goal.npc);
       case 'collect':
         return goal.room || nav.spawnRoomOf(goal.item) || nav.dropRoomOf(goal.item);
       case 'enter': return goal.room;
-      case 'join': {
-        const mid = p.master || p.sectList?.()[0]?.master || null;
-        return mid ? nav.spawnRoomOf(mid) : null;
+      case 'join': return 'capital/training-yard';
+      case 'fatima': return 'capital/fatima-workshop';
+      case 'world': case 'lines': return 'gate/hall';
+      case 'trial': return 'tower/hall';
+      case 'chapter': {
+        if (goal.room) return goal.room;
+        const cid = goal.chapter || goal.id;
+        if (cid === 'sect-legacy') {
+          const mid = p.master || p.sectList?.()[0]?.master;
+          return mid ? nav.spawnRoomOf(mid) : null;
+        }
+        if (cid === 'fillmore-restart') return 'fillmore/arena';
+        if (cid === 'realm-ascend' || cid === 'grandmaster') return 'tower/hall';
+        return null;
       }
-      case 'world': case 'lines':
-        return w.d.story?.goalRoom?.(p) || null;
-      case 'realm': case 'chapter': case 'trial':
-        return w.d.story?.goalRoom?.(p) || null;
+      case 'realm': return null;
       default: return null;
     }
   },
 
   sectRoomId(p, s) {
-    const nav = this.world.d.nav;
+    const w = this.world;
+    const nav = w.d.nav;
     if (!s) return null;
     if (s.n >= s.count) {
       const giverId = this.sectGiverId(p, s);
@@ -218,14 +342,14 @@ export default {
     }
     if (ctx.bounty) return w.protos.get(ctx.bounty.target)?.level ?? null;
     if (!goal) return null;
-    if (['kill', 'duel', 'survive'].includes(goal.type)) return w.protos.get(goal.target)?.level ?? null;
+    if (['kill', 'mhkill', 'duel', 'survive'].includes(goal.type)) return w.protos.get(goal.target)?.level ?? null;
     if (goal.type === 'ask' || goal.type === 'give') return w.protos.get(goal.npc)?.level ?? null;
     return null;
   },
 
   goalLevelText(p, goal, ctx = {}) {
     const w = this.world;
-    const power = w.d.leveling?.levelOf?.(p) ?? w.d.skills.power(p);
+    const power = w.pureLingjie ? (w.d.leveling?.levelOf?.(p) ?? w.d.skills.power(p)) : w.d.skills.power(p);
     const lvl = this.targetLevel(p, goal, ctx);
     const parts = [];
     if (lvl != null) {
@@ -267,35 +391,108 @@ export default {
     if (ctx.sect) return this.sectCommand(p, ctx.sect);
     if (ctx.bounty) return `kill ${name(ctx.bounty.target)}（懸賞目標）`;
     if (!goal) return '';
-    const pureCmd = {
-      kill: `kill ${name(goal.target)}${(goal.count || 1) > 1 ? ` ×${goal.count}` : ''}`,
-      duel: `duel ${name(goal.target)}（或 fight ${name(goal.target)}）`,
-      survive: `fight ${name(goal.target)}（撐過 ${Math.max(1, Math.round(Number(goal.rounds) || 3))} 回合）`,
-      ask: `ask ${name(goal.npc)} about ${String(goal.topic || '劇情').split('|')[0]}`,
-      give: `give ${name(goal.item)} to ${name(goal.npc)}`,
-      enter: `travel ${w.room(goal.room)?.name || goal.room}（enter ${goal.room}）`,
-      join: 'bai 〈靈界師父〉（sect 查名單）',
-      world: 'travel 〈地標或傳送陣〉',
-      lines: 'quest／stories 查看三界主線',
-      trial: '突破境界或完成三界主線',
-      realm: 'breakthrough（達突破門檻）',
-      chapter: 'quest（查看主線進度）',
-    };
-    if (goal.type === 'collect') {
-      const need = goal.count || 1;
-      const have = p.inv.filter((o) => o.protoId === goal.item).length;
-      return `collect ${name(goal.item)} ×${need}（目前 ${have}/${need}；${this.itemSource(goal.item) || '打倒掉落者或向商店取得'}）`;
+    if (w.pureLingjie) {
+      const pureCmd = {
+        kill: `kill ${name(goal.target)}${(goal.count || 1) > 1 ? ` ×${goal.count}` : ''}`,
+        mhkill: `kill ${name(goal.target)}${(goal.count || 1) > 1 ? ` ×${goal.count}` : ''}`,
+        duel: `duel ${name(goal.target)}（或 fight ${name(goal.target)}）`,
+        survive: `fight ${name(goal.target)}（撐過 ${Math.max(1, Math.round(Number(goal.rounds) || 3))} 回合）`,
+        ask: `ask ${name(goal.npc)} about ${String(goal.topic || '劇情').split('|')[0]}`,
+        give: `give ${name(goal.item)} to ${name(goal.npc)}`,
+        enter: `travel ${w.room(goal.room)?.name || goal.room}（enter ${goal.room}）`,
+        join: 'bai 〈靈界師父〉（sect 查名單）',
+        world: 'travel 〈地標或傳送陣〉',
+        lines: 'quest／stories 查看靈界六章主線',
+        trial: '突破境界或完成靈界主線',
+        realm: 'breakthrough（達突破門檻）',
+        chapter: 'quest（查看靈界主線進度）',
+        fatima: '依靈界主線與師門提示前進',
+      };
+      if (goal.type === 'collect') {
+        const need = goal.count || 1;
+        const have = p.inv.filter((o) => o.protoId === goal.item).length;
+        return `collect ${name(goal.item)} ×${need}（目前 ${have}/${need}；${this.itemSource(goal.item) || '打倒掉落者或向靈界商店取得'}）`;
+      }
+      if (pureCmd[goal.type]) return pureCmd[goal.type];
+      return '';
     }
-    return pureCmd[goal.type] || '';
+    const rounds = Math.max(1, Math.round(Number(goal.rounds) || 3));
+    switch (goal.type) {
+      case 'kill': return `kill ${name(goal.target)}${(goal.count || 1) > 1 ? ` ×${goal.count}` : ''}`;
+      case 'mhkill': return `${p.mech ? '' : 'board（先到機庫搭機）→ '}kill ${name(goal.target)}（MH 戰）`;
+      case 'duel': return `duel ${name(goal.target)}（或 fight ${name(goal.target)}）`;
+      case 'survive': return `fight ${name(goal.target)}（撐過 ${rounds} 回合）`;
+      case 'ask': return `ask ${name(goal.npc)} about ${String(goal.topic || '劇情').split('|')[0]}`;
+      case 'give': return `give ${name(goal.item)} to ${name(goal.npc)}`;
+      case 'collect': {
+        const need = goal.count || 1;
+        const have = p.inv.filter((o) => o.protoId === goal.item).length;
+        const src = this.itemSource(goal.item) || '打倒掉落者或向商店取得';
+        return `collect ${name(goal.item)} ×${need}（目前 ${have}/${need}；${src}）`;
+      }
+      case 'enter': return `travel ${w.room(goal.room)?.name || goal.room}（enter ${goal.room}）`;
+      case 'join': return 'bai 〈各地師父〉（help family 查名單）';
+      case 'fatima': return 'attend（王都法提瑪工房）';
+      case 'world': return 'portal 〈世界名〉（萬界星門）';
+      case 'lines': return 'stories（看可接劇情）→ ask 〈NPC〉 about 〈話題〉';
+      case 'trial': return 'tower（通過第 30 層）或完成任一宗師檢定劇情（stories）';
+      case 'realm': return 'breakthrough（煉虛圓滿→合體）或完成《九重天劫・問道凌霄》';
+      case 'chapter': {
+        const cid = goal.chapter || goal.id;
+        if (cid === 'fillmore-restart') return 'refit engine（或 armor／sword）；fight 巴洛（fillmore/arena）→ quest';
+        if (cid === 'sect-legacy') return 'contribute（達 50）；bai 二階掌門或 contribute exchange token → quest';
+        if (cid === 'scholars') return 'stories（完成 10 條異界劇情，涵蓋至少 4 個世界）→ quest';
+        if (cid === 'realm-ascend') return 'breakthrough（合體）或完成《九重天劫》→ quest';
+        if (cid === 'grandmaster') return 'tower（第 30 層）或完成宗師檢定劇情 → quest';
+        return 'quest（查看章節進度；條件達成後自動確認）';
+      }
+      default: return '';
+    }
   },
 
   goalPrereq(p, goal, ctx = {}) {
     const w = this.world;
     const parts = [];
+    if (w.pureLingjie) {
+      if (ctx.line) {
+        const unmet = (ctx.line.requires || []).filter((id) => !p.quests.linesDone?.includes(id));
+        if (unmet.length) parts.push(`前置：先完成〈${unmet.map((id) => w.d.story?.lines.get(id)?.title || id).join('〉、〈')}〉`);
+        else if (ctx.line.requires?.length) parts.push(`前置：已完成〈${ctx.line.requires.map((id) => w.d.story?.lines.get(id)?.title || id).join('〉、〈')}〉`);
+      }
+      if (ctx.sect) {
+        const s = ctx.sect;
+        const famName = FAMILIES[s.family]?.name || '本門';
+        const contrib = s.family ? (p.sectForFamily?.(s.family)?.contrib ?? p.contrib ?? 0) : (p.contrib ?? 0);
+        parts.push(`${famName}師門任務（師門貢獻 ${contrib}）；${s.n >= s.count ? '已達標，回師父處覆命' : '完成後回本門師父覆命'}`);
+      }
+      if (ctx.bounty) parts.push('靈界懸賞：向青冥衛或懸賞發布者接案後前往；可組隊');
+      if (goal?.type === 'join') parts.push('尚未拜師；到靈界師門駐地向師父 bai 入門（sect／help family 查名單）');
+      if (goal?.type === 'duel') {
+        const who = w.protos.get(goal.target)?.name || goal.target;
+        parts.push(`切磋檢定：用 duel／fight 與${who}切磋（對方壓制功力），打掉對方半數氣血（50%）取勝即過關，非擊殺真身`);
+      }
+      if (goal?.type === 'survive') {
+        const who = w.protos.get(goal.target)?.name || goal.target;
+        parts.push(`切磋檢定：與${who}交手並撐過 ${Math.max(1, Math.round(Number(goal.rounds) || 3))} 回合即過關，非擊殺真身`);
+      }
+      const target = goal?.target ? w.protos.get(goal.target) : null;
+      if (target?.aggressiveWhen) parts.push('此目標平時中立，只在對應劇情區間轉為敵對；先確認劇情進度');
+      if (ctx.line?.behindCombat || ctx.step?.behindCombat || ctx.behindCombat) parts.push('此線位於敵區深處（behindCombat）：需先穿越必經敵區，建議先練功或組隊');
+      if (goal?.type === 'collect') {
+        const need = goal.count || 1;
+        const have = p.inv.filter((o) => o.protoId === goal.item).length;
+        if (have < need) parts.push(`背包目前 ${have}/${need}；${this.itemSource(goal.item) || '可打倒掉落者或向靈界商店取得'}`);
+      }
+      if (goal?.type === 'realm') parts.push('靈界境界條件：請輸入 realm 查看當前門檻與突破所需底蘊');
+      if (goal?.type === 'chapter') parts.push('依靈界六章主線進度推進');
+      return parts.length ? parts.join('；') : '無特殊前置；依步驟執行即可';
+    }
     if (ctx.line) {
       const unmet = (ctx.line.requires || []).filter((id) => !p.quests.linesDone?.includes(id));
-      if (unmet.length) parts.push(`前置：先完成〈${unmet.map((id) => w.d.story?.lines.get(id)?.title || id).join('〉、〈')}〉`);
-      else if (ctx.line.requires?.length) parts.push(`前置：已完成〈${ctx.line.requires.map((id) => w.d.story?.lines.get(id)?.title || id).join('〉、〈')}〉`);
+      if (unmet.length) {
+        const titles = unmet.map((id) => w.d.story?.lines.get(id)?.title || id);
+        parts.push(`前置：先完成〈${titles.join('〉、〈')}〉`);
+      } else if (ctx.line.requires?.length) parts.push(`前置：已完成〈${ctx.line.requires.map((id) => w.d.story?.lines.get(id)?.title || id).join('〉、〈')}〉`);
     }
     if (ctx.sect) {
       const s = ctx.sect;
@@ -303,8 +500,12 @@ export default {
       const contrib = s.family ? (p.sectForFamily?.(s.family)?.contrib ?? p.contrib ?? 0) : (p.contrib ?? 0);
       parts.push(`${famName}師門任務（師門貢獻 ${contrib}）；${s.n >= s.count ? '已達標，回師父處覆命' : '完成後回本門師父覆命'}`);
     }
-    if (ctx.bounty) parts.push('三界懸賞：向懸賞發布者接案後前往；可組隊');
-    if (goal?.type === 'join') parts.push('尚未拜師；到師門駐地向師父 bai 入門（sect／help family 查名單）');
+    if (ctx.bounty) parts.push('懸賞目標：向懸賞榜接案後前往；可用 MH 或組隊');
+    if (goal?.type === 'mhkill' || (goal?.target && this.needsMH(w.protos.get(goal.target)))) {
+      parts.push(p.mech ? '已搭乘 MH；MH 戰中擊毀目標' : '需先到機庫 board 搭乘 MH（沒有法提瑪只有五成性能）');
+    }
+    if (goal?.type === 'fatima') parts.push(p.fatima ? '已有法提瑪' : '需先到王都法提瑪工房 attend 取得法提瑪');
+    if (goal?.type === 'join') parts.push('尚未拜師；到王都或各異界找師父 bai 入門');
     if (goal?.type === 'duel') {
       const who = w.protos.get(goal.target)?.name || goal.target;
       parts.push(`切磋檢定：用 duel／fight 與${who}切磋（對方壓制功力），打掉對方半數氣血（50%）取勝即過關，非擊殺真身`);
@@ -319,10 +520,23 @@ export default {
     if (goal?.type === 'collect') {
       const need = goal.count || 1;
       const have = p.inv.filter((o) => o.protoId === goal.item).length;
-      if (have < need) parts.push(`背包目前 ${have}/${need}；${this.itemSource(goal.item) || '可打倒掉落者或向商店取得'}`);
+      if (have < need) {
+        const src = this.itemSource(goal.item) || '可打倒掉落者、開箱或向商店取得';
+        parts.push(`背包目前 ${have}/${need}；${src}`);
+      }
     }
-    if (goal?.type === 'realm') parts.push('境界條件：請輸入 realm 查看當前門檻與突破所需底蘊');
-    if (goal?.type === 'chapter') parts.push('依三界主線進度推進');
+    if (goal?.type === 'realm') parts.push(`境界條件：${goal.minRealm ?? 7} 階以上（合體）${goal.story ? `，或完成劇情〈${w.d.story?.lines.get(goal.story)?.title || goal.story}〉` : ''}`);
+    if (goal?.type === 'trial') parts.push(`試煉塔 ${goal.tower ?? 30} 層${goal.stories?.length ? `，或完成任一條宗師檢定劇情：${goal.stories.map((id) => `〈${w.d.story?.lines.get(id)?.title || id}〉`).join('、')}` : ''}`);
+    if (goal?.type === 'chapter') {
+      const cid = goal.chapter || goal.id;
+      if (cid === 'fillmore-restart') parts.push('章節條件：MH 改裝至少一階（refit engine／armor／sword）＋在費摩爾競技場勝過巴洛一次（fight／duel）');
+      else if (cid === 'sect-legacy') parts.push('章節條件：任一師門貢獻達 50，並拜入二階掌門或兌換本派鎮派信物');
+      else if (cid === 'scholars') parts.push(`章節條件：完成 ${goal.count ?? 10} 條異界劇情，且涵蓋至少 ${goal.worlds ?? 4} 個世界`);
+      else if (cid === 'realm-ascend') parts.push('章節條件：突破至合體境（第 7 境），或完成《九重天劫・問道凌霄》');
+      else if (cid === 'grandmaster') parts.push('章節條件：通過試煉塔第 30 層，或完成任一宗師檢定劇情');
+    }
+    if (ctx.kind === 'escort') parts.push('押鏢途中不可離線／放棄；成功冷卻 1200 pulses，放棄或失敗冷卻 600 pulses');
+    if (ctx.kind === 'track' || ctx.kind === 'wanted') parts.push('海捕文書線索需依序走訪；完成冷卻 1200 pulses，放棄冷卻 600 pulses');
     return parts.length ? parts.join('；') : '無特殊前置；依步驟執行即可';
   },
 
@@ -341,17 +555,33 @@ export default {
   entryGuide(p, entry) {
     if (!entry || entry.guide) return entry;
     const w = this.world;
-    const roomId = w.d.nav.questRoom(p);
-    const room = w.room(roomId);
-    const location = this.roomLocation(p, room) || '依任務提示前往';
-    const power = w.d.leveling?.levelOf?.(p) ?? w.d.skills.power(p);
-    const guide = {
-      location,
-      level: `你目前 Lv${power}；依任務提示推進`,
-      command: 'quest（查看進度）；travel quest 自動帶路',
-      prerequisite: this.goalPrereq(p, null, {}),
-    };
-    return { ...entry, guide };
+    if (entry.kind === 'escort' || entry.kind === 'track' || entry.kind === 'wanted') {
+      const roomId = w.d.nav.questRoom(p);
+      const room = w.room(roomId);
+      const location = this.roomLocation(p, room) || '依任務提示前往';
+      let level;
+      const power = w.d.skills.power(p);
+      if (entry.kind === 'escort') {
+        const e = p.escort;
+        const mobs = (e?.mobs || []).map((m) => Number(m.level)).filter(Number.isFinite);
+        const lv = mobs.length ? Math.max(...mobs) : null;
+        level = lv != null ? `劫鏢賊 Lv${lv}／你目前 Lv${power}${lv > power + 15 ? '；差距較大：先練功或組隊' : ''}` : `你目前 Lv${power}；依路線波次迎敵`;
+      } else {
+        const lv = Number(p.track?.level);
+        level = Number.isFinite(lv) ? `江洋大盜 Lv${lv}／你目前 Lv${power}${lv > power + 15 ? '；差距較大：先練功或組隊' : ''}` : `你目前 Lv${power}；依海捕文書線索追查`;
+      }
+      const command = entry.kind === 'escort'
+        ? (p.escort?.stage === 'arrived' ? 'escort report（或 escort）回報交差' : 'escort（查看押鏢路線／回報）；travel quest 自動帶路')
+        : (p.track?.stage === 'return' ? 'track report（回六扇門覆命）' : 'track status／track go；擊敗大盜後 track capture 或回報');
+      const guide = {
+        location,
+        level,
+        command,
+        prerequisite: this.goalPrereq(p, null, { kind: entry.kind }),
+      };
+      return { ...entry, guide };
+    }
+    return entry;
   },
 
   questTargetRooms(p) {
@@ -359,12 +589,15 @@ export default {
     const nav = w.d.nav;
     const out = new Set();
     const add = (id) => { if (id && w.room(id)) out.add(id); };
+    const main = (w.legacyQuestData?.MAIN || [])[p.quests.main.step];
+    if (main) add(this.goalRoomId(p, main.goal, { kind: 'main' }));
     for (const [line, st] of w.d.story?.active(p) || []) {
       const step = w.d.story.current(line, st);
       if (step) add(this.goalRoomId(p, step.goal, { line, step }));
     }
     for (const s of this.world.d.quest?.sectQuestList?.(p) || []) add(this.sectRoomId(p, s));
     if (p.quests.bounty) add(nav.spawnRoomOf(p.quests.bounty.target));
+    if (p.escort || p.track) add(nav.questRoom(p));
     return out;
   },
 

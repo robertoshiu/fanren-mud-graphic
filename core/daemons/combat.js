@@ -35,6 +35,7 @@ export const MAX_HIT_DAMAGE = 1_000_000_000;
 // 有效屬性（玩家依境界加成；NPC 維持基礎值；假物件退回 attrs）
 const attrOf = (l, k) => (typeof l?.attr === 'function' ? l.attr(k) : (l?.attrs?.[k] ?? 20));
 
+// 傷害歸屬：玩家本人、法提瑪、式神、召喚物／傀儡（owner／master）、結盟模擬玩家都算在對應玩家頭上。
 // 只認 isPlayer===true 的擁有者；NPC 的 master 是師徒資料，不是主人，因此不會被誤認。
 function creditedPlayerOf(source) {
   let cur = source;
@@ -221,6 +222,7 @@ export default {
   },
 
   // 禁止打鬥（safe）房間的高階對手解鎖：等級 >50 的 NPC 與師門師父可以動手（含擊殺）；
+  // 50 級以下的一般 NPC、玩家與法提瑪仍受清靜之地保護。
   isUnlockedInSafe(t) {
     return t instanceof Npc && ((t.level || 0) > 50 || !!t.master);
   },
@@ -265,8 +267,10 @@ export default {
     if (t.summoned) return true;
     if (has('unique') || has('singular')) return false;
     if (has('plural')) return true;
-    if (t.master || has('main') || this.isBoss(t) || t.rank === 'elite' || has('elite') || has('tower') || has('spar')) return false;
+    if (t.master || has('main') || this.isBoss(t) || t.rank === 'elite' || has('elite') || has('tower')) return false;
+    // v131：野外主動怪即使沿用舊 spar flag，仍屬可重生的複數型（同區師門稱號才能威懾，UAT-11）。
     if (has('aggressive')) return true;
+    if (has('spar')) return false;
     return !this.isHumanoid(t);
   },
 
@@ -288,6 +292,16 @@ export default {
     }
     if (room.has('safe') && !this.isUnlockedInSafe(t)) return '這裡是清靜之地，禁止打鬥。';
     if (this.isProtected(t)) return `${t.name}不是你能動手的對象。`;
+    if (t.isPuppet || t.isPartner || t.isCompanion) {
+      return `「${t.name}」是己方／修士隨行夥伴，不可攻擊。`;
+    }
+    if (t.isFatima) {
+      if (a.isPlayer) {
+        a.wanted += 2000;
+        this.world.d.channel?.system(`{HIR}【星團法】${a.name}企圖傷害法提瑪，已遭全星團通緝！{NOR}`);
+      }
+      return '{HIR}星團法嚴禁傷害法提瑪！你的舉動已被記錄，你被通緝了。{NOR}';
+    }
     if (a.isPlayer && t.isPlayer && mode !== 'fight') {
       const war = room.has('war');
       if (!war && room.has('city')) return '城裡禁止私鬥，衛兵會找上門的。想切磋請用 fight。';
@@ -375,6 +389,7 @@ export default {
     if (a instanceof Npc && t instanceof Player && !t.targets.includes(a)) (a.ambushed ||= new Set()).add(t);
     if (!a.targets.includes(t)) a.targets.push(t);
     if (!t.targets.includes(a)) t.targets.push(a);
+    this.world.d.formation?.onCombatStart?.(a, t);
     if (mode === 'kill') {
       a.killers.add(t);
       if (t instanceof Npc) t.killers.add(a);
@@ -388,6 +403,7 @@ export default {
     t.targets = t.targets.filter((x) => x !== a);
     a.killers.delete(t);
     t.killers.delete(a);
+    this.world.d.formation?.onCombatEnd?.([a, t]);
     if (a.spar?.player === t) this.endSpar(a);
     else if (t.spar?.player === a) this.endSpar(t);
     this._clearAweShock(a);
@@ -405,6 +421,7 @@ export default {
     if (npc.room() !== p.room()) return '對方不在這裡。';
     if (npc.spar || npc.isFighting() || npc.unconscious > 0) return `${npc.name}正在和人過招，等一下吧。`;
     if (p.isFighting()) return '你正在戰鬥中，沒空切磋。';
+    if (p.mech) return '駕著 MH 怎麼切磋？先下機吧。';
     if (p.wanted > 0) return `${npc.name}搖搖頭：「你身上還背著官司，我不和通緝在身的人過招。」`;
     if (p.hp < p.maxHp * 0.6) return `${npc.name}看了你一眼：「你傷還沒好，先去歇著，養好了再來。」`;
     const until = p.sparCd?.[npc.protoId] || 0;
@@ -502,7 +519,7 @@ export default {
   sparReward(p, npc, L, won) {
     const w = this.world;
     const S = w.d.skills;
-    const exp = Math.round((10 + L * L * 1.5) * (won ? 0.5 : 0.25));
+    const exp = Math.round((10 + L * L * 1.5) * (won ? 0.5 : 0.25) * (w.d.nation?.expBonus(p) || 1));
     const pot = Math.round(exp / 2) + 1;
     p.exp += exp;
     p.pot = Math.min(this.potCap(p), p.pot + pot);
@@ -581,6 +598,16 @@ export default {
       this.stopFight(a, t);
       return;
     }
+    // v136 四魔禁制：若跨越完整回合未被擊中則自動遞減清除。
+    if (a.debuffs?.liujiSeal?.rounds > 0) {
+      const age = (this.world?.pulses || 0) - (Number(a.debuffs.liujiSeal.appliedAt) || 0);
+      if (age >= 10) {
+        a.debuffs.liujiSeal.rounds--;
+        if (a.debuffs.liujiSeal.rounds <= 0) delete a.debuffs.liujiSeal;
+      }
+    }
+    // v136 六魔・賞弱：每回合戰鬥 heart_beat 觸發回復（未命中／遭閃避仍正常回復）。
+    if (a.isPlayer) { try { this.world.d.pet?.onCombatTick?.(a); } catch { /* 選配 */ } }
     if (a instanceof Npc && a.abilities.length && this.useAbility(a, t)) return;
     this.attack(a, t);
     if (t.dead || !a.env) return;
@@ -598,19 +625,33 @@ export default {
     }
   },
 
-  // 部署實體自動出擊：目前應用於五子同心魔（五魔合擊）。實體攻擊不中斷主人回合，
+  // 部署實體自動出擊：涵蓋五子同心魔（五魔合擊）與已部署的掌門「身外化身」。
   // 攻伐模式全力出擊；替劫模式降為七成威力，並在 receiveDamage 中替主人代承部分傷害。
   deployedEntityRound(a) {
     if (!a?.targets?.length) return false;
     const t = a.targets.find((x) => x && x.env && !x.dead && x.unconscious <= 0 && x.room() === a.room());
     if (!t) return false;
+    let acted = false;
     const r = this.world.d.fanren?.wuziAuto?.(a, t, this);
-    if (!r) return false;
-    if (r.msg) this.msg(a.room(), r.msg, a, t);
-    if (r.skip || !(r.dmg > 0)) return false;
-    this.receiveDamage(t, r.dmg, a, { cat: 'unarmed', source: 'deployed-entity', entity: 'wuzi-tongxinmo' });
-    if (a.wuziUpgraded && !t.dead && t.unconscious <= 0) this.triggerWuxingAwe(a, t);
-    return true;
+    if (r) {
+      if (r.msg) this.msg(a.room(), r.msg, a, t);
+      if (!r.skip && r.dmg > 0) {
+        this.receiveDamage(t, r.dmg, a, { cat: 'unarmed', source: 'deployed-entity', entity: 'wuzi-tongxinmo' });
+        if (a.wuziUpgraded && !t.dead && t.unconscious <= 0) this.triggerWuxingAwe(a, t);
+        acted = true;
+      }
+    }
+    // v136：已部署的掌門身外化身／煉化曲魂協戰出招。
+    const avList = this.world.d.fanren?.avatarAuto?.(a, t, this) || [];
+    for (const av of avList) {
+      if (!av || t.dead || !t.env) break;
+      if (av.msg) this.msg(a.room(), av.msg, a, t);
+      if (!av.skip && av.dmg > 0) {
+        this.receiveDamage(t, av.dmg, a, { cat: av.cat || 'spells', source: 'avatar-entity', entity: av.protoId });
+        acted = true;
+      }
+    }
+    return acted;
   },
 
   // 北冥神功、吸星大法、乾坤大挪移、斗轉星移的發動機率：功夫越高越容易，三成起、200 級時五成
@@ -710,6 +751,7 @@ export default {
 
   attackPower(a, cat) {
     let ap = this.world.d.skills.eff(a, cat) * 2 + (cat === 'spells' ? attrOf(a, 'int') : attrOf(a, 'str')) + Math.cbrt(Math.max(0, a.exp)) + this.neiliBonus(a);
+    if (a.isPlayer && this.world.d.fatima?.present(a)) ap *= 1.1;
     return ap;
   },
 
@@ -737,6 +779,7 @@ export default {
 
   attack(a, t, opts = {}) {
     const w = this.world;
+    if (w.d.mecha && (a.mech || t.mech)) return w.d.mecha.attack(a, t, opts);
     const S = w.d.skills;
     const rng = w.rng;
     const room = a.room();
@@ -753,6 +796,13 @@ export default {
     // 輕功、招架同時激發多門時成功率加總；由哪一門應對依各門成功率高低抽出（神功的發動也看這一門）
     const dodge = this.defenseChance(a, t, 'dodge', ap, atkBoost);
     const parry = this.defenseChance(a, t, 'parry', ap, atkBoost);
+    if (t.isPlayer) {
+      const jd = w.d.jobtree?.dodgeBonus?.(t) || 0;
+      const ld = w.d.pet?.dodgeBonus?.(t) || 0;
+      const hpPen = w.d.pet?.enemyHitPenalty?.(t) || 0;
+      const extra = jd + ld + hpPen;
+      if (extra) dodge.total = Math.min(0.95, dodge.total + extra);
+    }
     t.defending = { dodge: S.weightedPick(dodge.parts), parry: S.weightedPick(parry.parts) };
     const tpl = opts.tpl || S.attackAction(a, cat, sp);
     // 斗轉星移（防守方激發在輕功）：閃開對方的絕招，並用對方那一招的五成力道反擊回去（反彈的是對方的招式，不是自己的）
@@ -790,9 +840,9 @@ export default {
       base += a.enforce;
     }
     const I = w.d.items;
-    const critChance = (I?.bonus(a, 'crit') || 0) / 100;
+    const critChance = (I?.bonus(a, 'crit') || 0) / 100 + (a.isPlayer ? (w.d.jobtree?.critChance?.(a) || 0) + (w.d.pet?.critBonus?.(a) || 0) : 0);
     const crit = critChance > 0 ? rng.chance(Math.min(0.9, critChance)) : false;
-    const critFactor = crit ? 2 : 1;
+    const critFactor = crit ? 2 * (a.isPlayer ? (w.d.jobtree?.critMult?.(a) || 1) : 1) : 1;
     let dmg = this.mitigate(base * (opts.mult || 1) * critFactor * (0.7 + rng.random() * 0.6), t, I?.bonus(a, 'pierce') || 0);
     // 套用等級／大境界係數後再進護符、防禦、乾坤大挪移等減傷；保持至少 1 點。
     dmg = Math.max(1, Math.round(dmg * lvFactor));
@@ -811,6 +861,11 @@ export default {
       stored = Math.round(dmg * 0.7);
       dmg = Math.max(1, dmg - stored);
       t.nuoyi = Math.min(t.maxHp, (t.nuoyi || 0) + stored);
+    }
+    const fm = w.d.formation?.attackDamage?.(a, t, dmg);
+    if (fm) {
+      dmg = fm.dmg;
+      if (fm.note) this.msg(room, fm.note, a, t, vars, { minor: true });
     }
     // v99：苦境辟邪神雷 +40%（棄天帝／異度魔界等魔類目標；需已學或已激發辟邪神雷）。
     const bixie = bixieMultiplier(a, t);
@@ -841,7 +896,47 @@ export default {
       const pm = w.d.fanren?.puppetOutgoingMultiplier?.(a, t, cat) || 1;
       if (Number.isFinite(pm) && pm > 0 && pm !== 1) dmg = Math.max(1, Math.round(dmg * pm));
     } catch { /* v118 選配 */ }
+    // v135 雙修同源靈根共鳴增傷（依技能／法寶元素屬性）。
+    if (a.isPlayer && w.d.partner?.rootDamageMultiplier) {
+      try {
+        const sDef = w.d.skills?.def?.(sp);
+        const elem = opts.element || sDef?.element || w.d.partner.inferElement?.(`${sp || ''} ${sDef?.name || ''} ${opts.special || ''}`);
+        if (elem) {
+          const rm = w.d.partner.rootDamageMultiplier(a, elem);
+          if (Number.isFinite(rm) && rm > 1) dmg = Math.max(1, Math.round(dmg * rm));
+        }
+      } catch { /* 選配 */ }
+    }
+    // v136 四魔・福貧「四魔禁制」：目標防禦下降 15%（實際傷害 +15%），結算後遞減並清除。
+    if (t.debuffs?.liujiSeal?.rounds > 0) {
+      const pen = Number(t.debuffs.liujiSeal.defPenalty) || 0.15;
+      dmg = Math.max(1, Math.round(dmg * (1 + pen)));
+      t.debuffs.liujiSeal.rounds--;
+      if (t.debuffs.liujiSeal.rounds <= 0) delete t.debuffs.liujiSeal;
+    }
+    // v138 原著法寶／裝備特效：破盾穿透、寒冰／重水增傷、歲月遲滯、魔祖吸血。
+    if (a.isPlayer && I?.bonus) {
+      const sb = Number(I.bonus(a, 'shieldBreak')) || 0;
+      if (sb > 0) dmg = Math.max(1, Math.round(dmg * (1 + Math.min(0.45, sb * (t.guard > 0 ? 1.5 : 0.6)))));
+      const elemNow = opts.element || w.d.skills?.def?.(sp)?.element || w.d.partner?.inferElement?.(`${sp || ''} ${w.d.skills?.def?.(sp)?.name || ''} ${opts.special || ''}`);
+      if (elemNow === 'ice') {
+        const ib = Number(I.bonus(a, 'iceDmgPct')) || 0;
+        if (ib > 0) dmg = Math.max(1, Math.round(dmg * (1 + ib / 100)));
+      }
+      if (elemNow === 'water') {
+        const wb = Number(I.bonus(a, 'waterDmgPct')) || 0;
+        if (wb > 0) dmg = Math.max(1, Math.round(dmg * (1 + wb / 100)));
+      }
+      const ts = Number(I.bonus(a, 'timeSlow')) || 0;
+      if (ts > 0 && t && !t.dead && rng.chance(0.22)) {
+        t.busy = Math.max(Number(t.busy) || 0, 1);
+      }
+      const ls = Number(I.bonus(a, 'lifeSteal')) || 0;
+      if (ls > 0 && a.hp > 0) a.hp = Math.min(a.maxHp, a.hp + Math.ceil(dmg * ls));
+    }
     this.msg(room, `${tpl}${crit ? '{HIY}【暴擊】{NOR}' : ''}${released ? `{HIY}【挪移之力 +${released}】{NOR}` : ''}${this.hitText(dmg, t)}${t.guard > 0 ? '（防禦擋下了一半的力道）' : ''}`, a, t, vars, { dmg });
+    // v135 六極化身：四魔禁制命中觸發（六魔賞弱回復已移至 round() 每回合結算）。
+    try { w.d.pet?.onAttackEffect?.(a, t, this); } catch { /* 選配 */ }
     if (stored) this.msg(room, `{HIC}$n運起「乾坤大挪移」，將七成力道（${stored}）卸開、蓄在掌中，只受了三成。{NOR}`, a, t);
     const leech = I?.bonus(a, 'leech') || 0;
     if (leech && a.hp > 0) a.hp = Math.min(a.maxHp, a.hp + Math.ceil((dmg * leech) / 100));
@@ -849,6 +944,8 @@ export default {
     w.d.cultivate?.absorb(a, t);
     this.receiveDamage(t, dmg, a, { crit, cat });
     if (a.isPlayer && t && !t.dead && t.env) this.maybeAweShockOnAttack(a, t, opts);
+    if (a.isPlayer) w.d.jobtree?.onDealDamage?.(a, t, dmg);
+    if (a.isPlayer) w.d.enchant?.onHit?.(a, t, dmg, { crit, cat });
     return { result, dmg };
   },
 
@@ -955,6 +1052,7 @@ export default {
       weaponDmg = weighted * (a.isPlayer ? 1 : 0.5);
     }
     let raw = weaponDmg + (cat === 'spells' ? attrOf(a, 'int') : attrOf(a, 'str')) / 2 + this.world.d.skills.eff(a, cat) / 3 + (a.dmgBonus || 0);
+    if (a.isPlayer) raw *= this.world.d.jobtree?.damageMult?.(a, cat) || 1;
     return raw * (a.enraged || 1);
   },
 
@@ -974,6 +1072,8 @@ export default {
   },
 
   receiveDamage(t, dmg, a, opts = {}) {
+    if (this.world.d.jobtree && t.isPlayer) dmg = this.world.d.jobtree.reduceDamage(t, dmg, a);
+    if (this.world.d.formation) dmg = this.world.d.formation.reduceDamage(t, dmg, a);
     // v94：所有入口的傷害先夾成有限整數；上限兼顧 1110 級 NPC 的氣血與超額擊殺，
     // 但不讓非法值（NaN／Infinity／負數）把 hp 變成 Infinity 或回血。
     let incoming = Number(dmg);
@@ -1008,6 +1108,15 @@ export default {
         if (Number.isFinite(pt) && pt > 0 && pt !== 1) dmg = Math.max(1, Math.round(dmg * pt));
       } catch { /* v118 選配 */ }
     }
+    // 法提瑪共鳴代償防禦：玩家在 MH 上、已蓄勢 guard，且這一擊本來會令氣血歸零時，
+    // 由光盾承傷並保留 1 點氣血＋回復部分氣血（mecha.triggerGuard 會消耗共鳴與冷卻）。
+    if (t.isPlayer && t.mech && t.hp - dmg <= 0 && this.world.d.mecha?.armedResonance?.(t, 'guard')) {
+      const g = this.world.d.mecha.triggerGuard(t);
+      if (g) {
+        this.msg(t.room(), `{HIM}${g.label}！${t.name}的座機與法提瑪的共鳴化為光盾，致命傷被硬生生抵銷！{NOR}`, a, t, {}, { minor: true });
+        return;
+      }
+    }
     // v2.5：五子同心魔「替劫」模式由實體獨立 HP 代主人承受部分傷害（最多 35%），
     // 不是玩家技能或護盾；實體 HP 耗盡後不再代承，直到收回再重新 deploy。
     if (t.isPlayer) {
@@ -1022,6 +1131,12 @@ export default {
       if (qhAbsorbed > 0) {
         dmg = Math.max(1, dmg - qhAbsorbed);
         this.msg(t.room(), `{HIM}【曲魂護主】{NOR}曲魂踏前一步，替「${t.name}」承擔了 ${qhAbsorbed} 點近戰傷害！`, a, t);
+      }
+      // v136 身外化身「替劫」代承傷害（最多 25%，扣減化身 HP）。
+      const avAbs = this.world.d.fanren?.avatarIntercept?.(t, dmg);
+      if (avAbs && avAbs.absorbed > 0) {
+        dmg = Math.max(1, dmg - avAbs.absorbed);
+        this.msg(t.room(), `{HIM}【化身護主】{NOR}【化身】${avAbs.name}橫身擋在「${t.name}」身前，替主人承受了 ${avAbs.absorbed} 點傷害！`, a, t);
       }
     }
     }
@@ -1133,6 +1248,7 @@ export default {
         return;
       }
     }
+    w.d.formation?.onDeath?.(t);
     if (room) this.msg(room, '{HIR}$n慘叫一聲，倒在地上，死了。{NOR}', killer || t, t);
     this.stopAll(t);
     if (t instanceof Player) return w.d.death.playerDie(t, killer);
@@ -1154,6 +1270,7 @@ export default {
     // 模擬玩家：被誰殺死都公告；模擬玩家打贏怪物也可能升級
     if (t.sim) w.d.sim?.onDeath(t, killer, room);
     if (killer?.sim && !t.sim) w.d.sim?.onKill(killer, t);
+    // 法提瑪、式神、靈寵、傀儡或結盟模擬玩家打倒的，都算在其主人／盟主頭上：經驗、任務、懸賞都算。
     let player = creditedPlayerOf(killer) || killer;
     let announcedStrong = false;
     const S = w.d.skills;
@@ -1182,6 +1299,23 @@ export default {
         w.d.leveling.onEnemyDefeated(player, t, share, { fromCombat: true, playerLevel: beforeLevel });
       }
       if (player.settings?.autoloot && player.room() === room) this.loot(player, corpse, true);
+      // 殺師即叛師：非切磋（kill）擊殺己方當前門派掌門或副手／長老，自動逐出師門（傀儡／伴侶尾刀已由 creditedPlayerOf 追溯）。
+      const victimFam = t.master?.family || t.proto?.master?.family;
+      if (victimFam && !t.spar && player.sectForFamily?.(victimFam)) {
+        try { w.d.sect?.forceBetray?.(player, victimFam, t); } catch (e) { w.log?.('forceBetray error', e?.stack || e); }
+      }
+      // v135 身外化身收服：已完成曲魂分魂煉化（avatarUnlocked）且擊殺任意掌門／副手，屍體可煉化為化身。
+      if (victimFam && !t.spar && player.fanren?.avatarUnlocked && corpse) {
+        corpse.capturableMaster = {
+          protoId: t.protoId || t.id,
+          name: t.name,
+          homeRoom: t.home || w.d.nav?.spawnRoomOf?.(t.protoId) || room?.id || null,
+          family: victimFam,
+          skills: { ...(t.skills || t.proto?.skills || {}) },
+          level: Number(t.level || t.proto?.level || 1),
+        };
+        player.tell(`{HIM}【分魂可煉】${t.name}剛隕落，殘魂未散！可輸入 {HIW}avatar capture ${t.name}{HIM} 將其煉為身外化身。{NOR}\n`);
+      }
     }
     // 80 級以上非複數型對手一律公告（包含比玩家低、人物、Boss、師門師父與非野獸怪物）；已由「以弱勝強」公告者不重複。
     // 複數型對手不走這裡：只有比玩家高 10 級以上（弱勝強）才會公告。
@@ -1192,7 +1326,7 @@ export default {
           ? `${killer.name}（模擬玩家，${killer.level || S.power(killer)} 級）`
           : `${killer.name}（${S.power(killer)} 級）`;
       const label = t.master ? '師門師父' : this.isBeast(t) ? '高階野獸' : '高階高手';
-      w.d.channel.news?.(`${who}在「${room?.name || '某處'}」擊殺了${label}${t.name}（${targetLevel} 級）！`, '{HIR}');
+      w.d.channel.news?.(`${who}在「${room?.name || '某處'}」擊殺了${label}${t.name}（${targetLevel} 級）！`, '{HIR}', { actors: [player], room, family: killer.sim?.sect });
     }
     // 模擬玩家結盟的討伐目標倒下：任務完成、解除結盟
     w.d.sim?.onTargetDead(t, killer);
@@ -1320,24 +1454,34 @@ export default {
     const room = me.room();
     const exits = Object.entries(room.exits).filter(([, to]) => {
       const r = w.room(to);
-      return r && r.zone !== 'ghost' && !(r.floor && r.floor > (me.tower || 0) + 1);
+      return r && (!me.mech || r.mhAllowed()) && r.zone !== 'ghost' && !(r.floor && r.floor > (me.tower || 0) + 1);
+    }).map(([dir, to]) => {
+      const r = w.room(to);
+      const lv = w.d.service?.dangerFor?.(me, to);
+      const score = (r.has?.('safe') ? -2 : 0) + (lv === 'deadly' ? 2 : lv === 'risky' ? 1 : 0) + (r.zone !== room.zone ? 3 : 0);
+      return { dir, to, score };
     });
     if (!exits.length) return me.tell('這裡無路可逃！\n');
     const enemyDex = Math.max(...me.targets.map((x) => attrOf(x, 'dex')), 0);
-    const chance = 0.4 + (attrOf(me, 'dex') - enemyDex) / 100 + w.d.skills.eff(me, 'dodge') / 300;
-    if (!w.rng.chance(Math.max(0.1, Math.min(0.9, chance)))) {
+    let chance = 0.4 + (attrOf(me, 'dex') - enemyDex) / 100 + w.d.skills.eff(me, 'dodge') / 300;
+    // UAT-10：鄰房即安全區時，撤退必定成功（主動怪追殺不進安全區）。
+    if (exits.some((x) => w.room(x.to).has?.('safe'))) chance = 1;
+    if (chance < 1 && !w.rng.chance(Math.max(0.1, Math.min(0.9, chance)))) {
       me.busy = 1;
       return me.act(`${me.name}想要逃跑，卻被攔了回來！\n`, `${auto ? '{YEL}你想趁亂撤退，' : '你想要逃跑，'}卻被攔了回來！{NOR}\n`);
     }
-    const [dir, to] = w.rng.pick(exits);
+    const best = Math.min(...exits.map((x) => x.score));
+    const pool = exits.filter((x) => x.score === best).map((x) => [x.dir, x.to]);
+    const [dir, to] = w.rng.pick(pool);
     this.stopAll(me);
     me.tell(auto ? '{HIY}你的氣血太低，自動找空隙撤退了！（set wimpy 可以調整）{NOR}\n' : '{HIY}你找到空隙，拔腿就跑！{NOR}\n');
     w.d.move.moveLiving(me, w.room(to), dir);
   },
 
+  // kill／fight 沒指定對象時，自動挑一個：先挑正在打我的，再挑主動怪，最後挑一般怪（不挑商人、師父、衛兵、法提瑪、己方傀儡與道侶）
   autoTarget(me) {
     const room = me.room();
-    const npcs = room.livings().filter((l) => l instanceof Npc && !this.isProtected(l) && !l.isFatima && l.unconscious <= 0 && !l.ghost && !this.challengeBlock(me, l));
+    const npcs = room.livings().filter((l) => l instanceof Npc && !this.isProtected(l) && !l.isFatima && !l.isPuppet && !l.isPartner && !l.isCompanion && l.unconscious <= 0 && !l.ghost && !this.challengeBlock(me, l));
     const safeToHit = (l) => !l.shop && !l.master && !l.has('guard') && !l.claimGuard && !l.sim;
     return npcs.find((l) => l.targets.includes(me)) || npcs.find((l) => l.has('aggressive')) || npcs.find(safeToHit) || null;
   },
@@ -1374,37 +1518,60 @@ export default {
       const hide = L < 30 ? 'common/beast-hide' : L < 80 ? 'common/fine-hide' : 'common/rare-hide';
       if (w.protos.has(hide)) w.clone(hide).moveTo(c);
     }
+    const liveDrops = (Array.isArray(t.proto?.drops) && t.proto.drops.length ? t.proto.drops : (t.drops || []));
     // 食物：野獸割得到肉、人形的敵人身上常帶著乾糧（本身已經會掉食物的就不重複；原型不存在就略過，絕不因此中斷結算）
     if (!t.summoned && t.level && !machine) {
-      const ownFood = (t.drops || []).some((d) => w.protos.get(w.resolveId(t.proto?.zone || 'common', d.item))?.type === 'food');
+      const ownFood = liveDrops.some((d) => w.protos.get(w.resolveId(t.proto?.zone || 'common', d.item))?.type === 'food');
       if (!ownFood && beast && w.protos.has('common/beast-meat') && w.rng.chance(0.5)) w.clone('common/beast-meat').moveTo(c);
       else if (!ownFood && !beast && w.protos.has('common/dry-ration') && w.rng.chance(0.3)) w.clone('common/dry-ration').moveTo(c);
     }
     // 一般怪物的掉落機率提高五成；模擬玩家照表定機率（秘笈 20%、信物 15%）；另外有機會掉一份藥
     const dropMult = rank ? 1 : (t.sim ? 1 : 1.5);
-    for (const d of t.drops || []) {
+    for (const d of liveDrops) {
       const id = w.resolveId(t.proto?.zone || 'common', d.item);
       if (w.protos.has(id) && w.rng.chance(Math.min(1, (d.chance ?? 1) * dropMult))) w.clone(id).moveTo(c);
     }
     if (!t.summoned && t.level && w.rng.chance(0.12)) {
-      const id = L < 60 ? 'common/salve' : 'common/neili-pill';
+      // v130：補藥依位面分流——人界沿用金創藥／回氣丹；靈界改靈元丹；仙界改仙元石碎塊／仙丹。
+      const tz = String(t.proto?.zone || t.room()?.zone || '');
+      const xian = tz.startsWith('w-xianjie-') || tz === 'w-xianjie' || t.proto?._xianjie === true || t.sim?.xianjie === true || t.sim?.realm === 'xianjie';
+      const ling = !xian && (tz.startsWith('w-lingjie-') || tz === 'w-lingjie' || t.proto?._lingjie === true || t.sim?.lingjie === true || t.sim?.realm === 'lingjie');
+      let pool;
+      if (xian) pool = ['xian/xianyuan-shi-sui', 'xian/xianyuan-shi-sui', 'xian/wc-pill-jinhun-dan', 'xian/wc-pill-susha-dan'];
+      else if (ling) pool = ['w-lingjie-pill/lingyuan-dan', 'w-lingjie-mortal/bigu-pill'];
+      else pool = [L < 60 ? 'common/salve' : 'common/neili-pill'];
+      const avail = pool.filter((pid) => w.protos.has(pid));
+      const fallback = L < 60 ? 'common/salve' : 'common/neili-pill';
+      const id = avail.length ? w.rng.pick(avail) : fallback;
       if (w.protos.has(id)) w.clone(id).moveTo(c);
     }
-    if (!t.summoned && (rank === 'boss' || rank === 'elite') && w.protos.has('common/lingxi-crystal')) {
-      if (w.rng.chance(rank === 'boss' ? 0.35 : 0.06)) w.clone('common/lingxi-crystal').moveTo(c);
+    // 異界的菁英與首領也會掉彗星碎晶（強化 +4 以上的材料），不必回星團才拿得到
+    const zone = w.zones.get(t.proto?.zone);
+    if (zone?.world && !t.summoned && (rank === 'boss' || rank === 'elite') && w.protos.has('common/comet-crystal')) {
+      if (w.rng.chance(rank === 'boss' ? 0.35 : 0.06)) w.clone('common/comet-crystal').moveTo(c);
     }
-    // v108 保底：菁英／首領若尚未掉出裝備，從自身 drops 裝備池保底抽一件（首領 100%、菁英 75%）。
-    if (!t.summoned && (rank === 'boss' || rank === 'elite') && w.d.items && !c.inv.some((it) => w.d.items.isGear(it))) {
-      const gearIds = (t.drops || [])
+    // v108/v134 裝備保底：Boss 100% 1–2 件、菁英 90%、模擬玩家 100%、一般怪若未掉出裝備則 50% 保底從裝備池抽 1 件。
+    if (!t.summoned && w.d.items) {
+      const gearIds = liveDrops
         .map((d) => w.resolveId(t.proto?.zone || 'common', d.item))
         .filter((id) => { const pr = w.protos.get(id); return pr && (pr.type === 'weapon' || pr.type === 'armor'); });
-      if (gearIds.length && (rank === 'boss' || w.rng.chance(0.75))) {
-        w.clone(w.rng.pick(gearIds)).moveTo(c);
+      const currentGear = c.inv.filter((it) => w.d.items.isGear(it)).length;
+      if (gearIds.length) {
+        if (rank === 'boss') {
+          if (currentGear < 1) w.clone(w.rng.pick(gearIds)).moveTo(c);
+          if (currentGear < 2 && gearIds.length >= 2 && w.rng.chance(0.7)) w.clone(w.rng.pick(gearIds)).moveTo(c);
+        } else if (t.sim && currentGear < 1) {
+          w.clone(w.rng.pick(gearIds)).moveTo(c);
+        } else if (rank === 'elite' && currentGear < 1 && w.rng.chance(0.9)) {
+          w.clone(w.rng.pick(gearIds)).moveTo(c);
+        } else if (!rank && currentGear < 1 && w.rng.chance(0.5)) {
+          w.clone(w.rng.pick(gearIds)).moveTo(c);
+        }
       }
     }
     // 每種可擊殺 NPC 擊殺必掉至少 1 件物品：前面都沒中就從自身 drops 抽一件，否則補通用材料／丹藥。
     if (!t.summoned && t.level && c.inv.length === 0) {
-      const validDrops = (t.drops || [])
+      const validDrops = liveDrops
         .map((d) => w.resolveId(t.proto?.zone || 'common', d.item))
         .filter((id) => w.protos.has(id));
       const fallbackPool = [
@@ -1417,6 +1584,7 @@ export default {
     }
     // 掉落的兵器護具依怪物階級擲品質：精良 1 個詞綴、稀有 2 個、傳說 3 個（召喚物不掉好東西）
     if (w.d.items && !t.summoned) for (const it of c.inv) if (w.d.items.isGear(it) && it.quality === 'common') w.d.items.applyQuality(it, w.d.items.rollQuality(rank));
+    if (w.state.comet?.active && w.protos.has('common/comet-crystal') && w.rng.chance(0.15)) w.clone('common/comet-crystal').moveTo(c);
     w.callOut(() => {
       if (!c.env) return;
       c.env.broadcast?.(`${c.name}化成了一堆塵土，隨風散去。\n`);
@@ -1431,6 +1599,8 @@ export default {
     const L = npc.level || 1;
     const factor = Math.max(0.1, Math.min(1.5, L / Math.max(1, S.cap(p))));
     let exp = Math.round((10 + L * L * 1.5) * factor * share * (npc.rank === 'boss' ? 2 : npc.rank === 'elite' ? 1.5 : 1) * (npc.summoned ? 0.3 : 1));
+    if (w.state.comet?.active) exp = Math.round(exp * 1.5);
+    exp = Math.round(exp * (w.d.nation?.expBonus(p) || 1));
     // 靈界本土凡人檔：靈界靈氣 3x–5x 加速修煉，實際套用於戰鬥經驗（其他出身／舊玩家為 1）。
     let lingjieExp = 1;
     try { lingjieExp = w.d.lingjie?.expMultiplier?.(p) || 1; } catch { lingjieExp = 1; }
@@ -1464,6 +1634,7 @@ export default {
       p.fame += Math.max(0, Math.floor(L / 10));
     }
     p.tell(`{HIG}你${share < 1 ? '和隊友一起作戰，' : ''}獲得了 ${exp} 點經驗、${pot} 點潛能。${!opts?.playerLevel && gapMult > 1 ? `（越級歷練 ×${gapMult}）` : ''}${lingjieExp > 1 ? `（靈界靈氣加速 ×${lingjieExp}）` : ''}${planeSuppressed ? '（位面壓制：不發放跨階下界經驗）' : ''}{NOR}\n`);
+    w.d.fatima?.onKill(p, npc);
   },
 
   onEnemyDefeated(player, enemy, damageShare = 1, opts = {}) {
@@ -1488,6 +1659,7 @@ export default {
     else if (r < 2.5) s = '武功遠在你之上，硬拚只怕凶多吉少';
     else s = '深不可測，你根本看不出對方的深淺';
     let extra = '';
+    if (t.mech && !me.mech) extra = '\n對方駕駛著 MH，生身與機甲對抗只能造成一成傷害（金丹以上的高手例外）。';
     let info = '';
     if (t instanceof Npc) {
       info = `\n等級 ${theirs}（你 ${mine}）　勝算：${this.winText(me, t)}`;

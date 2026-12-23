@@ -1,4 +1,4 @@
-﻿// gfx/panels/wuchang-panel.js — 仙界無常盟：面具切換（青／紅級代號）、神念懸賞、匿名拍賣、以物易物與警戒值條。
+// gfx/panels/wuchang-panel.js — 仙界無常盟：面具切換（青／紅級代號）、神念懸賞、匿名拍賣、以物易物與警戒值條。
 import { mountPanel } from './_shell.js';
 export function createWuchangPanel(app) {
   const { el, body } = mountPanel('panel-wuchang', '無常盟・面具與秘市');

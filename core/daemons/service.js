@@ -1,12 +1,14 @@
 // SERVICE_D：旅店休息、打工賺錢、補給導航、危險區域標示與攻略流程。
 
 import LODGES from '../content/lodges.js';
-import { REALMS } from '../sect-registry.js';
+import { REALMS } from '../realms.js';
 import JOBS from '../content/jobs.js';
+import { zoneMetaOf } from '../content/sanjie-uat.js';
 
 const DEADLY = 15; // 主動攻擊的怪物比你強這麼多級：危險，走進去前要再確認
 const RISKY = 5; // 比你強這麼多級：小心
 
+// 純靈界獨立的攻略階段：不使用任何 FSS 星團、王都、異界、機甲或彗星文案。
 export const LINGJIE_STAGES = Object.freeze([
   { max: 45, title: '邊陲小鎮：風元凡人起步', lines: [
     '跟著靈界主線前進（quest 看六章進度；travel quest 自動帶路）：先在風元大陸邊陲小鎮向長者打聽修行之路。',
@@ -59,7 +61,8 @@ const PURE_LINGJIE_JOBS = Object.freeze({
 export default {
   init(world) {
     this.world = world;
-    this.STAGES = LINGJIE_STAGES;
+    // 純靈界使用獨立階段表；共享舊世界仍用舊 FSS STAGES。
+    this.STAGES = world?.pureLingjie ? LINGJIE_STAGES : this.STAGES;
     this._danger = null;
     this._food = null;
   },
@@ -84,26 +87,53 @@ export default {
     return map;
   },
 
-  dangerOf(roomId) {
+  // v131 UAT-18：傳入玩家時回傳該房對他的風險分級（'deadly'／'risky'／null）；只傳房號維持原本數值等級。
+  dangerOf(roomId, player = null) {
+    if (player?.isPlayer) return this.dangerFor(player, roomId);
     return this.dangerMap().get(roomId) || 0;
+  },
+
+  // v131：對「這位玩家」真正具威脅的主動怪等級（高於玩家太多而不敢動手的、被同區稱號威懾的都不算）。
+  threatOf(p, roomId) {
+    const w = this.world;
+    const room = w.room(roomId);
+    if (!room) return 0;
+    if (!p?.isPlayer) return this.dangerOf(roomId);
+    const L = w.d.life;
+    let lv = 0;
+    for (const s of room.spawns || []) {
+      if (s.kind !== 'npc') continue;
+      const npc = w.protos.get(s.id);
+      if (!npc?.level || !(npc.flags || []).includes('aggressive') || w.d.combat?.isProtected(npc)) continue;
+      // 注意：danger 只依 aggressive 潛能判斷（與 dangerMap 舊行為一致），不因 aggressiveWhen 目前未觸發就隱藏警告。
+      if (L?.tooWeakToAggro?.(npc, p)) continue;
+      if (L?.tooStrongForTitles?.(npc, p, room)) continue;
+      lv = Math.max(lv, npc.level);
+    }
+    return lv;
   },
 
   // 'deadly'、'risky' 或 null
   dangerFor(p, roomId) {
-    const d = this.dangerOf(roomId);
-    if (!d || !p?.isPlayer) return null;
+    if (!p?.isPlayer) return null;
+    const d = this.threatOf(p, roomId);
+    if (!d) return null;
     const power = this.world.d.skills.power(p);
     if (d >= power + DEADLY) return 'deadly';
     if (d >= power + RISKY) return 'risky';
     return null;
   },
 
-  // 每個出口通往的地方危不危險：{ 方向: 'deadly' | 'risky' }
+  // 每個出口（含 room.portals 跨區傳送點）通往的地方危不危險：{ 方向|portal:<to>: 'deadly' | 'risky' }
   exitDangers(p, room) {
     const out = {};
     for (const [dir, to] of Object.entries(room.exits || {})) {
       const lv = this.dangerFor(p, to);
       if (lv) out[dir] = lv;
+    }
+    for (const po of room.portals || []) {
+      const lv = this.dangerFor(p, po?.to);
+      if (lv) out[`portal:${po.to}`] = lv;
     }
     return out;
   },
@@ -113,12 +143,25 @@ export default {
     const w = this.world;
     const power = w.d.skills.power(p);
     const lines = [];
-    for (const [dir, lv] of Object.entries(this.exitDangers(p, room))) {
+    const dangers = this.exitDangers(p, room);
+    for (const [dir, lv] of Object.entries(dangers)) {
+      if (dir.startsWith('portal:')) continue;
       const to = w.room(room.exits[dir]);
-      const d = this.dangerOf(to.id);
+      const d = to ? this.threatOf(p, to.id) : 0;
       lines.push(lv === 'deadly'
-        ? `{HIR}    ⚠ 往 ${dir}（${to.name}）有會主動追殺的敵人，約 ${d} 級，遠超過你的 ${power} 級——別過去。{NOR}\n`
-        : `{YEL}    ⚠ 往 ${dir}（${to.name}）有會主動攻擊的敵人，約 ${d} 級，比你強一些，小心。{NOR}\n`);
+        ? `{HIR}    ⚠ 往 ${dir}（${to?.name || '？'}）有會主動追殺的敵人，約 ${d} 級，遠超過你的 ${power} 級——別過去。{NOR}\n`
+        : `{YEL}    ⚠ 往 ${dir}（${to?.name || '？'}）有會主動攻擊的敵人，約 ${d} 級，比你強一些，小心。{NOR}\n`);
+    }
+    for (const po of room.portals || []) {
+      const lv = dangers[`portal:${po.to}`];
+      if (!lv) continue;
+      const to = w.room(po.to);
+      if (!to) continue;
+      const d = this.threatOf(p, to.id);
+      const zn = w.d.ui?.worldOf?.(to.zone) || w.zones.get(to.zone)?.name || '';
+      lines.push(lv === 'deadly'
+        ? `{HIR}    ⚠ 傳送陣往 ${to.name}${zn ? `（${zn}）` : ''}有會主動追殺的敵人，約 ${d} 級，遠超過你的 ${power} 級——別過去。{NOR}\n`
+        : `{YEL}    ⚠ 傳送陣往 ${to.name}${zn ? `（${zn}）` : ''}有會主動攻擊的敵人，約 ${d} 級，比你強一些，小心。{NOR}\n`);
     }
     return lines.join('');
   },
@@ -132,6 +175,36 @@ export default {
     p.dangerAck = { room: target.id, until: w.pulses + 120 };
     p.tell(`{HIR}⚠ 前方「${target.name}」有會主動攻擊的敵人（約 ${this.dangerOf(target.id)} 級），以你的實力（約 ${w.d.skills.power(p)}）進去很可能沒命。真的要進去，三十秒內再走一次。{NOR}\n`);
     return false;
+  },
+
+  // 跨區進入高危板塊時的入境警示（UAT-14）
+  zoneEntryWarning(p, from, target) {
+    if (!p?.isPlayer || !from || !target || from.zone === target.zone) return '';
+    if (!/^w-(renjie|lingjie|xianjie)-/.test(target.zone || '')) return '';
+    const meta = zoneMetaOf(target.zone);
+    if (!meta) return '';
+    const zoneAggro = this.uatAggroZones().get(target.zone) || 0;
+    if (!zoneAggro) return '';
+    const lv = Number(p.level) || this.world.d.skills.power(p);
+    if (!meta.min || meta.min <= lv + 15) return '';
+    return `{HIR}⚠ 警告：前方為高階險地【${meta.name}】（建議 Lv${meta.min}+，深處 Lv${meta.max}），內有主動攻擊敵人（共 ${zoneAggro} 隻）！{NOR}\n{YEL}若只是誤入，可隨時沿原路退回（${from.name}）。{NOR}\n`;
+  },
+
+  uatAggroZones() {
+    if (this._uatAggroZones) return this._uatAggroZones;
+    const map = new Map();
+    for (const room of this.world.rooms.values()) {
+      if (!/^w-(renjie|lingjie|xianjie)-/.test(room.zone || '')) continue;
+      let n = 0;
+      for (const s of room.spawns || []) {
+        if (s.kind !== 'npc') continue;
+        const npc = this.world.protos.get(s.id);
+        if (npc && (npc.flags || []).includes('aggressive') && !this.world.d.combat?.isProtected(npc)) n++;
+      }
+      if (n) map.set(room.zone, (map.get(room.zone) || 0) + n);
+    }
+    this._uatAggroZones = map;
+    return map;
   },
 
   // 路線上危險的房間（不含起點）
@@ -153,7 +226,7 @@ export default {
   },
 
   restCost(p) {
-    const power = this.world.d.leveling?.levelOf?.(p) ?? this.world.d.skills.power(p);
+    const power = this.world?.pureLingjie ? (this.world.d.leveling?.levelOf?.(p) ?? this.world.d.skills.power(p)) : this.world.d.skills.power(p);
     return power < 20 ? 0 : Math.round(5 + power * 1.5);
   },
 
@@ -166,7 +239,7 @@ export default {
       return p.tell(`這裡沒地方休息。${inn ? `最近能休息的地方是「${inn.room.name}」（${inn.dist} 步，travel 旅店）。` : ''}\n`);
     }
     const cost = this.restCost(p);
-    const cur = '靈石';
+    const cur = this.world?.pureLingjie ? '靈石' : '星團幣';
     const full = p.hp >= p.maxHp && p.jing >= p.maxJing && p.neili >= p.maxNeili && p.food >= p.maxFood * 0.9 && p.water >= p.maxWater * 0.9;
     if (full) return p.tell('你精神飽滿，不需要休息。\n');
     if (p.gold < cost) return p.tell(`在這裡休息一晚要 ${cost} ${cur}，你身上的錢不夠。可以先去打工（help work）。\n`);
@@ -205,12 +278,13 @@ export default {
 
   // ---------- 打工 ----------
   jobAt(room) {
-    return PURE_LINGJIE_JOBS[room.id] || null;
+    if (this.world?.pureLingjie) return PURE_LINGJIE_JOBS[room.id] || null;
+    return JOBS[room.id] || null;
   },
 
   work(p) {
     const w = this.world;
-    const cur = '靈石';
+    const cur = w?.pureLingjie ? '靈石' : '星團幣';
     const job = this.jobAt(p.room());
     if (!job) {
       const near = this.nearest(p, 'work');
@@ -258,6 +332,7 @@ export default {
     food: { name: '食物商店', test(s, room) { return s.foodRooms().has(room.id); } },
     water: { name: '水源', test(_s, room) { return room.has('water'); } },
     work: { name: '打工處', test(s, room) { return !!s.jobAt(room); } },
+    hangar: { name: '機庫', test(_s, room) { return room.has('hangar'); } },
     bank: { name: '錢莊', test(_s, room) { return room.has('bank') || room.livings().some((l) => l.has?.('banker')); } },
   },
 
@@ -360,16 +435,32 @@ export default {
     return out;
   },
 
+  // 等級範圍涵蓋這個等級的異界（建議等級的下限不高於你、上限不低於你）
   worldsFor(power) {
-    return [];
+    return this.world.d.nav.worlds().filter((x) => {
+      const [lo, hi] = String(x.levels || '').split(/[–-]/).map(Number);
+      return lo && hi && power >= lo - 3 && power <= hi;
+    });
   },
 
+  // 怎麼跨到異界：在星團就教你走星門，在異界就教你回去
   worldHint(p) {
     const w = this.world;
-    const room = p.room?.();
-    const board = w.d.ui?.worldOf?.(room?.zone) || '三界';
-    const portal = room?.portals?.length ? `此處傳送陣可往：${room.portals.map((po) => w.room(po.to)?.name || po.name || po.to).join('、')}；` : '';
-    return `你目前在「${board}」。${portal}跨板塊可走到傳送陣使用 portal〈目的地〉；也可直接 travel〈地標或師門〉自動尋路，sect 查師門與師父位置。\n`;
+    if (w.pureLingjie) {
+      const room = p.room?.();
+      const board = w.d.ui?.worldOf?.(room?.zone) || '靈界';
+      const portal = room?.portals?.length ? `此處傳送陣可往：${room.portals.map((po) => w.room(po.to)?.name || po.name || po.to).join('、')}；` : '';
+      return `你目前在「${board}」。${portal}跨板塊可走到傳送陣使用 portal〈目的地〉；也可直接 travel〈地標或師門〉自動尋路，sect 查師門與師父位置。\n`;
+    }
+    const power = w.d.skills.power(p);
+    const inWorld = w.d.nav.planet(p.room().id).startsWith('world:');
+    const fit = this.worldsFor(power);
+    const names = fit.map((x) => `${x.name}（${x.levels}，portal ${x.key}）`).join('、');
+    let o = fit.length ? `適合你等級的異界：${names}。\n` : '';
+    o += inWorld
+      ? '換世界：回到這個異界的入口輸入 portal home 回萬界星門，再 portal 〈代號〉 到別的異界（portal 不加代號會列出全部）。\n'
+      : '怎麼去異界：travel 萬界星門（王都中央廣場往下），在那裡輸入 portal 〈代號〉；要回來時到異界入口輸入 portal home。\n';
+    return o;
   },
 
   hunt(p) {
@@ -388,9 +479,10 @@ export default {
   },
 
   // ---------- 情報：這個世界哪裡拿得到武器、防具、武功秘笈 ----------
+  // 突破境界的材料與強化用的彗星碎晶
   materialKind(proto) {
     if (!proto || proto.kind === 'npc') return null;
-    if (proto.pill?.effect === 'realm' || proto.id === 'common/lingxi-crystal') return 'material';
+    if (proto.pill?.effect === 'realm' || proto.id === 'common/comet-crystal' || proto.id === 'common/lingxi-crystal') return 'material';
     return null;
   },
 
@@ -472,7 +564,7 @@ export default {
     const nav = w.d.nav;
     const planet = nav.planet(p.room().id);
     const all = this.intelIndex().get(planet) || [];
-    const KIND_NAME = { weapon: '武器', armor: '防具', book: '武功秘笈與書', material: '突破材料與靈汐晶'};
+    const KIND_NAME = { weapon: '武器', armor: '防具', book: '武功秘笈與書', material: w.pureLingjie ? '突破材料與靈汐晶' : '突破材料與彗星碎晶' };
     const want = /武器|兵器|weapon/i.test(arg) ? 'weapon' : /防具|護甲|armor/i.test(arg) ? 'armor' : /秘笈|祕笈|書|book/i.test(arg) ? 'book' : /材料|突破|碎晶|material/i.test(arg) ? 'material' : null;
     const word = want ? '' : arg.trim();
     let list = all.filter((e) => (!want || e.kind === want) && (!word || e.item.name.includes(word) || e.who.includes(word)));
@@ -514,14 +606,54 @@ export default {
   },
 
   // ---------- 攻略 ----------
+  STAGES: [
+    { max: 12, title: '新手：星墜村', lines: [
+      '跟著主線走（quest；travel quest 自動帶路）：先找村長、再去墜落地點打晶化野獸。',
+      '到練武場 learn trainer sword 5（或 blade、unarmed），把基本功學到 10 級左右；fight 教頭可以切磋練功。',
+      '缺錢就到麥田、農舍或雜貨鋪 work 打工；累了回診所 rest（新手免費）。',
+      '村東林間、後山坡的野豬，麥田的母雞都能打；打完 loot，獸皮可以拿去雜貨鋪 sell 換錢。',
+      '不知道去哪練功就輸入 hunt（練功），會列出附近適合你等級的怪物；travel 練功 直接走過去。',
+    ] },
+    { max: 25, title: '拜師與王都', lines: [
+      '主線會帶你去格利斯王都，把晶片交給法提瑪大師，接著拜師（騎士團、魔導院在王都，太一宗、流雲門在西山；各異界也都有當地門派，help family 看一覽）。',
+      '拜師後 learn 門派武功並 enable 激發，跟師父 ask 任務 接師門任務。',
+      '練功地點：星隱山（王都西門往西）、沉星林（星墜村後山坡往北）。',
+      '王都的流星酒館可以休息、接懸賞，西市集與機庫可以打工。',
+    ] },
+    { max: 45, title: '荒野、遺跡與第一個異界', lines: [
+      '主線往北境荒野與古代遺跡，取回星核；記得先 dazuo 打坐，把內力上限練到 100 再 breakthrough 突破練氣。',
+      '可以開始走萬界星門（王都中央廣場往下）的異界：東方故事（15–45）。',
+      '荒野的盜賊前哨要搭 MH 打，先到王都機庫借練習機（ask 機庫長 about 借機）。',
+    ] },
+    { max: 80, title: '異界歷練', lines: [
+      '主線第二章會帶你走遍異界；next 會依實力推薦還沒走過的劇情。',
+      '適合的異界：異想世界、再戰江湖、俠客古道、風雲城、坦格拉美亞。',
+      '築基要準備突破材料（築基丹），遺跡、荒野的敵人與首領會掉；彗星碎晶可以強化裝備。',
+    ] },
+    { max: 130, title: '高手之路', lines: [
+      '失落的國度、金庸修真錄、苦境武林都在這個區間；俠客古道與再戰江湖的第二、三條劇情也在這裡。',
+      '金丹以上要過雷劫與心魔試煉；試煉塔可以檢驗實力。',
+      '主線第二章最後在星門深處面對彗星之影，可以組隊。',
+    ] },
+    { max: 999, title: '巔峰', lines: [
+      '苦境武林的魔劫與三劫、試煉塔頂層、元嬰與化神的天劫。',
+      '跟各界的正道高人切磋（help spar），把武功練到極致。',
+    ] },
+  ],
+
   guide(p) {
     const w = this.world;
-    const power = w.d.leveling?.levelOf?.(p) ?? w.d.skills.power(p);
+    const pure = !!w.pureLingjie;
+    const power = pure ? (w.d.leveling?.levelOf?.(p) ?? w.d.skills.power(p)) : w.d.skills.power(p);
     const stage = this.STAGES.find((s) => power <= s.max) || this.STAGES[this.STAGES.length - 1];
     const idx = this.STAGES.indexOf(stage);
-    const realm = w.d.fanren?.stageOf?.(p) || '';
-    let out = `{HIC}◎ 三界攻略 ◎{NOR}　你的境界約 L${power}（${realm}），目前在「${stage.title}」階段（${idx + 1}/${this.STAGES.length}）。\n`;
+    const q = pure ? null : (w.legacyQuestData?.MAIN || [])[p.quests.main.step];
+    const realm = pure ? (w.d.fanren?.stageOf?.(p) || '') : (REALMS[p.realm]?.name || '');
+    let out = pure
+      ? `{HIC}◎ 靈界攻略 ◎{NOR}　你的境界約 L${power}（${realm}），目前在「${stage.title}」階段（${idx + 1}/${this.STAGES.length}）。\n`
+      : `{HIC}◎ 攻略 ◎{NOR}　你的實力約 ${power}（${realm}），目前在「${stage.title}」階段（${idx + 1}/${this.STAGES.length}）。\n`;
     out += stage.lines.map((l) => `  ・${l}`).join('\n') + '\n';
+    if (q) out += `{HIY}主線：${q.title}{NOR}——${q.desc}\n`;
     const tips = w.d.guide.next(p).filter((t) => !/^主線「/.test(t));
     if (tips.length) out += `{HIG}現在建議：{NOR}\n${tips.map((t) => `  ・${t}`).join('\n')}\n`;
     const inn = this.nearest(p, 'inn');

@@ -1,6 +1,6 @@
 // 等級進度 daemon（v99）：越級平均數跳級＋大境界瓶頸鎖頂＋百分比推進＋破境緩衝＋小幅越級經驗倍率。
 // 所有玩家都參與等級進度；p.level 未明設（舊存檔 null）時以技能上限估算，首次跳級再落地並同步補足經驗。
-import { REALMS, UNIFIED_REALM_STAGES, realmIndexOfLevel, realmStageByIndex } from '../sect-registry.js';
+import { REALMS, UNIFIED_REALM_STAGES, realmIndexOfLevel, realmStageByIndex } from '../realms.js';
 import { planeSuppressionFor } from '../fanren-realms.js';
 export const REALM_CAPS = Object.freeze([
   { key: 'lianqi_zhuji', name: '練氣～築基', min: 1, cap: 458, next: 459, nextRealm: '結丹初期' },
@@ -355,6 +355,17 @@ export default {
       p.jing = Math.min(afterJing, Math.max(p.jing, afterJing));
       p.neili = Math.min(afterNeili, Math.max(p.neili, afterNeili));
     }
+    try {
+      if (p.fanren?.slots?.some(Boolean)) {
+        this.world?.d?.fanren?.ensure?.(p);
+        this.world?.d?.fanren?.syncPuppetEntities?.(p);
+      }
+      if (p.partner?.roster && Object.keys(p.partner.roster).length) {
+        this.world?.d?.partner?.sync?.(p);
+        this.world?.d?.partner?.syncEntities?.(p);
+      }
+      this.world?.d?.renjie?.checkQuhunPrompt?.(p);
+    } catch { /* 選配 */ }
   },
 
   _setLevel(p, level, opts = {}) {

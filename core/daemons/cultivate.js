@@ -1,6 +1,6 @@
 // 修練：打坐、吐納、運功療傷、丹藥、修真境界突破與天劫。
 
-import { REALMS, fanrenStageOf, realmIndexOfLevel, UNIFIED_REALM_STAGES, ALL_REALM_STAGES } from '../sect-registry.js';
+import { REALMS, fanrenStageOf, realmIndexOfLevel, UNIFIED_REALM_STAGES, ALL_REALM_STAGES } from '../realms.js';
 
 // v111 統一 9 階破境條件表：依目標境界索引（1..8）列出突破丹與天劫／靈氣／真靈精血需求。
 export const UNIFIED_TRIALS = Object.freeze({ 3: '小雷劫', 4: '心魔試煉', 5: '化神天劫', 8: '大乘天劫' });
@@ -107,15 +107,21 @@ export default {
       const aura = Number(w.d.lingjie?.cultivationMultiplier?.(me)) || 1;
       // 純靈界靈潮湧動：打坐吸收靈氣與丹田上限成長效率額外 +30%。
       const lingchao = w.pureLingjie ? (Number(w.d.nature?.lingchaoBonus?.()) || 1) : 1;
-      const gain = Math.max(1, Math.round(n * (0.5 + S.eff(me, 'force') / 100) * mult * aura * lingchao));
+      // v136：《引龍訣》＋同源靈根共鳴打坐修為轉化加成；v138：同房駐地放飛道侶額外 +5% 洞府靈氣。
+      const partnerBonus = (Number(w.d.partner?.cultivateRateBonus?.(me)) || 0)
+        + (Number(w.d.partner?.stationedAuraBonus?.(me)) || 0)
+        + (Number(w.d.pocket?.auraBonus?.(me)) || 0);
+      const partnerRate = 1 + Math.max(0, partnerBonus);
+      const gain = Math.max(1, Math.round(n * (0.5 + S.eff(me, 'force') / 100) * mult * aura * lingchao * partnerRate));
       me.neili += gain;
       const cap = this.forceCap(me);
       let msg = `你將 ${n} 點氣血化為 ${gain} 點內力`;
       if (lingchao > 1) msg += `，{HIY}靈潮湧動令天地靈氣額外充沛（打坐效率 +30%）{NOR}`;
+      if (partnerRate > 1) msg += `，{HIM}《引龍訣》／同源靈根共鳴令修為轉化 +${Math.round((partnerRate - 1) * 100)}%{NOR}`;
       if (me.neili > me.maxNeili) {
         const baseMax = me.maxNeiliBase;
         if (baseMax < cap) {
-          const up = Math.min(cap - baseMax, Math.round(Math.max(1, Math.floor(n / 30)) * this.DAZUO_MULT * lingchao));
+          const up = Math.min(cap - baseMax, Math.round(Math.max(1, Math.floor(n / 30)) * this.DAZUO_MULT * lingchao * partnerRate));
           me.maxNeiliBase = baseMax + up;
           msg += `，丹田一陣溫熱，{HIC}內力上限提升了 ${up} 點{NOR}（基礎 ${me.maxNeiliBase}／丹田上限 ${cap}，境界加成後 ${me.maxNeili}）`;
         } else {
@@ -132,7 +138,18 @@ export default {
 
   tuna(me, n) {
     if (me.isFighting()) return me.tell('戰鬥中不能吐納！\n');
-    if (!n || n < 10) return me.tell('用法：tuna 〈數值〉，至少用 10 點內力。\n');
+    const raw = typeof n === 'string' ? n.trim().toLowerCase() : n;
+    if (raw === '' || raw === null || raw === undefined || raw === 'all' || raw === '滿' || raw === '全部') {
+      const miss = Math.max(0, Math.floor((me.maxJing || 0) - (me.jing || 0)));
+      if (miss <= 0) return me.tell('你現在精神飽滿，不需要吐納。\n');
+      const avail = Math.floor(me.neili || 0);
+      if (avail < 10) return me.tell('你的內力不足 10 點，無法吐納調息。\n');
+      n = Math.min(avail, Math.max(10, miss));
+    } else {
+      n = Number(raw);
+    }
+    if (!Number.isFinite(n) || n < 10) return me.tell('用法：tuna [數值|all]，至少用 10 點內力（留空自動補滿精神）。\n');
+    n = Math.floor(n);
     if (me.neili < n) return me.tell('你的內力不夠。\n');
     me.neili -= n;
     me.jing = Math.min(me.maxJing, me.jing + n);
@@ -148,7 +165,7 @@ export default {
     if (me.hp >= me.maxHp) return me.tell('你現在氣血充盈，不需要療傷。\n');
     me.neili -= cost;
     if (me.isFighting()) me.busy = Math.max(me.busy, 1);
-    const heal = Math.round(30 + eff * 2);
+    const heal = Math.round((30 + eff * 2) * (this.world.d?.jobtree?.healMult?.(me) || 1));
     me.hp = Math.min(me.maxHp, me.hp + heal);
     me.act(`${me.name}深吸一口氣，運功療傷，臉色紅潤了些。\n`, `你運起內力在體內流轉一周，恢復了 ${heal} 點氣血。\n`);
   },
@@ -156,7 +173,7 @@ export default {
   usePill(me, it) {
     const p = it.pill;
     if (p.effect === 'realm') return me.tell(`${it.name}要在突破境界時才派得上用場（輸入 breakthrough）。\n`);
-    if (p.effect === 'hp') me.hp = Math.min(me.maxHp, me.hp + Math.round(p.amount));
+    if (p.effect === 'hp') me.hp = Math.min(me.maxHp, me.hp + Math.round(p.amount * (this.world.d?.jobtree?.healMult?.(me) || 1)));
     if (p.effect === 'jing') me.jing = Math.min(me.maxJing, me.jing + p.amount);
     if (p.effect === 'neili') me.neili = Math.min(me.maxNeili, me.neili + p.amount);
     me.act(`${me.name}服下一顆${it.name}。\n`, `你服下${it.name}，一股暖流在體內散開。\n`);

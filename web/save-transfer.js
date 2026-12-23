@@ -1,6 +1,6 @@
-﻿// web/save-transfer.js — 三界篇單機存檔匯出／匯入、fanren-mud 舊存檔與飛昇玉簡無損遷移、原地重置（純函式，Node 可測試）。
+// web/save-transfer.js — 三界篇單機存檔匯出／匯入、fanren-mud 舊存檔與飛昇玉簡無損遷移、原地重置（純函式，Node 可測試）。
 // 使用獨立命名空間 fanren-gfx:，絕不覆寫 fanren-mud 的 fanren-mud: 存檔；任何校驗失敗立即原子回滾，零資料遺失。
-import { realmIndexOfLevel, UNIFIED_THREE_REALMS } from '../core/fanren-realms.js';
+import { realmIndexOfLevel, UNIFIED_THREE_REALMS } from '../ext/realms.js';
 
 export const GFX_PREFIX = 'fanren-gfx:';
 export const GFX_APP = 'fanren-mud-graphic';

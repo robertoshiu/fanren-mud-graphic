@@ -1,9 +1,9 @@
-﻿// 伺服器進入點：node server/main.js
+// 伺服器進入點：node server/main.js
 // 環境變數：FANREN_HOST、FANREN_HTTP_PORT（或 PORT）、FANREN_TELNET_PORT、FANREN_DATA
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createWorld, restoreState } from '../core/three-realms-index.js';
+import { createWorld, restoreState } from '../ext/index.js';
 import { FsStorage } from './storage-fs.js';
 import { startTelnet } from './telnet.js';
 import { startHttp } from './http.js';

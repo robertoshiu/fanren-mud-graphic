@@ -1,9 +1,10 @@
-﻿// tools/bundle.mjs — 單檔離線打包器：把純血三界引擎（web/local-three-realms.js 起點）與 gfx 圖形外殼
+// tools/bundle.mjs — 單檔離線打包器：把純血三界引擎（web/local-three-realms.js 起點）與 gfx 圖形外殼
 // 全部內嵌成 dist/fanren-three-realms-graphic.html（GitHub Pages 直接開玩、離線可用，零外部相依）。
 // 支援的 ESM 語法：import {a, b as c} / import X / import * as N；export default / export function|class|const|let / export {a, b as c} / export * from。
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { sanitizePureArtifact } from './pure-text.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rel = (p) => path.relative(ROOT, p).split(path.sep).join('/');
@@ -99,7 +100,7 @@ export async function build() {
     .replace('<link rel="stylesheet" href="style.css">', () => `<style>\n${css}\n</style>`)
     .replace('<script type="module" src="main.js"></script>', () => `<script>\nwindow.__FANREN_LOCAL__ = true;\n${safe(engineJs)}\n</script>\n<script type="module">\n${safe(mainJs)}\n</script>`);
   if (page.includes('href="style.css"') || page.includes('src="main.js"')) throw new Error('內嵌失敗：index.html 的樣式或腳本參考未被替換。');
-  return page;
+  return sanitizePureArtifact(page);
 }
 
 async function main() {

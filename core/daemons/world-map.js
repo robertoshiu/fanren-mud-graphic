@@ -5,7 +5,7 @@ import { RENJIE_ZONE_META } from '../content/renjie-sects.js';
 import { LINGJIE_BLOCKS, LINGJIE_ROOM_QUOTA } from '../content/lingjie-sects.js';
 import { XIANJIE_REGIONS } from '../content/xianjie-sects.js';
 
-const REV = { north: 'south', south: 'north', east: 'west', west: 'east', up: 'down', down: 'up' };
+const REV = { north: 'south', south: 'north', east: 'west', west: 'east', up: 'down', down: 'up', northeast: 'southwest', southwest: 'northeast', northwest: 'southeast', southeast: 'northwest', enter: 'out', out: 'enter' };
 const DIR_NAMES = { north: '北', south: '南', east: '東', west: '西', up: '上', down: '下', enter: '內', out: '外' };
 const REALM_ORDER = ['renjie', 'lingjie', 'xianjie'];
 const REALMS = Object.freeze({
@@ -16,7 +16,7 @@ const REALMS = Object.freeze({
   },
   lingjie: {
     key: 'lingjie', label: '靈界篇（中界）', prefix: 'w-lingjie-', scale: 'L1–L2026',
-    view: '風元大陸為心（人族邊陲四宗外門／天淵城聖島萬妖谷），東飛靈聖城天鵬聖山、西角蚩雲城外海、下層地淵深層七層、北雷鳴洗靈池、血天十三族黃泉地火、東南靈族木族空魚、南蠻荒真靈八族，外掛廣寒界・冥河苦靈島・魔界聖域前線飛昇台',
+    view: '風元大陸為心（人族邊陲小鎮與天淵外門、大晉四宗駐地、天淵城／聖島／青元宮／百造山、天靈城與萬妖谷），東飛靈聖城天鵬聖山、西角蚩雲城外海、下層地淵深層七層、北雷鳴洗靈池、血天十三族與血原古道、東南靈族木族空魚、南蠻荒真靈八族，外掛廣寒界・冥河苦靈島・魔界聖域前線飛昇台',
     zones: () => LINGJIE_BLOCKS, coord: (m) => m.center || null, quota: (m, w) => w?.zones?.get(m.zone)?.rooms.length || LINGJIE_ROOM_QUOTA[m.zone] || 0,
   },
   xianjie: {
@@ -115,8 +115,11 @@ export default {
       const zones = new Map();
       const incoming = new Map();
       const coords = new Map();
+      const planeCoords = new Map();
       let portals = 0;
       let corridor = 0;
+      let safeRooms = 0;
+      let missingTeleport = 0;
       for (const room of rooms) {
         if (!zones.has(room.zone)) zones.set(room.zone, []);
         zones.get(room.zone).push(room);
@@ -127,6 +130,9 @@ export default {
         const ck = `${room.zone}|${Math.round(room.x)},${Math.round(room.y)},${Math.round(room.z)}`;
         if (!coords.has(ck)) coords.set(ck, []);
         coords.get(ck).push(room.id);
+        const pk = `${Math.round(room.x)},${Math.round(room.y)},${Math.round(room.z)}`;
+        if (!planeCoords.has(pk)) planeCoords.set(pk, new Set());
+        planeCoords.get(pk).add(room.zone);
         for (const [dir, to] of Object.entries(room.exits || {})) {
           const t = w.rooms.get(to);
           if (!t) { errors.push(`出口指向不存在房間：${room.id} ${dir}→${to}`); continue; }
@@ -145,10 +151,30 @@ export default {
       for (const [ck, list] of coords) {
         if (list.length > 1) errors.push(`座標重複：${ck}（${list.length} 房：${list.join('、')}）`);
       }
+      // v130：跨板塊座標重疊檢核（同一 (x,y,z) 僅能屬於單一板塊；三界總覽圖 0 重疊）。
+      let overlaps = 0;
+      for (const [pk, zs] of planeCoords) {
+        if (zs.size > 1) {
+          overlaps++;
+          errors.push(`跨板塊座標重疊：${pk}（${[...zs].sort().join('、')}）`);
+        }
+      }
       for (const room of rooms) {
         const hasExit = Object.keys(room.exits || {}).length > 0;
         const hasPortal = (room.portals || []).length > 0;
         if (!hasExit && !hasPortal && !(incoming.get(room.id) > 0)) errors.push(`孤立房間：${room.id}`);
+        if (room.has?.('safe') || room.flags?.has?.('safe')) safeRooms++;
+        // UAT-17 ④：所有含 portals 的房間皆須具 teleport flag（2D 地圖與安全檢查辨識傳送樞紐）。
+        if (hasPortal && !(room.has?.('teleport') || room.flags?.has?.('teleport'))) {
+          missingTeleport++;
+          errors.push(`傳送陣房缺 teleport flag：${room.id}`);
+        }
+      }
+      // UAT-17 ③：每個板塊至少一間 safe 房（死亡復生與傳送落腳安全）。
+      let safeZones = 0;
+      for (const [zoneId, zr] of zones) {
+        if (zr.some((r) => r.has?.('safe') || r.flags?.has?.('safe'))) safeZones++;
+        else errors.push(`板塊缺少安全房：${zoneId}`);
       }
       // v124：同位面可達性檢核——自起點經 exits＋portals 必須覆蓋本位面全部房間（抓跨板塊斷鏈）。
       let reachable = 0;
@@ -176,21 +202,41 @@ export default {
           }
         }
       }
+      let nonOrtho = 0;
+      let maxDeg4 = 0;
+      let maxDeg4Pct = 0;
       for (const [zoneId, zr] of zones) {
+        let deg4 = 0;
         for (const room of zr) {
+          const cardDirs = ['north', 'south', 'east', 'west'].filter((d) => room.exits?.[d] && w.rooms.get(room.exits[d])?.zone === zoneId);
+          if (cardDirs.length >= 4) deg4++;
+          for (const d of cardDirs) {
+            const t = w.rooms.get(room.exits[d]);
+            const dx = t.x - room.x, dy = t.y - room.y;
+            const ok = (d === 'north' && dx === 0 && dy > 0) || (d === 'south' && dx === 0 && dy < 0)
+              || (d === 'east' && dx > 0 && dy === 0) || (d === 'west' && dx < 0 && dy === 0);
+            if (!ok) {
+              nonOrtho++;
+              errors.push(`非正交連線：${room.id}(${room.x},${room.y},${room.z}) ${d}→${t.id}(${t.x},${t.y},${t.z})`);
+            }
+          }
           for (const dir of ['east', 'south']) {
             const n = corridorRun(room, dir, w, axisOk);
             if (n > corridor) corridor = n;
             if (n > 5) errors.push(`單軸連續 ${n} 房（超過 5）：${zoneId}・${room.name}（${room.id}）沿 ${DIR_NAMES[dir]} 走廊`);
           }
         }
+        const pct = zr.length ? deg4 / zr.length : 0;
+        if (deg4 > maxDeg4) maxDeg4 = deg4;
+        if (pct > maxDeg4Pct) maxDeg4Pct = pct;
+        if (pct > 0.15) errors.push(`棋盤十字交叉過多：${zoneId} 4 度節點 ${deg4}/${zr.length}（${Math.round(pct * 100)}% > 15%）`);
       }
       const zoneCount = zones.size;
       totalRooms += rooms.length;
       totalZones += zoneCount;
       totalPortals += portals;
       if (corridor > maxCorridor) maxCorridor = corridor;
-      summary[key] = { rooms: rooms.length, zones: zoneCount, portals, maxCorridor: corridor, reachable, start: reachStart };
+      summary[key] = { rooms: rooms.length, zones: zoneCount, portals, maxCorridor: corridor, reachable, start: reachStart, overlaps, safeRooms, safeZones, missingTeleport, maxDeg4, maxDeg4Pct, nonOrtho };
     }
     return { ok: errors.length === 0, errors, zones: totalZones, rooms: totalRooms, portals: totalPortals, maxCorridor, realms: summary };
   },

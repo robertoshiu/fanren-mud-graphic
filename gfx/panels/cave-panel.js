@@ -1,4 +1,4 @@
-﻿// gfx/panels/cave-panel.js — 修仙洞府 16×16 格網編輯器（聚靈陣／藥園／丹房／傀儡室／護洞禁制／玉磚靈路）。
+// gfx/panels/cave-panel.js — 修仙洞府 16×16 格網編輯器（聚靈陣／藥園／丹房／傀儡室／護洞禁制／玉磚靈路）。
 import { mountPanel } from './_shell.js';
 const LABEL = { path: '路', array: '聚', garden: '藥', alchemy: '丹', puppet: '傀', ward: '禁' };
 export function createCavePanel(app) {

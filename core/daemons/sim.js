@@ -11,12 +11,15 @@ import { pad } from '../text.js';
 import { REALMS } from '../realms.js';
 // v126/v127：三界（人界 25 派 88 位＋靈界 22 派 84 位＋仙界 17 派 62 位）模擬玩家總表，於純三界世界啟用。
 import { SANJIE_SIM_SECTS, SANJIE_ZONE_FALLBACKS, SANJIE_SIM_PLAYER_COUNT } from '../content/sanjie-sim.js';
-// 舊靈界／人界模擬玩家內容由共用入口 core/index.js 注入 world.legacySimSects；
+import {
+  installGearItems, pickGearFor, gearWeaponSkill, SANJIE_PLANE_PILLS,
+} from '../content/sanjie-gear.js';
+// 舊星團／人界模擬玩家內容由共用入口 core/index.js 注入 world.legacySimSects；
 // 純靈界入口不載入該檔，只使用 lingjie.install 掛上的 99 位靈界模擬玩家。
 
 export default {
   RESPAWN_SEC: 540, // 陣亡後 9 分鐘才重生
-  // v2.1：舊靈界／人界共享世界沿用 22 個靈界師門 99 位模擬玩家，故每團上限放寬到 6；
+  // v2.1：舊星團／人界共享世界沿用 22 個靈界師門 99 位模擬玩家，故每團上限放寬到 6；
   // v126 三界 64 派嚴格 2–5 人（最多 5），總數 234（v127）。
   MAX_PER_SECT: 6,
   MAX_ALLIES: 4,
@@ -25,7 +28,9 @@ export default {
   // 線上玩家所在位面每 tick 優先驅動；其他位面每 5 tick 輪詢一次（相位錯開，5 tick 內必輪到、無漏）。
   SHARD_PLANES: ['renjie', 'lingjie', 'xianjie'],
   SHARD_PHASE: { renjie: 0, lingjie: 1, xianjie: 2 },
-  SHARD_COLD_EVERY: 5,
+  SHARD_MID_EVERY: 3, // v139：同界遠區每 3 tick 驅動
+  SHARD_COLD_EVERY: 5, // 異界每 5 tick 驅動
+  ROOM_SIM_SOFT_CAP: 2, // v139：單房超過 2 名模擬玩家優先疏散至鄰房
 
   init(world) {
     this.world = world;
@@ -226,12 +231,14 @@ export default {
     const has = (ref) => !!ref && w.protos.has(w.resolveId('sim', ref));
     const canonical = new Set();
     for (const sect of sects) for (const m of sect.members) canonical.add(`sim/${sect.id}-${m.key}`);
-    // 只清掉本模組管轄的三界門派舊原型（其他世界／舊靈界 legacy sim 不動）。
+    // 只清掉本模組管轄的三界門派舊原型（其他世界／舊星團 legacy sim 不動）。
     const managed = new Set(SANJIE_SIM_SECTS.map((s) => s.id));
     for (const [pid, p] of [...w.protos]) {
       if (!p?.sim || !String(pid).startsWith('sim/')) continue;
       if (managed.has(p.sim.sect) && !canonical.has(pid)) w.protos.delete(pid);
     }
+    const realms = [...new Set(sects.map((s) => s.realm))];
+    installGearItems(w, realms);
     let n = 0;
     for (const sect of sects) {
       const protoSkills = {};
@@ -239,24 +246,30 @@ export default {
       if (!protoSkills.force) protoSkills.force = 10;
       const protoEnable = {};
       for (const [cat, art] of Object.entries(sect.enable || {})) if (skills[art]) protoEnable[cat] = art;
-      const wear = (sect.wear || []).filter(has);
-      const drops = [
-        ...(sect.manual ? [{ item: sect.manual, chance: 0.2 }] : []),
-        ...(sect.bonusDrops || []),
-        { item: 'common/salve', chance: 0.4 },
-        { item: 'common/neili-pill', chance: 0.25 },
-        { item: 'common/dry-ration', chance: 0.3 },
-      ].filter((d) => has(d.item));
+      const plane = sect.realm;
+      const skill = gearWeaponSkill(sect.cat || 'sword');
+      const planePills = (SANJIE_PLANE_PILLS[plane] || []).filter((d) => has(d.item));
       for (const m of sect.members) {
         const id = `sim/${sect.id}-${m.key}`;
         const eng = String(m.eng || '').toLowerCase();
+        // v130：依 (位面, 等級, 主修武功) 從裝備階梯配 1 武器＋1–2 防具（人界 T1–T5／靈界既有分級池／仙界 X1–X5）。
+        const gear = pickGearFor(plane, m.level, skill);
+        const weaponId = gear?.weapon && has(gear.weapon) ? gear.weapon : (has(sect.weapon) ? sect.weapon : null);
+        const wear = (gear?.armors || []).filter(has);
+        const drops = [
+          ...(sect.manual ? [{ item: sect.manual, chance: 0.2 }] : []),
+          ...(sect.bonusDrops || []),
+          ...(weaponId ? [{ item: weaponId, chance: 0.35 }] : []),
+          ...wear.map((wid) => ({ item: wid, chance: 0.25 })),
+          ...planePills,
+        ].filter((d) => has(d.item));
         const proto = {
           name: m.name, title: `〔模擬玩家〕${sect.name}・${m.rank}`,
           ids: [eng, m.name, `${eng} sim`, 'sim', '模擬玩家'],
           desc: `一位${sect.name}${m.rank ? `的${m.rank}` : '弟子'}（${m.gender === 'female' ? '女' : '男'}），在${sect.world || ''}本宗門一帶歷練；身上帶有本派功法與補給。`,
           gender: m.gender, level: 10,
           skills: protoSkills, enable: protoEnable,
-          ...(has(sect.weapon) ? { weapon: sect.weapon } : {}),
+          ...(weaponId ? { weapon: weaponId } : {}),
           ...(wear.length ? { wear } : {}),
           attackMsgs: [
             `$N使出${sect.name}的本門招式，靈光直取$n的$l！`,
@@ -281,7 +294,11 @@ export default {
     const open = (rooms || []).filter((r) => r && !r.has('safe'));
     if (!open.length) return null;
     const npc = this.world.clone(id);
-    const room = this.rng.pick(open);
+    // v139：優先挑模擬玩家數量最少的房間（符合 ROOM_SIM_SOFT_CAP = 2 疏散）
+    const simCount = (rm) => rm.livings().filter((l) => l.sim && !l.dead).length;
+    const minCnt = Math.min(...open.map(simCount));
+    const leastCrowded = open.filter((rm) => simCount(rm) <= Math.max(minCnt, this.ROOM_SIM_SOFT_CAP - 1));
+    const room = this.rng.pick(leastCrowded.length ? leastCrowded : open);
     const member = sect.members?.find((m) => `sim/${sect.id}-${m.key}` === id);
     const realm = sect.realm || (String(sect.id).startsWith('lj-') ? 'lingjie' : String(sect.id).startsWith('xian-') ? 'xianjie' : String(sect.id).startsWith('rj-') ? 'renjie' : null);
     npc.sim = {
@@ -354,30 +371,58 @@ export default {
     return m ? m[1] : null;
   },
 
-  // 線上玩家（非鬼魂）所在的三界位面；每 tick 最多掃一次 players（O(玩家數)，非 O(模擬玩家數)）。
+  // 線上玩家（非鬼魂）所在的三界位面與鄰接區域；每 tick 最多掃一次 players。
   hotPlanes() {
     const t = this.tick();
     if (this._hotTick === t) return this._hotPlanes;
     const hot = new Set();
-    for (const p of this.world?.players?.values?.() || []) {
+    const hotZones = new Set();
+    const w = this.world;
+    for (const p of w?.players?.values?.() || []) {
       if (p.ghost) continue;
-      const m = /^w-(renjie|lingjie|xianjie)-/.exec(String(p.room()?.zone || ''));
+      const rm = p.room?.();
+      const zid = String(rm?.zone || '');
+      const m = /^w-(renjie|lingjie|xianjie)-/.exec(zid);
       if (m) hot.add(m[1]);
+      if (zid) {
+        hotZones.add(zid);
+        // 相鄰區域（含出口或傳送陣連接的區域）亦視作熱區，每 tick 驅動
+        for (const to of [...Object.values(rm?.exits || {}), ...(rm?.portals || []).map((x) => x.to)]) {
+          const nz = w?.room?.(to)?.zone;
+          if (nz) hotZones.add(nz);
+        }
+      }
     }
     this._hotPlanes = hot;
+    this._hotZones = hotZones;
     this._hotTick = t;
     return hot;
   },
 
-  // 這 tick 是否驅動這位模擬玩家：舊世界（legacy／共享靈界）照舊每 tick；三界 64 派依位面分片。
-  // 線上玩家所在位面每 tick 都驅動；其他位面每 5 tick 輪詢一次（相位錯開，確保 5 tick 內至少一次、無漏）。
+  hotZones() {
+    this.hotPlanes();
+    return this._hotZones || new Set();
+  },
+
+  // v139 雙層分片心跳：
+  // 1) 玩家當前與相鄰區域：每 tick (1) 驅動
+  // 2) 同位面遠區：每 SHARD_MID_EVERY (3) tick 驅動
+  // 3) 異位面：每 SHARD_COLD_EVERY (5) tick 驅動
   shouldDrive(npc, sect) {
     if (!sect?.sanjie) return true;
     const plane = this.planeOf(sect);
     if (!plane) return true;
-    if (this.hotPlanes().has(plane)) return true;
+    const hot = this.hotPlanes();
+    const hz = this._hotZones || new Set();
+    const curZone = npc?.room?.()?.zone || sect.zone;
+    if (hz.has(curZone)) return true;
+    const t = this.tick();
+    if (hot.has(plane)) {
+      const mid = this.SHARD_MID_EVERY || 3;
+      return t % mid === (this.SHARD_PHASE?.[plane] ?? 0) % mid;
+    }
     const every = this.SHARD_COLD_EVERY || 5;
-    return this.tick() % every === (this.SHARD_PHASE?.[plane] ?? 0) % every;
+    return t % every === (this.SHARD_PHASE?.[plane] ?? 0) % every;
   },
 
   shardStats() {
@@ -386,7 +431,27 @@ export default {
       driven: { ...this._driveCounts },
       skipped: { ...this._skipCounts },
       hot: [...(this._hotPlanes || [])],
+      hotZones: [...(this._hotZones || [])],
+      softCap: this.ROOM_SIM_SOFT_CAP,
     };
+  },
+
+  // v139 ROOM_SIM_SOFT_CAP = 2：單房超過 2 名模擬玩家時，優先往鄰房疏散
+  evacuateIfCrowded(npc, sect, room) {
+    if (!room || !sect) return false;
+    const cap = this.ROOM_SIM_SOFT_CAP || 2;
+    const simsHere = room.livings().filter((l) => l.sim && !l.dead);
+    if (simsHere.length <= cap) return false;
+    const opts = Object.entries(room.exits || {})
+      .map(([dir, to]) => [dir, this.world.room(to)])
+      .filter(([, rm]) => rm && this.inRegion(sect, rm));
+    if (!opts.length) return false;
+    const countOf = (rm) => rm.livings().filter((l) => l.sim && !l.dead).length;
+    opts.sort((a, b) => countOf(a[1]) - countOf(b[1]));
+    const [dir, target] = opts[0];
+    if (countOf(target) >= simsHere.length) return false;
+    this.world.d.move.moveLiving(npc, target, dir, { silent: true });
+    return true;
   },
 
   // ---------- 行為（每次心跳，沒在打架時） ----------
@@ -408,6 +473,8 @@ export default {
       if (back) this.world.d.move.moveLiving(npc, back, 'out', { silent: true });
       return;
     }
+    // v139 防擠房疏散
+    if (this.evacuateIfCrowded(npc, sect, room)) return;
     if (npc.hp < npc.maxHp * 0.6) return; // 先調息
     const prey = this.pickPrey(npc, room);
     if (prey && this.rng.chance(0.5)) {
@@ -439,10 +506,14 @@ export default {
   },
 
   wander(npc, sect, room) {
-    const opts = Object.entries(room.exits).filter(([, to]) => this.inRegion(sect, this.world.room(to)));
+    const opts = Object.entries(room.exits)
+      .map(([dir, to]) => [dir, this.world.room(to)])
+      .filter(([, rm]) => rm && this.inRegion(sect, rm));
     if (!opts.length) return;
-    const [dir, to] = this.rng.pick(opts);
-    this.world.d.move.moveLiving(npc, this.world.room(to), dir);
+    // v139：優先挑低於軟上限 ROOM_SIM_SOFT_CAP 的鄰房
+    const under = opts.filter(([, rm]) => rm.livings().filter((l) => l.sim && !l.dead).length < (this.ROOM_SIM_SOFT_CAP || 2));
+    const [dir, target] = this.rng.pick(under.length ? under : opts);
+    this.world.d.move.moveLiving(npc, target, dir);
   },
 
   // 打架時氣血太低：往路線上的隔壁房間撤（一半機率成功）
@@ -474,7 +545,7 @@ export default {
     const sect = this.sect(npc.sim?.sect);
     const by = killer && killer !== npc ? `被${killer.name}${killer.isPlayer ? '' : killer.sim ? '（模擬玩家）' : ''}殺死了` : '倒下了';
     const side = npc.ally ? `（與${npc.ally.leader.name}結盟討伐${npc.ally.target.name}時）` : '';
-    this.world.d.channel?.news(`${sect?.name || ''}的${npc.name}（模擬玩家，${npc.level} 級）${side}在「${room?.name || '某處'}」${by}。`, '{HIR}');
+    this.world.d.channel?.news(`${sect?.name || ''}的${npc.name}（模擬玩家，${npc.level} 級）${side}在「${room?.name || '某處'}」${by}。`, '{HIR}', { actors: [killer], room, family: npc.sim?.sect });
     if (npc.ally) this.leave(npc, '陣亡');
     this.respawnAt.set(npc.protoId, this.world.pulses + this.RESPAWN_SEC * 4);
   },
@@ -807,7 +878,7 @@ export default {
     if (!gear.length) L.push('  （身無長物）');
     const SLOT = { weapon: '兵器', body: '身上', head: '頭上', feet: '腳上', hands: '手上', accessory: '飾品', legs: '腿上', waist: '腰間' };
     for (const it of gear) L.push(`  ${it.equipped ? `{CYN}[${SLOT[it.equipped] || it.equipped}]{NOR} ` : ''}${it.short ? it.short() : it.name}${I?.isGear?.(it) ? `　${I.stats(it)}` : ''}`);
-    L.push(`  靈界幣 ${t.gold || 0} 枚`);
+    L.push(`  星團幣 ${t.gold || 0} 枚`);
     L.push('{HIY}〔可掉落物品〕{NOR}');
     for (const d of t.drops || []) {
       const p = w.protos.get(w.resolveId(t.proto?.zone || 'sim', d.item));

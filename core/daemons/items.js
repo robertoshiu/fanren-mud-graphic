@@ -1,6 +1,6 @@
 // ITEM_D：裝備需求、品質與隨機詞綴、強化、倉庫、負重、劇情物品回收。
 
-import { REALMS } from '../sect-registry.js';
+import { REALMS } from '../realms.js';
 import { Item } from '../entity.js';
 import { AREAS } from '../content/atlas.js';
 
@@ -94,6 +94,7 @@ export default {
     return r;
   },
 
+  // 區域的入口等級：異界看 world.levels，星團看區域表
   zoneLevel(zoneId) {
     const z = this.world.zones.get(zoneId);
     const txt = z?.world?.levels || AREAS.find((a) => a.zone === zoneId)?.levels;
@@ -190,7 +191,8 @@ export default {
     const q = proto?.quality ? 1 : { fine: 1.6, rare: 2.8, legend: 5 }[it.quality] || 1;
     it.value = Math.round((proto?.value ?? it.value) * q * (1 + (it.plus || 0) * 0.2));
     const prefix = (it.affixNames || []).slice(0, 2).join('');
-    it.name = `${it.plus ? `+${it.plus} ` : ''}${prefix}${base}`;
+    const ench = it.enchant ? `【${it.enchant.name || it.enchant.title || '附魔'}】` : '';
+    it.name = `${it.plus ? `+${it.plus} ` : ''}${ench}${prefix}${base}`;
   },
 
   colorName(it) {
@@ -209,12 +211,15 @@ export default {
     if (it.book) parts.push(`${S.name(it.book.skill)}上限 ${it.book.max}`);
     if (it.pill) parts.push(it.pill.effect === 'realm' ? '突破材料' : `${{ hp: '氣血', jing: '精神', neili: '內力' }[it.pill.effect] || ''} +${it.pill.amount}`);
     for (const a of AFFIXES) if (it.mods?.[a.key]) parts.push(a.text(it.mods[a.key]));
+    const ench = this.world.d?.enchant?.label?.(it);
+    if (ench) parts.push(`附魔：${ench}`);
     return parts.join('・');
   },
 
   weaponDamage(it) {
     if (!it.weapon) return 0;
-    return Math.round(it.weapon.damage * (1 + (it.mods?.dmgPct || 0) / 100 + (it.plus || 0) * 0.06));
+    const em = this.world.d?.enchant?.weaponMult?.(it) || 1;
+    return Math.round(it.weapon.damage * (1 + (it.mods?.dmgPct || 0) / 100 + (it.plus || 0) * 0.06) * em);
   },
 
   armorAc(it) {
@@ -274,9 +279,9 @@ export default {
     if (!this.isGear(it)) return smith.say('這東西不是兵器也不是護具，我沒辦法強化。');
     if ((it.plus || 0) >= MAX_PLUS) return smith.say(`${it.name}已經強化到極限了。`);
     const c = this.enhanceCost(it);
-    const crystals = me.inv.filter((o) => o.protoId === 'common/lingxi-crystal');
-    if (me.gold < c.gold) return smith.say(`強化到 +${(it.plus || 0) + 1} 要 ${c.gold} 靈石${c.crystals ? `和 ${c.crystals} 塊靈汐晶` : ''}，你的錢不夠。`);
-    if (crystals.length < c.crystals) return smith.say(`強化到 +${(it.plus || 0) + 1} 需要 ${c.crystals} 塊靈汐晶，你只有 ${crystals.length} 塊。靈汐晶：各界的菁英與首領會掉（intel 碎晶 看哪些人帶著）。`);
+    const crystals = me.inv.filter((o) => o.protoId === 'common/comet-crystal');
+    if (me.gold < c.gold) return smith.say(`強化到 +${(it.plus || 0) + 1} 要 ${c.gold} 星團幣${c.crystals ? `和 ${c.crystals} 塊彗星碎晶` : ''}，你的錢不夠。`);
+    if (crystals.length < c.crystals) return smith.say(`強化到 +${(it.plus || 0) + 1} 需要 ${c.crystals} 塊彗星碎晶，你只有 ${crystals.length} 塊。彗星碎晶：異界的菁英與首領會掉（intel 碎晶 看哪些人帶著）。`);
     me.gold -= c.gold;
     for (const x of crystals.slice(0, c.crystals)) x.moveTo(null);
     me.room().broadcast(`${smith.name}把${it.name}放上鐵砧，叮叮噹噹地敲打起來。\n`, me);
@@ -289,7 +294,7 @@ export default {
       me.tell(`目前：${this.stats(it)}\n`);
       if (it.plus < MAX_PLUS) {
         const n = this.enhanceCost(it);
-        me.tell(`{CYN}下一級 +${it.plus + 1}：${this.plusPreview(it, it.plus + 1)}，要 ${n.gold} 靈石${n.crystals ? `＋靈汐晶 ${n.crystals} 塊` : ''}，成功率 ${Math.round(n.chance * 100)}%。{NOR}\n`);
+        me.tell(`{CYN}下一級 +${it.plus + 1}：${this.plusPreview(it, it.plus + 1)}，要 ${n.gold} 星團幣${n.crystals ? `＋彗星碎晶 ${n.crystals} 塊` : ''}，成功率 ${Math.round(n.chance * 100)}%。{NOR}\n`);
       } else me.tell('{HIY}已經強化到 +10 極限。{NOR}\n');
     } else {
       smith.say('唉，火候差了一點，這次沒成。東西沒壞，材料就可惜了。');
@@ -316,7 +321,7 @@ export default {
   // ---------- 倉庫（錢莊） ----------
   bankHint(me) {
     const n = this.world.d.service?.nearest(me, 'bank');
-    return n ? `最近的錢莊是「${n.room.name}」（${n.dist} 步，travel 錢莊）。` : '各板塊坊市均設有錢莊分號（travel 錢莊）。';
+    return n ? `最近的錢莊是「${n.room.name}」（${n.dist} 步，travel 錢莊）。` : '王都中央廣場南邊有錢莊，萬界星門大廳也有分號（travel 錢莊）。';
   },
 
   atBank(me) {
@@ -367,6 +372,9 @@ export default {
     if (it.mods && Object.keys(it.mods).length) o.m = it.mods;
     if (it.affixNames?.length) o.an = it.affixNames;
     if (it.plus) o.pl = it.plus;
+    if (it.enchant) o.en = it.enchant;
+    if (it.locked) o.lk = 1;
+    if (it.temperFertilizer) o.tf = 1;
     return o;
   },
 
@@ -379,7 +387,10 @@ export default {
     if (d.m) it.mods = d.m;
     if (d.an) it.affixNames = d.an;
     if (d.pl) it.plus = d.pl;
-    if (d.q || d.pl || d.an) this.rename(it);
+    if (d.en) it.enchant = d.en;
+    if (d.lk) it.locked = true;
+    if (d.tf) it.temperFertilizer = true;
+    if (d.q || d.pl || d.an || d.en) this.rename(it);
     return it;
   },
 

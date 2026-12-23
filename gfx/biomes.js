@@ -1,4 +1,4 @@
-﻿// gfx/biomes.js — 三界差異化程序化等角地磚與動態環境光（零外部 PNG，全部以 Canvas 2D 即時／離屏烘焙）。
+// gfx/biomes.js — 三界差異化程序化等角地磚與動態環境光（零外部 PNG，全部以 Canvas 2D 即時／離屏烘焙）。
 export const TILE_W = 64;
 export const TILE_H = 32;
 

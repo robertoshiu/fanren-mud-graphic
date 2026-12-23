@@ -24,13 +24,21 @@ export default [
     },
   },
   {
+    name: 'where', aliases: ['wh', '查', '在哪', 'locate'], free: true, usage: 'where [npc|room|item|人|地|寶] [關鍵字]', help: '查詢人物（師尊／Boss／動態模擬修士／雙修道侶）、地點（房間／淬體聖地／拍賣場／傳送陣）與高階法寶物品來源。不加參數顯示當前位置與用法。',
+    fn(me, arg, w) {
+      const out = w.d.where?.query?.(me, arg);
+      if (out === undefined) return me.tell('查詢系統尚未開啟。\n');
+      me.tell(String(out).endsWith('\n') ? out : `${out}\n`);
+    },
+  },
+  {
     name: 'stop', aliases: ['停'], free: true, help: '停止自動旅行。',
     fn(me, arg, w) {
       w.d.nav.stop(me);
     },
   },
   {
-    name: 'recall', aliases: ['回城'], help: '捏碎回城玉符回到復活點（最後拜訪的客棧或宗門）。十分鐘只能用一次，戰鬥中不能用。',
+    name: 'recall', aliases: ['回城'], help: '捏碎星符回到復活點（最後拜訪的神殿）。十分鐘只能用一次，戰鬥中、駕駛 MH 時不能用。',
     fn(me, arg, w) {
       w.d.nav.recall(me);
     },
@@ -42,13 +50,19 @@ export default [
     },
   },
   {
-    name: 'portal', aliases: ['傳送陣', '傳送門'], usage: 'portal [編號|地名]', help: '在板塊傳送樞紐（人界／靈界／仙界各板塊傳送陣）開啟傳送，前往其他板塊或位面。不加參數列出本房傳送陣。',
+    name: 'fly', aliases: ['搭船', '航線'], usage: 'fly [目的地代號]', help: '在星港搭乘星際航線前往其他行星。不加參數列出航線。',
+    fn(me, arg, w) {
+      w.d.nav.fly(me, arg);
+    },
+  },
+  {
+    name: 'portal', aliases: ['星門', '傳送門'], usage: 'portal [異界代號|home]', help: '在萬界星門（王都中央廣場往下）開啟通往異界的門；在異界入口用 portal home 回來。不加參數列出異界。',
     fn(me, arg, w) {
       w.d.nav.portal(me, arg);
     },
   },
   {
-    name: 'stories', aliases: ['劇情', '三界劇情'], free: true, help: '列出三界劇情線、建議等級與你的進度。',
+    name: 'stories', aliases: ['劇情', '異界劇情'], free: true, help: '列出所有異界劇情線、建議等級與你的進度。',
     fn(me, arg, w) {
       w.d.story.list(me);
     },

@@ -1,4 +1,4 @@
-﻿// gfx/main.js — 凡人修仙傳・三界篇 圖形版啟動器：WS 多人／Browser Local 單機雙模式。
+// gfx/main.js — 凡人修仙傳・三界篇 圖形版啟動器：WS 多人／Browser Local 單機雙模式。
 // 職責：組裝 camera／renderer／biomes／paperdoll／vfx／hud／log-dock／7 面板，綁定滑鼠（點地 A* 尋路、右鍵鎖定目標、
 // 滾輪縮放、拖曳平移）與鍵盤（1–9／F1–F12 招式熱鍵、Esc 關閉面板），並以 bridge.js 非侵入接上 core 引擎。
 import { Camera } from './camera.js';
@@ -110,16 +110,14 @@ function bindCanvas(app, canvas) {
 async function startLocal(app, injected = null) {
   const mod = injected || await import('../web/local-three-realms.js');
   app.mode = 'local';
-  const client = mod.createLocalClient({
+  const client = await mod.launch({
     onText: (t) => app.onText(t),
     onVitals: (v) => app.onVitals(v),
-    onData: (type, data) => { if (type === 'vitals') return; app.bridge.onPacket(type, data); },
-    onLog: (s) => console.warn('[core]', s),
+    onData: (type, data) => { if (type !== 'vitals') app.bridge.onPacket(type, data); },
+    onLog: (t) => console.warn('[core]', t),
   });
   app.local = client;
   app.bridge.transport = client;
-  await client.restore();
-  client.start();
   app.log.append('{HIC}【單機・Browser Local 模式】引擎在瀏覽器內運行（零後端）。輸入英文代號開始，依提示選 人界／靈界／仙界 出身。{NOR}', 'sys');
 }
 

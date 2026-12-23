@@ -1,4 +1,4 @@
-﻿// gfx/camera.js — 2.5D 等角投影、鏡頭平移縮放、螢幕↔格網換算、點地 A*／BFS 尋路與玩家沿路移動。
+// gfx/camera.js — 2.5D 等角投影、鏡頭平移縮放、螢幕↔格網換算、點地 A*／BFS 尋路與玩家沿路移動。
 export const TILE_W = 64;
 export const TILE_H = 32;
 

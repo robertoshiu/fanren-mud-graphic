@@ -1,4 +1,4 @@
-﻿// gfx/panels/atlas-panel.js — 三界星圖切換器（人界 11 區／靈界 12 區／仙界 16 區）＋區域板塊清單與尋路。
+// gfx/panels/atlas-panel.js — 三界星圖切換器（人界 11 區／靈界 12 區／仙界 16 區）＋區域板塊清單與尋路。
 import { mountPanel } from './_shell.js';
 const PLANE_LABEL = { renjie: '人界', lingjie: '靈界', xianjie: '仙界' };
 export function createAtlasPanel(app) {

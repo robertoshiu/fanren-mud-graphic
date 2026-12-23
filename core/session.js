@@ -1,25 +1,30 @@
-// 連線狀態機：登入 → 建角（三界開局） → 遊戲中。conn 介面：send(text)、data(type,obj)、echo(on)、close()。
-// 三界開局出處：1 人界凡人正傳 L1、2 靈界化神飛昇 L987、3 靈界本土凡人 L1、4 仙界真仙直通 L2027；
-// 亦支援 import <飛昇玉簡／fanren-mud 存檔 JSON> 無損匯入。
+// 連線狀態機：登入 → 建角 → 遊戲中。conn 介面：send(text)、data(type,obj)、echo(on)、close()。
 
 import { Player } from './entity.js';
 import { execute } from './parser.js';
+import { ORIGINS } from './realms.js';
 import { sanitizeInput, forScreenReader } from './text.js';
+import { pureLingjieText } from './pure-language.js';
 
 const BANNER = `
-{HIY}            ★　凡　人　修　仙　傳　★{NOR}
-{HIC}        ──  三　界　篇 ・ fanren-mud-graphic  ──{NOR}
-{WHT}      人界 ・ 靈界 ・ 仙界　純血修仙圖文泥巴{NOR}
+{HIY}            ★　星　團　群　俠　錄　★{NOR}
+{HIC}        ──  究加太陽星團・星團曆 2988 年  ──{NOR}
+{WHT}      五星物語 × 金庸武俠 × 修真 × 萬王之王{NOR}
 
-  靈氣自天淵而下，越國山門晨鐘初響；人界九大板塊、靈界百族疆域與仙界十五仙域，皆待你一步步踏出。
-  由凡人 L1 起步，渡劫破境、開闢洞府、溫養本命法寶，終至道祖 L4599。
+  史坦德彗星再度劃過夜空，古代超帝國的遺跡在星光下甦醒。
+  騎士與法提瑪、劍俠與修士，都在這片星團上尋找自己的道。
+
+`;
+
+const PURE_LINGJIE_BANNER = `
+{HIY}            ★　凡　人　修　仙　傳　★{NOR}
+{HIC}        ──  靈　界　篇 ・ fanren-mud  ──{NOR}
+{WHT}    純血修仙・文字泥巴・單機獨立版{NOR}
+
+  靈氣充盈，天淵城的鐘聲越過雲海；自今日起，這一方靈界只屬於你的修仙路。
 `;
 
 const GIFT_NAMES = ['膂力', '悟性', '根骨', '身法'];
-const ORIGIN_ORDER = ['renjie', 'ascended', 'local', 'xian'];
-const ORIGIN_PLAYER_ORIGIN = {
-  renjie: 'fanren-renjie', ascended: 'fanren-ascended', local: 'fanren-mortal', xian: 'fanren-xianjie',
-};
 
 export class Session {
   constructor(world, conn) {
@@ -35,12 +40,13 @@ export class Session {
   }
 
   start() {
-    this.write(this.world.config?.banner || BANNER);
+    this.write(this.world.pureLingjie ? PURE_LINGJIE_BANNER : BANNER);
     this.ask('請輸入你的英文代號（3–12 個小寫英文字母）：');
   }
 
   write(text) {
     if (this.closed) return;
+    if (this.world?.pureLingjie) text = pureLingjieText(text);
     this.conn.send(this.player?.settings?.screenreader ? forScreenReader(text) : text);
   }
 
@@ -84,7 +90,7 @@ export class Session {
             data = await w.storage.loadPlayer(id);
           } catch (e) {
             w.log('讀檔失敗', id, e?.message || e);
-            this.write('{HIR}這個角色的存檔讀取失敗，為了保護資料暫時無法登入，請聯絡巫師。{NOR}\n');
+            this.write(`{HIR}${e?.code ? `${e.message}為了保護資料，暫時無法登入。請回到登入頁還原備份或匯入存檔。` : '這個角色的存檔讀取失敗，為了保護資料暫時無法登入，請聯絡巫師。'}{NOR}\n`);
             return this.close();
           }
         }
@@ -168,33 +174,64 @@ export class Session {
         return this.ask('滿意嗎？ y) 確定　r) 重骰　其他) 重新分配：');
       }
       case 'gift-confirm': {
-        if (!/^y/i.test(line)) {
-          if (/^r/i.test(line)) {
-            this.state = 'gift';
-            return this.handle('r');
+        if (/^y/i.test(line)) {
+          this.state = 'origin';
+          if (w.pureLingjie) {
+            const pure = w.d.lingjie?.LINGJIE_ORIGINS || {};
+            // v119 三界開局：人界（L1）／靈界（L987 化神飛昇・L1 本土）／仙界（L2027 真仙直通）。
+            const order = ['renjie', 'ascended', 'local', 'xian'];
+            const list = order.map((k, i) => {
+              const o = pure[k];
+              if (!o) return '';
+              const tier = k === 'renjie' ? '【人界】' : k === 'xian' ? '【仙界】' : '【靈界】';
+              return `  ${i + 1}) {HIY}${tier}${o.name}{NOR}｜${o.level}｜起點：${w.room(o.start)?.name || o.start}\n     ${o.assets}`;
+            }).filter(Boolean).join('\n');
+            return this.ask('{HIC}凡人修仙・三界星圖{NOR}（上：仙界 16 板塊 459 房／中：靈界 14 板塊 369 房／下：人界 13 板塊 287 房 2D 羅盤；map atlas 看三界疆域）\n' + `\n{HIY}── 《凡人修仙傳・靈界篇》fanren-mud 三界開局（人界／靈界／仙界）──{NOR}\n${list}\n  {CYN}（1 人界開局 L1；2 靈界化神飛昇 L987（可加靈根：2 wind、2 thunder、2 ice、2 dark、2 tian、2 zhen）；3 靈界本土凡人 L1；4 仙界開局 L2027 真仙直通。本傳飛昇玉簡匯入請輸入 import <玉簡JSON>。）{NOR}\n\n請輸入 1–4：`);
           }
-          this.state = 'gift';
-          return this.askGift();
+          const list = Object.entries(ORIGINS).map(([, o], i) => `  ${i + 1}) {HIY}${o.name}{NOR}：${o.desc}`).join('\n');
+          const lingjie = w.d.lingjie?.LINGJIE_ORIGINS;
+          const sequel = lingjie ? '\n\n{HIY}── 《凡人修仙傳》續作三界開局（輸入 4–8）──{NOR}\n' + ['import', 'ascended', 'local', 'xian', 'renjie'].map((k, i) => {
+            const o = lingjie[k];
+            if (!o) return '';
+            const tier = k === 'renjie' ? '【人界】' : k === 'xian' ? '【仙界】' : '【靈界】';
+            return `  ${i + 4}) {HIY}${tier}${o.name}{NOR}｜${o.level}｜起點：${w.room(o.start)?.name || o.start}\n     ${o.assets}`;
+          }).filter(Boolean).join('\n') + '\n  {CYN}（5／6 可在數字後加靈根：5 wind、6 thunder、5 ice、5 dark、5 tian、5 zhen；省略時 5 預設五行真靈根、6 於世家測靈廳再覺醒。4 會要求貼上本傳 HMAC 飛昇玉簡 JSON；7 仙界開局 L2027；8 人界開局 L1。）{NOR}' : '';
+          return this.ask(`\n選擇你的出身：\n${list}${sequel}\n請輸入 1–8：`);
         }
-        this.state = 'origin';
-        const list = ORIGIN_ORDER.map((k, i) => {
-          const o = w.d.lingjie?.LINGJIE_ORIGINS?.[k];
-          if (!o) return '';
-          const tier = k === 'renjie' ? '【人界】' : k === 'xian' ? '【仙界】' : '【靈界】';
-          return `  ${i + 1}) {HIY}${tier}${o.name}{NOR}｜${o.level}｜起點：${w.room(o.start)?.name || o.start}\n     ${o.assets}`;
-        }).filter(Boolean).join('\n');
-        return this.ask(`{HIC}凡人修仙・三界星圖{NOR}（上：仙界 16 板塊 369 房／中：靈界 12 板塊 287 房／下：人界 11 板塊 200 房；三界 39 板塊 856 房；map atlas 看三界疆域）\n\n{HIY}── 《凡人修仙傳・三界篇》開局出身（人界／靈界／仙界）──{NOR}\n${list}\n  {CYN}（1 人界凡人正傳 L1；2 靈界化神飛昇 L987（可加靈根：wind、thunder、ice、dark、tian、zhen）；3 靈界本土凡人 L1；4 仙界真仙直通 L2027；本傳飛昇玉簡匯入請輸入 import <玉簡JSON>。）{NOR}\n\n請輸入 1–4（或 import）：`);
+        if (/^r/i.test(line)) {
+          this.state = 'gift';
+          return this.handle('r');
+        }
+        this.state = 'gift';
+        return this.askGift();
       }
       case 'origin': {
         const raw = String(line || '').trim();
-        if (/^(import|匯入|汇入)(\s|$)/i.test(raw)) return this.createPendingImport();
-        const pick = raw.match(/^([1-9])(?:\s+(.+))?$/);
-        if (!pick) return this.ask('請輸入 1–4（1 人界開局 L1、2 靈界化神飛昇 L987、3 靈界本土凡人 L1、4 仙界開局 L2027；2／3／4 可加靈根名，匯入玉簡請輸入 import）。');
-        const n = Number(pick[1]);
-        const root = (pick[2] || '').trim();
-        const key = ORIGIN_ORDER[n - 1];
-        if (!key) return this.ask('請輸入 1–4（或 import）：');
-        return this.create(ORIGIN_PLAYER_ORIGIN[key], { root: root || (key === 'ascended' || key === 'xian' ? 'zhen' : null) });
+        if (w.pureLingjie) {
+          if (/^(import|匯入|汇入)(\s|$)/i.test(raw)) return this.createPendingImport();
+          const pick = raw.match(/^([1-4])(?:\s+(.+))?$/);
+          if (!pick) return this.ask('請輸入 1–4（1 人界開局 L1、2 靈界化神飛昇 L987、3 靈界本土凡人 L1、4 仙界開局 L2027；2／3／4 可加靈根名，匯入玉簡請輸入 import）。');
+          const n = Number(pick[1]);
+          const root = (pick[2] || '').trim();
+          if (n === 1) return this.create('fanren-renjie', { root: root || null });
+          if (n === 2) return this.create('fanren-ascended', { root: root || 'zhen' });
+          if (n === 3) return this.create('fanren-mortal', { root: root || null });
+          return this.create('fanren-xianjie', { root: root || 'zhen' });
+        }
+        const sequel = raw.match(/^([45678])(?:\s+(.+))?$/);
+        if (sequel) {
+          const n = Number(sequel[1]);
+          const root = (sequel[2] || '').trim();
+          if (n === 4) return this.createPendingImport();
+          if (n === 5) return this.create('fanren-ascended', { root: root || 'zhen' });
+          if (n === 6) return this.create('fanren-mortal', { root: root || null });
+          if (n === 7) return this.create('fanren-xianjie', { root: root || 'zhen' });
+          return this.create('fanren-renjie', { root: root || null });
+        }
+        const keys = Object.keys(ORIGINS);
+        const k = keys[Number(raw) - 1];
+        if (!k) return this.ask('請輸入 1–8：');
+        return this.create(k);
       }
       case 'ascend-import': {
         const raw = String(line || '').trim();
@@ -214,7 +251,7 @@ export class Session {
         this.pendingPlayer = null;
         await w.d.login.enter(p, this, true);
         p.tell(res.message);
-        p.tell('{HIC}你已於三界起點立足；輸入 lingjie、guide sects、map atlas 展開三界篇。{NOR}\n');
+        p.tell('{HIC}你已立於靈界飛昇台；輸入 lingjie、guide sects、guide jingzhe 展開靈界篇。{NOR}\n');
         return;
       }
       case 'playing': {
@@ -268,12 +305,13 @@ export class Session {
     this.tmp = {};
     this.pendingPlayer = p;
     this.state = 'ascend-import';
-    return this.ask('\n{HIY}【本傳飛昇匯入檔】{NOR}請貼上 fanren-mud 舊存檔或 ascend export 匯出的完整飛昇玉簡 JSON（可含 ascend import 前綴；HMAC 驗證通過才會落地）：\n');
+    return this.ask('\n{HIY}【本傳飛昇匯入檔】{NOR}請貼上本傳 ascend export 匯出的完整飛昇玉簡 JSON（可含 ascend import 前綴；HMAC 驗證通過才會落地）：\n');
   }
 
   async create(originKey, extra = {}) {
     const w = this.world;
     const [str, int, con, dex] = this.tmp.gift;
+    // 靈界三種出身用 canonical player origin；舊星團三出身完全照舊。
     const data = {
       id: this.tmp.id, name: this.tmp.name, gender: this.tmp.gender, pwHash: this.tmp.pwHash || '', origin: originKey,
     };

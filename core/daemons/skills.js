@@ -1,6 +1,6 @@
 // SKILL_D：有效等級、技能上限、升級、攻擊技能選擇、招式敘述。
 
-import { REALMS, FAMILIES, SCHOOLS, IMMORTAL_REALMS } from '../sect-registry.js';
+import { REALMS, FAMILIES, SCHOOLS, IMMORTAL_REALMS } from '../realms.js';
 import { BODY_PARTS, DEFAULT_DODGE, DEFAULT_PARRY_HAND, DEFAULT_PARRY_WEAPON } from '../content/skills.js';
 
 
@@ -138,7 +138,7 @@ export default {
   // 加技能點，回傳升了幾級；超過上限就卡住
   improve(l, skill, amount) {
     if (!l.skills[skill]) l.skills[skill] = 0;
-    if (l.isPlayer) amount *= 1;
+    if (l.isPlayer) amount *= this.world.d?.jobtree?.learnMult?.(l) || 1;
     l.pts[skill] = (l.pts[skill] || 0) + amount;
     let up = 0;
     const before = l.skills[skill];
@@ -178,6 +178,13 @@ export default {
   attackCats(l) {
     const ws = l.weapons?.() || [];
     return ws.length ? [...new Set([...ws.map((x) => x.weapon.skill), 'unarmed'])] : [this.attackCat(l)];
+  },
+
+  // 絕招可用類別（與普攻 attackCats 解耦）：
+  // 術法、內功、遁術／輕功、招架、拳腳永遠不受手持兵器限制，只要學會且達 minLevel 即可顯示與施放。
+  performCats(l) {
+    const ws = l.weapons?.() || [];
+    return [...new Set([...ws.map((x) => x.weapon.skill), 'spells', 'force', 'dodge', 'parry', 'unarmed'])];
   },
 
   attackAction(l, cat, sp = this.pick(l, cat)) {
@@ -318,6 +325,7 @@ export default {
       for (const [key, pf] of Object.entries(d.performs)) out.push({ cat, skill: sp, key, ...pf });
     }
     // 不同武功常常都用 p1／p2 當招式代號；同一個類別裡撞號時，改用「類別.武功.代號」當唯一代號，
+    // 避免按下「騎士盾擊」卻因代號同為 unarmed.p1 而施展成另一門的「亢龍有悔」。
     const counts = new Map();
     for (const pf of out) {
       const legacy = `${pf.cat}.${pf.key}`;
@@ -351,7 +359,7 @@ export default {
   // 給客戶端快捷列：能用的絕招與冷卻狀態
   performStatus(l) {
     return this.performsOf(l)
-      .filter((pf) => (l.skills[pf.skill] || 0) >= pf.minLevel && this.attackCats(l).includes(pf.cat))
+      .filter((pf) => (l.skills[pf.skill] || 0) >= pf.minLevel && this.performCats(l).includes(pf.cat))
       .map((pf) => ({
         key: pf.displayKey, legacyKey: pf.legacyKey, id: pf.id, skill: pf.skill, cat: pf.cat,
         name: pf.name, cost: pf.cost, wait: this.cooldownLeft(l, pf), ok: l.neili >= pf.cost,

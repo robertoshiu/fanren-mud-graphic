@@ -34,9 +34,9 @@ export default [
           '【目前靈氣界・aura】',
           `  所在地：${zname}（${zone}）｜aura：${aura}（${rules.name || aura}）`,
           `  修仙系統（靈根／掌天瓶／法寶／3 槽化身／靈獸神識海）：${can ? '可用' : '封印'}｜完整《驚蟄十二變》：${jz ? '可用' : '不可用（須 spirit_rich 靈界）'}`,
-          `  權限說明：${rules.desc || (can ? '可施展修仙系統' : '靈氣不足')}`,
-          '  三界 aura：mortal_thin（人界靈氣，完整修仙；完整《驚蟄十二變》須飛昇靈界）／spirit_rich（靈界靈氣，全開）／xianjie_immortal（仙界仙靈氣，真仙～道祖全開）。',
-          '  跨界旅遊：travel plane <renjie|lingjie|xianjie> 或 map atlas 查三界星圖。',
+          `  權限說明：${rules.desc || (can ? '可施展修仙系統' : '純武俠界只留武學招式、內功與兵器')}`,
+          '  三級 aura：mortal_wuxia（純武俠，關閉修仙）／xiuzhen_hybrid（丹武中轉；w-xiuzhen 等）／pili_high_martial（苦境高武先天；w-pili）／mortal_thin（凡人人界，完整修仙）／spirit_rich（靈界淨土，全開）。',
+          '  跨界時會顯示【靈氣界】橫幅；純武俠被阻時會提示前往金庸修真錄、苦境武林或凡人人界。',
           '  完整跨界規則：guide aura（或 help aura）；查看境界：realm；查看修仙狀態：fanren。',
         ];
         return me.tell(lines.join('\n') + '\n');

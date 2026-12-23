@@ -1,4 +1,4 @@
-﻿// gfx/vfx.js — 修仙粒子特效系統（零貼圖）：大庚劍陣、辟邪神雷、異火（乾藍冰焰／紫羅極火／五色寒焰）、
+// gfx/vfx.js — 修仙粒子特效系統（零貼圖）：大庚劍陣、辟邪神雷、異火（乾藍冰焰／紫羅極火／五色寒焰）、
 // 時間晶絲、驚蟄十二變法相、破境天劫、大境界威壓、命中火花。全部以 Canvas 2D 程序化繪製。
 export const VFX_KINDS = ['dageng', 'bixie', 'ganlan', 'ziluo', 'wuse', 'time', 'form', 'tribulation', 'suppress', 'hit', 'break'];
 

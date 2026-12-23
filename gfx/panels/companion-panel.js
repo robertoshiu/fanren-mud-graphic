@@ -1,4 +1,4 @@
-﻿// gfx/panels/companion-panel.js — 靈獸（1 主戰＋2 靈海）、deploy 實體（3 槽）與雙修道侶面板。
+// gfx/panels/companion-panel.js — 靈獸（1 主戰＋2 靈海）、deploy 實體（3 槽）與雙修道侶面板。
 import { mountPanel } from './_shell.js';
 export function createCompanionPanel(app) {
   const { el, body } = mountPanel('panel-companion', '靈獸・傀儡・道侶');

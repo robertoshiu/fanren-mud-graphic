@@ -2,26 +2,33 @@
 
 import { Room, Item, Npc, Living, Player } from './entity.js';
 import { makeRng } from './rng.js';
-import { FAMILIES } from './sect-registry.js';
+import { FAMILIES } from './realms.js';
 import { FANREN_LEVEL_CAP, LINGJIE_LEVEL_CAP, IMMORTAL_LEVEL_CAP } from './fanren-realms.js';
 import { LINGJIE_SIM_PLAYER_COUNT } from './content/lingjie-sects.js';
-import { SANJIE_SIM_PLAYER_COUNT } from './content/sanjie-sim.js';
 
 export const PULSE_MS = 250;
 const PULSES_PER_HB = 8; // 2 秒
+import { SANJIE_SIM_PLAYER_COUNT } from './content/sanjie-sim.js';
 const PULSES_PER_MIN = 240;
 // v94：全服模擬玩家固定 222 位；啟動與 validate 都據此驗收。
 export const EXPECTED_SIM_PLAYERS = 222;
 
 export class World {
-  constructor({ storage, seed, config = {}, logger } = {}) {
+  constructor({ storage, seed, config = {}, logger, pureLingjie = false } = {}) {
     this.storage = storage;
-    this.config = { startRoom: 'w-renjie-jingzhou/qixuan-outer-court', autosaveMin: 5, lingchaoEveryMin: 60, lingchaoLastMin: 10, ...config };
+    this.config = { startRoom: 'village/clinic', autosaveMin: 5, cometEveryMin: 120, cometLastMin: 15, ...config };
+    if (pureLingjie) {
+      delete this.config.cometEveryMin;
+      delete this.config.cometLastMin;
+      if (this.config.lingchaoEveryMin == null) this.config.lingchaoEveryMin = 60;
+      if (this.config.lingchaoLastMin == null) this.config.lingchaoLastMin = 10;
+    }
     this.rng = makeRng(seed);
     this.log = logger || ((...a) => console.log('[world]', ...a));
     this.protos = new Map();
     this.zones = new Map();
     this.rooms = new Map();
+    this.pocketRooms = new Map();
     this.roomAliases = new Map();
     this.livings = new Set();
     this.players = new Map();
@@ -29,7 +36,9 @@ export class World {
     this.cmds = new Map();
     this.cmdList = [];
     this.content = {};
-    this.state = { claims: {}, top: {}, epoch: Date.now(), lingchao: null };
+    this.state = pureLingjie
+      ? { claims: {}, top: {}, epoch: Date.now(), lingchao: null }
+      : { nations: {}, claims: {}, top: {}, kensei: null, epoch: Date.now(), comet: null, nextNation: 1 };
     this.pulses = 0;
     this.timers = [];
     this.interval = null;
@@ -64,6 +73,7 @@ export class World {
     for (const zone of this.zones.values()) this.resetZone(zone);
     // 模擬玩家：開服就在各世界的練功路線上生成（見 daemons/sim.js）
     if (this.zones.has('sim')) this.safe(() => this.d.sim?.spawnAll());
+    syncAllMasterBasicSkills(this);
   }
 
   // 把單一 zone 資料掛進執行中的世界（load 與靈界續作延遲載入共用）。
@@ -142,6 +152,7 @@ export class World {
       if (pure && !String(id).startsWith('lj-')) continue;
       // 靈界家族在首次 install 時惰性註冊到共享 FAMILIES；未載入靈界的世界不應因它們的 home 不在而報錯。
       if (!this.lingjieInstalled && String(id).startsWith('lj-')) continue;
+      if (f.v139 && !this.protos.has(`${id}-master`)) continue;
       if (!this.rooms.has(f.home)) problems.push(`門派 ${id} 的 home ${f.home} 不存在`);
       if (f.force && !skills[f.force]) problems.push(`門派 ${id} 的內功 ${f.force} 不存在`);
       if ((f.ranks || []).length !== 6) problems.push(`門派 ${id} 的稱號要有 6 個`);
@@ -212,7 +223,7 @@ export class World {
     const skills = this.content.skills || {};
     const keep = new Set();
     for (const [id, d] of Object.entries(skills)) {
-      if (d?.type === 'basic') keep.add(id);
+      if (d?.type === 'basic' || id === 'pilot') keep.add(id);
       // v2.5：元磁神光等 Lingjie 機緣／特殊藝術不掛任何常規門派或 NPC，仍須保留在技能表供機緣參悟。
       if (d?.lingjieArt || d?.lingjieOpportunity) keep.add(id);
       // 七門本脈繼承藝術：即使測試／共享模組先載入人界版技能物件，純靈界必須以靈界 own family 呈現，
@@ -263,7 +274,7 @@ export class World {
   }
 
   room(id) {
-    return this.rooms.get(id) || this.rooms.get(this.roomAliases.get(id)) || null;
+    return this.rooms.get(id) || this.rooms.get(this.roomAliases.get(id)) || this.pocketRooms?.get(id) || null;
   }
 
   // 移除一個活物（死亡、下線）
@@ -329,16 +340,17 @@ export class World {
   }
 
   heartbeat() {
+    if (this.pureLingjie) this.safe(() => this.d.channel?.flushHeldNews?.());
     for (const l of [...this.livings]) {
       if (!l.env) continue;
       this.safe(() => this.d.life.heartBeat(l));
+      if (l.isPlayer) this.safe(() => this.d.partner?.tickReleased?.(l));
     }
   }
 
   minute() {
     this.safe(() => this.d.life.minute());
     this.safe(() => this.d.nature.minute());
-    this.safe(() => this.d.caveAbode?.minute?.());
     if (this.zones.has('sim')) this.safe(() => this.d.sim?.minute());
     const m = this.pulses / PULSES_PER_MIN;
     if (m % this.config.autosaveMin === 0) this.safe(() => this.saveAll());
@@ -366,12 +378,44 @@ export class World {
     return monster ? 1 : 0;
   }
 
+  // v135 唯一性駐地停刷鎖定：若某掌門 protoId 已被在線玩家部署為身外化身，跳過原駐地重生。
+  isAvatarDeployed(protoId) {
+    if (!protoId) return false;
+    for (const p of this.players?.values?.() || []) {
+      const slots = p?.fanren?.slots;
+      if (Array.isArray(slots) && slots.some((s) => s && s.kind === 'avatar' && s.protoId === protoId)) return true;
+    }
+    return false;
+  }
+
+  findAvatarOwner(protoId) {
+    if (!protoId) return null;
+    for (const p of this.players?.values?.() || []) {
+      const slots = p?.fanren?.slots;
+      if (Array.isArray(slots) && slots.some((s) => s && s.kind === 'avatar' && s.protoId === protoId)) return p;
+    }
+    return null;
+  }
+
+  respawnProtoAtHome(protoId) {
+    if (!protoId || !this.protos.has(protoId) || this.isAvatarDeployed(protoId)) return null;
+    const homeId = this.d?.nav?.spawnRoomOf?.(protoId);
+    const room = homeId ? this.room(homeId) : null;
+    if (!room) return null;
+    for (const l of this.livings) if (l.protoId === protoId && l.env) return l;
+    const npc = this.clone(protoId);
+    npc.home = room.id;
+    npc.moveTo(room);
+    return npc;
+  }
+
   resetZone(zone) {
     zone.nextReset = this.pulses / 4 + Math.min(zone.reset, this.isLowZone(zone) ? 240 : 420);
     for (const room of zone.rooms) {
       for (const s of room.spawns) {
         if (!this.protos.has(s.id)) continue;
         if (s.kind === 'npc') {
+          if (this.isAvatarDeployed(s.id)) continue;
           let n = 0;
           for (const l of this.livings) if (l.protoId === s.id && l.home === room.id && l.env) n++;
           const max = s.max + this.extraSpawn(s.id, zone);
@@ -416,6 +460,58 @@ export class World {
     clearInterval(this.interval);
     this.interval = null;
   }
+}
+
+export function syncAllMasterBasicSkills(world) {
+  if (!world?.protos) return { synced: 0, skillsAdded: 0 };
+  const skills = world.content?.skills || {};
+  let synced = 0;
+  let skillsAdded = 0;
+  for (const proto of world.protos.values()) {
+    if (proto?.kind !== 'npc' || !proto.master?.teaches) continue;
+    const fam = String(proto.master.family || '');
+    if (!/^(rj-|lj-|xian-)/.test(fam)) continue;
+    let touched = false;
+    const teaches = proto.master.teaches;
+    proto.skills ||= {};
+    for (const [sk, capRaw] of Object.entries({ ...teaches })) {
+      const cap = Number(capRaw) || 0;
+      const def = skills[sk];
+      if (!def || def.type !== 'special') continue;
+      const pc = def.cats?.[0];
+      if (!pc || !skills[pc]) continue;
+      if ((Number(teaches[pc]) || 0) < cap) {
+        teaches[pc] = cap;
+        skillsAdded++;
+        touched = true;
+      }
+      if ((Number(proto.skills[pc]) || 0) < cap) {
+        proto.skills[pc] = cap;
+        touched = true;
+      }
+    }
+    for (const [sk, capRaw] of Object.entries(teaches)) {
+      const cap = Number(capRaw) || 0;
+      if ((Number(proto.skills[sk]) || 0) < cap) {
+        proto.skills[sk] = cap;
+        touched = true;
+      }
+    }
+    if (touched) synced++;
+  }
+  for (const l of world.livings || []) {
+    if (l?.kind !== 'npc' && !l?.master?.teaches) continue;
+    const proto = l.protoId ? world.protos.get(l.protoId) : null;
+    if (!proto?.master?.teaches) continue;
+    l.master.teaches = { ...proto.master.teaches };
+    for (const [sk, cap] of Object.entries(proto.skills || {})) {
+      if ((Number(l.skills?.[sk]) || 0) < (Number(cap) || 0)) {
+        l.skills ||= {};
+        l.skills[sk] = cap;
+      }
+    }
+  }
+  return { synced, skillsAdded };
 }
 
 export { Living, Player, Npc, Item, Room };

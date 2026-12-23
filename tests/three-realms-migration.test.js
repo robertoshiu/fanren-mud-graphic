@@ -1,4 +1,4 @@
-﻿// tests/three-realms-migration.test.js — fanren-mud 舊存檔／飛昇玉簡無損匯入、14 階境界同步、原有存檔封裝與原地 reset。
+// tests/three-realms-migration.test.js — fanren-mud 舊存檔／飛昇玉簡無損匯入、14 階境界同步、原有存檔封裝與原地 reset。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -6,8 +6,8 @@ import {
   importFanrenMudSave, normalizePlayerRecord, resetCharacterInPlace, inspectAscendJade,
   fnv1a, stableStringify,
 } from '../web/save-transfer.js';
-import { realmIndexOfLevel, UNIFIED_THREE_REALMS } from '../core/fanren-realms.js';
-import { buildPackets } from '../gfx/bridge.js';
+import { realmIndexOfLevel, UNIFIED_THREE_REALMS } from '../ext/realms.js';
+import { buildPackets } from '../ext/packets.js';
 import { makeWorld, createPlayer, enterOriginPrompt } from './_helpers.mjs';
 
 function mapStore(initial = {}) {

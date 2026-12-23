@@ -44,7 +44,7 @@ export function sectFamilyPlane(family) {
   return null;
 }
 
-// 純靈界獨立單機版（無舊靈界／人界 NPC）專用的靈界師門差事與擊殺池。
+// 純靈界獨立單機版（無舊星團／人界 NPC）專用的靈界師門差事與擊殺池。
 // 依門派／所屬大陸／種族拆分專屬任務池，並以兩層去重排除其他門派進行中與剛完成的目標。
 const LINGJIE_SECT_GROUPS = Object.freeze({
   'lj-tianyuan-outer': 'human-outer',
@@ -270,7 +270,7 @@ const PURE_LINGJIE_SECT_TARGETS = [
   { target: 'w-lingjie-mojie/six-extremes-shadow', name: '六極魔影', min: 1800, max: 2026, count: 1, unit: '道', verb: '斬滅', groups: ['mojie'] },
   { target: 'w-lingjie-mojie/blood-light-sage', name: '血光聖祖', min: 1850, max: 2026, count: 1, unit: '尊', verb: '討伐', groups: ['mojie'] },
 ];
-// 純靈界專屬懸賞：全部目標皆為靈界八板塊真實妖獸／邪修，依等級分段；無 MH、無舊 legacy 傳送陣／星流／王都。
+// 純靈界專屬懸賞：全部目標皆為靈界八板塊真實妖獸／邪修，依等級分段；無 MH、無舊 FSS 星門／彗星／王都。
 const PURE_LINGJIE_BOUNTIES = [
   { id: 'lj-bounty-sparrow', target: 'w-lingjie-mortal/grain-sparrow', name: '偷穀山雀', count: 3, gold: 40, exp: 120, min: 0, max: 45,
     text: '凡人邊陲靈田近來遭偷穀山雀成群啄食，農戶湊了靈石請青冥衛代為驅逐；請清除三隻偷穀山雀。' },
@@ -292,13 +292,14 @@ const PURE_LINGJIE_BOUNTIES = [
 
 // ---------- v125 人界／仙界師門差事、擊殺池與仙界懸賞池 ----------
 // 三界分流：rj-* 人界、lj-* 靈界、xian-* 仙界；以下兩組池只於對應前綴生效。
+// v130：人界收集差事的 hintRoom 不寫死；接取時依玩家所在板塊動態指向同區商店掌櫃（見 renjieShopRoomNear）。
 const RENJIE_ERRANDS = Object.freeze([
   { id: 'rj-collect-salve', kind: 'collect', item: 'common/salve', name: '金創藥', count: 3, unit: '份', min: 0, max: 900,
-    hintRoom: 'w-renjie-jingzhou/wanbao-tower', text: '門中弟子外出歷練常缺療傷丹藥，去備三份金創藥回來。' },
+    text: '門中弟子外出歷練常缺療傷丹藥，去備三份金創藥回來。' },
   { id: 'rj-collect-neili', kind: 'collect', item: 'common/neili-pill', name: '回氣丹', count: 2, unit: '枚', min: 30, max: 1100,
-    hintRoom: 'w-renjie-jingzhou/wanbao-tower', text: '坊市丹房急需回氣丹周轉，收購兩枚回氣丹。' },
+    text: '坊市丹房急需回氣丹周轉，收購兩枚回氣丹。' },
   { id: 'rj-collect-zhuji', kind: 'collect', item: 'renjie/zhuji-dan', name: '築基丹', count: 1, unit: '枚', min: 180, max: 1200,
-    hintRoom: 'w-renjie-jingzhou/wanbao-tower', text: '門中晚輩將要築基，代為尋一枚築基丹回來。' },
+    text: '門中晚輩將要築基，代為尋一枚築基丹回來。' },
   { id: 'rj-collect-beast-hide', kind: 'collect', item: 'common/beast-hide', name: '妖獸皮', count: 3, unit: '張', min: 0, max: 1200,
     text: '煉器房缺三張妖獸皮煉製護具，獵幾頭妖獸取皮回來。' },
 ]);
@@ -333,6 +334,10 @@ export const XIANJIE_BOUNTIES = Object.freeze([
     text: '積鱗空境古洞玄煞傀王蘇醒，玄城請太乙以上修士出手鎮伏。' },
   { id: 'xian-bounty-huijie-youluo', target: 'w-xianjie-huijie/youluo', name: '幽絡', count: 1, gold: 36000, exp: 760000, min: 3500, max: 4400,
     text: '九幽域幽絡圖謀傾覆修羅城，天庭與輪迴殿合發高階懸賞。' },
+  { id: 'xian-bounty-moyu-heitian', target: 'w-xianjie-moyu/heitian-mozu', name: '黑天魔祖', count: 1, gold: 48000, exp: 980000, min: 3850, max: 4350,
+    text: '黑山與魔域交界血原盤踞大羅魔祖黑天，中土與魔域聯名懸賞鎮壓。' },
+  { id: 'xian-bounty-tianting-fengtiandu', target: 'w-xianjie-tianting/feng-tiandu', name: '封天都', count: 1, gold: 64000, exp: 1350000, min: 4150, max: 4600,
+    text: '南天門外封天都封鎖仙域空間法則，輪迴殿與叛天修士重金懸賞擊敗之。' },
 ]);
 
 // v125 仙界前期主線掛勾：core/content/xianjie-stories.js 日後若 export XIANJIE_EARLY_MAINLINE
@@ -421,9 +426,10 @@ export default {
   onLogin(p, isNew) {
     if (!this.world?.pureLingjie) this.checkMain(p);
     const plane = this.planeOf(p);
-    if (plane === 'renjie') {
+    const roomId = p.room?.()?.id || '';
+    if (plane === 'renjie' || roomId.startsWith('w-renjie-')) {
       this.renjieEnsure(p);
-      this.renjieRecordRoom(p, p.room?.()?.id);
+      if (roomId) this.renjieRecordRoom(p, roomId);
     }
     const q = this.world?.pureLingjie ? null : this.current(p);
     if (isNew && q) p.tell(`{HIY}【主線】${q.title}{NOR}：${q.desc}\n`);
@@ -791,7 +797,7 @@ export default {
       o += this.availableText(p);
     }
     if (p.wanted > 0) {
-      const cur = w.pureLingjie ? '靈石' : '靈界幣';
+      const cur = w.pureLingjie ? '靈石' : '星團幣';
       if (plane === 'renjie') {
         o += `{HIR}【通緝】你被人界七派盟約通緝中，懸賞 ${p.wanted} ${cur}。可至天南坊市或大晉坊市向掌櫃繳交罰金（ask 掌櫃 about 罰金）。{NOR}\n`;
       } else if (plane === 'xianjie') {
@@ -799,7 +805,7 @@ export default {
       } else if (w.pureLingjie || plane === 'lingjie') {
         o += `{HIR}【通緝】你被青冥衛通緝中，懸賞 ${p.wanted} 靈石。可到天淵城醉仙茶樓向掌櫃繳交罰金（ask 掌櫃 about 罰金）。{NOR}\n`;
       } else {
-        o += `{HIR}【通緝】你被靈界法通緝中，懸賞 ${p.wanted} 靈界幣。可以到王都酒館繳交罰金（ask 酒館老闆 about 罰金）。{NOR}\n`;
+        o += `{HIR}【通緝】你被星團法通緝中，懸賞 ${p.wanted} 星團幣。可以到王都酒館繳交罰金（ask 酒館老闆 about 罰金）。{NOR}\n`;
       }
     }
     if (legacy && !this.world?.pureLingjie) o += `已完成的主線：${(w.legacyQuestData?.MAIN || []).slice(0, p.quests.main.step).map((x) => x.title).join('、') || '無'}\n`;
@@ -808,7 +814,7 @@ export default {
 
   complete(p) {
     const w = this.world;
-    if (w.pureLingjie) return; // 靈界六章主線由 story 推進與發獎，不呼叫舊 legacy MAIN。
+    if (w.pureLingjie) return; // 靈界六章主線由 story 推進與發獎，不呼叫舊 FSS MAIN。
     // 直接取目前步驟，不經過 current() 的自動檢查：避免在「已完成條件」的章節上手動呼叫
     // complete() 時先被 current() 自動完成一次、又重複完成下一步。
     const q = (w.legacyQuestData?.MAIN || [])[p.quests.main.step] || null;
@@ -822,15 +828,15 @@ export default {
     if (r.title && !p.titles.includes(r.title)) {
       p.titles.push(r.title);
       p.title = r.title;
-      w.d.channel.system(`{HIY}【靈界】${p.name}完成了主線「${q.title}」，獲得稱號「${r.title}」！{NOR}`);
+      w.d.channel.system(`{HIY}【星團】${p.name}完成了主線「${q.title}」，獲得稱號「${r.title}」！{NOR}`);
     } else w.d.channel.news?.(`${p.name}完成了主線任務「${q.title}」。`);
-    p.tell(`{HIG}獎勵：${[r.exp && `${r.exp} 點經驗`, r.pot && `${r.pot} 點潛能`, r.gold && `${r.gold} 靈界幣`, ...(r.items || []).map((i) => w.protos.get(i)?.name), r.title && `稱號「${r.title}」`].filter(Boolean).join('、')}{NOR}\n`);
+    p.tell(`{HIG}獎勵：${[r.exp && `${r.exp} 點經驗`, r.pot && `${r.pot} 點潛能`, r.gold && `${r.gold} 星團幣`, ...(r.items || []).map((i) => w.protos.get(i)?.name), r.title && `稱號「${r.title}」`].filter(Boolean).join('、')}{NOR}\n`);
     p.quests.main.step++;
     p.quests.main.progress = {};
     const next = this.current(p);
     if (next) p.tell(`\n{HIY}【主線】${next.title}{NOR}：${next.desc}\n`);
-    else p.tell('\n{HIW}古星星流漸漸遠去，跨界傳送陣的九重光環卻依然亮著。主線「星墜之子」全部完成——往後的路，由你自己決定。{NOR}\n');
-    // 完成後立即檢查下一步是否已滿足（join／lingqi／lines／world，以及第三章的章節／境界／宗師條件）。
+    else p.tell('\n{HIW}史坦德彗星漸漸遠去，萬界星門的九重光環卻依然亮著。主線「星墜之子」全部完成——往後的路，由你自己決定。{NOR}\n');
+    // 完成後立即檢查下一步是否已滿足（join／fatima／lines／world，以及第三章的章節／境界／宗師條件）。
     this.checkMain(p);
     w.d.login.save(p);
   },
@@ -838,7 +844,7 @@ export default {
   // ---------- 第三章「萬界歸一」：自訂條件與即時推進 ----------
   // 會由 current／各 hook 自動檢查的 goal 型別；ask／kill／give／mhkill 只能由對應事件推進。
   isCheckGoal(goal) {
-    return !!goal && ['chapter', 'realm', 'trial', 'join', 'lingqi', 'lines', 'world', 'enter'].includes(goal.type);
+    return !!goal && ['chapter', 'realm', 'trial', 'join', 'fatima', 'lines', 'world', 'enter'].includes(goal.type);
   },
 
   // 一個已完成的異界故事線所屬世界（用 story line 的 zone 對應 zone.world；
@@ -849,7 +855,7 @@ export default {
       const z = this.world.zones.get(line.zone);
       if (z?.world) return z.world.key || z.id;
     }
-    const m = /^(w-(?:eastern|dream|jianghu|xiake|fengyun|legacy|lost|xiuzhen|pili))(?:-|$)/.exec(String(id));
+    const m = /^(w-(?:eastern|dream|jianghu|xiake|fengyun|kok|lost|xiuzhen|pili))(?:-|$)/.exec(String(id));
     return m ? m[1].slice(2) : null;
   },
 
@@ -872,10 +878,10 @@ export default {
   chapterReady(p, goal) {
     const id = goal.chapter || goal.id;
     const pr = p.quests.main.progress || {};
-    if (id === 'ancient-restart') {
+    if (id === 'fillmore-restart') {
       const tuned = Object.values(p.mhTune || {}).some((t) => t && ((Number(t.engine) || 0) + (Number(t.armor) || 0) + (Number(t.sword) || 0) > 0));
       const refit = !!pr.refit || tuned;
-      const fillmoreDuel = Object.keys(p.sparCd || {}).some((k) => String(k).startsWith('ancient/')) && Object.values(p.sparCd || {}).some((v) => Number(v) > (this.world.pulses || 0));
+      const fillmoreDuel = Object.keys(p.sparCd || {}).some((k) => String(k).startsWith('fillmore/')) && Object.values(p.sparCd || {}).some((v) => Number(v) > (this.world.pulses || 0));
       const duel = (Number(pr.duel) || 0) > 0 || !!pr.fillmoreDuel || fillmoreDuel;
       return refit && duel;
     }
@@ -917,7 +923,7 @@ export default {
         return (p.quests.linesDone?.length || 0) >= goal.count;
       }
       case 'join': return !!(p.sectList?.().length || p.family);
-      case 'lingqi': return !!p.lingqi;
+      case 'fatima': return !!p.fatima;
       case 'world': return !!w.zones.get(p.room()?.zone)?.world;
       case 'enter': return p.room()?.id === goal.room;
       default: return false;
@@ -959,12 +965,12 @@ export default {
   onSparWin(p, npc) {
     if (!p?.quests?.main) return false;
     const protoId = String(npc?.protoId || npc?.id || '');
-    const ancient = protoId.startsWith('ancient/') || p.room()?.zone === 'ancient';
+    const fillmore = protoId.startsWith('fillmore/') || p.room()?.zone === 'fillmore';
     const q = (this.world.legacyQuestData?.MAIN || [])[p.quests.main.step];
-    if (ancient || q?.id === 'ancient-restart') {
+    if (fillmore || q?.id === 'fillmore-restart') {
       const pr = p.quests.main.progress;
       pr.duel = (Number(pr.duel) || 0) + 1;
-      if (ancient) pr.fillmoreDuel = true;
+      if (fillmore) pr.fillmoreDuel = true;
     }
     return this.checkMain(p);
   },
@@ -980,16 +986,17 @@ export default {
     // 也不會被劇情的「任務」關鍵字吃掉。非本門弟子或一般玩家問劇情時，仍走原本的劇情流程。
     const sectTopic = npc.master && !npc.master.public && match(topic, '任務|quest|job|工作|覆命|完成');
     if (sectTopic && p.sectForFamily(npc.master.family)) return this.sectQuest(p, npc), true;
+    if (w.d.partner?.onAsk?.(p, npc, topic)) return true;
     if (w.d.story?.onAsk(p, npc, topic)) return true;
     if (sectTopic) return this.sectQuest(p, npc), true;
     if (npc.has('bounty') && match(topic, '懸賞|bounty|賞金')) return this.bounty(p, npc), true;
     if (npc.has('bounty') && match(topic, '罰金|fine|自首')) return this.payFine(p, npc), true;
-    if (!w.pureLingjie && npc.has('mhdealer') && match(topic, '借機|練習機|loan|借')) return w.d.rigdaemon.loan(p, npc), true;
+    if (!w.pureLingjie && npc.has('mhdealer') && match(topic, '借機|練習機|loan|借')) return w.d.mecha.loan(p, npc), true;
     if (npc.has?.('spar') && match(topic, '切磋|練功|過招|指點|請教|spar')) {
       npc.say(`想過幾招？隨時可以。輸入 fight ${npc.ids?.[0] || npc.name}，我會配合你的功力出手，打完再跟你說說心得。`);
       return true;
     }
-    if (!w.pureLingjie && npc.has('meister') && match(topic, '披露會|ceremony|靈契|lingqi') && q?.id === 'ceremony') {
+    if (!w.pureLingjie && npc.has('meister') && match(topic, '披露會|ceremony|法提瑪|fatima') && q?.id === 'ceremony') {
       npc.say('披露會隨時可以開始，你只要在這裡輸入 attend 就行了。');
       return true;
     }
@@ -1024,7 +1031,7 @@ export default {
     w.d.story?.onKill(p, npc);
     this.renjieRecordKill(p, npc);
     const q = this.current(p);
-    if (q && (q.goal.type === 'kill' || (q.goal.type === 'mhkill' && p.rig)) && npc.protoId === q.goal.target) {
+    if (q && (q.goal.type === 'kill' || (q.goal.type === 'mhkill' && p.mech)) && npc.protoId === q.goal.target) {
       const pr = p.quests.main.progress;
       pr.n = (pr.n || 0) + 1;
       if (pr.n >= (q.goal.count || 1)) this.complete(p);
@@ -1038,7 +1045,7 @@ export default {
       }
     }
     const b = p.quests.bounty;
-    if (b && npc.protoId === b.target && (!b.mh || p.rig)) {
+    if (b && npc.protoId === b.target && (!b.mh || p.mech)) {
       b.n++;
       if (b.n >= b.count) {
         p.gold += b.gold;
@@ -1051,8 +1058,8 @@ export default {
           p.tell(`{HIY}【${label}懸賞】委託完成！賞金 ${b.gold} 靈石與 ${b.exp} 點經驗已經入帳。{NOR}\n`);
           w.d.channel.system(`{HIM}【${label}】${p.name}完成了${board}懸賞：${b.name || npc.name}${b.count > 1 ? ` ×${b.count}` : ''}，領走 ${b.gold} 靈石。{NOR}`);
         } else {
-          p.tell(`{HIY}【懸賞】委託完成！賞金 ${b.gold} 靈界幣與 ${b.exp} 點經驗已經入帳。{NOR}\n`);
-          w.d.channel.news?.(`${p.name}完成了懸賞令：${b.name || npc.name}${b.count > 1 ? ` ×${b.count}` : ''}，領走 ${b.gold} 靈界幣的賞金！`);
+          p.tell(`{HIY}【懸賞】委託完成！賞金 ${b.gold} 星團幣與 ${b.exp} 點經驗已經入帳。{NOR}\n`);
+          w.d.channel.news?.(`${p.name}完成了懸賞令：${b.name || npc.name}${b.count > 1 ? ` ×${b.count}` : ''}，領走 ${b.gold} 星團幣的賞金！`);
         }
         p.quests.bounty = null;
       } else p.tell(`{HIC}【懸賞】${b.n}/${b.count}{NOR}\n`);
@@ -1063,6 +1070,9 @@ export default {
   onEnter(p, room) {
     this.world.d.story?.onEnter(p, room);
     if (room?.id) this.renjieRecordRoom(p, room.id);
+    if (room?.id?.startsWith('w-xianjie-')) {
+      try { this.world.d.xianstory?.onEnter?.(p, room); } catch { /* 選配 */ }
+    }
     this.checkMain(p);
     const q = this.current(p);
     if (q && q.goal.type === 'enter' && room.id === q.goal.room) this.complete(p);
@@ -1103,7 +1113,7 @@ export default {
   onFatima(p) {
     this.checkMain(p);
     const q = this.current(p);
-    if (q && q.goal.type === 'lingqi') this.complete(p);
+    if (q && q.goal.type === 'fatima') this.complete(p);
   },
 
   onGet(p, it) {
@@ -1193,7 +1203,7 @@ export default {
     return LINGJIE_SECT_GROUPS[f] || null;
   },
 
-  // v125 人界擊殺池：人界可獵殺妖獸／首領（師尊與女角除外），依所在板塊分組。
+  // v125/v134 人界擊殺池：人界可獵殺妖獸／首領（師尊、女角與安全區除外），依所在板塊分組。
   renjieTargets(w) {
     const out = [];
     for (const p of w.protos.values()) {
@@ -1202,9 +1212,11 @@ export default {
       if (!zone.startsWith('w-renjie-')) continue;
       if (p.shop || p.master) continue;
       const flags = p.flags || [];
-      if (flags.includes('renjie-woman') || flags.includes('shopkeeper')) continue;
+      if (flags.includes('renjie-woman') || flags.includes('shopkeeper') || flags.includes('nokill')) continue;
       if (!Number.isFinite(p.level) || p.level <= 0) continue;
       if (!(flags.includes('animal') || flags.includes('boss'))) continue;
+      const sr = w.d.nav?.spawnRoomOf?.(p.id);
+      if (!sr || w.room(sr)?.has('safe')) continue;
       out.push({
         target: p.id, name: p.name, min: Math.max(0, p.level - 450), max: p.level + 450,
         unit: p.gender === 'none' ? '隻' : '名', verb: '討伐', groups: [zone],
@@ -1213,7 +1225,7 @@ export default {
     return out;
   },
 
-  // v125 仙界擊殺池：仙界板塊內妖獸／首領原型，以仙界整體為分組。
+  // v125/v134 仙界擊殺池：仙界板塊內妖獸／首領原型（排除安全區與師尊），以仙界整體為分組。
   xianjieTargets(w) {
     const out = [];
     for (const p of w.protos.values()) {
@@ -1222,9 +1234,11 @@ export default {
       if (!zone.startsWith('w-xianjie-')) continue;
       if (p.shop || p.master) continue;
       const flags = p.flags || [];
-      if (flags.includes('shopkeeper') || flags.includes('innkeeper')) continue;
+      if (flags.includes('shopkeeper') || flags.includes('innkeeper') || flags.includes('nokill')) continue;
       if (!Number.isFinite(p.level) || p.level < 2027) continue;
       if (!(flags.includes('animal') || flags.includes('boss'))) continue;
+      const sr = w.d.nav?.spawnRoomOf?.(p.id);
+      if (!sr || w.room(sr)?.has('safe')) continue;
       out.push({
         target: p.id, name: p.name, min: Math.max(2027, p.level - 600), max: p.level + 900,
         unit: '名', verb: '討伐', groups: ['xianjie'],
@@ -1286,12 +1300,56 @@ export default {
     return allowFallback ? list : [];
   },
 
+  // v130：人界收集差事動態提示房——玩家所在板塊（w-renjie-*）的商店掌櫃房；在商店房即取該房，
+  // 否則於同板塊 exits 內 BFS 取最近商店房；不在人界板塊時退回荊州萬寶樓。靈界／仙界仍用各自靜態 hintRoom。
+  renjieShopRoomNear(p) {
+    const w = this.world;
+    const fallback = 'w-renjie-jingzhou/wanbao-tower';
+    const room = p?.room?.();
+    const zoneId = room && String(room.zone || '').startsWith('w-renjie-') ? room.zone : null;
+    const fallbackOk = !!w.room(fallback);
+    if (!zoneId) return fallbackOk ? fallback : null;
+    const z = w.zones?.get(zoneId);
+    if (!z) return fallbackOk ? fallback : null;
+    // v141：只賣兵甲的鋪子辦不了收集差事，提示房要指向有雜貨丹藥的商店。
+    const isShop = (r) => (r?.spawns || []).some((s) => {
+      const pr = w.protos.get(s.id);
+      return pr?.kind === 'npc' && (pr.shop?.sells || []).some((ref) => {
+        const it = w.protos.get(w.resolveId(pr.zone, ref));
+        return it && !it.weapon && !it.armor;
+      });
+    });
+    if (room && isShop(room)) return room.id;
+    const startId = room?.id || null;
+    if (startId) {
+      const seen = new Set([startId]);
+      const queue = [[startId, 0]];
+      while (queue.length) {
+        const [rid, d] = queue.shift();
+        const r = w.room(rid);
+        if (!r || r.zone !== zoneId) continue;
+        if (d > 0 && isShop(r)) return r.id;
+        for (const to of Object.values(r.exits || {})) {
+          if (!to || seen.has(to)) continue;
+          const nr = w.room(to);
+          if (!nr || nr.zone !== zoneId) continue;
+          seen.add(to);
+          queue.push([to, d + 1]);
+        }
+      }
+    }
+    const any = z.rooms.find((r) => isShop(r));
+    return any?.id || (fallbackOk ? fallback : null);
+  },
+
   errandPool(p, family, power, giverId) {
     const w = this.world;
     const poolPlane = sectFamilyPlane(family) || (w.pureLingjie ? this.planeOf(p) : null);
     if (poolPlane === 'renjie') {
+      const hintRoom = this.renjieShopRoomNear(p);
       return RENJIE_ERRANDS.filter((e) => power >= e.min && power <= e.max
-        && w.protos.has(e.item) && (!e.hintRoom || w.room(e.hintRoom))).map((e) => ({ ...e }));
+        && w.protos.has(e.item) && (!e.hintRoom || w.room(e.hintRoom)))
+        .map((e) => ({ ...e, ...(e.kind === 'collect' && hintRoom ? { hintRoom } : {}) }));
     }
     if (poolPlane === 'xianjie') {
       return XIANJIE_ERRANDS.filter((e) => power >= e.min && power <= e.max && w.protos.has(e.item)).map((e) => ({ ...e }));
@@ -1341,10 +1399,12 @@ export default {
       return;
     }
     const n = Math.min(e.count, this.countItem(p, e.item));
+    const dynHint = e.kind === 'collect' && sectFamilyPlane(family) === 'renjie' ? this.renjieShopRoomNear(p) : null;
+    const hintRoom = dynHint || e.hintRoom;
     this.setSectQuest(p, {
       kind: 'collect', id: e.id, family, giver: npc.protoId,
       item: e.item, name: e.name, unit: e.unit || '份', count: e.count, n,
-      ...(e.hintRoom ? { hintRoom: e.hintRoom } : {}),
+      ...(hintRoom ? { hintRoom } : {}),
       ...(e.hintNpc ? { hintNpc: e.hintNpc } : {}),
     });
     npc.say(`${famName}有一件師門任務委託：${e.text}${n >= e.count ? '（你身上已經備齊了，拿來給我吧。）' : ''}`);
@@ -1430,7 +1490,14 @@ export default {
           : (w.legacyQuestData?.SECT_TARGETS || []);
     const all = sourceTargets.filter((t) => {
       const proto = w.protos.get(t.target);
-      return proto && !(proto.master && ownFamilies.has(proto.master.family));
+      if (!proto) return false;
+      if (proto.master && ownFamilies.has(proto.master.family)) return false;
+      if (w.pureLingjie) {
+        if (proto.master) return false;
+        const sr = w.d.nav?.spawnRoomOf?.(t.target);
+        if (!sr || w.room(sr)?.has('safe')) return false;
+      }
+      return true;
     });
     let pool = [];
     if (lingjiePool || renjiePool || xianPool) {
@@ -1532,7 +1599,7 @@ export default {
       : plane === 'xianjie'
         ? XIANJIE_BOUNTIES
         : (purePool ? PURE_LINGJIE_BOUNTIES : (w.legacyQuestData?.BOUNTIES || []));
-    const cur = (w.pureLingjie || plane === 'renjie' || plane === 'xianjie') ? '靈石' : '靈界幣';
+    const cur = (w.pureLingjie || plane === 'renjie' || plane === 'xianjie') ? '靈石' : '星團幣';
     const levelPower = Number.isFinite(Number(p.level)) ? Number(p.level) : 0;
     const power = (plane === 'renjie' || plane === 'xianjie')
       ? (levelPower || w.d.skills.power(p))
@@ -1561,13 +1628,13 @@ export default {
     if (p.wanted <= 0) return npc.say('你又沒犯法，繳什麼罰金？');
     const fine = p.wanted * 2;
     const pure = this.world?.pureLingjie;
-    const cur = pure ? '靈石' : '靈界幣';
+    const cur = pure ? '靈石' : '星團幣';
     if (p.gold < fine) return npc.say(`你的罰金是 ${fine} ${cur}，身上的錢不夠。`);
     p.gold -= fine;
     p.wanted = 0;
     npc.say('罰金收下了，通緝令我會幫你撤銷。以後安分點。');
     const plane = this.planeOf(p);
-    const org = plane === 'renjie' ? '人界盟約' : plane === 'xianjie' ? '仙界天庭' : (pure ? '青冥衛' : '靈界法');
+    const org = plane === 'renjie' ? '人界盟約' : plane === 'xianjie' ? '仙界天庭' : (pure ? '青冥衛' : '星團法');
     this.world.d.channel.system(`{HIG}【${org}】${p.name}繳清罰金，通緝已撤銷。{NOR}`);
   },
 };
