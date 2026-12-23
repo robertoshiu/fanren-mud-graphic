@@ -5,6 +5,7 @@ import { drawFigure, figureColors, POSES } from './figures.js';
 import { GROUND, MARGIN, paintLandscape, PARALLAX } from './landscape.js';
 import { createSparks, createWeather } from './particles.js';
 import { createBattle, topOf } from './battle.js';
+import { LOOK_WASH } from './looks.js';
 
 const DIR_CN = { north: '北', south: '南', east: '東', west: '西', northeast: '東北', northwest: '西北', southeast: '東南', southwest: '西南', up: '上', down: '下', enter: '進', out: '出' };
 const EDGE = { west: 'l', northwest: 'l', southwest: 'l', east: 'r', northeast: 'r', southeast: 'r' };
@@ -17,6 +18,7 @@ const WASH = { player: '#6FB4E8', puppet: '#A98BB8', partner: '#F2A3B5', sim: '#
 const FADE_MS = 480;
 
 const hashWash = (a) => {
+  if (LOOK_WASH[a.look]) return LOOK_WASH[a.look];
   if (a.hostile) return '#D98A6A';
   if (WASH[a.kind]) return WASH[a.kind];
   const list = Object.values(ELEMENTS);

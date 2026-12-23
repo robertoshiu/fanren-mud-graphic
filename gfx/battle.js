@@ -1,13 +1,13 @@
 // 戰鬥演出：把 combat 事件排成時間軸。只負責表現，血量一律以引擎送來的值為準。
 //  - 不延後引擎、不擋輸入；落後超過 2 秒直接跳到最新狀態。
-import { clamp, ease, lerp, rgba } from './util.js';
+import { clamp, ease, lerp } from './util.js';
 import { ELEMENTS, GOLD } from './palette.js';
 import { POSES, poseMix, HEIGHT, RANK_SCALE } from './figures.js';
+import { drawCut, sparkOf } from './effects.js';
 
 export const MAX_LAG = 2000;
 const HIT_MS = 340;
 const BIG_MS = 760;
-const SHAPES = { fire: 'ember', ice: 'shard', metal: 'shard', earth: 'ink', dark: 'ink' };
 
 export function createBattle({ settings, sparks }) {
   const S = {
@@ -60,7 +60,7 @@ export function createBattle({ settings, sparks }) {
       to.hp = e.left;
       Object.assign(to, { pose: 'hurt', poseT: 0, poseLen: 260, flash: settings.flash ? 1 : 0, knock: dir * (e.big ? 16 : 8) });
       S.floats.push({ ref: e.to, text: `${e.n > 1 ? `×${e.n} ` : ''}${e.dmg}`, t: 0, color: e.to === 'me' ? '#ff8a78' : e.big || e.crit ? GOLD : '#f4f1e6', size: e.big || e.crit ? 23 : 16, dy: 0 });
-      sparks.burst(tx, ty - size * 0.55, c.color, e.big ? 34 : 12, { dir, shape: SHAPES[e.el] || 'dot', speed: e.big ? 220 : 130 });
+      sparks.burst(tx, ty - size * 0.55, c.color, e.big ? 34 : 12, { dir, shape: sparkOf(e.el), speed: e.big ? 220 : 130 });
       if (e.to !== 'me' || e.big) sparks.burst(tx, ty - size * 0.5, '#0b0f18', e.big ? 14 : 5, { dir, shape: 'ink', speed: 90 });
       if (e.big && settings.shake) S.shakeT = 260;
     } else {
@@ -170,49 +170,6 @@ export function createBattle({ settings, sparks }) {
   });
 
   function finish() { S.ending = 700; }
-}
-
-// 招式軌跡：依兵器類別六種
-function drawCut(ctx, c, x, y, size) {
-  const { e, color } = c;
-  const k = clamp(c.t / c.len, 0, 1);
-  const fx = x(e.from), tx = x(e.to);
-  const dir = Math.sign(tx - fx) || 1;
-  const cy = y(e.to) - size * 0.55;
-  const S = size * (e.big ? 1.3 : 0.85);
-  const fade = k < 0.5 ? 1 : 1 - (k - 0.5) / 0.5;
-  ctx.save();
-  ctx.lineCap = 'round';
-  ctx.globalCompositeOperation = 'lighter';
-  if (e.cat === 'spells' || e.cat === 'magic') {
-    const p = ease(k / 0.5);
-    const px = lerp(fx + dir * size * 0.3, tx, p);
-    const g = ctx.createRadialGradient(px, cy, 0, px, cy, S * 0.34);
-    g.addColorStop(0, '#fff'); g.addColorStop(0.3, rgba(color, 0.9 * fade)); g.addColorStop(1, rgba(color, 0));
-    ctx.fillStyle = g; ctx.fillRect(px - S * 0.4, cy - S * 0.4, S * 0.8, S * 0.8);
-    ctx.strokeStyle = rgba(color, 0.5 * fade); ctx.lineWidth = S * 0.08; ctx.beginPath(); ctx.moveTo(px - dir * S * 0.7 * (1 - k), cy); ctx.lineTo(px, cy); ctx.stroke();
-  } else if (e.cat === 'unarmed') {
-    for (let i = -1; i <= 1; i++) {
-      ctx.strokeStyle = rgba(color, 0.9 * fade); ctx.lineWidth = 3.2 * fade + 0.4;
-      const a = tx + dir * (i * 9 - 12), len = S * 0.62 * ease(k / 0.5);
-      ctx.beginPath(); ctx.moveTo(a + dir * 8, cy - S * 0.32); ctx.quadraticCurveTo(a + dir * 14, cy - S * 0.32 + len * 0.5, a - dir * 4, cy - S * 0.32 + len); ctx.stroke();
-    }
-  } else {
-    const wide = e.cat === 'blade' ? 0.19 : e.cat === 'staff' ? 0.24 : 0.1;
-    const sweep = ease(k / 0.55);
-    const start = -2.2, end = start + 2.9 * sweep;
-    const tail = Math.max(start, end - 1.9 * (1 - k * 0.6));
-    const r = S * 0.62;
-    ctx.translate(tx - dir * r * 0.35, cy + r * 0.1); ctx.scale(dir, 0.82); ctx.rotate(0.25 + Math.sin(c.seed) * 0.4);
-    // 新月形刀光：外弧減內弧
-    ctx.beginPath(); ctx.arc(0, 0, r, tail, end);
-    ctx.quadraticCurveTo(Math.cos(end) * r * 0.96, Math.sin(end) * r * 0.96, Math.cos((end + tail) / 2) * r * (1 - wide * 2), Math.sin((end + tail) / 2) * r * (1 - wide * 2));
-    ctx.quadraticCurveTo(Math.cos(tail) * r * 0.98, Math.sin(tail) * r * 0.98, Math.cos(tail) * r, Math.sin(tail) * r);
-    const g = ctx.createRadialGradient(0, 0, r * 0.6, 0, 0, r);
-    g.addColorStop(0, rgba(color, 0)); g.addColorStop(0.8, rgba(color, 0.7 * fade)); g.addColorStop(1, rgba('#ffffff', 0.95 * fade));
-    ctx.fillStyle = g; ctx.fill();
-  }
-  ctx.restore();
 }
 
 export const topOf = (a) => (HEIGHT[a?.shape] || 1) * (RANK_SCALE[a?.rank] || 1);

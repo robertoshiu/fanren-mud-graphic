@@ -1,6 +1,8 @@
 // 人物剪影：七種體型，姿態以參數表示，待機、出招、受擊之間可平滑過渡。
 // 座標：原點在腳底、面向右、人形約 100 單位高。呼叫端負責平移、縮放與左右翻轉。
 import { lerp, mix, rgba } from './util.js';
+import { body, rim, weapon } from './brush.js';
+import { LOOK } from './looks.js';
 
 // 姿態參數：lean 前傾、arm 手臂角度（0 垂下、1 平舉向前）、step 步幅、crouch 蹲伏、wing 翅／尾、head 頭部俯仰
 export const POSES = Object.freeze({
@@ -11,37 +13,6 @@ export const POSES = Object.freeze({
 export const poseMix = (a, b, t) => Object.fromEntries(Object.keys(a).map((k) => [k, lerp(a[k], b[k], t)]));
 
 const TAU = Math.PI * 2;
-
-function body(ctx, C, path, h = 100) {
-  const g = ctx.createLinearGradient(-20, -h, 14, 0);
-  g.addColorStop(0, C.light); g.addColorStop(0.42, C.fill); g.addColorStop(1, C.dark);
-  ctx.beginPath(); path(ctx); ctx.fillStyle = g; ctx.fill();
-}
-function rim(ctx, C, path, w = 1.3) {
-  ctx.beginPath(); path(ctx); ctx.strokeStyle = C.rim; ctx.lineWidth = w; ctx.lineJoin = ctx.lineCap = 'round'; ctx.stroke();
-}
-
-function weapon(ctx, C, kind, x, y, ang) {
-  if (!kind || kind === 'unarmed') return;
-  ctx.save();
-  ctx.translate(x, y); ctx.rotate(ang);
-  ctx.lineCap = 'round';
-  if (kind === 'whip') {
-    ctx.strokeStyle = C.steel; ctx.lineWidth = 1.7;
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(18, -16, 30, 14, 52, -4); ctx.stroke();
-  } else if (kind === 'staff') {
-    ctx.strokeStyle = C.steel; ctx.lineWidth = 2.6;
-    ctx.beginPath(); ctx.moveTo(-26, 0); ctx.lineTo(50, 0); ctx.stroke();
-  } else {
-    const blade = kind === 'blade';
-    ctx.fillStyle = C.gold; ctx.fillRect(-8, -1.3, 9, 2.6); ctx.fillRect(0, -3.6, 1.8, 7.2);
-    ctx.fillStyle = C.steel;
-    ctx.beginPath(); ctx.moveTo(2, -1.7);
-    if (blade) { ctx.quadraticCurveTo(28, -6.5, 46, -9); ctx.quadraticCurveTo(38, 3, 2, 2.2); } else { ctx.lineTo(48, -1); ctx.lineTo(53, 0); ctx.lineTo(48, 1); ctx.lineTo(2, 1.7); }
-    ctx.closePath(); ctx.fill();
-  }
-  ctx.restore();
-}
 
 function human(ctx, C, p, o) {
   const cr = p.crouch * 9;
@@ -241,6 +212,6 @@ export function drawFigure(ctx, a, { x, y, size, dir = 1, pose = POSES.idle, col
   ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s * dir, s);
   const breathe = Math.sin(t * 0.0021 + (a.phase || 0)) * 0.012;
   ctx.scale(1, 1 + breathe);
-  (DRAW[a.shape] || human)(ctx, colors, pose, { female: a.female, weapon: a.weapon, t: t + (a.phase || 0) * 500 });
+  (LOOK[a.look] || DRAW[a.shape] || human)(ctx, colors, pose, { female: a.female, weapon: a.weapon, t: t + (a.phase || 0) * 500 });
   ctx.restore();
 }

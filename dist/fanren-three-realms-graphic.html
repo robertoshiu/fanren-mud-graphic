@@ -42952,6 +42952,7 @@ const CHAR_LEVEL = {
   miluo: 4400, moguagn: 3520, guohuang: 4420, youluo: 3650, xishatianzun: 3680, gongshujiu: 3280, liyuanjiu: 3220,
   'lunhui-dianzhu': 4480, wuyang: 3980, guhuojin: 4599, qimozi: 4150,
 };
+const CHAR_FEMALE = new Set(['yunni', 'baishuyuan', 'luyuqing', 'ziling']); // 與道侶名冊一致
 const CHAR_DROPS = {
   'lengyan-laozu': ['xian/xiaobeidou-yugjian'],
   huyan: ['xian/zhenyan-hualun-yugjian', 'xian/zhongshui-zhenlun'],
@@ -43281,6 +43282,7 @@ const XIANJIE_ZONE_DEFS = Object.freeze(XIANJIE_ZONE_IDS.map((zoneId) => {
     const arts = CHAR_ARTS[cid] || [];
     const [key, def] = makeNpc(zoneId, cid, ch.name, CHAR_LEVEL[cid] || 2600, {
       title: ch.realm, desc: `${ch.name}：${ch.realm}。${ch.note}`,
+      ...(CHAR_FEMALE.has(cid) ? { gender: 'female' } : {}),
       flags: ['boss', 'main'], drops: CHAR_DROPS[cid] || [], arts,
       aliases: cid === 'bailiyan' ? ['百里炎道主'] : [],
     });
@@ -68043,11 +68045,13 @@ __defs["core/daemons/view.js"] = function (__exports, __require) {
 const { ROOM_BIOMES } = __require("core/content/biomes.js");
 const { BIOMES, FEATURES } = __require("core/content/biome-types.js");
 const { shapeOf } = __require("core/content/shapes.js");
+const { lookOf } = __require("core/content/looks.js");
 
 const VIEW_VERSION = 1;
 const EVENTS_PER_MESSAGE = 24;
 const WEATHER_KEYS = ['clear', 'clouds', 'breeze', 'rain', 'thunder', 'mist'];
 const MAX_FOES = 5;
+const MAX_SWORDS = 12; // 畫面最多同時畫幾口飛劍
 
 const biomeIndex = (() => {
   const m = new Map();
@@ -68091,8 +68095,10 @@ __exports.default = {
   },
 
   actor(l, p) {
+    const look = lookOf(l);
     return {
-      ref: this.refOf(l, p), name: l.name, shape: l.isPuppet ? 'golem' : shapeOf(l), female: l.gender === 'female',
+      ref: this.refOf(l, p), name: l.name, shape: l.isPuppet && !l.isAvatar ? 'golem' : shapeOf(l), female: l.gender === 'female',
+      ...(look ? { look } : {}),
       rank: l.rank || null, level: l.level || null, kind: l.isPlayer ? 'player' : l.isPuppet ? 'puppet' : l.isPartner ? 'partner' : l.sim ? 'sim' : 'npc',
       hostile: !!(l.targets?.includes(p) || l.has?.('aggressive')), cmd: `look @${l.uid}`,
     };
@@ -68156,10 +68162,18 @@ __exports.default = {
     return d?.element || this.world.d.partner?.inferElement?.(`${sp || ''} ${d?.name || ''} ${typeof special === 'string' ? special : ''}`) || null;
   },
 
+  // 本命飛劍已解鎖的人以劍招出大招時，連帶飛劍數量
+  swordsOf(a, fx) {
+    const n = a?.fanren?.fabao?.natal;
+    return fx.special && fx.cat === 'sword' && n?.unlocked ? Math.min(MAX_SWORDS, Number(n.count) || 0) : 0;
+  },
+
   attack(a, t, fx, result, dmg = 0) {
+    const swords = this.swordsOf(a, fx);
     this.emit(a, t, (ref) => ({
       t: 'attack', from: ref(a), to: ref(t), cat: fx.cat || 'unarmed', el: this.elementOf(fx.sp, fx.special), skill: this.skillName(fx.sp, fx.special),
       result, dmg, big: !!fx.special, crit: !!fx.crit, left: pct(Math.max(0, t.hp), t.maxHp),
+      ...(swords > 1 ? { swords } : {}),
     }));
   },
   guard(t, by, dmg) { this.emit(t, t, (ref) => ({ t: 'guard', from: by, to: ref(t), dmg })); },
@@ -68224,6 +68238,7 @@ __exports.default = {
 
 Object.defineProperty(__exports, "VIEW_VERSION", { enumerable: true, get: () => VIEW_VERSION });
 Object.defineProperty(__exports, "EVENTS_PER_MESSAGE", { enumerable: true, get: () => EVENTS_PER_MESSAGE });
+Object.defineProperty(__exports, "MAX_SWORDS", { enumerable: true, get: () => MAX_SWORDS });
 Object.defineProperty(__exports, "biomeOf", { enumerable: true, get: () => biomeOf });
 };
 __defs["core/content/biomes.js"] = function (__exports, __require) {
@@ -68314,6 +68329,41 @@ function shapeOf(npc) {
 
 Object.defineProperty(__exports, "SHAPES", { enumerable: true, get: () => SHAPES });
 Object.defineProperty(__exports, "shapeOf", { enumerable: true, get: () => shapeOf });
+};
+__defs["core/content/looks.js"] = function (__exports, __require) {
+// 要角外觀（圖形版專屬剪影用）。以原型代號或道侶代號指定，不用名稱比對。
+const LOOKS = Object.freeze(['hanli', 'nangongwan', 'mojuren', 'quhun', 'lihuayuan', 'xiangzhili', 'yuancha', 'yinyue', 'ziling', 'dayan', 'baohua', 'maliang']);
+
+const BY_PROTO = {
+  'w-lingjie-mojie/han-li-dacheng': 'hanli', 'w-xianjie-lunhui/lunhui-dianzhu': 'hanli',
+  'w-lingjie-mojie/nangong-wan': 'nangongwan', 'w-renjie-yueguo/woman-nangong-wan': 'nangongwan', 'w-xianjie-jinyuan/bond-xj-nangong-wan': 'nangongwan',
+  'w-renjie-jingzhou/rj-qixuan-rank1-1': 'mojuren', 'w-renjie-jingzhou/duoshe-mojuren': 'mojuren',
+  'w-renjie-jingzhou/quhun-guard': 'quhun',
+  'w-renjie-yueguo/rj-huangfeng-leader': 'lihuayuan',
+  'w-renjie-dajin/xiang-zhili': 'xiangzhili',
+  'w-lingjie-mojie/yuansha-huashen': 'yuancha', 'w-renjie-kunwu/yuancha-fenhun': 'yuancha', 'w-lingjie-mojie/yuancha-saint-remnant': 'yuancha',
+  'w-lingjie-wilds/yinyue': 'yinyue',
+  'w-lingjie-mojie/ziling': 'ziling', 'w-renjie-neixinghai/woman-ziling': 'ziling', 'w-xianjie-jinyuan/ziling': 'ziling',
+  'w-renjie-dajin/rj-dayan-master': 'dayan',
+  'w-lingjie-mojie/baohua-shizu': 'baohua', 'w-lingjie-mojie/bond-lj-baohua-avatar': 'baohua',
+  'w-lingjie-mojie/maliang': 'maliang',
+};
+const BY_PARTNER = {
+  'rj-nangong-wan': 'nangongwan', 'xj-nangong-wan': 'nangongwan', 'rj-ziling': 'ziling', 'lj-ziling': 'ziling', 'lj-yinyue': 'yinyue', 'lj-baohua-avatar': 'baohua',
+};
+const LOOK_PROTOS = Object.freeze(Object.keys(BY_PROTO));
+const LOOK_PARTNERS = Object.freeze(Object.keys(BY_PARTNER));
+
+function lookOf(l) {
+  if (!l || l.isPlayer) return null;
+  if (l.isPuppet && !l.isAvatar) return l.puppetUnit === 'quhun' ? 'quhun' : null;
+  return BY_PARTNER[l.partnerId] || BY_PROTO[l.protoId || l.id] || null;
+}
+
+Object.defineProperty(__exports, "LOOKS", { enumerable: true, get: () => LOOKS });
+Object.defineProperty(__exports, "LOOK_PROTOS", { enumerable: true, get: () => LOOK_PROTOS });
+Object.defineProperty(__exports, "LOOK_PARTNERS", { enumerable: true, get: () => LOOK_PARTNERS });
+Object.defineProperty(__exports, "lookOf", { enumerable: true, get: () => lookOf });
 };
 __defs["core/daemons/sanjie-errands.js"] = function (__exports, __require) {
 // v134 純凡人三界（人界／靈界／仙界）押鏢商隊（escort）與執法緝捕令（track）系統。
@@ -90112,6 +90162,7 @@ const { drawFigure, figureColors, POSES } = __require("gfx/figures.js");
 const { GROUND, MARGIN, paintLandscape, PARALLAX } = __require("gfx/landscape.js");
 const { createSparks, createWeather } = __require("gfx/particles.js");
 const { createBattle, topOf } = __require("gfx/battle.js");
+const { LOOK_WASH } = __require("gfx/looks.js");
 
 const DIR_CN = { north: '北', south: '南', east: '東', west: '西', northeast: '東北', northwest: '西北', southeast: '東南', southwest: '西南', up: '上', down: '下', enter: '進', out: '出' };
 const EDGE = { west: 'l', northwest: 'l', southwest: 'l', east: 'r', northeast: 'r', southeast: 'r' };
@@ -90124,6 +90175,7 @@ const WASH = { player: '#6FB4E8', puppet: '#A98BB8', partner: '#F2A3B5', sim: '#
 const FADE_MS = 480;
 
 const hashWash = (a) => {
+  if (LOOK_WASH[a.look]) return LOOK_WASH[a.look];
   if (a.hostile) return '#D98A6A';
   if (WASH[a.kind]) return WASH[a.kind];
   const list = Object.values(ELEMENTS);
@@ -90450,6 +90502,8 @@ __defs["gfx/figures.js"] = function (__exports, __require) {
 // 人物剪影：七種體型，姿態以參數表示，待機、出招、受擊之間可平滑過渡。
 // 座標：原點在腳底、面向右、人形約 100 單位高。呼叫端負責平移、縮放與左右翻轉。
 const { lerp, mix, rgba } = __require("gfx/util.js");
+const { body, rim, weapon } = __require("gfx/brush.js");
+const { LOOK } = __require("gfx/looks.js");
 
 // 姿態參數：lean 前傾、arm 手臂角度（0 垂下、1 平舉向前）、step 步幅、crouch 蹲伏、wing 翅／尾、head 頭部俯仰
 const POSES = Object.freeze({
@@ -90460,37 +90514,6 @@ const POSES = Object.freeze({
 const poseMix = (a, b, t) => Object.fromEntries(Object.keys(a).map((k) => [k, lerp(a[k], b[k], t)]));
 
 const TAU = Math.PI * 2;
-
-function body(ctx, C, path, h = 100) {
-  const g = ctx.createLinearGradient(-20, -h, 14, 0);
-  g.addColorStop(0, C.light); g.addColorStop(0.42, C.fill); g.addColorStop(1, C.dark);
-  ctx.beginPath(); path(ctx); ctx.fillStyle = g; ctx.fill();
-}
-function rim(ctx, C, path, w = 1.3) {
-  ctx.beginPath(); path(ctx); ctx.strokeStyle = C.rim; ctx.lineWidth = w; ctx.lineJoin = ctx.lineCap = 'round'; ctx.stroke();
-}
-
-function weapon(ctx, C, kind, x, y, ang) {
-  if (!kind || kind === 'unarmed') return;
-  ctx.save();
-  ctx.translate(x, y); ctx.rotate(ang);
-  ctx.lineCap = 'round';
-  if (kind === 'whip') {
-    ctx.strokeStyle = C.steel; ctx.lineWidth = 1.7;
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(18, -16, 30, 14, 52, -4); ctx.stroke();
-  } else if (kind === 'staff') {
-    ctx.strokeStyle = C.steel; ctx.lineWidth = 2.6;
-    ctx.beginPath(); ctx.moveTo(-26, 0); ctx.lineTo(50, 0); ctx.stroke();
-  } else {
-    const blade = kind === 'blade';
-    ctx.fillStyle = C.gold; ctx.fillRect(-8, -1.3, 9, 2.6); ctx.fillRect(0, -3.6, 1.8, 7.2);
-    ctx.fillStyle = C.steel;
-    ctx.beginPath(); ctx.moveTo(2, -1.7);
-    if (blade) { ctx.quadraticCurveTo(28, -6.5, 46, -9); ctx.quadraticCurveTo(38, 3, 2, 2.2); } else { ctx.lineTo(48, -1); ctx.lineTo(53, 0); ctx.lineTo(48, 1); ctx.lineTo(2, 1.7); }
-    ctx.closePath(); ctx.fill();
-  }
-  ctx.restore();
-}
 
 function human(ctx, C, p, o) {
   const cr = p.crouch * 9;
@@ -90690,7 +90713,7 @@ function drawFigure(ctx, a, { x, y, size, dir = 1, pose = POSES.idle, colors, al
   ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s * dir, s);
   const breathe = Math.sin(t * 0.0021 + (a.phase || 0)) * 0.012;
   ctx.scale(1, 1 + breathe);
-  (DRAW[a.shape] || human)(ctx, colors, pose, { female: a.female, weapon: a.weapon, t: t + (a.phase || 0) * 500 });
+  (LOOK[a.look] || DRAW[a.shape] || human)(ctx, colors, pose, { female: a.female, weapon: a.weapon, t: t + (a.phase || 0) * 500 });
   ctx.restore();
 }
 
@@ -90700,6 +90723,53 @@ Object.defineProperty(__exports, "HEIGHT", { enumerable: true, get: () => HEIGHT
 Object.defineProperty(__exports, "RANK_SCALE", { enumerable: true, get: () => RANK_SCALE });
 Object.defineProperty(__exports, "figureColors", { enumerable: true, get: () => figureColors });
 Object.defineProperty(__exports, "drawFigure", { enumerable: true, get: () => drawFigure });
+};
+__defs["gfx/brush.js"] = function (__exports, __require) {
+// 人物剪影共用筆法：漸層身體、受光邊、兵器。figures.js 與 looks.js 都用這裡。
+function body(ctx, C, path, h = 100) {
+  const g = ctx.createLinearGradient(-20, -h, 14, 0);
+  g.addColorStop(0, C.light); g.addColorStop(0.42, C.fill); g.addColorStop(1, C.dark);
+  ctx.beginPath(); path(ctx); ctx.fillStyle = g; ctx.fill();
+}
+function rim(ctx, C, path, w = 1.3) {
+  ctx.beginPath(); path(ctx); ctx.strokeStyle = C.rim; ctx.lineWidth = w; ctx.lineJoin = ctx.lineCap = 'round'; ctx.stroke();
+}
+
+function weapon(ctx, C, kind, x, y, ang) {
+  if (!kind || kind === 'unarmed') return;
+  ctx.save();
+  ctx.translate(x, y); ctx.rotate(ang);
+  ctx.lineCap = 'round';
+  if (kind === 'whip') {
+    ctx.strokeStyle = C.steel; ctx.lineWidth = 1.7;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(18, -16, 30, 14, 52, -4); ctx.stroke();
+  } else if (kind === 'staff') {
+    ctx.strokeStyle = C.steel; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(-26, 0); ctx.lineTo(50, 0); ctx.stroke();
+  } else {
+    const blade = kind === 'blade';
+    ctx.fillStyle = C.gold; ctx.fillRect(-8, -1.3, 9, 2.6); ctx.fillRect(0, -3.6, 1.8, 7.2);
+    ctx.fillStyle = C.steel;
+    ctx.beginPath(); ctx.moveTo(2, -1.7);
+    if (blade) { ctx.quadraticCurveTo(28, -6.5, 46, -9); ctx.quadraticCurveTo(38, 3, 2, 2.2); } else { ctx.lineTo(48, -1); ctx.lineTo(53, 0); ctx.lineTo(48, 1); ctx.lineTo(2, 1.7); }
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+
+Object.defineProperty(__exports, "body", { enumerable: true, get: () => body });
+Object.defineProperty(__exports, "rim", { enumerable: true, get: () => rim });
+Object.defineProperty(__exports, "weapon", { enumerable: true, get: () => weapon });
+};
+__defs["gfx/looks.js"] = function (__exports, __require) {
+// 要角專屬剪影。鍵為引擎送來的 look（core/content/looks.js），簽名與 figures.js 的 human 相同：(ctx, C, pose, o)。
+// 沒有登錄的要角會用一般體型畫，不會空白。
+const LOOK = {};
+// 要角的主色（取代依名稱雜湊的預設色）；沒有列出的用預設
+const LOOK_WASH = {};
+
+Object.defineProperty(__exports, "LOOK", { enumerable: true, get: () => LOOK });
+Object.defineProperty(__exports, "LOOK_WASH", { enumerable: true, get: () => LOOK_WASH });
 };
 __defs["gfx/landscape.js"] = function (__exports, __require) {
 // 把一間房畫成多層離屏圖：0 天空、1 遠景、2 中景＋地標、3 近景。人物與粒子由 stage.js 疊在中近景之間。
@@ -92775,6 +92845,7 @@ Object.defineProperty(__exports, "voids", { enumerable: true, get: () => voids }
 __defs["gfx/particles.js"] = function (__exports, __require) {
 // 天氣與靈氣粒子、戰鬥火花。上限由畫質決定；狀態只在畫面端。
 const { rng, rgba } = __require("gfx/util.js");
+const { drawSpark, SPARKS } = __require("gfx/effects.js");
 
 const R = rng(20261223);
 const KINDS = {
@@ -92835,6 +92906,7 @@ function createSparks(limit = () => 120) {
   const list = [];
   return {
     get active() { return list.length > 0; },
+    get count() { return list.length; },
     burst(x, y, color, n, { speed = 130, up = 0, dir = 0, shape = 'dot', life = 420 } = {}) {
       const room = Math.max(0, limit() - list.length);
       for (let i = 0; i < Math.min(n, room); i++) {
@@ -92848,7 +92920,7 @@ function createSparks(limit = () => 120) {
       for (let i = list.length - 1; i >= 0; i--) {
         const p = list[i];
         p.t += dt; p.x += p.vx * s; p.y += p.vy * s;
-        p.vx *= 0.94; p.vy = p.vy * 0.95 + (p.shape === 'ember' ? -90 : 150) * s;
+        p.vx *= 0.94; p.vy = p.vy * 0.95 + (SPARKS[p.shape]?.gravity ?? 150) * s;
         if (p.t > p.life) list.splice(i, 1);
       }
     },
@@ -92856,9 +92928,7 @@ function createSparks(limit = () => 120) {
       for (const p of list) {
         const k = 1 - p.t / p.life;
         ctx.globalAlpha = k; ctx.fillStyle = ctx.strokeStyle = p.color;
-        if (p.shape === 'shard') { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a + p.t * 0.004); ctx.beginPath(); ctx.moveTo(0, -p.r * 2.4); ctx.lineTo(p.r * 0.9, 0); ctx.lineTo(0, p.r * 2.4); ctx.lineTo(-p.r * 0.9, 0); ctx.fill(); ctx.restore(); }
-        else if (p.shape === 'ink') { ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1.2 + (1 - k) * 2.4), 0, 7); ctx.fill(); }
-        else { ctx.lineWidth = p.r * k; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.03, p.y - p.vy * 0.03); ctx.stroke(); }
+        drawSpark(ctx, p, k);
       }
       ctx.globalAlpha = 1;
     },
@@ -92869,17 +92939,82 @@ function createSparks(limit = () => 120) {
 Object.defineProperty(__exports, "createWeather", { enumerable: true, get: () => createWeather });
 Object.defineProperty(__exports, "createSparks", { enumerable: true, get: () => createSparks });
 };
+__defs["gfx/effects.js"] = function (__exports, __require) {
+// 招式特效：兵器軌跡、九靈根火花、飛劍齊出。只負責畫，時間與血量由 battle.js 管。
+const { clamp, ease, lerp, rgba } = __require("gfx/util.js");
+
+// 火花形狀。gravity：每秒向下加速（負值上升）；draw(ctx, p, k)：k 由 1 遞減到 0
+const SPARKS = {
+  dot: { gravity: 150, draw(ctx, p, k) { ctx.lineWidth = p.r * k; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.03, p.y - p.vy * 0.03); ctx.stroke(); } },
+  shard: { gravity: 150, draw(ctx, p) { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a + p.t * 0.004); ctx.beginPath(); ctx.moveTo(0, -p.r * 2.4); ctx.lineTo(p.r * 0.9, 0); ctx.lineTo(0, p.r * 2.4); ctx.lineTo(-p.r * 0.9, 0); ctx.fill(); ctx.restore(); } },
+  ink: { gravity: 150, draw(ctx, p, k) { ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1.2 + (1 - k) * 2.4), 0, 7); ctx.fill(); } },
+};
+SPARKS.ember = { gravity: -90, draw: SPARKS.dot.draw };
+
+// 靈根 → 火花形狀
+const BY_ELEMENT = { fire: 'ember', ice: 'shard', metal: 'shard', earth: 'ink', dark: 'ink' };
+const sparkOf = (el) => BY_ELEMENT[el] || 'dot';
+const drawSpark = (ctx, p, k) => (SPARKS[p.shape] || SPARKS.dot).draw(ctx, p, k);
+
+// 招式軌跡：依兵器類別六種
+function drawCut(ctx, c, x, y, size) {
+  const { e, color } = c;
+  const k = clamp(c.t / c.len, 0, 1);
+  const fx = x(e.from), tx = x(e.to);
+  const dir = Math.sign(tx - fx) || 1;
+  const cy = y(e.to) - size * 0.55;
+  const S = size * (e.big ? 1.3 : 0.85);
+  const fade = k < 0.5 ? 1 : 1 - (k - 0.5) / 0.5;
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.globalCompositeOperation = 'lighter';
+  if (e.cat === 'spells' || e.cat === 'magic') {
+    const p = ease(k / 0.5);
+    const px = lerp(fx + dir * size * 0.3, tx, p);
+    const g = ctx.createRadialGradient(px, cy, 0, px, cy, S * 0.34);
+    g.addColorStop(0, '#fff'); g.addColorStop(0.3, rgba(color, 0.9 * fade)); g.addColorStop(1, rgba(color, 0));
+    ctx.fillStyle = g; ctx.fillRect(px - S * 0.4, cy - S * 0.4, S * 0.8, S * 0.8);
+    ctx.strokeStyle = rgba(color, 0.5 * fade); ctx.lineWidth = S * 0.08; ctx.beginPath(); ctx.moveTo(px - dir * S * 0.7 * (1 - k), cy); ctx.lineTo(px, cy); ctx.stroke();
+  } else if (e.cat === 'unarmed') {
+    for (let i = -1; i <= 1; i++) {
+      ctx.strokeStyle = rgba(color, 0.9 * fade); ctx.lineWidth = 3.2 * fade + 0.4;
+      const a = tx + dir * (i * 9 - 12), len = S * 0.62 * ease(k / 0.5);
+      ctx.beginPath(); ctx.moveTo(a + dir * 8, cy - S * 0.32); ctx.quadraticCurveTo(a + dir * 14, cy - S * 0.32 + len * 0.5, a - dir * 4, cy - S * 0.32 + len); ctx.stroke();
+    }
+  } else {
+    const wide = e.cat === 'blade' ? 0.19 : e.cat === 'staff' ? 0.24 : 0.1;
+    const sweep = ease(k / 0.55);
+    const start = -2.2, end = start + 2.9 * sweep;
+    const tail = Math.max(start, end - 1.9 * (1 - k * 0.6));
+    const r = S * 0.62;
+    ctx.translate(tx - dir * r * 0.35, cy + r * 0.1); ctx.scale(dir, 0.82); ctx.rotate(0.25 + Math.sin(c.seed) * 0.4);
+    // 新月形刀光：外弧減內弧
+    ctx.beginPath(); ctx.arc(0, 0, r, tail, end);
+    ctx.quadraticCurveTo(Math.cos(end) * r * 0.96, Math.sin(end) * r * 0.96, Math.cos((end + tail) / 2) * r * (1 - wide * 2), Math.sin((end + tail) / 2) * r * (1 - wide * 2));
+    ctx.quadraticCurveTo(Math.cos(tail) * r * 0.98, Math.sin(tail) * r * 0.98, Math.cos(tail) * r, Math.sin(tail) * r);
+    const g = ctx.createRadialGradient(0, 0, r * 0.6, 0, 0, r);
+    g.addColorStop(0, rgba(color, 0)); g.addColorStop(0.8, rgba(color, 0.7 * fade)); g.addColorStop(1, rgba('#ffffff', 0.95 * fade));
+    ctx.fillStyle = g; ctx.fill();
+  }
+  ctx.restore();
+}
+
+Object.defineProperty(__exports, "SPARKS", { enumerable: true, get: () => SPARKS });
+Object.defineProperty(__exports, "sparkOf", { enumerable: true, get: () => sparkOf });
+Object.defineProperty(__exports, "drawSpark", { enumerable: true, get: () => drawSpark });
+Object.defineProperty(__exports, "drawCut", { enumerable: true, get: () => drawCut });
+};
 __defs["gfx/battle.js"] = function (__exports, __require) {
 // 戰鬥演出：把 combat 事件排成時間軸。只負責表現，血量一律以引擎送來的值為準。
 //  - 不延後引擎、不擋輸入；落後超過 2 秒直接跳到最新狀態。
-const { clamp, ease, lerp, rgba } = __require("gfx/util.js");
+const { clamp, ease, lerp } = __require("gfx/util.js");
 const { ELEMENTS, GOLD } = __require("gfx/palette.js");
 const { POSES, poseMix, HEIGHT, RANK_SCALE } = __require("gfx/figures.js");
+const { drawCut, sparkOf } = __require("gfx/effects.js");
 
 const MAX_LAG = 2000;
 const HIT_MS = 340;
 const BIG_MS = 760;
-const SHAPES = { fire: 'ember', ice: 'shard', metal: 'shard', earth: 'ink', dark: 'ink' };
 
 function createBattle({ settings, sparks }) {
   const S = {
@@ -92932,7 +93067,7 @@ function createBattle({ settings, sparks }) {
       to.hp = e.left;
       Object.assign(to, { pose: 'hurt', poseT: 0, poseLen: 260, flash: settings.flash ? 1 : 0, knock: dir * (e.big ? 16 : 8) });
       S.floats.push({ ref: e.to, text: `${e.n > 1 ? `×${e.n} ` : ''}${e.dmg}`, t: 0, color: e.to === 'me' ? '#ff8a78' : e.big || e.crit ? GOLD : '#f4f1e6', size: e.big || e.crit ? 23 : 16, dy: 0 });
-      sparks.burst(tx, ty - size * 0.55, c.color, e.big ? 34 : 12, { dir, shape: SHAPES[e.el] || 'dot', speed: e.big ? 220 : 130 });
+      sparks.burst(tx, ty - size * 0.55, c.color, e.big ? 34 : 12, { dir, shape: sparkOf(e.el), speed: e.big ? 220 : 130 });
       if (e.to !== 'me' || e.big) sparks.burst(tx, ty - size * 0.5, '#0b0f18', e.big ? 14 : 5, { dir, shape: 'ink', speed: 90 });
       if (e.big && settings.shake) S.shakeT = 260;
     } else {
@@ -93042,49 +93177,6 @@ function createBattle({ settings, sparks }) {
   });
 
   function finish() { S.ending = 700; }
-}
-
-// 招式軌跡：依兵器類別六種
-function drawCut(ctx, c, x, y, size) {
-  const { e, color } = c;
-  const k = clamp(c.t / c.len, 0, 1);
-  const fx = x(e.from), tx = x(e.to);
-  const dir = Math.sign(tx - fx) || 1;
-  const cy = y(e.to) - size * 0.55;
-  const S = size * (e.big ? 1.3 : 0.85);
-  const fade = k < 0.5 ? 1 : 1 - (k - 0.5) / 0.5;
-  ctx.save();
-  ctx.lineCap = 'round';
-  ctx.globalCompositeOperation = 'lighter';
-  if (e.cat === 'spells' || e.cat === 'magic') {
-    const p = ease(k / 0.5);
-    const px = lerp(fx + dir * size * 0.3, tx, p);
-    const g = ctx.createRadialGradient(px, cy, 0, px, cy, S * 0.34);
-    g.addColorStop(0, '#fff'); g.addColorStop(0.3, rgba(color, 0.9 * fade)); g.addColorStop(1, rgba(color, 0));
-    ctx.fillStyle = g; ctx.fillRect(px - S * 0.4, cy - S * 0.4, S * 0.8, S * 0.8);
-    ctx.strokeStyle = rgba(color, 0.5 * fade); ctx.lineWidth = S * 0.08; ctx.beginPath(); ctx.moveTo(px - dir * S * 0.7 * (1 - k), cy); ctx.lineTo(px, cy); ctx.stroke();
-  } else if (e.cat === 'unarmed') {
-    for (let i = -1; i <= 1; i++) {
-      ctx.strokeStyle = rgba(color, 0.9 * fade); ctx.lineWidth = 3.2 * fade + 0.4;
-      const a = tx + dir * (i * 9 - 12), len = S * 0.62 * ease(k / 0.5);
-      ctx.beginPath(); ctx.moveTo(a + dir * 8, cy - S * 0.32); ctx.quadraticCurveTo(a + dir * 14, cy - S * 0.32 + len * 0.5, a - dir * 4, cy - S * 0.32 + len); ctx.stroke();
-    }
-  } else {
-    const wide = e.cat === 'blade' ? 0.19 : e.cat === 'staff' ? 0.24 : 0.1;
-    const sweep = ease(k / 0.55);
-    const start = -2.2, end = start + 2.9 * sweep;
-    const tail = Math.max(start, end - 1.9 * (1 - k * 0.6));
-    const r = S * 0.62;
-    ctx.translate(tx - dir * r * 0.35, cy + r * 0.1); ctx.scale(dir, 0.82); ctx.rotate(0.25 + Math.sin(c.seed) * 0.4);
-    // 新月形刀光：外弧減內弧
-    ctx.beginPath(); ctx.arc(0, 0, r, tail, end);
-    ctx.quadraticCurveTo(Math.cos(end) * r * 0.96, Math.sin(end) * r * 0.96, Math.cos((end + tail) / 2) * r * (1 - wide * 2), Math.sin((end + tail) / 2) * r * (1 - wide * 2));
-    ctx.quadraticCurveTo(Math.cos(tail) * r * 0.98, Math.sin(tail) * r * 0.98, Math.cos(tail) * r, Math.sin(tail) * r);
-    const g = ctx.createRadialGradient(0, 0, r * 0.6, 0, 0, r);
-    g.addColorStop(0, rgba(color, 0)); g.addColorStop(0.8, rgba(color, 0.7 * fade)); g.addColorStop(1, rgba('#ffffff', 0.95 * fade));
-    ctx.fillStyle = g; ctx.fill();
-  }
-  ctx.restore();
 }
 
 const topOf = (a) => (HEIGHT[a?.shape] || 1) * (RANK_SCALE[a?.rank] || 1);

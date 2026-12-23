@@ -1,5 +1,6 @@
 // 天氣與靈氣粒子、戰鬥火花。上限由畫質決定；狀態只在畫面端。
 import { rng, rgba } from './util.js';
+import { drawSpark, SPARKS } from './effects.js';
 
 const R = rng(20261223);
 const KINDS = {
@@ -60,6 +61,7 @@ export function createSparks(limit = () => 120) {
   const list = [];
   return {
     get active() { return list.length > 0; },
+    get count() { return list.length; },
     burst(x, y, color, n, { speed = 130, up = 0, dir = 0, shape = 'dot', life = 420 } = {}) {
       const room = Math.max(0, limit() - list.length);
       for (let i = 0; i < Math.min(n, room); i++) {
@@ -73,7 +75,7 @@ export function createSparks(limit = () => 120) {
       for (let i = list.length - 1; i >= 0; i--) {
         const p = list[i];
         p.t += dt; p.x += p.vx * s; p.y += p.vy * s;
-        p.vx *= 0.94; p.vy = p.vy * 0.95 + (p.shape === 'ember' ? -90 : 150) * s;
+        p.vx *= 0.94; p.vy = p.vy * 0.95 + (SPARKS[p.shape]?.gravity ?? 150) * s;
         if (p.t > p.life) list.splice(i, 1);
       }
     },
@@ -81,9 +83,7 @@ export function createSparks(limit = () => 120) {
       for (const p of list) {
         const k = 1 - p.t / p.life;
         ctx.globalAlpha = k; ctx.fillStyle = ctx.strokeStyle = p.color;
-        if (p.shape === 'shard') { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a + p.t * 0.004); ctx.beginPath(); ctx.moveTo(0, -p.r * 2.4); ctx.lineTo(p.r * 0.9, 0); ctx.lineTo(0, p.r * 2.4); ctx.lineTo(-p.r * 0.9, 0); ctx.fill(); ctx.restore(); }
-        else if (p.shape === 'ink') { ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1.2 + (1 - k) * 2.4), 0, 7); ctx.fill(); }
-        else { ctx.lineWidth = p.r * k; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.03, p.y - p.vy * 0.03); ctx.stroke(); }
+        drawSpark(ctx, p, k);
       }
       ctx.globalAlpha = 1;
     },
