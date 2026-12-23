@@ -46,6 +46,8 @@ function sect(ctx, w, h, { P, R, noise, gy, glow }) {
 export const BIOMES = { mountain, sect };
 // 尚未繪製的地貌先借用相近的畫法，房間不會空白
 const FALLBACK = { altar: 'sect', town: 'sect' };
+// 遠景與天空的替換：地貌沒有遠山（洞窟、虛空等）時提供 (ctx, w, h, kit)，由 landscape.js 取代預設的遠山層
+export const FAR = {};
 export const painterOf = (biome) => BIOMES[biome] || BIOMES[FALLBACK[biome]] || mountain;
 
 // 前景地標；x 為 0..1 的水平位置

@@ -2,7 +2,7 @@
 import { rng, noise1 } from './util.js';
 import { skyPalette } from './palette.js';
 import { ground, luminary, mist, paperTile, ridge, ridgeLine, sky as paintSky } from './ink.js';
-import { FEATURES, foreground, painterOf } from './biomes.js';
+import { FAR, FEATURES, foreground, painterOf } from './biomes.js';
 
 export const PARALLAX = [0, 0.18, 0.5, 1];
 export const MARGIN = 14; // 視差位移的左右餘裕
@@ -31,6 +31,7 @@ export function paintLandscape({ w, h, dpr, scene, sky }) {
     make((x) => { const k = kit(1); paintSky(x, W, h, P); if (!scene?.indoor) luminary(x, W, h, P, sky?.shichen ?? 6, k.R); }),
     make((x) => {
       const k = kit(2);
+      if (FAR[scene?.biome]) { FAR[scene.biome](x, W, h, k); return; }
       ridge(x, W, h, ridgeLine(W, gy - h * 0.06, h * 0.62, k.R, k.noise, { peaks: 6, sharp: 1.3 }), P.depth(0.88), { fade: 0.72 });
       mist(x, W, gy - h * 0.24, h * 0.16, P.low, P.night ? 0.14 : 0.36, k.R, 6);
       ridge(x, W, h, ridgeLine(W, gy, h * 0.5, k.R, k.noise, { peaks: 5, sharp: 1.15 }), P.depth(0.7), { fade: 0.8, cun: Math.round(W * 0.16), R: k.R });
