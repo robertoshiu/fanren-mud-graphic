@@ -1,109 +1,61 @@
-﻿// tests/bundle.test.js — npm run build 單檔輸出（dist/fanren-three-realms-graphic.html）與離線環境完整啟動驗證。
+// 單檔打包：內容、大小、離線，以及在沒有畫面的環境中真的能建角與存檔。
 import test, { before } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import path from 'node:path';
 import vm from 'node:vm';
-import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { build, bundle, GFX_BUDGET } from '../tools/bundle.mjs';
+import { sanitizePureArtifact } from '../tools/pure-text.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DIST = path.join(ROOT, 'dist', 'fanren-three-realms-graphic.html');
-let html = '';
+let page = '', gfxBytes = 0;
+before(async () => { ({ page, gfxBytes } = await build()); });
 
-before(() => {
-  const out = execFileSync(process.execPath, [path.join(ROOT, 'tools', 'bundle.mjs')], { cwd: ROOT, encoding: 'utf8' });
-  assert.match(out, /已產出單檔 dist\/fanren-three-realms-graphic\.html/);
-  assert.ok(fs.existsSync(DIST), 'npm run build 未輸出單檔');
-  html = fs.readFileSync(DIST, 'utf8');
+test('單檔不引用外部資源；圖形層在預算內；顯示用字已整理', () => {
+  assert.ok(page.startsWith('<!DOCTYPE html>'));
+  for (const s of page.matchAll(/<script\b[^>]*>/gi)) assert.doesNotMatch(s[0], /\bsrc\s*=/);
+  for (const l of page.matchAll(/<link\b[^>]*>/gi)) assert.match(l[0], /href="data:/);
+  assert.ok(gfxBytes < GFX_BUDGET, `圖形層 ${gfxBytes}`);
+  assert.equal(sanitizePureArtifact(page), page);
+  assert.match(page, /<title>凡人修仙傳・三界篇｜圖形版<\/title>/);
 });
 
-test('單檔離線 HTML：零外部 script／stylesheet 相依、內嵌引擎與七大面板', () => {
-  assert.ok(html.startsWith('<!DOCTYPE html>'));
-  assert.ok(html.length > 800_000, `單檔過小（${html.length} bytes）`);
-  assert.match(html, /<title>[^<]*凡人修仙傳[^<]*三界篇[^<]*<\/title>/);
-  // 只允許 data: 圖示；不得有 src= 或外部 stylesheet
-  const scripts = [...html.matchAll(/<script\b[^>]*>/gi)].map((m) => m[0]);
-  assert.equal(scripts.length, 2, '應為兩段內嵌腳本（單機引擎＋圖形外殼）');
-  assert.ok(scripts.every((s) => !/\bsrc\s*=/.test(s)), '單檔不得有外部 script src');
-  const links = [...html.matchAll(/<link\b[^>]*>/gi)].map((m) => m[0]);
-  assert.ok(links.every((l) => /href="data:/i.test(l)), '單檔不得有外部 link href');
-  assert.ok(html.includes('window.__FANREN_LOCAL__ = true'));
-  assert.ok(html.includes('__FANREN_LOCAL_MOD__'));
-  assert.ok(html.includes('--ink: #0c1018') && html.includes('--gold: #d9b86c') && html.includes('--cyan: #5cc8b8'), '水墨玄金主題色票');
-  for (const panel of ['atlas-panel.js', 'realm-panel.js', 'companion-panel.js', 'cave-panel.js', 'furnace-panel.js', 'wuchang-panel.js', 'inv-skill-panel.js']) {
-    assert.ok(html.includes(`gfx/panels/${panel}`), `缺少面板 ${panel}`);
-  }
-  assert.ok(html.includes('three_realms_map') && html.includes('cave_abode') && html.includes('furnace_ui') && html.includes('wuchang_ui'));
+test('dist 是目前原始碼打包的結果', () => {
+  assert.equal(fs.readFileSync(new URL('../dist/fanren-three-realms-graphic.html', import.meta.url), 'utf8'), page, '請先執行 npm run build');
 });
 
-test('離線 vm sandbox（無 DOM／無網路）啟動引擎並透過單機橋接產生六組三界封包', async () => {
-  const m = html.match(/<script>\s*window\.__FANREN_LOCAL__ = true;([\s\S]*?)<\/script>/);
-  assert.ok(m, '找不到內嵌單機引擎腳本');
-  const sandbox = {
-    console, setTimeout, clearTimeout, setInterval, clearInterval, Date, Math, JSON,
-    parseInt, parseFloat, isFinite, isNaN, Number, String, Boolean, Array, Object, Map, Set, WeakMap,
-    Promise, Error, TypeError, RangeError, RegExp, Symbol, Uint8Array, TextEncoder, TextDecoder,
+test('圖形層不匯入引擎；引擎端不匯入圖形層', async () => {
+  const gfx = await bundle('gfx/index.js');
+  assert.doesNotMatch(gfx, /__defs\["(core|ext|web)\//);
+  const engine = await bundle('web/local-graphic.js');
+  assert.doesNotMatch(engine, /__defs\["gfx\//);
+});
+
+test('連線版頁面不含引擎與登入舞台腳本', async () => {
+  const { page: remote } = await build({ local: false });
+  assert.doesNotMatch(remote, /window\.FANREN_LOCAL = \{/);
+  assert.match(remote, /getElementById\('login-stage'\)\?\.remove\(\)/);
+});
+
+test('單機入口在沙盒中建角、收到圖形資料、存檔並重新登入', async () => {
+  const js = await bundle('web/local-graphic.js');
+  const m = new Map();
+  const localStorage = { get length() { return m.size; }, key: (i) => [...m.keys()][i] ?? null, getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };
+  const run = async (lines) => {
+    const box = { console: { warn() {}, log() {}, error() {} }, setTimeout, clearTimeout, setInterval: () => 0, clearInterval() {}, localStorage, addEventListener() {}, document: { addEventListener() {}, getElementById: () => null } };
+    box.window = box;
+    vm.createContext(box);
+    vm.runInContext(js, box);
+    const got = [];
+    const t = box.FANREN_LOCAL.connect((x) => got.push(x));
+    await new Promise((r) => { setTimeout(r, 60); });
+    for (const l of lines) { t.send(l); await new Promise((r) => { setTimeout(r, 15); }); }
+    return got;
   };
-  sandbox.window = sandbox;
-  sandbox.self = sandbox;
-  sandbox.globalThis = sandbox;
-  vm.createContext(sandbox);
-  vm.runInContext(m[1], sandbox, { timeout: 30000 });
-  const mod = sandbox.__FANREN_LOCAL_MOD__;
-  assert.ok(mod && typeof mod.createLocalClient === 'function', '單檔未暴露 createLocalClient');
-  assert.equal(typeof mod.PrefixedStorage, 'function');
-  assert.equal(typeof mod.vitalsOf, 'function');
-
-  const texts = [], packets = {};
-  let vitals = null;
-  const client = mod.createLocalClient({
-    onText: (t) => texts.push(String(t)),
-    onVitals: (v) => { vitals = v; },
-    onData: (type, data) => { packets[type] = data; },
-  });
-  assert.equal(typeof client.storage.prefix, 'string');
-  assert.equal(client.storage.prefix, 'fanren-gfx:');
-  client.start();
-  for (const line of ['testaa', 'y', '韓跑跑', '1', 'r', 'y', '1']) await client.sendLine(line);
-  const p = client.player();
-  assert.ok(p, '單機模式應完成建角');
-  assert.equal(p.name, '韓跑跑');
-  assert.equal(p.room().id, 'w-renjie-jingzhou/qixuan-outer-court');
-
-  const pk = client.sync();
-  assert.ok(pk && pk.gfx_scene, 'sync 應回傳 gfx_scene 等封包');
-  for (const key of ['gfx_scene', 'three_realms_map', 'realm_state', 'cave_abode', 'furnace_ui', 'wuchang_ui']) {
-    assert.ok(packets[key], `離線模式缺少封包 ${key}`);
-  }
-  assert.equal(packets.gfx_scene.plane, 'renjie');
-  assert.equal(packets.gfx_scene.gridW, 24);
-  assert.equal(packets.gfx_scene.tiles.length, 24 * 24);
-  assert.ok(packets.gfx_scene.entities.some((e) => e.isPlayer && e.name === '韓跑跑'));
-  assert.ok(packets.gfx_scene.entities.length >= 2, '場景應含房內 NPC／模擬修士');
-  assert.equal(packets.three_realms_map.boards.renjie.length, 11);
-  assert.equal(packets.three_realms_map.boards.lingjie.length, 12);
-  assert.equal(packets.three_realms_map.boards.xianjie.length, 16);
-  assert.equal(packets.three_realms_map.totals.zones, 39);
-  assert.equal(packets.three_realms_map.totals.rooms, 856);
-  assert.equal(packets.realm_state.realmIndex, 0);
-  assert.equal(packets.realm_state.realmName, '凡人');
-  assert.equal(packets.realm_state.stages.length, 14);
-  assert.equal(packets.cave_abode.grid.length, 16);
-  assert.equal(packets.furnace_ui.flames[0].id, 'mortal');
-  assert.ok(packets.furnace_ui.activeFlame === 'mortal');
-  assert.ok(Array.isArray(packets.wuchang_ui.quests));
-  assert.equal(vitals.name, '韓跑跑');
-  assert.ok(vitals.hp > 0 && vitals.maxHp > 0);
-
-  // 單機存檔封裝（fanren-gfx: 命名空間）可匯出
-  const env = client.exportSave();
-  assert.equal(env.app, 'fanren-mud-graphic');
-  assert.ok(Object.keys(env.payload.entries).some((k) => k.startsWith('fanren-gfx:p:')));
-
-  // 文字指令軌（look）仍可正常驅動引擎並同步封包
-  const before = texts.length;
-  await client.command('look');
-  assert.ok(texts.length > before, 'look 應輸出文字');
-  assert.ok(texts.some((t) => t.includes('七玄門外院')));
+  const got = await run(['hanli', 'y', '韓立', '1', '20 20 20 20', 'y', '1', 'save']);
+  const room = got.filter((x) => x.t === 'room').at(-1).d;
+  assert.equal(room.scene.biome, 'sect');
+  assert.ok(got.some((x) => x.t === 'sky'));
+  assert.equal(JSON.parse(m.get('fanren-gfx:p:hanli')).name, '韓立');
+  m.delete('fanren-gfx:owner');
+  const again = await run(['hanli']);
+  assert.ok(again.some((x) => x.t === 'room'), '重新登入應回到原處');
 });

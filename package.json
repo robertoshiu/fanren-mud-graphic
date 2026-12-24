@@ -8,7 +8,9 @@
     "start": "node server/main.js",
     "test": "node --test tests/*.test.js",
     "build": "node tools/bundle.mjs",
-    "check-world": "node tools/check-world.mjs"
+    "check-world": "node tools/check-world.mjs",
+    "check-core": "node tools/sync-core.mjs --check",
+    "test:browser": "node tests/browser/play.cjs"
   },
   "engines": { "node": ">=18" }
 }

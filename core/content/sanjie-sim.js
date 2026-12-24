@@ -7,6 +7,7 @@
 import { RENJIE_SECT_ARTS, RENJIE_ARTS } from './renjie-arts.js';
 import { LINGJIE_SECT_ARTS, LINGJIE_ARTS, lingjieManualId } from './lingjie-arts.js';
 import { XIANJIE_SECT_ART_MAP, XIANJIE_ARTS } from './xianjie-arts.js';
+import { pickGearFor, gearWeaponSkill } from './sanjie-gear.js';
 
 // 每位模擬玩家的稱號階梯（依等級由低到高；每派 5 階，成員依等級比例取階，最高者必為末階）。
 export const SANJIE_RANK_LADDERS = Object.freeze({
@@ -95,13 +96,16 @@ const RENJIE_SPECS = [
     ['陰九幽', 'm', 80], ['冥無常', 'm', 380], ['鬼七娘', 'f', 700],
   ]],
   ['rj-moyan', '魔焰門', 'w-renjie-tiannan/moyan-fire-cave', 'spells', [
-    ['炎九焰', 'm', 85], ['赤練仙', 'f', 390], ['火靈姬', 'f', 720],
+    ['炎九焰', 'm', 85], ['赤焰仙', 'f', 390], ['火靈姬', 'f', 720],
   ]],
   ['rj-yuling', '御靈宗', 'w-renjie-tiannan/yuling-main-hall', 'spells', [
     ['莫問靈', 'm', 100], ['蟲娘子', 'f', 420], ['靈溪子', 'm', 740],
   ]],
-  ['rj-taiyi-mortal', '太一門', 'w-renjie-tiannan/taiyi-main-hall', 'spells', [
-    ['至陽子', 'm', 120], ['玄陽道人', 'm', 500], ['赤陽童兒', 'm', 880],
+  ['rj-taizhen', '太真門', 'w-renjie-zhengdao/taiyi-main-hall', 'sword', [
+    ['太真童子', 'm', 150], ['純陽劍客', 'm', 520], ['赤陽散修', 'm', 860],
+  ]],
+  ['rj-taiyi-mortal', '太一門', 'w-renjie-dajin/dajin-sword-hall', 'sword', [
+    ['玄清童子', 'm', 180], ['太清道人', 'm', 560], ['玄元劍修', 'm', 900],
   ]],
   ['rj-tiandao', '天道盟', 'w-renjie-tiannan/tiandao-main-hall', 'unarmed', [
     ['萬法生', 'm', 110], ['天道子', 'm', 460], ['玄機道人', 'm', 820],
@@ -145,7 +149,7 @@ const LINGJIE_SPECS = [
     ['趙鐵山', 'm', 8], ['周青', 'm', 90], ['林小山', 'm', 220], ['陳阿牛', 'm', 340], ['孫翠兒', 'f', 440],
   ]],
   ['lj-qingmingwei', '天淵城・青冥衛', 'w-lingjie-tianyuan/qingming-hall', 'sword', [
-    ['柳水兒', 'f', 480], ['石昆', 'm', 600], ['白果兒', 'f', 720], ['雷薇', 'f', 850], ['衛青羽', 'm', 986],
+    ['柳清瀾', 'f', 480], ['石明遠', 'm', 600], ['白靈萱', 'f', 720], ['雷薇', 'f', 850], ['衛青羽', 'm', 986],
   ]],
   ['lj-wanyaogu', '萬妖谷', 'w-lingjie-tianyuan/wanyao-valley', 'unarmed', [
     ['白狐兒', 'f', 15], ['狼小七', 'm', 100], ['虎妞', 'f', 220], ['熊三', 'm', 440], ['蛇姬', 'f', 480],
@@ -157,7 +161,7 @@ const LINGJIE_SPECS = [
     ['黑鄂', 'm', 1520], ['碧焰魔使', 'f', 1650], ['赤煞', 'm', 1800], ['玄冥子', 'm', 1970], ['涅槃魔童', 'm', 2015],
   ]],
   ['lj-baizao', '百造山／千機閣', 'w-lingjie-tianyuan/baizao-pavilion', 'spells', [
-    ['千機子', 'm', 500], ['玄青子', 'm', 640], ['公孫杏', 'f', 800], ['魯百巧', 'm', 986],
+    ['千機子', 'm', 500], ['玄衡子', 'm', 640], ['公孫杏', 'f', 800], ['魯百巧', 'm', 986],
     ['墨衡匠師', 'm', 720, { key: 'm5', rankIndex: 2, zone: 'w-lingjie-tianyuan', home: 'w-lingjie-tianyuan/tianyuan-teleport-hall' }],
   ]],
   ['lj-tianyun', '天雲十三族・晶族殿', 'w-lingjie-xuetian/tianyun-crystal-palace', 'spells', [
@@ -175,7 +179,7 @@ const LINGJIE_SPECS = [
     ['鐵騎馬', 'm', 1150], ['小白', 'f', 1220], ['柳自在', 'm', 1300], ['車騎恭', 'm', 1368],
   ]],
   ['lj-tianlei', '雷鳴・天雷宗', 'w-lingjie-leiming/tianlei-temple', 'spells', [
-    ['林銀屏', 'f', 800], ['金越禪師', 'm', 1368], ['葉穎', 'f', 1500],
+    ['林清屏', 'f', 800], ['金越禪師', 'm', 1368], ['葉青嵐', 'f', 1500],
     ['雷冥子', 'm', 1420, { key: 'm4', rankIndex: 3, zone: 'w-lingjie-leiming', home: 'w-lingjie-leiming/thousand-thunder-forge' }],
   ]],
   ['lj-linghuang', '靈皇聖殿', 'w-lingjie-lingzu/linghuang-temple', 'spells', [
@@ -205,7 +209,7 @@ const LINGJIE_SPECS = [
     ['五光童子', 'm', 750], ['孔雀明', 'm', 1400], ['青霞', 'f', 1520],
   ]],
   ['lj-qingyuan', '青元宮', 'w-lingjie-tianyuan/qingyuan-palace', 'sword', [
-    ['海大少', 'm', 1380], ['田飛兒', 'f', 2000],
+    ['海長風', 'm', 1380], ['田飛兒', 'f', 2000],
     ['齊凌子', 'm', 1680, { key: 'm3', rankIndex: 2, zone: 'w-lingjie-tianyuan', home: 'w-lingjie-tianyuan/qingyuan-sword-terrace' }],
   ]],
   ['lj-shengdao', '人族聖島・長老會', 'w-lingjie-tianyuan/shengdao-hall', 'sword', [
@@ -339,25 +343,134 @@ function buildSect(realm, [id, name, home, cat, memberRows], index) {
       ...(o.roomName ? { roomName: o.roomName } : {}),
     };
   }).sort((a, b) => a.level - b.level);
+  if (members.length) {
+    members[0].rankIndex = 0;
+    members[0].rank = ladder[0];
+    members[members.length - 1].rankIndex = ladder.length - 1;
+    members[members.length - 1].rank = ladder[ladder.length - 1];
+    for (let i = members.length - 2; i >= 1; i--) {
+      if (members[i].rankIndex > members[i + 1].rankIndex) {
+        members[i].rankIndex = members[i + 1].rankIndex;
+        members[i].rank = ladder[members[i].rankIndex];
+      }
+    }
+  }
   const levels = [Math.min(...members.map((m) => m.level)), Math.max(...members.map((m) => m.level))];
   const bonusDrops = realm === 'lingjie'
     ? [{ item: `w-lingjie-tianyuan/${id.replace(/^lj-/, '')}-token`, chance: 0.15 }]
     : [];
+  // v130：門派代表配裝改由裝備階梯挑選（實際每位成員由 sim.js 依自身等級／主修武功再配一次）。
+  const baseGear = pickGearFor(realm, members[0]?.level || 1, gearWeaponSkill(cat));
   return Object.freeze({
     id, name, realm, plane: realm, world: WORLD_NAME[realm], sanjie: true, order: index,
     zone, zones: Object.freeze([zone]), fallbackZones: SANJIE_ZONE_FALLBACKS[realm],
     home, levels: Object.freeze(levels), force, forceArt: force, cat,
     arts: Object.freeze(allArts), mainArts: Object.freeze(mainArts),
     extra: Object.freeze(extra), enable: Object.freeze(enable), skills: Object.freeze(skills),
-    weapon: SANJIE_WEAPON[cat] || 'common/steel-sword', wear: Object.freeze(['common/robe']),
+    weapon: baseGear?.weapon || SANJIE_WEAPON[cat] || 'common/steel-sword',
+    wear: Object.freeze(baseGear?.armors ? [...baseGear.armors] : ['common/robe']),
     manual: info.manual || null, bonusDrops: Object.freeze(bonusDrops),
     ranks: ladder, members: Object.freeze(members.map((m) => Object.freeze(m))),
     memberCount: members.length,
   });
 }
-const renjieSects = RENJIE_SPECS.map((s, i) => buildSect('renjie', s, i));
-const lingjieSects = LINGJIE_SPECS.map((s, i) => buildSect('lingjie', s, i));
-const xianjieSects = XIANJIE_SPECS.map((s, i) => buildSect('xianjie', s, i));
+import { V139_NEW_SECT_DEFS, createUniqueSimNameGenerator } from './sanjie-v139-sects.js';
+
+// v139：補齊既有 65 派人數並併入 46 派原著實名勢力（合計 111 派、624 人；單派嚴格 4–6 人 <= 6）。
+// 配額目標：人界 34 派 168 人、靈界 38 派 222 人、仙界 39 派 234 人。
+const _reservedNames = new Set([
+  ...RENJIE_SPECS.flatMap((s) => s[4].map((m) => m[0])),
+  ...LINGJIE_SPECS.flatMap((s) => s[4].map((m) => m[0])),
+  ...XIANJIE_SPECS.flatMap((s) => s[4].map((m) => m[0])),
+  ...V139_NEW_SECT_DEFS.map((d) => d[4]),
+]);
+const _nextSimName = createUniqueSimNameGenerator(_reservedNames);
+
+function _topUpSpec(spec, targetCount, loLv, hiLv, capLv = hiLv) {
+  const [id, name, home, cat, members] = spec;
+  const copy = members.map((m) => [...m]);
+  let idx = copy.length;
+  while (copy.length < targetCount) {
+    const g = idx % 2 === 0 ? 'm' : 'f';
+    const ratio = targetCount > 1 ? idx / (targetCount - 1) : 0.5;
+    const prevMax = copy.reduce((mx, m) => Math.max(mx, Number(m[2]) || 0), 0);
+    const rawLv = Math.max(loLv, Math.min(hiLv, Math.round(loLv + (hiLv - loLv) * ratio)));
+    let lv = rawLv;
+    if (copy.length > 0 && lv <= prevMax) {
+      lv = Math.min(capLv, prevMax + Math.max(1, Math.min(10, Math.floor((capLv - prevMax) / Math.max(1, targetCount - copy.length)))));
+    }
+    copy.push([_nextSimName(g === 'f' ? 'female' : 'male'), g, lv, { key: `m${copy.length + 1}`, rankIndex: Math.min(4, Math.floor(ratio * 4)) }]);
+    idx++;
+  }
+  return [id, name, home, cat, copy];
+}
+
+// 人界：既有 26 派補至 24×5 + 2×4 = 128；新增 8 派 × 5 = 40 → 合計 34 派 168 人
+const _rjExpandedExisting = RENJIE_SPECS.map((sp, i) => _topUpSpec(sp, i < 24 ? 5 : 4, i === 20 ? 15 : 80, i === 20 ? 120 : 950, 1050));
+const _rjNewSpecs = V139_NEW_SECT_DEFS.filter((d) => d[2] === 'renjie').map((d) => {
+  const [, name, , home, , mLv, cat, tuples] = d;
+  const spec = _topUpSpec([d[0], name, home, cat, []], 5, Math.max(80, Math.round(mLv * 0.2)), Math.min(980, Math.round(mLv * 0.9)), 1050);
+  spec._v139Tuples = tuples;
+  return spec;
+});
+
+// 靈界：既有 22 派全部補至 6（22×6=132）；新增 16 派 10×6 + 6×5 = 90 → 合計 38 派 222 人
+const _ljExpandedExisting = LINGJIE_SPECS.map((sp) => _topUpSpec(sp, 6, 700, 1850, 2020));
+const _ljNewSpecs = V139_NEW_SECT_DEFS.filter((d) => d[2] === 'lingjie').map((d, i) => {
+  const [, name, , home, , mLv, cat, tuples] = d;
+  const cnt = i < 10 ? 6 : 5;
+  const spec = _topUpSpec([d[0], name, home, cat, []], cnt, Math.max(987, Math.round(mLv * 0.6)), Math.min(1980, Math.round(mLv * 0.95)), 2020);
+  spec._v139Tuples = tuples;
+  return spec;
+});
+
+// 仙界：既有 17 派全部補至 6（17×6=102）；新增 22 派全部 6（22×6=132） → 合計 39 派 234 人
+const _xjExpandedExisting = XIANJIE_SPECS.map((sp) => _topUpSpec(sp, 6, 2100, 4450, 4550));
+const _xjNewSpecs = V139_NEW_SECT_DEFS.filter((d) => d[2] === 'xianjie').map((d) => {
+  const [, name, , home, , mLv, cat, tuples] = d;
+  const spec = _topUpSpec([d[0], name, home, cat, []], 6, Math.max(2050, Math.round(mLv * 0.7)), Math.min(4500, Math.round(mLv * 0.96)), 4550);
+  spec._v139Tuples = tuples;
+  return spec;
+});
+
+function buildV139Sect(realm, spec, index) {
+  const s = buildSect(realm, spec, index);
+  const tuples = spec._v139Tuples || [];
+  if (!tuples.length) return s;
+  const skills = { ...s.skills };
+  const enable = { ...s.enable };
+  for (const [skId, , skCat] of tuples) {
+    skills[skId] = 10;
+    if (!skills[skCat]) skills[skCat] = 10;
+    if (skCat === 'force') enable.force = skId;
+    else if (skCat === 'dodge') enable.dodge = skId;
+    else if (skCat === s.cat) enable[s.cat] = skId;
+  }
+  const fTuple = tuples.find((t) => t[2] === 'force');
+  return Object.freeze({
+    ...s,
+    force: fTuple ? fTuple[0] : s.force,
+    forceArt: fTuple ? fTuple[0] : s.forceArt,
+    arts: Object.freeze(tuples.map((t) => t[0])),
+    mainArts: Object.freeze(tuples.filter((t) => t[2] !== 'force').map((t) => t[0])),
+    skills: Object.freeze(skills),
+    enable: Object.freeze(enable),
+    v139: true,
+  });
+}
+
+const renjieSects = [
+  ..._rjExpandedExisting.map((s, i) => buildSect('renjie', s, i)),
+  ..._rjNewSpecs.map((s, i) => buildV139Sect('renjie', s, _rjExpandedExisting.length + i)),
+];
+const lingjieSects = [
+  ..._ljExpandedExisting.map((s, i) => buildSect('lingjie', s, i)),
+  ..._ljNewSpecs.map((s, i) => buildV139Sect('lingjie', s, _ljExpandedExisting.length + i)),
+];
+const xianjieSects = [
+  ..._xjExpandedExisting.map((s, i) => buildSect('xianjie', s, i)),
+  ..._xjNewSpecs.map((s, i) => buildV139Sect('xianjie', s, _xjExpandedExisting.length + i)),
+];
 
 export const SANJIE_RENJIE_SIM_SECTS = Object.freeze(renjieSects);
 export const SANJIE_LINGJIE_SIM_SECTS = Object.freeze(lingjieSects);
@@ -373,10 +486,10 @@ export const SANJIE_SIM_COUNTS = Object.freeze({
   lingjie: Object.freeze({ sects: lingjieSects.length, members: lingjieSects.reduce((n, s) => n + s.memberCount, 0) }),
   xianjie: Object.freeze({ sects: xianjieSects.length, members: xianjieSects.reduce((n, s) => n + s.memberCount, 0) }),
 });
-export const SANJIE_SIM_SECT_COUNT = SANJIE_SIM_SECTS.length; // 64
-export const SANJIE_SIM_PLAYER_COUNT = SANJIE_SIM_MEMBERS.length; // 234
-export const SANJIE_SIM_MAX_PER_SECT = Math.max(...SANJIE_SIM_SECTS.map((s) => s.memberCount)); // 5
-export const SANJIE_SIM_MIN_PER_SECT = Math.min(...SANJIE_SIM_SECTS.map((s) => s.memberCount)); // 2
+export const SANJIE_SIM_SECT_COUNT = SANJIE_SIM_SECTS.length; // 111
+export const SANJIE_SIM_PLAYER_COUNT = SANJIE_SIM_MEMBERS.length; // 624
+export const SANJIE_SIM_MAX_PER_SECT = Math.max(...SANJIE_SIM_SECTS.map((s) => s.memberCount)); // <= 6
+export const SANJIE_SIM_MIN_PER_SECT = Math.min(...SANJIE_SIM_SECTS.map((s) => s.memberCount)); // >= 4
 
 export default {
   SANJIE_RANK_LADDERS, SANJIE_ZONE_FALLBACKS, SANJIE_PENDING_ZONES,

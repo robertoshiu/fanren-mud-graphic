@@ -1,4 +1,4 @@
-﻿name: Deploy fanren-three-realms-graphic to GitHub Pages
+name: Deploy fanren-three-realms-graphic to GitHub Pages
 
 on:
   push:
@@ -22,6 +22,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: 引擎與文字版一致
+        run: node tools/sync-core.mjs --check
       - name: 三界世界拓撲檢核
         run: npm run check-world
       - name: 全套測試（純度／遷移／打包／圖形外殼／洞府煉寶）

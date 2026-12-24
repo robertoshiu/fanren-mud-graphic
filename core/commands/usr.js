@@ -1,6 +1,6 @@
 // 使用者指令：狀態、說話、名單、說明、別名、設定、存檔、離開。
 
-import { Player } from '../entity.js';
+import { Player, realmStatOf } from '../entity.js';
 import { REALMS, ORIGINS } from '../realms.js';
 import { fanrenStageOf } from '../fanren-realms.js';
 import { bar, pad, fmtNum } from '../text.js';
@@ -35,28 +35,29 @@ export default [
       const unifiedRealm = fanrenStageOf(curLevel);
       const realmCap = w.d.leveling?.realmInfoFor?.(me, curLevel)?.cap ?? 458;
       const L = (s) => `  ${s}\n`;
-      const sects = me.sectList?.() || (me.family ? [{ family: me.family, master: me.master, contrib: me.contrib, region: w.pureLingjie ? '靈界' : '靈界' }] : []);
+      const sects = me.sectList?.() || (me.family ? [{ family: me.family, master: me.master, contrib: me.contrib, region: w.pureLingjie ? '靈界' : '星團' }] : []);
       const sectText = sects.length ? sects.map((s) => `${R.familyName(s.family)}（${s.region}）`).join('、') : R.familyName(null);
       const masterText = sects.length ? sects.map((s) => (s.master ? w.protos.get(s.master)?.name || '？' : '無')).join('、') : '無';
       const contribText = sects.length <= 1 ? (sects[0]?.contrib || 0) : sects.map((s) => `${R.familyName(s.family)} ${s.contrib}`).join('、');
       const originName = ORIGINS[me.origin]?.name || w.d.lingjie?.originOf?.(me)?.name || '？';
-      const coinName = w.pureLingjie ? '靈石' : '靈界幣';
+      const coinName = w.pureLingjie ? '靈石' : '星團幣';
       let o = `${R.title(me)} ${me.short()}\n`;
       o += ' ─────────────────────────────────────────\n';
       o += L(`性別：${me.gender === 'female' ? '女' : '男'}　出身：${originName}　境界：{HIY}${unifiedRealm}{NOR}・L${curLevel}（鎖頂 L${realmCap}）　門派：${sectText}${sects.length > 1 ? `（共 ${sects.length} 門）` : ''}`);
       o += L(`師父：${masterText}　師門貢獻：${contribText}　叛師：${me.betrayals} 次`);
       o += L(`身負師門：${w.d.quest?.sectSummary?.(me) || '無'}`);
-      const jobLine = w.d.careerTree?.scoreLine?.(me);
+      const jobLine = w.d.jobtree?.scoreLine?.(me);
       if (jobLine) o += L(jobLine);
       const regionHere = w.d.ui?.worldOf?.(me.room()?.zone) || R.regionOfZone(me.room()?.zone);
       const titleCount = R.titleCountInRegion(me, regionHere);
       if (titleCount.total) o += L(`區域稱號：${regionHere} 共 ${titleCount.total} 個（師門 ${titleCount.sect}＋其他 ${titleCount.story}）→ 複數型主動怪高出你 ${titleCount.total * 10} 級以內不主動出手`);
       // 顯示有效屬性（已含境界加成）；基礎值仍存在 me.attrs
       o += L(GIFTS.map(([k, n]) => `${n}：{HIW}${me.attr(k)}{NOR}`).join('　'));
-      o += L(`境界加成：${t.attrBonus ? `所有屬性 +${Math.round(t.attrBonus * 100)}%、基本功夫 +${Math.round(t.basicBonus * 100)}%（含氣血、精神、內力、食物、飲水）` : '無（凡人）'}`);
+      const bonus = (w.pureLingjie ? realmStatOf(me.realm) : t) || t;
+      o += L(`境界加成：${bonus.attrBonus ? `所有屬性 +${Math.round(bonus.attrBonus * 100)}%、基本功夫 +${Math.round((bonus.basicBonus || 0) * 100)}%（含氣血、精神、內力、食物、飲水）` : '無（凡人）'}`);
       o += L(`氣血：${pad(`${me.hp}/${me.maxHp}`, 11)}精神：${pad(`${me.jing}/${me.maxJing}`, 11)}內力：${me.neili}/${me.maxNeili}（加力 ${me.enforce}）`);
       o += L(`等級：{HIY}${curLevel}{NOR}（當前境界上限 L${realmCap}；輸入 realm 查看破境進度）`);
-      o += L(`經驗：${pad(fmtNum(me.exp), 11)}潛能：${pad(`${me.pot}/${w.d.combat.potCap(me)}`, 11)}技能上限：${w.d.skills.cap(me)} 級`);
+      o += L(`${w.pureLingjie ? '閱歷' : '經驗'}：${pad(fmtNum(me.exp), 11)}潛能：${pad(`${me.pot}/${w.d.combat.potCap(me)}`, 11)}技能上限：${w.d.skills.cap(me)} 級`);
       o += L(`${coinName}：${pad(String(me.gold), 9)}存款：${pad(String(me.bank), 9)}名聲：${me.fame}`);
       const pc = (a, b) => `${Math.round((a / Math.max(1, b)) * 100)}%`;
       o += L(`食物：${bar(me.food, me.maxFood)} ${pc(me.food, me.maxFood)}　飲水：${bar(me.water, me.maxWater)} ${pc(me.water, me.maxWater)}`);
@@ -69,8 +70,8 @@ export default [
         o += L(`體修：{HIY}L${me.fanren?.body?.tiLevel || 1} ${bs.name || bm.stage || '銅皮境'}{NOR}　法體共鳴：{HIY}${pct}%${bm.resonance ? '・共鳴中' : ''}{NOR}（${sc.name || '法體雙修'}）`);
         if (me.spouse || me.sworn?.length) o += L(`道侶：${me.spouse?.name || '無'}　結拜：${me.sworn?.length ? me.sworn.map((s) => s.name).join('、') : '無'}`);
       } else {
-        const f = me.lingqi;
-        o += L(`靈契：${f ? `{HIM}${f.name}{NOR}（好感 ${f.affinity}）` : '無'}　MH：${me.mhOwned.length ? me.mhOwned.map((m) => w.d.rigdaemon.modelName(m)).join('、') : '無'}${me.rig ? '　{HIW}搭乘中{NOR}' : ''}`);
+        const f = me.fatima;
+        o += L(`法提瑪：${f ? `{HIM}${f.name}{NOR}（好感 ${f.affinity}）` : '無'}　MH：${me.mhOwned.length ? me.mhOwned.map((m) => w.d.mecha.modelName(m)).join('、') : '無'}${me.mech ? '　{HIW}搭乘中{NOR}' : ''}`);
         const nation = me.nation ? w.state.nations[me.nation] : null;
         o += L(`國家：${nation ? `${nation.name}（${nation.members[me.id]}）` : '無'}　配偶：${me.spouse?.name || '無'}　結拜：${me.sworn.length ? me.sworn.map((s) => s.name).join('、') : '無'}`);
       }
@@ -87,8 +88,8 @@ export default [
       let o = `{HIY}等級 ${curLevel}{NOR}　${c(me.hp, me.maxHp)}氣血 ${bar(me.hp, me.maxHp)} ${me.hp}/${me.maxHp}{NOR}　`;
       o += `${c(me.jing, me.maxJing)}精神 ${me.jing}/${me.maxJing}{NOR}　`;
       o += `{HIC}內力 ${me.neili}/${me.maxNeili}{NOR}\n`;
-      o += `食物 ${bar(me.food, me.maxFood, 6)}　飲水 ${bar(me.water, me.maxWater, 6)}　經驗 ${fmtNum(me.exp)}　潛能 ${me.pot}`;
-      if (!w.pureLingjie && me.rig) o += `\n{HIW}MH ${me.rig.name} 耐久 ${bar(me.rig.hp, me.rig.maxHp)} ${me.rig.hp}/${me.rig.maxHp}{NOR}`;
+      o += `食物 ${bar(me.food, me.maxFood, 6)}　飲水 ${bar(me.water, me.maxWater, 6)}　${w.pureLingjie ? '閱歷' : '經驗'} ${fmtNum(me.exp)}　潛能 ${me.pot}`;
+      if (!w.pureLingjie && me.mech) o += `\n{HIW}MH ${me.mech.name} 耐久 ${bar(me.mech.hp, me.mech.maxHp)} ${me.mech.hp}/${me.mech.maxHp}{NOR}`;
       me.tell(o + '\n');
     },
   },
@@ -140,7 +141,7 @@ export default [
     name: 'who', aliases: ['名單'], free: true, help: '列出線上的玩家。',
     fn(me, arg, w) {
       const list = w.onlinePlayers().sort((a, b) => (b.wiz - a.wiz) || (b.exp - a.exp));
-      let o = w.pureLingjie ? '{HIC}◎ 靈界・線上人物 ◎{NOR}\n' : '{HIC}◎ 星海太陽靈界・線上人物 ◎{NOR}\n';
+      let o = w.pureLingjie ? '{HIC}◎ 靈界・線上人物 ◎{NOR}\n' : '{HIC}◎ 究加太陽星團・線上人物 ◎{NOR}\n';
       for (const p of list) o += `  ${w.d.rank.title(p)} ${p.short()}${p.ghost ? ' {CYN}（魂魄）{NOR}' : ''}\n`;
       o += `共有 ${list.length} 位玩家在線上。\n`;
       me.tell(o);
@@ -166,7 +167,7 @@ export default [
       } else {
         me.tell(`${data.name}(${data.id})　${fams}　境界：${REALMS[data.realm || 0].name}
   ${p?.session ? '{HIG}目前在線上{NOR}' : '目前不在線上'}　遊戲時間：${Math.floor((data.playTime || 0) / 60)} 小時
-  配偶：${data.spouse?.name || '無'}　靈契：${data.lingqi?.name || '無'}　名聲：${data.fame || 0}\n`);
+  配偶：${data.spouse?.name || '無'}　法提瑪：${data.fatima?.name || '無'}　名聲：${data.fame || 0}\n`);
       }
     },
   },
@@ -175,7 +176,7 @@ export default [
     fn(me, arg, w) {
       if (w.pureLingjie) {
         me.tell(`現在是${w.d.nature.timeText()}。${w.d.nature.lingchaoActive?.() ? '{HIY}靈潮湧動中！打坐與淬體效率 +30%。{NOR}' : ''}\n`);
-      } else me.tell(`現在是${w.d.nature.timeText()}。${w.state.crystal?.active ? '{HIY}古星星流正在接近中！{NOR}' : ''}\n`);
+      } else me.tell(`現在是${w.d.nature.timeText()}。${w.state.comet?.active ? '{HIY}史坦德彗星正在接近中！{NOR}' : ''}\n`);
     },
   },
   {
@@ -208,7 +209,7 @@ export default [
           for (const [id, e] of byFamily) {
             extra += `  ${pad(w.d.rank.familyName(id), 14)}${e.r1.join('、')} → ${e.r2.join('、') || '（尚無）'}\n`;
           }
-          extra += `二階掌門要師門貢獻 20 點、經驗 5000，向本派 rank1 入門師父拜師後再 bai 掌門；contribute 看貢獻用途與兌換（本派秘笈 12、信物 8、${w.pureLingjie ? '靈汐晶' : '星流碎晶'} 6、專屬稱號 30）。\n`;
+          extra += `二階掌門要師門貢獻 20 點、經驗 5000，向本派 rank1 入門師父拜師後再 bai 掌門；contribute 看貢獻用途與兌換（本派秘笈 12、信物 8、${w.pureLingjie ? '靈汐晶' : '彗星碎晶'} 6、專屬稱號 30）。\n`;
           extra += '\n{HIY}◎ 區域稱號威懾 ◎{NOR}\n';
           extra += '每個師門稱號（以及在該區取得的劇情稱號、contribute 換到的「薪火傳人」）都會威懾該區複數型主動怪：\n';
           extra += '  1 個稱號 → 比玩家高 10 級以內不主動出手；2 個 → 20 級以內；3 個 → 30 級以內，依此類推。\n';
@@ -316,8 +317,12 @@ export default [
     },
   },
   {
-    name: 'tune', aliases: ['頻道'], free: true, usage: 'tune 〈頻道〉', help: '開關頻道：chat、rumor、newbie、nation、news（江湖動態公告）。',
+    name: 'tune', aliases: ['頻道'], free: true, usage: 'tune 〈頻道〉', help: '開關頻道：rumor（謠言）、news（江湖動態）；tune all 讓主畫面顯示全部廣播（預設只留與你有關的）。',
     fn(me, arg, w) {
+      if (w.pureLingjie && /^(all|全部)$/i.test(arg)) {
+        me.settings.feedAll = !me.settings.feedAll;
+        return me.tell(me.settings.feedAll ? '主畫面改為顯示全部廣播。\n' : '主畫面只顯示與你有關的廣播（全部仍記在頻道面板）。\n');
+      }
       if (!arg) return me.tell(`已關閉的頻道：${Object.keys(me.blocked).filter((k) => me.blocked[k]).join('、') || '無'}\n`);
       arg = w.d.channel?.index?.get(arg) || arg;
       me.blocked[arg] = !me.blocked[arg];
@@ -327,8 +332,7 @@ export default [
   {
     name: 'save', aliases: ['存檔'], free: true, help: '立刻存檔（系統每 5 分鐘也會自動存檔）。',
     async fn(me, arg, w) {
-      await w.d.login.save(me);
-      me.tell('存檔完畢。\n');
+      if (await w.d.login.save(me)) me.tell('存檔完畢。\n');
     },
   },
   {

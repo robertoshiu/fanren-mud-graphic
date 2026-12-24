@@ -255,6 +255,14 @@ export default {
         }
       }
     }
+    // 韋小寶履歷面板：只有履歷類關鍵字才進 weilu，不搶四十二章經／七美／教訓鄭克塽等既有劇情 ask。
+    if (npc?.protoId === 'w-xiake/wei-xiaobao' && /履歷|履歷面板|職務|十組織|官職/.test(String(topic || ''))) {
+      const panel = this.world.d.weilu?.resumeText?.(p);
+      if (panel) {
+        p.tell(panel);
+        return true;
+      }
+    }
     for (const [line, st] of this.active(p)) {
       const step = this.current(line, st);
       if (step?.goal.type === 'ask' && npc.protoId === step.goal.npc && match(topic, step.goal.topic)) {
@@ -329,7 +337,7 @@ export default {
     }
     if (r.gold) {
       p.gold += r.gold;
-      got.push(`${r.gold} 靈石`);
+      got.push(`${r.gold} ${w.pureLingjie ? '靈石' : '星團幣'}`);
     }
     for (const id of r.items || []) {
       if (!w.protos.has(id)) continue;
@@ -495,6 +503,7 @@ export default {
     return `向${giver?.name || '?'}${room ? `（在「${room.name}」）` : ''}打聽「${topic}」開始（ask ${giver?.name || ''} about ${topic}）`;
   },
 
+  // 現在這個世界（或星團）裡還沒接、也還沒完成的劇情與支線，依建議等級排序；everywhere 為真時列出所有世界的
   available(p, everywhere = false) {
     this.ensure(p);
     const w = this.world;
@@ -579,6 +588,7 @@ export default {
     return '';
   },
 
+  // 這一步除了位置以外的額外條件（MH、等級、物品來源…）
   extraHints(p, step) {
     const R = this.world.d.require;
     const out = R ? R.goalHints(p, step.goal).filter((l) => !/（travel [^）]*）。$/.test(l)) : [];
@@ -613,8 +623,10 @@ export default {
   list(p) {
     this.ensure(p);
     const w = this.world;
-    if (!this.lines.size) return p.tell('目前沒有任何三界主線。\n');
-    let o = '{HIM}◎ 三界主線（輸入 quest 查看進度；travel 可前往各大陸傳送陣）◎{NOR}\n';
+    if (!this.lines.size) return p.tell(this.world.pureLingjie ? '目前沒有任何靈界主線。\n' : '目前沒有任何異界劇情。\n');
+    let o = this.world.pureLingjie
+      ? '{HIM}◎ 靈界六大主線（輸入 quest 查看進度；travel 可前往各大陸傳送陣）◎{NOR}\n'
+      : '{HIM}◎ 異界劇情線 ◎{NOR}（到王都中央廣場往下的萬界星門，用 portal 前往）\n';
     for (const line of this.lines.values()) {
       const z = w.zones.get(line.zone);
       const done = p.quests.linesDone.includes(line.id);

@@ -418,9 +418,9 @@ export const XIANJIE_FILL_NPCS = Object.freeze({
       cat: 'unarmed', flags: ['animal', 'mob'], drops: DROP_LOW,
       desc: '星辰砂灘上的砂獸，鑽沙而行，只露一雙晶亮的眼。',
     }),
-    N('beiming-return-array-master', 'beiming-return-portal', '北冥歸途陣修', '北冥歸途陣守陣修', 2150, {
+    N('beiming-return-array-master', 'beiming-return-portal', '北冥歸途陣法師', '北冥歸途陣守陣法師', 2150, {
       flags: ['guide'], art: 'yingang-kongjian-jue',
-      desc: '看守北冥歸途陣的陣修，掌控返靈界與返人界的跨界節點。',
+      desc: '看守北冥歸途陣的陣法師，掌控返靈界與返人界的跨界節點。',
       ask: { 歸途陣: '歸途陣可返靈界與人界，跨界需境界足夠且陣眼未受虛空亂流干擾。' },
     }),
     N('beiming-void-gate-guard', 'beiming-void-gate', '北冥界門守衛', '北冥界門守衛', 2280, {
@@ -477,11 +477,11 @@ export const XIANJIE_FILL_NPCS = Object.freeze({
       ],
       desc: '古星舟殘骸最深處的星魔，以沉沒星舟的星魂與魔念寄形；牠揮動輪迴逆光之刃守著歷代星海修士遺物，是北冥星海最沉最久的守關魔尊。',
       abilities: [
-        { name: '古舟魔光斬', kind: 'damage', mult: 2.6, chance: 0.18, msg: '$N舉起古舟魔刃，一記「古舟魔光斬」斬向$n的$l！' },
+        { name: '星骸魔光斬', kind: 'damage', mult: 2.6, chance: 0.18, msg: '$N舉起星骸魔刃，一記「星骸魔光斬」斬向$n的$l！' },
         { name: '輪迴逆光', kind: 'aoe', mult: 1.65, chance: 0.1, msg: '$N引星舟殘魂爆散，輪迴逆光向四周橫掃！' },
         { name: '星魂回補', kind: 'heal', amount: 0.1, chance: 0.07, below: 0.45, msg: '$N吞噬舟中殘餘星魂，魔軀傷勢暫緩。' },
       ],
-      attackMsgs: ['$N古舟魔刃斜劈，刃光直取$n的$l！', '$N踏碎古星舟甲板，魔掌拍向$n的$l！'],
+      attackMsgs: ['$N星骸魔刃斜劈，刃光直取$n的$l！', '$N踏碎古星舟甲板，魔掌拍向$n的$l！'],
       ask: { 古星舟: '古星舟沉於北冥虛空久矣；星魔守著舟中遺物，也守著前代星海修士的残念。' },
     }),
   ],
@@ -702,7 +702,7 @@ export const XIANJIE_FILL_NPCS = Object.freeze({
       flags: ['mob'], drops: DROP_MID, art: 'wankui-yushen-jue',
       desc: '千傀工坊街兩旁的傀兵，替傀城工匠搬運材料、驅逐閒人。',
     }),
-    N('xuancheng-arena-fighter', 'xuancheng-arena', '玄城鬥鬥士', '玄城鬥戰場鬥士', 2760, {
+    N('xuancheng-arena-fighter', 'xuancheng-arena', '玄城鬥戰士', '玄城鬥戰場戰士', 2760, {
       flags: ['mob'], drops: DROP_MID, art: 'xuansha-potian-zhua',
       desc: '玄城鬥戰場的玄煞體修，一身煞氣凝成護體血盾。',
     }),
@@ -773,9 +773,9 @@ export const XIANJIE_FILL_NPCS = Object.freeze({
       desc: '輪迴魂園的守園人，照料著無數待入輪迴的魂火。',
       ask: { 魂園: '魂園魂火皆待輪迴；園後可至輪迴判官殿與往生橋。' },
     }),
-    N('asura-war-soldier', 'asura-war-hall', '阿修羅戰堂鬥士', '阿修羅戰堂鬥士', 3760, {
+    N('asura-war-soldier', 'asura-war-hall', '阿修羅戰堂戰士', '阿修羅戰堂戰士', 3760, {
       flags: ['mob'], drops: DROP_HIGH, art: 'lunhui-niguang-zhan',
-      desc: '阿修羅戰堂的精銳鬥士，好戰嗜鬥，見強敵便兩眼放光。',
+      desc: '阿修羅戰堂的精銳戰士，好戰嗜鬥，見強敵便兩眼放光。',
     }),
     N('lunhui-law-elder', 'lunhui-law-steles', '輪迴法則碑林老者', '輪迴法則碑林老者', 3780, {
       flags: ['guide'], art: 'liudao-lunhui-gong',
@@ -1043,6 +1043,10 @@ v126Steward('w-xianjie-beihan', 'zhulong-library', '燭龍藏經閣執事', '藏
 v126Disciple('w-xianjie-beihan', 'cangliu-front-hall', '蒼流宮前殿值守弟子', 2360, ['minghan-xuanbing-jue', 'cangliu-kunlong-zhen'], '蒼流宮');
 v126Disciple('w-xianjie-beihan', 'fuling-gate', '伏凌宗守山弟子', 2180, ['fuling-xuansha-jianjue', 'jiuyou-bingsuo-zhen'], '伏凌宗', 'sword');
 v126Mob('w-xianjie-beihan', 'blood-sacrifice-altar', '血祀祭壇血煞修', 2320, { cat: 'blade', arts: ['fuling-xuansha-jianjue'], tier: 'mid' });
+v126Mob('w-xianjie-beihan', 'beihan-ice-corridor-north', '北寒冰原通道冰狼', 2300, { cat: 'unarmed', tier: 'low', animal: true });
+v126Mob('w-xianjie-beihan', 'beihan-ice-corridor-east', '北寒冰原通道雪蠍', 2340, { cat: 'unarmed', tier: 'low', animal: true });
+v126Mob('w-xianjie-beihan', 'beihan-sect-buffer-court', '四宗界碑冰庭守衛傀', 2400, { cat: 'unarmed', tier: 'mid' });
+v126Mob('w-xianjie-beihan', 'beihan-snow-pass', '北寒雪徑霜禽', 2320, { cat: 'unarmed', tier: 'low', animal: true });
 
 // ── 黑風海域群島（7 空房）─────────────────────────────────────────────────
 v126City('w-xianjie-heifeng', 'heifeng-island-dock', 'story', '黑風群島碼頭說書船夫', 2200);
@@ -1158,7 +1162,7 @@ v126Disciple('w-xianjie-moyu', 'kuicheng-bronze-gate', '傀城守門弟子', 302
 v126Steward('w-xianjie-moyu', 'immortal-puppet-core-forge', '仙傀核心煉造窟匠師', '仙傀核心煉造窟匠師', 3060, 'wankui-yushen-jue', '仙傀煉造窟');
 v126Disciple('w-xianjie-moyu', 'ten-thousand-puppet-array-terrace', '萬傀演陣台弟子', 3080, ['qiankui-heji-zhen', 'wankui-yushen-jue'], '傀城');
 v126Mob('w-xianjie-moyu', 'xuancheng-scout-tower', '玄城斥候哨兵', 2840, { cat: 'sword', arts: ['xuansha-potian-zhua'], tier: 'mid' });
-v126Mob('w-xianjie-moyu', 'twin-city-buffer-valley', '雙城交界緩衝谷劫修', 3000, { cat: 'blade', arts: ['xuansha-potian-zhua'], tier: 'high' });
+v126Mob('w-xianjie-moyu', 'twin-city-buffer-valley', '雙城交界谷劫修', 3000, { cat: 'blade', arts: ['xuansha-potian-zhua'], tier: 'high' });
 v126Mob('w-xianjie-moyu', 'moyu-space-rift', '魔域空間裂隙魔獸', 2700, { cat: 'unarmed', arts: ['xuhe-huixian-shen'], tier: 'mid', animal: true });
 v126Mob('w-xianjie-moyu', 'ancient-demon-remains-altar', '上古魔尊遺蛻魔影', 3360, { cat: 'spells', arts: ['jiuyou-yinsha-zhang'], tier: 'top' });
 

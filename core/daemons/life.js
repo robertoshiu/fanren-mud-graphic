@@ -11,6 +11,11 @@ export default {
   heartBeat(l) {
     const w = this.world;
     if (l.dead) return;
+    // 附魔燃燒：每次心跳結算；若燒死就不必再做這一回合。
+    if (l.burn) {
+      w.d.enchant?.heartBeat?.(l);
+      if (l.dead) return;
+    }
     // 模擬玩家自己、或正在和模擬玩家交手的人，這一回合用模擬玩家的亂數
     if (w.d.sim && !w.rngSwapped && (l.sim || l.targets.some((t) => t.sim))) {
       w.rngSwapped = true;
@@ -56,8 +61,15 @@ export default {
       this.regen(l);
       if (l.charging) l.charging = null;
     }
+    // 德魯伊被動「自然回春」：每次心跳額外回復 3% 氣血。
+    if (l.isPlayer && l.hp > 0) {
+      const heal = w.d.jobtree?.roundRegen?.(l) || 0;
+      if (heal) w.d.login.sendVitals(l);
+    }
     // 別人給東西、戰鬥掉落、冷卻結束等不經過自己指令的變化，靠心跳補送面板
     if (l.isPlayer && l.session?.conn.panels && w.pulses % 8 === 0) w.d.ui?.push(l);
+    if (l.isFatima) return w.d.fatima.heartBeat(l);
+    if (l.isPuppet || l.isPartner || l.isCompanion) return;
     if (l instanceof Npc) this.npcAct(l);
   },
 
@@ -68,8 +80,8 @@ export default {
     const t = p.targets.find((x) => x.room() === p.room());
     if (!t) return;
     const pct = (c, m) => Math.max(0, Math.round((c / Math.max(1, m)) * 100));
-    const th = pct(t.hp, t.maxHp);
-    p.tell(`{CYN}〔你 ${pct(p.hp, p.maxHp)}%　${t.name} ${th}%〕{NOR}\n`);
+    const th = t.mech ? pct(t.mech.hp, t.mech.maxHp) : pct(t.hp, t.maxHp);
+    p.tell(`{CYN}〔你 ${pct(p.hp, p.maxHp)}%${p.mech ? `｜機體 ${pct(p.mech.hp, p.mech.maxHp)}%` : ''}　${t.name} ${th}%〕{NOR}\n`);
   },
 
   regen(l) {
@@ -80,6 +92,8 @@ export default {
       l.jing = Math.min(l.maxJing, l.jing + Math.max(1, Math.floor(l.maxJing * 0.03)));
     }
     l.neili = Math.min(l.maxNeili, l.neili + 1 + Math.floor(this.world.d.skills.eff(l, 'force') / 20));
+    if (l.mech && l.mech.hp < l.mech.maxHp && l.room()?.has('hangar')) l.mech.hp = Math.min(l.mech.maxHp, l.mech.hp + 20);
+    if (l.isPlayer) this.world.d.fanren?.regenPuppets?.(l);
     if (l.hp >= l.maxHp) l.knockedOut = false; // 傷養好了，「昏倒過一次」的紀錄就清掉
     if (l.isPlayer && before !== l.hp && l.hp === l.maxHp) this.world.d.login.sendVitals(l);
   },
@@ -169,6 +183,10 @@ export default {
     return (npc.flags || []).includes(flag);
   },
 
+  calmed(npc, room) {
+    return room?.calmAbove != null && (Number(npc?.level) || 0) > room.calmAbove && !this.hasFlag(npc, 'boss');
+  },
+
   canTryAggro(npc) {
     return !!(this.hasFlag(npc, 'aggressive') || npc?.aggressiveWhen || npc?.proto?.aggressiveWhen);
   },
@@ -181,6 +199,8 @@ export default {
     // 檢定戰／撐招目標：玩家帶著對應劇情步驟時，真身先不主動撲殺（允許進房後用 fight／duel 切磋）。
     // 沒有對應劇情時仍保留原本 aggressive 行為（例如區域稱號威懾的 Boss 測試）。
     if (this.hasFlag(npc, 'spar') && this.world.d.story?.isDuelTarget?.(p, npc.protoId || npc.id)) return false;
+    // M-02：出身點附近與第一章路上，高出太多的怪不主動出手（首領除外）。
+    if (this.calmed(npc, npc.room?.())) return false;
     const cond = npc.aggressiveWhen ?? npc.proto?.aggressiveWhen ?? null;
     if (!cond) return this.hasFlag(npc, 'aggressive');
     return this.aggroConditionMet(cond, npc, p);
@@ -198,7 +218,7 @@ export default {
     const S = this.world.d.skills;
     const gap = S.power(npc) - S.power(p);
     if (gap <= 0) return false;
-    const region = this.world.d.ui?.worldOf?.(room.zone) || this.world.d.rank.regionOfZone(room.zone);
+    const region = this.world.d.rank.titleRegionOf?.(room) || this.world.d.ui?.worldOf?.(room.zone) || this.world.d.rank.regionOfZone(room.zone);
     const limit = this.world.d.rank.aggroTitleGap(p, region);
     return limit > 0 && gap <= limit;
   },
@@ -210,6 +230,7 @@ export default {
       if (!r || r.zone !== room.zone) return false;
       if (r.has('safe')) return false;
       if (room.has('city') !== r.has('city')) return false;
+      if (npc.mech && !r.mhAllowed()) return false;
       return true;
     });
     if (!opts.length) return;

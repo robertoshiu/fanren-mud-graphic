@@ -46,7 +46,7 @@ export default {
     from.proposal = null;
     p.spouse = { id: from.id, name: from.name };
     from.spouse = { id: p.id, name: p.name };
-    p.room().broadcast(`{HIM}見證道侶結緣的修士高聲宣布：「在三界靈氣的見證下，${from.name}與${p.name}結為道侶！」{NOR}\n`);
+    p.room().broadcast(`{HIM}神官高聲宣布：「在究加星團群星的見證下，${from.name}與${p.name}結為夫妻！」{NOR}\n`);
     w.d.channel.system(`{HIM}【喜訊】${from.name}與${p.name}在星辰神殿結為連理，恭喜恭喜！{NOR}`);
   },
 

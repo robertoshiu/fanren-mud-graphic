@@ -1,9 +1,11 @@
 // UI_D：網頁客戶端面板的結構化資料（背包、武功、任務、商店、區域地圖）。
 // 每次指令後與心跳時比對內容簽章，有變動才推送；格式見 docs/client-protocol.md。
 
+import { swallow } from '../optional.js';
 import { Item, Npc } from '../entity.js';
 import { DIR_VEC } from '../text.js';
 import { REALMS, SECT_TOTAL_SLOTS } from '../realms.js';
+import { isInnerStock } from '../content/sanjie-economy.js';
 import { LINGJIE_FLOOR_NAMES, LINGJIE_OVERVIEW_LABELS } from '../content/lingjie-v22-geo.js';
 import { LINGJIE_BLOCKS } from '../content/lingjie-sects.js';
 import { RENJIE_ZONE_META } from '../content/renjie-sects.js';
@@ -12,8 +14,12 @@ import { RENJIE_MAINLINE, renjieChapterTitle } from '../content/renjie-stories.j
 import { STORY_EVENTS, STORY_GROUPS, storyEventLabel } from '../content/xianjie-stories.js';
 import { MINGHAN_EVENTS } from '../content/xianjie-minghan.js';
 import * as XIANJIE_STORIES from '../content/xianjie-stories.js';
+import { DIANFENG_TIERS, PARTNER_ACTIVE_LIMIT, PARTNER_EQUIP_SLOTS, PARTNER_WOMEN, PARTNER_WOMAN_BY_ID, ROOT_LABELS } from './partner.js';
+import { POCKET_ZONE_ID, POCKET_ROOMS } from './pocket.js';
+import { SANJIE_GEAR_TIER_BY_KEY } from '../content/sanjie-gear.js';
+import { LINGJIE_GEAR_BANDS } from '../content/lingjie-gear.js';
 
-const PANELS = ['inv', 'skills', 'quest', 'sects', 'shop', 'map'];
+const PANELS = ['inv', 'skills', 'quest', 'sects', 'pocket', 'partner', 'fabao', 'puppet', 'cultivate', 'wuchang', 'shop', 'map'];
 // 純靈界任務面板的十一個板塊分類（依規格 v2.1 十一大板塊；與世界觀／板塊傳送一致）。
 export const LINGJIE_QUEST_WORLDS = Object.freeze(LINGJIE_BLOCKS.map((b) => Object.freeze({ zone: b.zone, name: b.name })));
 const LINGJIE_QUEST_WORLD_BY_ZONE = Object.fromEntries(LINGJIE_QUEST_WORLDS.map((x) => [x.zone, x.name]));
@@ -39,10 +45,40 @@ export const SANJIE_WORLD_REGION = Object.freeze({
   xianjie: '凡人修仙傳・仙界篇',
 });
 const SANJIE_OVERVIEW_TITLES = Object.freeze({ renjie: '人界總覽圖', lingjie: '靈界總覽圖', xianjie: '仙界總覽圖' });
+// v141 總覽圖：板塊排成固定大小的格子，不再直接用全局房間座標（三界橫跨 1,400 格以上，縮進側欄會看不見）。
+export const OVERVIEW_LAYOUT = Object.freeze({ cols: 3, boxW: 200, boxH: 132, gap: 24 });
+const POCKET_NAME = '隨身空間';
+
+// 座標壓縮：保留相對方位與先後，去掉支線之間的大段空白（回傳 值 → 0..1）。
+function rankScale(values) {
+  const uniq = [...new Set(values)].sort((a, b) => a - b);
+  return new Map(uniq.map((v, i) => [v, uniq.length > 1 ? i / (uniq.length - 1) : 0.5]));
+}
+
+// 商品分類（商店分頁用）。
+function shopKind(it) {
+  if (it?.weapon) return 'weapon';
+  if (it?.armor) return 'armor';
+  if (it?.pill || it?.food || it?.drink || ['pill', 'food', 'drink', 'medicine'].includes(it?.type)) return 'consumable';
+  return 'manual';
+}
+
+// 分階裝備的階位標示（人界 T1–T5、靈界七境界帶、仙界 X1–X5）。
+function gearTierLabel(proto) {
+  if (!proto?.weapon && !proto?.armor) return null;
+  const t = SANJIE_GEAR_TIER_BY_KEY[proto.tierKey];
+  if (t) return t.plane === 'xianjie' ? `${t.realm}階` : `${t.realm}階（L${t.min}–${t.max}）`;
+  if (proto.tierKey === 't0') return '凡階';
+  const band = String(proto.id || '').match(/lj-gear-([a-z_]+)-/)?.[1];
+  const hit = band && LINGJIE_GEAR_BANDS.find((b) => b.key === band);
+  return hit ? `${hit.name}階（L${hit.min}–${hit.cap}）` : null;
+}
 
 function planeOfPlayerIn(p, world = null) {
   let zone = '';
-  try { zone = p?.room?.()?.zone || ''; } catch { zone = ''; }
+  try { zone = p?.room?.()?.zone || ''; } catch (err) { swallow('ui.planeOfPlayerIn', err); zone = ''; }
+  // v141 身處隨身空間時，以進入前的外部房間判定位面。
+  if (zone === POCKET_ZONE_ID) zone = String(p?.pocket?.returnRoom || '').split('/')[0];
   const zp = planeOfZone(zone);
   if (zp) return zp;
   const lo = p?.fanren?.lingjie?.origin;
@@ -106,7 +142,8 @@ export default {
       if (canStore && !it.equipped) actions.push('store');
       if (!it.equipped) actions.push('give');
       if (smith && I.isGear(it) && (it.plus || 0) < 10) actions.push('enhance');
-      const need = I ? I.reqRealm(it) : 0;
+      const isTemperMat = !it.equipped && !it.weapon && !it.armor && !it.fabao && !!(it.temperValue || /藥散|妖血|天雷晶|淬體|仙元石碎塊/.test(it.name || ''));
+      actions.push('keep');
       return {
         key: `@${it.uid}`,
         name: it.name,
@@ -114,12 +151,14 @@ export default {
         type: it.type || 'misc',
         slot: it.equipped || (it.weapon ? 'weapon' : it.armor?.slot || null),
         equipped: !!it.equipped,
+        locked: !!it.locked,
+        isTemperMat,
         count,
         value: it.value || 0,
         weight: it.weight || 0,
         quest,
-        req: need ? REALMS[need].name : null,
-        reqOk: !need || (p.realm || 0) >= need,
+        req: I?.reqLabel(it)?.replace(/^需/, '') || null,
+        reqOk: !I || (!it.weapon && !it.armor) || !I.canEquip(p, it),
         stats: I ? I.stats(it) : '',
         actions,
       };
@@ -192,7 +231,7 @@ export default {
   },
 
   // ---------- 任務 ----------
-  // 任務屬於哪個世界：純靈界用八板塊分類（無「靈界」）；共享舊世界保留原世界名／「靈界」。
+  // 任務屬於哪個世界：純靈界用八板塊分類（無「星團」）；共享舊世界保留原世界名／「星團」。
   // 任務屬於哪個世界：依 zone 前綴分三界板塊（人界 9／靈界 11／仙界 16），其餘沿用 zone.world 或舊世界名。
   worldOf(zoneId) {
     const zid = String(zoneId || '');
@@ -201,7 +240,7 @@ export default {
     if (zid.startsWith('w-lingjie-')) return LINGJIE_QUEST_WORLD_BY_ZONE[zid] || '靈界';
     const z = this.world?.zones?.get?.(zid);
     if (z?.world?.name) return z.world.name;
-    return this.world?.pureLingjie ? '靈界' : '靈界';
+    return this.world?.pureLingjie ? '靈界' : '星團';
   },
 
   // v124：玩家所在位面（zone 前綴優先，其次出身；純靈界世界預設靈界，共享舊世界預設 null）。
@@ -210,7 +249,7 @@ export default {
   },
 
   // 有劇情的世界一覽（任務分類頁籤用）：依玩家位面回 9／11／16 板塊清單；
-  // 共享舊世界（非三界）維持原「靈界＋各 zone.world」行為。
+  // 共享舊世界（非三界）維持原「星團＋各 zone.world」行為。
   questWorlds(p) {
     const w = this.world;
     const plane = this.planeOfPlayer(p);
@@ -219,14 +258,14 @@ export default {
     if (plane === 'lingjie') return LINGJIE_QUEST_WORLDS.map((x) => x.name);
     const out = [];
     const add = (x) => { if (x && !out.includes(x)) out.push(x); };
-    add('靈界');
+    add('星團');
     add(this.worldOf(p?.room?.()?.zone));
     for (const x of w.d.nav?.worlds?.() || []) add(x.name);
     for (const z of w.zones.values()) add(z.world?.name);
     return out;
   },
 
-  // 靈界六章主線（第零章～第五章）：綁定 LINGJIE 六條原作主線，完全不碰舊 legacy MAIN。
+  // 靈界六章主線（第零章～第五章）：綁定 LINGJIE 六條原作主線，完全不碰舊 FSS MAIN。
   lingjieMainEntries(p) {
     const w = this.world;
     const R = w.d.require;
@@ -273,7 +312,10 @@ export default {
     const w = this.world;
     const st = p.quests?.renjieLines?.[chapter.id] || {};
     return [
-      ...(chapter.rooms || []).map((rid) => ({ type: 'room', id: rid, name: w.room(rid)?.name || rid, done: !!st.rooms?.[rid] })),
+      ...(chapter.rooms || []).map((rid) => ({
+        type: 'room', id: rid, done: !!st.rooms?.[rid],
+        name: `${w.room(rid)?.name || rid}${chapter.midGift?.room === rid ? `（中途獎勵：${w.protos.get(chapter.midGift.item)?.name || '丹藥'}）` : ''}`,
+      })),
       ...(chapter.kills || []).map((kid) => ({ type: 'kill', id: kid, name: w.protos.get(kid)?.name || kid, done: Number(st.kills?.[kid]) >= 1 })),
     ];
   },
@@ -324,7 +366,7 @@ export default {
     const xs = w.d.xianstory;
     const groups = xs?.groupProgress?.(p) || null;
     const st = xs?.progress?.(p) || null;
-    const earlySnap = (() => { try { return w.d.quest?.xianjieEarlyEnsure?.(p) || null; } catch { return null; } })();
+    const earlySnap = (() => { try { return w.d.quest?.xianjieEarlyEnsure?.(p) || null; } catch (err) { swallow('ui.xianjieMainEntries', err); return null; } })();
     const defaultZones = { xiuluo: 'w-xianjie-huijie', jinyuan: 'w-xianjie-jinyuan', taisui: 'w-xianjie-taisui' };
     const out = [];
     // v125/v126 仙界前期主線（L2027–L2779 真仙初期）：XIANJIE_EARLY_MAINLINE 六章，
@@ -341,7 +383,9 @@ export default {
       const stepTotal = steps.length;
       const nextStep = !doneCh ? (fromSnap?.steps || []).find((s) => !s.done) || null : null;
       const nextText = nextStep ? `下一步：${nextStep.desc || nextStep.hint || `步驟${nextStep.index || 1}`}` : '';
+      const travel = !doneCh && out.every((e) => e.done) ? (nextStep?.room || ch.room) : null;
       out.push({
+        ...(travel && w.room(travel) ? { travel, travelName: w.room(travel).name } : {}),
         done: doneCh, kind: 'main', world: this.worldOf(chZone), chapter: `第${ch.chapter || '?'}章`,
         title: `仙界前期主線・第${ch.chapter || '?'}章：${ch.label || ch.name || ch.id}（${ch.levels || 'L2027+'}）`,
         step: stepTotal ? (doneCh ? stepTotal : stepDone) : null, total: stepTotal || null,
@@ -381,7 +425,7 @@ export default {
     // v126：冥寒仙府現世九大事件（v119）排在三大劇情高潮之後，與 travel quest 第二階段順序一致。
     const mhEventsDone = (() => {
       if (p.fanren?.xianjie?.minghan?.events) return p.fanren.xianjie.minghan.events;
-      try { return w.d.lingjie?.minghanState?.(p)?.events || {}; } catch { return {}; }
+      try { return w.d.lingjie?.minghanState?.(p)?.events || {}; } catch (err) { swallow('ui.xianjieMainEntries', err); return {}; }
     })();
     if (MINGHAN_EVENTS.length) {
       const mhTotal = MINGHAN_EVENTS.length;
@@ -425,7 +469,7 @@ export default {
       const main = MAIN[p.quests.main.step];
       if (main) {
         entries.push({
-          kind: 'main', world: '靈界', title: main.title, step: p.quests.main.step + 1, total: MAIN.length, desc: [main.desc, ...w.d.require.goalHints(p, main.goal)].join('　▸ '),
+          kind: 'main', world: '星團', title: main.title, step: p.quests.main.step + 1, total: MAIN.length, desc: [main.desc, ...w.d.require.goalHints(p, main.goal)].join('　▸ '),
           progress: main.goal.count > 1 ? `${w.d.quest.progress(p, main)}/${main.goal.count}` : null,
           guide: R?.questGuide?.(p, main.goal, { kind: 'main', step: main, title: main.title }),
         });
@@ -491,7 +535,7 @@ export default {
     let canTravel = false;
     try {
       canTravel = !!w.d.nav?.questRoom(p);
-    } catch {
+    } catch (err) { swallow('ui.quest', err);
       canTravel = false;
     }
     // 任務本身已經列在上面，「下一步」挑別的建議（學武功、突破、去哪裡練功……）
@@ -502,8 +546,8 @@ export default {
     if (!pureEntries) for (const { line, locked, gear } of w.d.story?.available(p, true) || []) {
       entries.push({ kind: 'side', world: this.worldOf(line.zone), title: `${line.title}（${w.d.story.levelsOf(line)}）`, step: null, total: null, desc: [`${w.d.story.startHint(line)}${gear.length ? `；可得 ${gear.map((g) => g.name).join('、')}` : ''}`, ...(locked ? w.d.require.storyLock(p, line) : [])].join('　▸ '), progress: null });
     }
-    // 已完成：共享舊世界列 legacy 主線各步；純靈界列六章主線已章與其他完成的劇情線。
-    if (!pureEntries) done.push(...MAIN.slice(0, p.quests.main.step).map((q) => ({ kind: 'done', world: '靈界', title: `主線：${q.title}`, desc: q.desc })));
+    // 已完成：共享舊世界列 FSS 主線各步；純靈界列六章主線已章與其他完成的劇情線。
+    if (!pureEntries) done.push(...MAIN.slice(0, p.quests.main.step).map((q) => ({ kind: 'done', world: '星團', title: `主線：${q.title}`, desc: q.desc })));
     for (const id of p.quests.linesDone || []) {
       if (pureEntries && LINGJIE_MAIN_IDS.includes(id)) continue;
       const line = w.d.story?.lines.get(id);
@@ -513,7 +557,7 @@ export default {
     if (R?.entryGuide) {
       const basePush = entries.push.bind(entries);
       entries.push = (...items) => basePush(...items.map((it) => {
-        try { return R.entryGuide(p, it); } catch { return it; }
+        try { return R.entryGuide(p, it); } catch (err) { swallow('ui.quest', err); return it; }
       }));
     }
     return { entries, done, worlds: this.questWorlds(p), here: this.worldOf(p.room()?.zone), canTravel, next: tips.find((t) => !/^①/.test(t)) || null };
@@ -560,7 +604,7 @@ export default {
     const plane = this.planeOfPlayer(p);
     const zone = String(p.room()?.zone || '');
     // v129：here 精準對應大界名（不再拿板塊名），讓 client.js 師門分頁 tabs 能比對到當前世界；
-    // 舊共享世界（非純三界）維持世界名，避免把靈界玩家誤導到靈界分頁。
+    // 舊共享世界（非純三界）維持世界名，避免把星團玩家誤導到靈界分頁。
     const here = plane === 'renjie' ? SANJIE_WORLD_REGION.renjie
       : plane === 'xianjie' ? SANJIE_WORLD_REGION.xianjie
       : (w.pureLingjie || (plane === 'lingjie' && zone.startsWith('w-lingjie-'))) ? SANJIE_WORLD_REGION.lingjie
@@ -605,9 +649,15 @@ export default {
         if (!proto) return null;
         const it = I ? w.clone(id) : null;
         const need = it && I ? I.reqRealm(it) : 0;
+        const gear = !!(proto.weapon || proto.armor);
         return {
           ref: proto.ids?.[0] || proto.name, name: proto.name, price: proto.value,
           stats: it && I ? I.stats(it) : '', req: need ? REALMS[need].name : null,
+          kind: shopKind(proto),
+          tier: gearTierLabel(proto),
+          reqText: (it && I ? I.reqLabel(it) : null) || (gear ? '凡人可用' : null),
+          reqOk: !it || !I.canEquip(p, it),
+          inner: this.world.pureLingjie ? isInnerStock(this.world.d.leveling?.levelOf?.(p) || 1, proto) : false,
         };
       })
       .filter(Boolean);
@@ -618,9 +668,10 @@ export default {
   // 以 BFS 從區域裡第一個房間攤開格子座標：x 往東、y 往南、z 往上
   // v2.2：靈界板塊改用房間上顯式 (x,y,z) 與板塊局部比例，不再 BFS 自動拉成一條線。
   // v129：人界／靈界／仙界三界（w-renjie-／w-lingjie-／w-xianjie-）一律 explicit-2d，並各自帶所屬總覽圖。
-  overviewBlocks(kind) {
+  overviewBlocks(kind, player = null) {
     const w = this.world;
     const specs = kind === 'renjie' ? RENJIE_ZONE_META : kind === 'xianjie' ? XIANJIE_REGIONS : LINGJIE_BLOCKS;
+    const { cols, boxW, boxH, gap } = OVERVIEW_LAYOUT;
     const blocks = [];
     const rooms = [];
     let index = 0;
@@ -634,18 +685,125 @@ export default {
         y0: Math.min(...list.map((r) => r.y)), y1: Math.max(...list.map((r) => r.y)),
       };
       const short = kind === 'lingjie' ? (LINGJIE_OVERVIEW_LABELS[z.id] || b.name) : b.name;
-      blocks.push({ id: z.id, index: index++, name: b.name, short, levels: b.levels, roomCount: list.length, bounds });
-      for (const r of list) rooms.push({ id: r.id, zone: r.id.split('/')[0], name: r.name, x: r.x, y: r.y, z: r.z || 0 });
+      const box = { x: (index % cols) * (boxW + gap), y: Math.floor(index / cols) * (boxH + gap), w: boxW, h: boxH };
+      // M-06：依原作方位排格，並給「前往」用的入口房（優先安全房或傳送房）。
+      const c = b.center || b.coords || [0, 0];
+      const gate = list.find((r) => r.has?.('safe') && (r.portals || []).length) || list.find((r) => r.has?.('safe')) || list[0];
+      blocks.push({ id: z.id, index: index++, name: b.name, short, levels: b.levels, roomCount: list.length, bounds, box, center: [Number(c[0]) || 0, Number(c[1]) || 0], entry: gate.name });
+      const us = rankScale(list.map((r) => Number(r.x)));
+      const vs = rankScale(list.map((r) => Number(r.y)));
+      for (const r of list) rooms.push({ id: r.id, zone: r.id.split('/')[0], name: r.name, x: r.x, y: r.y, z: r.z || 0, u: us.get(Number(r.x)), v: vs.get(Number(r.y)) });
     }
     if (!blocks.length) return null;
     const title = SANJIE_OVERVIEW_TITLES[kind] || '板塊總覽圖';
-    return { title, kind, blocks, rooms };
+    // 板塊之間的步行邊界與傳送連線。
+    const ids = new Set(blocks.map((b) => b.id));
+    const links = new Map();
+    const link = (a, b, key) => {
+      if (a === b || !ids.has(a) || !ids.has(b)) return;
+      const id = [a, b].sort().join('|');
+      if (!links.has(id)) links.set(id, { a: id.split('|')[0], b: id.split('|')[1], walk: false, portal: false });
+      links.get(id)[key] = true;
+    };
+    for (const b of blocks) {
+      for (const r of w.zones.get(b.id).rooms) {
+        for (const to of Object.values(r.exits || {})) link(b.id, w.room(to)?.zone, 'walk');
+        for (const po of r.portals || []) link(b.id, w.room(po.to)?.zone, 'portal');
+      }
+    }
+    const data = { title, kind, blocks, rooms, links: [...links.values()], layout: { ...OVERVIEW_LAYOUT } };
+    return this.withPocket(data, player);
   },
-  lingjieOverview() { return this.overviewBlocks('lingjie'); },
-  renjieOverview() { return this.overviewBlocks('renjie'); },
-  xianjieOverview() { return this.overviewBlocks('xianjie'); },
+  lingjieOverview(player = null) { return this.overviewBlocks('lingjie', player); },
+  renjieOverview(player = null) { return this.overviewBlocks('renjie', player); },
+  xianjieOverview(player = null) { return this.overviewBlocks('xianjie', player); },
+
+  // v141 總覽圖末端的「隨身空間」獨立區塊（不計入大板塊數），並補上整張圖的緊湊尺寸。
+  withPocket(overview, player = null) {
+    if (!overview) return overview;
+    const { cols, boxW, boxH, gap } = OVERVIEW_LAYOUT;
+    const width = cols * boxW + (cols - 1) * gap;
+    const rows = Math.ceil(overview.blocks.length / cols);
+    const pocket = this.pocketOverview(player);
+    if (!pocket) return { ...overview, pocket: null, size: { w: width, h: rows * (boxH + gap) - gap } };
+    const box = { x: 0, y: rows * (boxH + gap), w: width, h: Math.round(boxH * 1.6) };
+    return { ...overview, pocket: { ...pocket, box }, size: { w: width, h: box.y + box.h } };
+  },
+
+  // 隨身空間目前可見的房間：依解鎖階級；未開闢時給一階平面圖作預覽；人在其中時一定包含所在房。
+  pocketRoomDefs(player = null) {
+    const PK = this.world.d.pocket;
+    const unlocked = player && PK ? PK.unlockedRooms(player) : [];
+    const defs = unlocked.length ? [...unlocked] : POCKET_ROOMS.filter((r) => r.stage === 1);
+    const here = player?.room?.()?.id;
+    if (here && !defs.some((r) => r.id === here)) {
+      const cur = POCKET_ROOMS.find((r) => r.id === here);
+      if (cur) defs.push(...POCKET_ROOMS.filter((r) => r.z === cur.z && r.stage <= cur.stage && !defs.includes(r)));
+    }
+    return defs;
+  },
+
+  pocketOverview(player = null) {
+    const PK = this.world.d.pocket;
+    if (!PK) return null;
+    const stage = player ? PK.stageOf(player) : 0;
+    const info = player ? PK.stageInfo(player) : null;
+    const defs = this.pocketRoomDefs(player);
+    const ids = new Set(defs.map((r) => r.id));
+    const us = rankScale(defs.map((r) => r.x));
+    const vs = rankScale(defs.map((r) => r.y));
+    const here = player?.room?.()?.id;
+    return {
+      id: POCKET_ZONE_ID,
+      name: POCKET_NAME,
+      stage,
+      stageName: stage > 0 ? info.name : '尚未開闢',
+      inPocket: !!(player && PK.inPocket(player)),
+      canOpen: !!(player && stage === 0 && (Number(this.world.d.leveling?.levelOf?.(player) ?? player.level) || 1) >= 20),
+      rooms: defs.map((r) => ({
+        id: r.id, localId: r.localId, name: r.name, u: us.get(r.x), v: vs.get(r.y), current: r.id === here,
+        exits: Object.fromEntries(Object.entries(r.exits).filter(([, to]) => ids.has(to))),
+      })),
+    };
+  },
+
+  // v141 隨身空間內部地圖：房間由 pocket daemon 動態建立、不在 w.zones，須另行組裝。
+  pocketMap(player) {
+    const w = this.world;
+    const PK = w.d.pocket;
+    if (!PK) return null;
+    const defs = this.pocketRoomDefs(player);
+    const ids = new Set(defs.map((r) => r.id));
+    const stage = PK.stageOf(player);
+    const info = PK.stageInfo(player);
+    const released = Object.entries(player?.partner?.released || {}).filter(([, rel]) => rel?.mode === 'pocket');
+    const partnersIn = (roomId) => released.filter(([, rel]) => rel.roomId === roomId)
+      .map(([id]) => String(PARTNER_WOMAN_BY_ID[id]?.name || id).replace(/（.*?）/g, '').trim());
+    const returnRoom = player?.pocket?.returnRoom ? w.room(player.pocket.returnRoom) : null;
+    const plane = planeOfZone(returnRoom?.zone) || this.planeOfPlayer(player);
+    const overview = plane ? this.overviewBlocks(plane, player) : null;
+    const name = stage > 0 ? info.name : POCKET_NAME;
+    const data = {
+      zone: POCKET_ZONE_ID, name, block: POCKET_NAME, levels: null, layout: 'explicit-2d',
+      floorNames: { 0: '芥子空間', 1: stage >= 3 ? '掌天洞天' : '花枝空間' },
+      pocket: { stage, stageName: name, returnRoomName: returnRoom?.name || null },
+      overview,
+      // 座標放大為 2 格一步，與外部板塊地圖的間距一致。
+      rooms: defs.map((r) => ({
+        id: r.id, name: r.name, x: r.x * 2, y: r.y * 2, z: r.z,
+        exits: Object.fromEntries(Object.entries(r.exits).filter(([, to]) => ids.has(to))),
+        portals: [], teleport: false, danger: 0, inn: false, safe: true,
+        hasMaster: false, masterNames: [], hasShop: false, hasQuest: false, quest: false, questTarget: false,
+        travelCmd: `pocket tp ${r.localId}`,
+        partners: partnersIn(r.id), temper: r.flags.includes('temper'), herbs: r.flags.includes('herbs'),
+      })),
+    };
+    data.sig = `${POCKET_ZONE_ID}|${stage}|${plane}|${data.rooms.map((r) => `${r.id}:${r.partners.join(',')}`).join(';')}`;
+    return data;
+  },
 
   zoneMap(zoneId, player = null) {
+    if (zoneId === POCKET_ZONE_ID && player) return this.pocketMap(player);
     const cached = this.mapCache.get(zoneId);
     if (cached) return player ? this.zoneMapDynamic(cached, player) : cached;
     const w = this.world;
@@ -736,7 +894,14 @@ export default {
         // danger：會主動攻擊的敵人最高等級（客戶端拿去和玩家實力比，畫紅框或橘框）
         return {
           id, name: r.name, x: q.x, y: q.y, z: q.z, exits: { ...r.exits },
-          ...(explicitMap ? { portals: (r.portals || []).map((po) => ({ to: po.to, name: w.room(po.to)?.name || po.to, label: po.label || '傳送' })) } : {}),
+          ...(explicitMap ? {
+            portals: (r.portals || []).map((po) => {
+              const to = w.room(po.to);
+              const zoneName = this.worldOf(to?.zone) || w.zones.get(to?.zone)?.name || '';
+              return { to: po.to, name: to?.name || po.to, zoneName, label: po.label || '傳送', cmd: `portal ${po.to}`, danger: null };
+            }),
+          } : {}),
+          teleport: !!(r.has?.('teleport') || r.flags?.has?.('teleport')),
           danger: w.d.service?.dangerOf(id) || 0, inn: !!w.d.service?.canRestHere(r),
           safe: r.has?.('safe') ?? r.flags?.has?.('safe') ?? false, hasMaster, masterNames, hasShop, hasQuest, quest: hasQuest, questTarget: false,
         };
@@ -747,24 +912,401 @@ export default {
   },
 
   // v83：依玩家目前主線／劇情／師門／懸賞／押鏢／緝捕目標動態標記「任」。
+  // v131：danger 逐玩家個人化（高階玩家／同區稱號威懾後不再亮紅橘框）；portals 同步帶目標危險度與傳送指令。
   zoneMapDynamic(data, player) {
     const w = this.world;
     let targets = new Set();
     try {
       targets = w.d.require?.questTargetRooms?.(player) || new Set();
-    } catch {
+    } catch (err) { swallow('ui.zoneMapDynamic', err);
       targets = new Set();
     }
-    if (!targets.size) return data;
-    return {
-      ...data,
-      rooms: data.rooms.map((r) => targets.has(r.id) ? { ...r, questTarget: true, hasQuest: true, quest: true } : r),
-    };
+    const S = w.d.service;
+    const rooms = data.rooms.map((r) => {
+      const danger = S?.threatOf ? S.threatOf(player, r.id) : r.danger;
+      const portals = Array.isArray(r.portals)
+        ? r.portals.map((po) => ({ ...po, danger: S?.dangerFor?.(player, po.to) || null }))
+        : r.portals;
+      return {
+        ...r,
+        danger,
+        ...(portals ? { portals } : {}),
+        ...(targets.has(r.id) ? { questTarget: true, hasQuest: true, quest: true } : {}),
+      };
+    });
+    // v141 總覽圖的隨身空間區塊因人而異，不能隨板塊快取。
+    if (!data.overview) return { ...data, rooms };
+    const overview = this.withPocket(data.overview, player);
+    const pk = overview.pocket;
+    return { ...data, rooms, overview, sig: pk ? `${data.zone}|${pk.stage}|${pk.canOpen}` : data.zone };
   },
 
   map(p) {
     const room = p.room();
     return room ? this.zoneMap(room.zone, p) : null;
+  },
+
+  // ---------- 法寶 ----------
+  fabao(p) {
+    const w = this.world;
+    const F = w.d.fanren;
+    if (!F) return null;
+    const f = F.ensure(p);
+    const st = F.treasureStats(p);
+    const body = w.d.body?.ensure?.(p);
+    const wheelSlots = Array.from({ length: 6 }, (_, i) => {
+      const nm = f.fabao.wheel[i] || null;
+      return { slot: i + 1, name: nm };
+    });
+    const choices = (F.wheelChoices?.(p) || []).map((c) => {
+      const owned = f.fabao.owned.includes(c.id) || !!F.hasTreasureItem?.(p, c);
+      const equipped = f.fabao.wheel.includes(c.name);
+      return { id: c.id, name: c.name, desc: c.desc || '', owned, equipped };
+    });
+    const temperMats = (p.inv || [])
+      .filter((it) => it && !it.equipped && !it.locked && !it.weapon && !it.armor && !it.fabao && (it.temperValue || /藥散|妖血|天雷晶|淬體|仙元石碎塊/.test(it.name || '')))
+      .map((it) => ({
+        key: `@${it.uid}`,
+        name: it.name,
+        rare: /天雷晶|仙元石碎塊|頂階妖血/.test(it.name || ''),
+      }));
+    const fl = w.d.flame;
+    const flameInfo = fl ? {
+      active: p?.fanren?.flame || null,
+      owned: Array.isArray(p?.fanren?.flames) ? [...p.fanren.flames] : [],
+      available: !!(fl.command),
+    } : null;
+    return {
+      natal: {
+        name: f.fabao.natal.name,
+        count: f.fabao.natal.count,
+        temper: f.fabao.natal.temper,
+        temperMax: 5,
+        bodyTemper: Number(body?.temperedFabao) || 0,
+        bodyTemperMax: 9,
+        dageng: !!f.fabao.natal.dageng,
+        bixie: !!f.fabao.natal.bixie,
+        unlocked: !!f.fabao.natal.unlocked,
+      },
+      natal2: f.fabao.natal2 ? { id: f.fabao.natal2.id, name: f.fabao.natal2.name, tier: f.fabao.natal2.tier } : null,
+      wheel: wheelSlots,
+      used: f.fabao.wheel.length,
+      wheelLimit: 6,
+      activeLimit: st.activeLimit,
+      auto: !!f.fabao.auto,
+      autoOrder: [...(f.fabao.autoOrder || [])],
+      choices,
+      temperMats,
+      flame: flameInfo,
+      guide: w.d.guide?.sanjieTopicText?.('fabao') || '',
+    };
+  },
+
+  // ---------- 雙修 ----------
+  partner(p) {
+    const w = this.world;
+    const P = w.d.partner;
+    if (!P) return null;
+    const s = P.ensure(p);
+    const b = P.bonus(p);
+    const tierInfo = P.tierInfo(p);
+    const I = w.d.items;
+    const baseName = (n) => String(n || '').replace(/（.*?）/g, '').replace(/\(.*?\)/g, '').trim();
+    const mapEntry = (id, isActive) => {
+      const def = PARTNER_WOMAN_BY_ID[id];
+      const rec = s.roster[id];
+      if (!def || !rec) return null;
+      const style = P.styleOf(id);
+      const equip = {};
+      for (const sl of PARTNER_EQUIP_SLOTS) {
+        const d = rec.equip?.[sl];
+        equip[sl] = d ? { name: d.name, slot: sl } : null;
+      }
+      const mul = b.tier >= 2 ? (Number(rec.mul) || Number(def.mul) || 1) : 1;
+      const pct = tierInfo ? Math.round(tierInfo.pct * 100 * mul * (isActive ? 1 : 0.30) * 10) / 10 : 0;
+      const g = P.gearBonusOf?.(rec) || { dmg: 0, ac: 0, count: 0 };
+      const roots = (def.roots || []).map((k) => ({ key: k, label: ROOT_LABELS[k] || k }));
+      return {
+        id, name: baseName(def.name), title: def.title || '道侶',
+        pool: def.xianjie ? 'xianjie' : def.lingjie ? 'lingjie' : 'renjie',
+        level: rec.level || def.level, mul: def.mul, body: def.body || '',
+        roots,
+        style: style?.style || null, skill: style?.skill || null, skillTree: style?.skillTree || [],
+        passive: style?.passive || null, pct, equip, gear: g, active: isActive,
+      };
+    };
+    const active = s.active.map((id) => mapEntry(id, true)).filter(Boolean);
+    const bench = s.bench.map((id) => mapEntry(id, false)).filter(Boolean);
+    const rosterPool = PARTNER_WOMEN.map((def) => ({
+      id: def.id, name: baseName(def.name), title: def.title || '',
+      pool: def.xianjie ? 'xianjie' : def.lingjie ? 'lingjie' : 'renjie',
+      level: def.level, mul: def.mul, body: def.body || '', room: def.room || '',
+      roots: (def.roots || []).map((k) => ({ key: k, label: ROOT_LABELS[k] || k })),
+      style: def.style || null, skill: def.skill || null, requireFlag: def.requireFlag || null,
+      recruited: !!s.roster[def.id], active: s.active.includes(def.id),
+    }));
+    const invGear = (p.inv || []).filter((it) => it && (it.weapon || it.armor) && !it.equipped).map((it) => {
+      const need = I ? I.reqRealm(it) : 0;
+      return {
+        key: `@${it.uid}`, name: it.name,
+        slot: it.weapon ? 'weapon' : (it.armor?.slot || 'body'),
+        reqRealm: need, reqName: I?.reqLabel(it)?.replace(/^需/, '') || '',
+        stats: I ? I.stats(it) : '',
+      };
+    });
+    const rawEff = P.effectiveRoots ? P.effectiveRoots(p) : null;
+    const effectiveRoots = rawEff ? {
+      elements: [...(rawEff.elements || [])],
+      counts: Object.fromEntries(rawEff.counts || []),
+      hasFiveElements: !!rawEff.hasFiveElements,
+      missingFive: rawEff.missingFive || [],
+      missingFiveKeys: rawEff.missingFiveKeys || [],
+      resonances: rawEff.resonances || [],
+      bothArts: !!rawEff.bothArts,
+    } : null;
+    const released = Object.entries(s.released || {}).map(([id, rel]) => {
+      const def = PARTNER_WOMAN_BY_ID[id];
+      const rec = s.roster[id];
+      if (!def || !rec) return null;
+      return {
+        id, name: baseName(def.name), title: def.title || '道侶',
+        mode: rel.mode, roomId: rel.roomId, roomName: w.room?.(rel.roomId)?.name || w.rooms.get(rel.roomId)?.name || rel.roomId,
+        stepCount: Number(rel.stepCount) || 0,
+        pendingLootCount: (rel.pendingLoot || []).reduce((acc, x) => acc + (Number(x.qty) || 1), 0),
+      };
+    }).filter(Boolean);
+    return {
+      learned: !!s.learned,
+      yinlongLearned: !!s.yinlongLearned,
+      bothArts: !!(s.learned && s.yinlongLearned),
+      moSistersBonus: Number(b.moSistersBonus) || 0,
+      cultivateRateBonus: P.cultivateRateBonus ? P.cultivateRateBonus(p) : 0,
+      effectiveRoots,
+      tier: b.tier,
+      tierName: b.tierName || '未入門',
+      tiers: DIANFENG_TIERS.map((t) => ({ ...t })),
+      activePct: b.activePct,
+      benchPct: b.benchPct,
+      releasedPct: Number(b.releasedPct) || 0,
+      totalPct: b.totalPct,
+      activeLimit: PARTNER_ACTIVE_LIMIT,
+      active,
+      bench,
+      released,
+      pool: rosterPool,
+      invGear,
+      guide: w.d.guide?.sanjieTopicText?.('partner') || '',
+    };
+  },
+
+  // ---------- 靈寵／六極化身 ----------
+  pet(p) {
+    const P = this.world.d.pet;
+    const activeId = p?.petActive || null;
+    const pets = p?.pets && typeof p.pets === 'object' ? p.pets : {};
+    const active = activeId ? pets[activeId] || null : null;
+    const liuji = pets.pet_liuji || null;
+    return {
+      activeId,
+      active: active ? {
+        id: activeId,
+        name: active.name || activeId,
+        stage: active.stage || 'renjie',
+        level: active.level || 1,
+        isLiuji: activeId === 'pet_liuji',
+      } : null,
+      liuji: liuji ? {
+        id: 'pet_liuji',
+        name: liuji.stage === 'xianjie' ? '六極真魔相' : (liuji.name || '六極化身'),
+        stage: liuji.stage || 'renjie',
+        active: activeId === 'pet_liuji',
+      } : null,
+      count: Object.keys(pets).length,
+      canCondenseLiuji: !!P?.condenseLiuji,
+    };
+  },
+
+  // ---------- 傀儡／身外化身 ----------
+  puppet(p) {
+    const w = this.world;
+    const F = w.d.fanren;
+    if (!F) return null;
+    const f = F.ensure(p);
+    const R = w.d.renjie;
+    const I = w.d.items;
+    const eqLabels = ['weapon', 'body', 'head', 'feet', 'hands', 'accessory'];
+    const slots = f.slots.map((s, i) => {
+      if (!s) return { slot: i + 1, empty: true };
+      const isAv = s.kind === 'avatar';
+      const pct = Math.max(0, Math.min(100, Math.round((s.hp / Math.max(1, s.maxHp)) * 100)));
+      const equip = {};
+      for (const sl of eqLabels) equip[sl] = s.equip?.[sl] ? { name: s.equip[sl].name, slot: sl } : null;
+      const g = F.puppetGearBonus?.(s) || { dmg: 0, ac: 0, count: 0 };
+      const isQuhun = s.unit === 'quhun' && !isAv;
+      return {
+        slot: i + 1, empty: false, unit: s.unit, protoId: s.protoId || null,
+        kind: isAv ? 'avatar' : (s.kind || 'puppet'), isAvatar: isAv,
+        name: isAv && !String(s.name || '').startsWith('【化身】') ? `【化身】${s.name}` : s.name,
+        rawName: s.name,
+        level: s.level || F.levelOf(p), hp: s.hp, maxHp: s.maxHp, pct,
+        repairCost: F.repairCostOf?.(p, s) || 0,
+        equip, gear: g, isQuhun,
+        quhun: isQuhun && R ? { info: R.quhunInfo(p), next: R.quhunNextInfo(p) } : null,
+      };
+    });
+    const avatars = Object.values(f.avatars || {}).filter(Boolean).map((av) => {
+      const deployedIdx = f.slots.findIndex((s) => s && s.kind === 'avatar' && s.protoId === av.protoId);
+      const effLv = Math.max(Number(av.baseLevel) || 1, F.levelOf(p) || 1);
+      const equip = {};
+      for (const sl of eqLabels) equip[sl] = av.equip?.[sl] ? { name: av.equip[sl].name, slot: sl } : null;
+      const g = F.puppetGearBonus?.({ equip: av.equip }) || { dmg: 0, ac: 0, count: 0 };
+      const hp = Number.isFinite(Number(av.hp)) ? Number(av.hp) : (Number(av.maxHp) || effLv * 20);
+      const maxHp = Math.max(1, Number(av.maxHp) || effLv * 20);
+      return {
+        protoId: av.protoId,
+        name: av.name,
+        baseLevel: Number(av.baseLevel) || 1,
+        level: effLv,
+        hp, maxHp,
+        pct: Math.max(0, Math.min(100, Math.round((hp / maxHp) * 100))),
+        homeRoom: av.homeRoom || null,
+        family: av.family || null,
+        deployed: deployedIdx >= 0,
+        deployedSlot: deployedIdx >= 0 ? deployedIdx + 1 : null,
+        equip, gear: g,
+        skills: { ...(av.skills || {}) },
+      };
+    });
+    const choices = (F.unitChoices?.(p) || []).map((u) => {
+      const deployed = f.slots.some((s) => s?.unit === u.id && s?.kind !== 'avatar');
+      return {
+        id: u.id, name: u.name, minLevel: u.minLevel || 1,
+        tier: u.tier || '', deployed,
+        canDeploy: !u.minLevel || F.levelOf(p) >= u.minLevel,
+      };
+    });
+    const invGear = (p.inv || []).filter((it) => it && (it.weapon || it.armor) && !it.equipped).map((it) => {
+      const need = I ? I.reqRealm(it) : 0;
+      return {
+        key: `@${it.uid}`, name: it.name,
+        slot: it.weapon ? 'weapon' : (it.armor?.slot || 'body'),
+        reqRealm: need, reqName: I?.reqLabel(it)?.replace(/^需/, '') || '',
+        stats: I ? I.stats(it) : '',
+      };
+    });
+    return {
+      avatarMode: f.avatarMode || '攻伐',
+      avatarUnlocked: !!f.avatarUnlocked,
+      avatars,
+      pet: this.pet(p),
+      formation: F.puppetFormation?.(p) || '重斬',
+      passiveHint: F.puppetPassiveHint?.(p) || '',
+      slots,
+      choices,
+      invGear,
+      quhun: R ? { info: R.quhunInfo(p), next: R.quhunNextInfo(p) } : null,
+      healPaths: ['脫戰自然緩回（每心跳 8%）', '安全區／打坐快速修復（20%）', '主動修復 puppet repair／avatar heal（靈石／丹藥補滿）'],
+      guide: w.d.guide?.sanjieTopicText?.('puppet') || '',
+    };
+  },
+
+  // ---------- 隨身專屬空間（w-pocket-space） ----------
+  pocket(p) {
+    const w = this.world;
+    const PK = w.d.pocket;
+    if (!PK) return null;
+    const s = PK.ensure(p);
+    const stage = PK.stageOf(p);
+    const info = PK.stageInfo(p);
+    const unlockedRooms = PK.unlockedRooms(p).map((r) => ({
+      id: r.id, localId: r.localId, name: r.name, stage: r.stage,
+      hasTemper: r.flags.includes('temper'),
+      hasHerbs: r.flags.includes('herbs'),
+      current: p?.room?.()?.id === r.id,
+    }));
+    const relPartners = Object.entries(p?.partner?.released || {})
+      .filter(([, rel]) => rel?.mode === 'pocket')
+      .map(([id, rel]) => ({
+        id,
+        name: String(PARTNER_WOMAN_BY_ID[id]?.name || id).replace(/（.*?）/g, '').trim(),
+        roomId: rel.roomId,
+        roomName: w.room?.(rel.roomId)?.name || rel.roomId,
+        pendingLootCount: (rel.pendingLoot || []).reduce((acc, x) => acc + (Number(x.qty) || 1), 0),
+      }));
+    const hasHuazhiMat = (p.inv || []).some((it) => it && (it.protoId === 'xian/wc-mat-huazhi-dongtian' || String(it.name || '').includes('花枝洞天')));
+    return {
+      stage,
+      stageName: info.name,
+      roomCount: info.roomCount,
+      auraBonus: info.auraBonus,
+      inPocket: PK.inPocket(p),
+      returnRoom: s?.returnRoom || null,
+      returnRoomName: s?.returnRoom ? (w.rooms.get(s.returnRoom)?.name || s.returnRoom) : null,
+      canOpen: stage === 0 && (Number(w.d.leveling?.levelOf?.(p) ?? p.level) || 1) >= 20,
+      canRefineHuazhi: !s?.huazhiRefined && hasHuazhiMat,
+      unlockedRooms,
+      partners: relPartners,
+      pendingLootTotal: relPartners.reduce((acc, x) => acc + x.pendingLootCount, 0),
+    };
+  },
+
+  // ---------- 修煉（突破／打坐／吐納／元磁神光／陣法） ----------
+  cultivate(p) {
+    const w = this.world;
+    const L = Number(w.d.leveling?.levelOf?.(p) ?? p.level) || 1;
+    const realmIdx = Number(p.realm) || 0;
+    const effRoots = w.d.partner?.effectiveRoots?.(p);
+    const hasYuanci = !!(p.skills?.['yuanci-shenguang'] || p.skills?.['lj-yuanci-shenguang']);
+    const pocketBonus = Number(w.d.pocket?.auraBonus?.(p)) || 0;
+    const partnerBonus = Number(w.d.partner?.cultivateRateBonus?.(p)) || 0;
+    return {
+      level: L,
+      realm: realmIdx,
+      realmName: REALMS[realmIdx]?.name || '凡人',
+      hp: p.hp, maxHp: p.maxHp,
+      jing: p.jing, maxJing: p.maxJing,
+      neili: p.neili, maxNeili: p.maxNeili,
+      pocketBonusPct: Math.round(pocketBonus * 100),
+      partnerBonusPct: Math.round(partnerBonus * 100),
+      yuanci: {
+        learned: hasYuanci,
+        hasFiveElements: !!effRoots?.hasFiveElements,
+        missingFive: effRoots?.missingFive || [],
+      },
+      formation: this.world.d.fanren?.deployedUnitIds?.(p)?.includes('mojing') ? this.world.d.fanren.puppetFormation(p) : null,
+      inCombat: !!p.isFighting?.(),
+    };
+  },
+
+  // ---------- 仙緣（無常盟／拍賣／三界主線／飛昇節點） ----------
+  wuchang(p) {
+    const w = this.world;
+    const W = w.d.wuchang;
+    const A = w.d.wuchangauction;
+    const wc = W?.ensure?.(p) || p?.wuchang || {};
+    const L = Number(w.d.leveling?.levelOf?.(p) ?? p.level) || 1;
+    const v138 = p?.quests?.v138 || {};
+    const lines = [
+      { id: 'lj-guanghan-ling', name: '廣寒界奪令線', plane: 'lingjie', done: !!v138['lj-guanghan-ling']?.done },
+      { id: 'lj-tianyuan-disciples', name: '天淵收徒與天鵬聖女線', plane: 'lingjie', done: !!v138['lj-tianyuan-disciples']?.done },
+      { id: 'lj-minghe-zhanling', name: '冥河神乳與斬靈歸位', plane: 'lingjie', done: !!v138['lj-minghe-zhanling']?.done },
+      { id: 'xj-linghuan-lanyan', name: '靈寰青狐與藍顏真言線', plane: 'xianjie', done: !!v138['xj-linghuan-lanyan']?.done },
+      { id: 'xj-three-pets-reunion', name: '金童・啼魂・蟹道人重逢線', plane: 'xianjie', done: !!v138['xj-three-pets-reunion']?.done },
+      { id: 'xj-jiuyuan-tianting', name: '九元觀奪瓶與天庭終戰', plane: 'xianjie', done: !!v138['xj-jiuyuan-tianting']?.done },
+    ];
+    return {
+      joined: !!(wc.joined || wc.mask),
+      mask: wc.mask || null,
+      points: Number(wc.points) || 0,
+      redAccess: !!A?.hasRedAccess?.(p),
+      xianyuanShi: Number(p?.fanren?.xianjie?.xianyuanShi) || 0,
+      level: L,
+      ascension: {
+        toLingjie: L >= 987,
+        toXianjie: L >= 2027,
+      },
+      questLines: lines,
+    };
   },
 
   // ---------- 推送 ----------
@@ -773,9 +1315,34 @@ export default {
     if (panel === 'skills') return this.skills(p);
     if (panel === 'quest') return this.quest(p);
     if (panel === 'sects') return this.sects(p);
+    if (panel === 'pocket') return this.pocket(p);
+    if (panel === 'fabao') return this.fabao(p);
+    if (panel === 'partner') return this.partner(p);
+    if (panel === 'puppet') return this.puppet(p);
+    if (panel === 'pet') return this.pet(p);
+    if (panel === 'cultivate') return this.cultivate(p);
+    if (panel === 'wuchang') return this.wuchang(p);
     if (panel === 'shop') return this.shop(p);
     if (panel === 'map') return this.map(p);
-    return null;
+    return this.world.extraPanels?.[panel]?.(p) ?? null; // 擴充模組的面板
+  },
+
+  buildState(p) {
+    return {
+      inv: this.inv(p),
+      skills: this.skills(p),
+      quest: this.quest(p),
+      sects: this.sects(p),
+      pocket: this.pocket(p),
+      fabao: this.fabao(p),
+      partner: this.partner(p),
+      puppet: this.puppet(p),
+      pet: this.pet(p),
+      cultivate: this.cultivate(p),
+      wuchang: this.wuchang(p),
+      shop: this.shop(p),
+      map: this.map(p),
+    };
   },
 
   // 只送網頁客戶端（conn.panels 為真）；force 時不管有沒有變都送
@@ -783,16 +1350,16 @@ export default {
     const s = p?.session;
     if (!s || !s.conn.panels || !p.room()) return;
     s.panelSig ||= {};
-    for (const panel of only ? [only] : PANELS) {
+    for (const panel of only ? [only] : [...PANELS, ...Object.keys(this.world.extraPanels || {})]) {
       let data;
       try {
         data = this.build(p, panel);
-      } catch (e) {
+      } catch (e) { swallow('ui.push', e);
         this.world.log('ui 面板錯誤', panel, e?.stack || e);
         continue;
       }
-      // 地圖只看區域，不必每次比對整份
-      const sig = panel === 'map' ? data?.zone || '' : JSON.stringify(data);
+      // 地圖只看區域（與隨身空間狀態），不必每次比對整份
+      const sig = panel === 'map' ? data?.sig || data?.zone || '' : JSON.stringify(data);
       if (!force && s.panelSig[panel] === sig) continue;
       s.panelSig[panel] = sig;
       s.data(panel, data);

@@ -2,11 +2,12 @@
 
 import { Item, Living, Player } from '../entity.js';
 import { findIn, findItem, findLiving } from '../parser.js';
-import { DIR_ALIASES, cnum } from '../text.js';
+import { DIR_ALIASES, cnum, link } from '../text.js';
+import { askTopics } from '../content/npc-dialogue.js';
 import { SLOT_NAMES } from '../daemons/move.js';
 
 function takeAll(me, from, w) {
-  const cur = '靈石';
+  const cur = w?.pureLingjie ? '靈石' : '星團幣';
   const list = from.inv.filter((o) => o instanceof Item && !o.has('noget') && !o.equipped);
   if (!list.length && !from.gold) return me.tell('沒有東西可以拿。\n');
   const taken = [];
@@ -44,6 +45,7 @@ export default [
       if (t) return w.d.move.lookAt(me, t);
       const d = room.detail(arg);
       if (d) return me.tell(d + '\n');
+      if (!w.pureLingjie && (arg === 'fatima' || arg === '法提瑪')) return w.d.fatima?.status(me);
       me.tell('你要看什麼？\n');
     },
   },
@@ -89,10 +91,10 @@ export default [
         const box = findIn([...room.inv, ...me.inv], m[2], (o) => o instanceof Item && o.isContainer);
         if (!box) return me.tell('這裡沒有那樣容器。\n');
         if (m[1] === 'all') return takeAll(me, box, w);
-        if (/^(gold|money|錢|靈石)$/.test(m[1])) {
+        if (/^(gold|money|錢|星團幣|靈石)$/.test(m[1])) {
           if (!box.gold) return me.tell('裡面沒有錢。\n');
           me.gold += box.gold;
-          me.tell(`你從${box.name}裡拿到 ${box.gold} 枚靈石。\n`);
+          me.tell(`你從${box.name}裡拿到 ${box.gold} 枚${w.pureLingjie ? '靈石' : '星團幣'}。\n`);
           box.gold = 0;
           return;
         }
@@ -101,6 +103,7 @@ export default [
         if (w.d.items && !w.d.items.canCarry(me, it)) return me.tell(`你身上的東西太重了，拿不動${it.name}。\n`);
         it.moveTo(me);
         me.tell(`你從${box.name}裡拿出${it.short()}。\n`);
+        w.d.fanren?.hintItemAcquired?.(me, it);
         return w.d.quest?.onGet(me, it);
       }
       if (arg === 'all') return takeAll(me, room, w);
@@ -111,6 +114,7 @@ export default [
       it.moveTo(me);
       me.tell(`你撿起${it.short()}。\n`);
       room.broadcast(`${me.name}撿起${it.short()}。\n`, me);
+      w.d.fanren?.hintItemAcquired?.(me, it);
       w.d.quest?.onGet(me, it);
     },
   },
@@ -120,11 +124,15 @@ export default [
     fn(me, arg) {
       if (!arg) return me.tell('你要丟什麼？\n');
       const room = me.room();
-      const list = arg === 'all' ? me.inv.filter((o) => o instanceof Item && !o.equipped) : [findIn(me.inv, arg, (o) => o instanceof Item)];
-      if (!list[0]) return me.tell('你身上沒有這樣東西。\n');
+      const list = arg === 'all' ? me.inv.filter((o) => o instanceof Item && !o.equipped && !o.locked) : [findIn(me.inv, arg, (o) => o instanceof Item)];
+      if (!list[0]) return me.tell(arg === 'all' ? '你身上沒有可丟下的東西。\n' : '你身上沒有這樣東西。\n');
       for (const it of list) {
         if (it.has('quest')) {
           me.tell(`${it.name}很重要，你捨不得丟。\n`);
+          continue;
+        }
+        if (it.locked) {
+          me.tell(`${it.name}已鎖定（輸入 keep ${it.name} off 解除）。\n`);
           continue;
         }
         if (it.equipped) {
@@ -138,6 +146,29 @@ export default [
     },
   },
   {
+    name: 'keep', aliases: ['lock', '鎖定', '上鎖'], free: true, usage: 'keep 〈物品〉 [on|off]',
+    help: '鎖定／解鎖背包物品；鎖定後免疫 temper（淬體）、sell（賣出）與 drop（丟棄）。',
+    fn(me, arg, w) {
+      const m = String(arg || '').trim().match(/^(.+?)(?:\s+(on|off|開|關|鎖|解))?$/i);
+      if (!m) {
+        const locked = me.inv.filter((o) => o instanceof Item && o.locked);
+        return me.tell(locked.length
+          ? `已鎖定物品（${locked.length}）：${locked.map((o) => o.name).join('、')}\n用法：keep 〈物品〉 [on|off]\n`
+          : '目前沒有鎖定任何物品。用法：keep 〈物品〉 [on|off]（鎖定後不會被 temper／sell／drop 誤刪）。\n');
+      }
+      const it = findIn(me.inv, m[1], (o) => o instanceof Item);
+      if (!it) return me.tell('你身上沒有這樣東西。\n');
+      const mode = (m[2] || '').toLowerCase();
+      if (mode === 'on' || mode === '開' || mode === '鎖') it.locked = true;
+      else if (mode === 'off' || mode === '關' || mode === '解') delete it.locked;
+      else it.locked = !it.locked;
+      me.tell(it.locked
+        ? `{HIY}已鎖定「${it.name}」：免疫淬體（temper）、賣出（sell）與丟棄（drop）。{NOR}\n`
+        : `{CYN}已解除「${it.name}」的鎖定。{NOR}\n`);
+      w.d?.ui?.push?.(me, 'inv');
+    },
+  },
+  {
     name: 'give', aliases: ['給'], usage: 'give 〈物品〉 to 〈對象〉  或  give 〈數目〉 gold to 〈對象〉',
     help: '把東西或錢財交給別人。交任務物品給 NPC 也用這個指令；把兵器或防具給模擬玩家，他們會換上更好的裝備。',
     fn(me, arg, w) {
@@ -145,13 +176,13 @@ export default [
       if (!m) return me.tell('用法：give 〈物品〉 to 〈對象〉\n');
       const t = findLiving(me, m[2]);
       if (!t || t === me) return me.tell('這裡沒有這個人。\n');
-      const gm = m[1].match(/^(\d+)\s*(gold|靈石|錢)$/i);
+      const gm = m[1].match(/^(\d+)\s*(gold|星團幣|靈石|錢)$/i);
       if (gm) {
         const n = Number(gm[1]);
         if (n <= 0 || n > me.gold) return me.tell('你沒有那麼多錢。\n');
         me.gold -= n;
         t.gold += n;
-        const cur = '靈石';
+        const cur = w.pureLingjie ? '靈石' : '星團幣';
         me.tell(`你給了${t.name} ${n} 枚${cur}。\n`);
         t.tell(`${me.name}給了你 ${n} 枚${cur}。\n`);
         return;
@@ -162,6 +193,7 @@ export default [
       if (!(t instanceof Player)) {
         if (t.sim && w.d.sim.giveGear(me, t, it)) return;
         if (w.d.quest?.onGive(me, t, it)) return;
+        if (t.isFatima && t.owner === me) return w.d.fatima.gift(me, it);
         return me.tell(`${t.name}對你搖了搖頭，看來不想要這個東西。\n`);
       }
       it.moveTo(t);
@@ -176,7 +208,7 @@ export default [
       const items = me.inv.filter((o) => o instanceof Item);
       const I = w.d.items;
       let out = I ? `負重 ${I.carried(me)}/${I.maxWeight(me)}。` : '';
-      out += `你身上帶著 ${me.gold} 枚靈石`;
+      out += `你身上帶著 ${me.gold} 枚${w.pureLingjie ? '靈石' : '星團幣'}`;
       if (!items.length) return me.tell(out + '，除此之外什麼也沒有。\n');
       out += '，還有：\n';
       for (const line of w.d.move.groupItems(items.filter((x) => !x.equipped))) out += `  ${line}\n`;
@@ -278,9 +310,13 @@ export default [
   {
     name: 'eat', aliases: ['吃'], usage: 'eat 〈食物〉', help: '吃東西。丹藥也用 eat 服下。',
     fn(me, arg, w) {
-      const it = findIn(me.inv, arg, (o) => o instanceof Item);
+      const confirm = /\s+(?:yes|確定)$/i.test(arg);
+      const it = findIn(me.inv, confirm ? arg.replace(/\s+(?:yes|確定)$/i, '') : arg, (o) => o instanceof Item);
       if (!it) return me.tell('你身上沒有這樣東西。\n');
-      if (it.pill) return w.d.cultivate.usePill(me, it);
+      if (it.pill) {
+        me.pillConfirmed = confirm;
+        try { return w.d.cultivate.usePill(me, it); } finally { me.pillConfirmed = false; }
+      }
       if (it.type !== 'food') return me.tell(`${it.name}不能吃。\n`);
       if (me.food >= me.maxFood) return me.tell('你已經吃得很飽了。\n');
       me.food = Math.min(me.maxFood, me.food + it.food);
@@ -337,10 +373,20 @@ export default [
     },
   },
   {
-    name: 'ask', aliases: ['問'], usage: 'ask 〈對象〉 about 〈話題〉', help: '向 NPC 打聽事情。接任務、拜師前打聽都用它。',
+    name: 'ask', aliases: ['問'], usage: 'ask 〈對象〉 about 〈話題〉', help: '向 NPC 打聽事情。接任務、拜師前打聽都用它。只打 ask 〈對象〉 會列出可問的話題。',
     fn(me, arg, w) {
+      const topicLinks = (npc) => {
+        if (npc instanceof Player) return '';
+        const key = w.d.move.keyword(npc);
+        const list = askTopics(npc.ask).slice(0, 8).map((k) => link(`ask ${key} about ${k}`, `［${k}］`, 'cmd'));
+        return list.length ? `{CYN}可以問：{NOR}${list.join('　')}\n` : '';
+      };
       const m = arg.match(/^(.+?)\s+about\s+(.+)$/i) || arg.match(/^(\S+)\s+(.+)$/);
-      if (!m) return me.tell('用法：ask 〈對象〉 about 〈話題〉\n');
+      if (!m) {
+        const who = arg.trim() && findLiving(me, arg.trim());
+        const links = who && who !== me ? topicLinks(who) : '';
+        return me.tell(links || '用法：ask 〈對象〉 about 〈話題〉\n');
+      }
       const t = findLiving(me, m[1]);
       if (!t || t === me) return me.tell('這裡沒有這個人。\n');
       const topic = m[2].trim();
@@ -350,8 +396,10 @@ export default [
       if (t.unconscious > 0) return me.tell(`${t.name}昏迷不醒，沒辦法回答你。\n`);
       if (w.d.quest?.onAsk(me, t, topic)) return;
       const ans = t.answer?.(topic);
-      if (ans) return t.say(ans);
-      me.tell(`${t.name}搖搖頭，說道：「這個我不太清楚。」\n`);
+      if (ans) t.say(ans);
+      else me.tell(`${t.name}搖搖頭，說道：「這個我不太清楚。」\n`);
+      const links = topicLinks(t);
+      if (links) me.tell(links);
     },
   },
 ];

@@ -1,6 +1,9 @@
 // 物件模型：Obj → Room / Item / Living → Npc / Player（仿 LPMud 的 blueprint 與 clone：原型存在 world.protos，這裡都是實例）。
 
-import { FAMILIES, REALMS, IMMORTAL_REALMS, sectLimit } from './sect-registry.js';
+import { swallow } from './optional.js';
+import { migrateLeakedNames } from './save-migrate.js';
+import { SAVE_SCHEMA } from './save-schema.js';
+import { FAMILIES, REALMS, IMMORTAL_REALMS, sectLimit } from './realms.js';
 import { capitalize, isAscii, pronoun } from './text.js';
 
 
@@ -9,9 +12,7 @@ const immortalRealmStat = (realm) => {
   const r = IMMORTAL_REALMS[(Number(realm) || 0) - 9];
   return r ? { id: r.id, name: r.name, mult: r.mult, attrBonus: Math.max(0, r.mult - 1), basicBonus: Math.max(0, r.mult - 1) } : null;
 };
-const realmStatOf = (realm) => REALMS[realm || 0] || immortalRealmStat(realm) || null;
-// 三界篇預設回歸點：人界越國七玄門外院（每界另有傳送陣可回歸）。
-export const THREE_REALMS_RECALL = 'w-renjie-jingzhou/qixuan-outer-court';
+export const realmStatOf = (realm) => REALMS[realm || 0] || immortalRealmStat(realm) || null;
 let nextUid = 1;
 
 export class Obj {
@@ -21,6 +22,7 @@ export class Obj {
     this.protoId = proto.id || null;
     this.name = proto.name || '東西';
     this.ids = (proto.ids || []).map((x) => String(x).toLowerCase());
+    // 原型的本地 id 也能當關鍵字，例如 ask hangar-chief、bai knight-senior
     const local = proto.id && proto.id.includes('/') ? proto.id.split('/')[1] : null;
     if (local && !this.ids.includes(local)) this.ids.push(local);
     this.desc = proto.desc || '';
@@ -49,12 +51,28 @@ export class Obj {
   }
 
   moveTo(dest) {
+    const from = this.env;
     if (this.env) {
       const i = this.env.inv.indexOf(this);
       if (i >= 0) this.env.inv.splice(i, 1);
     }
     this.env = dest || null;
     if (dest) dest.inv.push(this);
+    // 人物進出：通知圖形版更新場景人物
+    if (this instanceof Living) {
+      this.world?.d?.view?.touch(from);
+      this.world?.d?.view?.touch(dest);
+    }
+    if (this.isPlayer && dest instanceof Room && this.world?.d && !this._syncingCompanions) {
+      this._syncingCompanions = true;
+      try {
+        this.world.d.partner?.followPartners?.(this);
+        this.world.d.fanren?.followPuppets?.(this);
+        this.world.d.v138Quests?.check?.(this, 'enter', dest.id);
+      } catch (err) { swallow('entity.moveTo', err); /* 選配 */ } finally {
+        this._syncingCompanions = false;
+      }
+    }
   }
 
   room() {
@@ -185,6 +203,7 @@ export class Living extends Obj {
     this.killers = new Set();
     this.enforce = 0;
     this.deviation = 0;
+    this.mech = null;
     this.fame = 0;
     this.wanted = 0;
     this.followers = [];
@@ -211,9 +230,17 @@ export class Living extends Obj {
     const step = k === 'luck' ? 50 : 25;
     const levelBonus = L > 1 ? Math.floor((L - 1) / step) : 0;
     const bonus = realmStatOf(this.realm)?.attrBonus || 0;
-    return Math.round((base + levelBonus) * (1 + bonus));
+    return Math.round((base + levelBonus) * (1 + bonus) * (1 - this.soulWoundStacks() * 0.1));
   }
 
+  // G-10 神魂受創層數（逾時自動解除）。
+  soulWoundStacks() {
+    const s = this.soulWound;
+    if (!s || !(s.until > Date.now())) return 0;
+    return Math.min(3, Math.max(0, Number(s.stacks) || 0));
+  }
+
+  // 全部有效屬性（顯示、法提瑪評分共用）
   effAttrs() {
     const out = {};
     for (const k of ['str', 'int', 'con', 'dex', 'luck']) out[k] = this.attr(k);
@@ -232,9 +259,10 @@ export class Living extends Obj {
 
   get maxNeili() {
     if (!this.isPlayer) return this.maxNeiliBase;
+    const job = this.world.d?.jobtree?.maxNeiliMult?.(this) || 1;
     const saga = Number(this.world.d?.lingjie?.sagaNeiliMult?.(this)) || 1;
     const partnerMult = Number(this.world.d?.partner?.maxNeiliMult?.(this)) || 1;
-    return Math.round(this.maxNeiliBase * this.realmFactor * saga * partnerMult);
+    return Math.round(this.maxNeiliBase * this.realmFactor * job * saga * partnerMult);
   }
 
   set maxNeili(v) {
@@ -262,6 +290,7 @@ export class Living extends Obj {
     } else {
       v = 60 + this.attr('con') * 5 + this.eff('force') * 3 + REALMS[this.realm].hp + this.bonusHp + (this.world.d.items?.bonus(this, 'hp') || 0);
     }
+    if (this.isPlayer) v *= this.world.d?.jobtree?.maxHpMult?.(this) || 1;
     if (this.isPlayer) v *= this.world.d?.body?.maxHpMult?.(this) || 1;
     if (this.isPlayer) v *= Number(this.world.d?.lingjie?.sagaHpMult?.(this)) || 1;
     if (this.deviation > 0) v = Math.floor(v * 0.8);
@@ -374,6 +403,10 @@ export class Npc extends Living {
     this.attackMsgs = proto.attackMsgs || null;
     this.drops = proto.drops || [];
     if (proto.gold) this.gold = world.rng.range(proto.gold[0], proto.gold[1]);
+    if (proto.mh) {
+      const mhHp = Math.round(proto.mh.hp * this.hpMult);
+      this.mech = { ...proto.mh, model: 'npc', maxHp: mhHp, hp: mhHp, buster: 0 };
+    }
     this.hp = this.maxHp;
     this.jing = this.maxJing;
     this.food = this.maxFood;
@@ -406,10 +439,18 @@ export class Player extends Living {
     this.settings = { brief: false, ...(data.settings || {}) };
     this.quests = data.quests || { main: { step: 0, progress: {} }, sect: null, bounty: null, done: [] };
     this.ensureQuestSects();
+    this.fatima = data.fatima || null;
+    this.mhOwned = data.mhOwned || [];
+    this.mhLoan = data.mhLoan || null;
+    // MH 改裝等級（每台依機型分開保存：engine／armor／sword 各 0–3）。
+    this.mhTune = data.mhTune && typeof data.mhTune === 'object' && !Array.isArray(data.mhTune)
+      ? JSON.parse(JSON.stringify(data.mhTune))
+      : {};
     this.spouse = data.spouse || null;
     this.sworn = data.sworn || [];
+    this.nation = data.nation || null;
     this.wiz = data.wiz || 0;
-    this.recall = data.recall || THREE_REALMS_RECALL;
+    this.recall = data.recall || 'village/temple';
     this.created = data.created || Date.now();
     this.playTime = data.playTime || 0;
     this.betrayals = data.betrayals || 0;
@@ -422,6 +463,12 @@ export class Player extends Living {
     this.fanren = data.fanren || null;
     // v99 境界進度：預設 null（舊武俠玩家完全不啟用）；只有明設 level 的玩家才觸發越級跳級／百分比推進。
     this.level = typeof data.level === 'number' && Number.isFinite(data.level) ? data.level : null;
+    this.cultivation = Math.max(0, Number(data.cultivation) || 0);
+    this.pillUse = data.pillUse && typeof data.pillUse === 'object' ? { ...data.pillUse } : {};
+    this.trialPassed = data.trialPassed || null;
+    this.soulWound = data.soulWound || null;
+    this.breakthroughRest = Number(data.breakthroughRest) || 0;
+    this.breakthroughFails = Number(data.breakthroughFails) || 0;
     this.leapfrogClaimed = data.leapfrogClaimed && typeof data.leapfrogClaimed === 'object' && !Array.isArray(data.leapfrogClaimed)
       ? Object.fromEntries(Object.entries(data.leapfrogClaimed).map(([k, v]) => [k, Array.isArray(v) ? [...v] : []]))
       : {};
@@ -432,6 +479,17 @@ export class Player extends Living {
     this.realmMode = data.realmMode || null;
     this.bank = data.bank || 0;
     this.contrib = data.contrib || 0;
+    this.tower = data.tower || 0;
+    // 陰陽師式神槽（陣列，最多 3 隻；每筆記錄 protoId/name/level/kind/energy）與六扇門緝捕狀態。
+    this.shikigami = Array.isArray(data.shikigami) ? data.shikigami.map((x) => ({ ...x })) : [];
+    this.shikigamiActive = Number.isInteger(data.shikigamiActive) ? data.shikigamiActive : null;
+    this.shikigamiCooldown = data.shikigamiCooldown || 0;
+    this.shikigamiStarter = data.shikigamiStarter || false;
+    this.track = data.track && typeof data.track === 'object'
+      ? { ...data.track, clues: Array.isArray(data.track.clues) ? [...data.track.clues] : [] }
+      : null;
+    this.trackCooldown = data.trackCooldown || 0;
+    this.trackDone = data.trackDone || 0;
     this.cooldowns = {};
     this.storage = data.storage || [];
     this.friends = data.friends || [];
@@ -563,7 +621,7 @@ export class Player extends Living {
     const s = this.families[family];
     if (s) return { region: s.region, family: s.family, master: s.master || null, contrib: s.contrib || 0 };
     // 相容舊測試／舊資料：直接設定 me.family 但還沒有 families 的情況
-    if (this.family === family) return { region: FAMILIES[family]?.world || '凡人修仙傳・三界篇', family, master: this.master || null, contrib: this.contrib || 0, legacy: true };
+    if (this.family === family) return { region: FAMILIES[family]?.world || '星團', family, master: this.master || null, contrib: this.contrib || 0, legacy: true };
     return null;
   }
 
@@ -655,8 +713,11 @@ export class Player extends Living {
 
   toJSON() {
     const room = this.room();
+    // 擴充模組自有的角色欄位（world.saveFields），例如圖形版的洞府與煉寶爐
+    const ext = Object.fromEntries((this.world?.saveFields || []).filter((k) => this[k] !== undefined).map((k) => [k, this[k]]));
     return {
-      v: 1,
+      ...ext,
+      v: 1, schemaVersion: SAVE_SCHEMA,
       id: this.id, name: this.name, gender: this.gender, pwHash: this.pwHash,
       attrs: this.attrs, origin: this.origin, realmMode: this.realmMode, title: this.title,
       hp: this.hp, jing: this.jing, neili: this.neili, maxNeili: this.maxNeiliBase,
@@ -665,22 +726,35 @@ export class Player extends Living {
       family: this.family, master: this.master, contrib: this.contrib, families: this.families, betrayals: this.betrayals,
       food: this.food, water: this.water, enforce: this.enforce, deviation: this.deviation,
       fame: this.fame, wanted: this.wanted, kills: this.kills, deaths: this.deaths, ghost: this.ghost,
-      quests: this.quests,
-      spouse: this.spouse, sworn: this.sworn, wiz: this.wiz,
-      recall: this.recall, created: this.created, playTime: this.playTime, titles: this.titles, fanren: this.fanren || null, advClass: this.advClass,
+      quests: this.quests, fatima: this.fatima, mhOwned: this.mhOwned, mhLoan: this.mhLoan, mhTune: this.mhTune,
+      spouse: this.spouse, sworn: this.sworn, nation: this.nation, wiz: this.wiz,
+      recall: this.recall, created: this.created, playTime: this.playTime, titles: this.titles, fanren: this.fanren || null, advClass: this.advClass, tower: this.tower,
+      partner: this.partner || null, quhun: this.quhun || null, renjiePets: this.renjiePets || null,
+      pocket: this.pocket || null,
+      pets: this.pets || {}, petActive: this.petActive || null, betrayedSects: this.betrayedSects || [],
       level: this.level, leapfrogClaimed: this.leapfrogClaimed, breakthroughBonus: this.breakthroughBonus,
+      cultivation: this.cultivation || 0, pillUse: this.pillUse || {},
+      trialPassed: this.trialPassed || null, // 已渡過、尚未破境的天劫
+      soulWound: this.soulWound || null, breakthroughRest: this.breakthroughRest || 0, breakthroughFails: this.breakthroughFails || 0,
+      shikigami: this.shikigami, shikigamiActive: this.shikigamiActive, shikigamiCooldown: this.shikigamiCooldown,
+      shikigamiStarter: this.shikigamiStarter, track: this.track, trackCooldown: this.trackCooldown, trackDone: this.trackDone,
+      escort: this.escort || null, escortCooldown: this.escortCooldown || 0, escortDone: this.escortDone || 0,
       storage: this.storage, friends: this.friends, hintsSeen: this.hintsSeen,
       aliases: this.aliases, settings: this.settings, blocked: this.blocked,
-      location: room?.id || this.recall,
+      location: this.mech?.room || room?.id || this.recall,
       inventory: this.inv.filter((o) => o instanceof Item && !o.has('nosave')).map((o) => o.toJSON()),
     };
   }
 
-  static fromJSON(world, data) {
+  static fromJSON(world, saved) {
+    const data = migrateLeakedNames(saved);
     const p = new Player(world, data);
     const copy = ['attrs', 'title', 'hp', 'jing', 'neili', 'maxNeili', 'exp', 'pot', 'gold', 'realm', 'realmMode',
-      'skills', 'pts', 'enabled', 'family', 'food', 'water', 'enforce', 'deviation', 'fame', 'wanted'];
-    for (const k of copy) if (data[k] !== undefined) p[k] = data[k];
+      'skills', 'pts', 'enabled', 'family', 'food', 'water', 'enforce', 'deviation', 'fame', 'wanted',
+      'partner', 'quhun', 'renjiePets', 'pets', 'petActive', 'betrayedSects', 'pocket'];
+    for (const k of [...copy, ...(world.saveFields || [])]) if (data[k] !== undefined) p[k] = data[k];
+    // 押鏢進度（原本沒進存檔，重新整理就消失）。
+    for (const k of ['escort', 'escortCooldown', 'escortDone']) if (data[k]) p[k] = data[k];
     p.attrs = { str: 20, int: 20, con: 20, dex: 20, luck: 20, ...(data.attrs || {}) };
     for (const it of data.inventory || []) {
       const item = world.d.items ? world.d.items.fromJSON(it) : world.protos.has(it.p) ? world.clone(it.p) : null;

@@ -106,7 +106,7 @@ export const PURE_LINGJIE_ITEMS = {
     },
     "value": 8000,
     "weight": 1,
-    "desc": "色澤如金的丹藥，能助修士凝結金丹。荒野劫修與遺跡守衛身上偶爾帶著。",
+    "desc": "色澤如金的丹藥，能助修士凝結金丹。荒野盜賊與遺跡守衛身上偶爾帶著。",
     "id": "common/jindan-pill",
     "kind": "item",
     "zone": "common"
@@ -252,11 +252,11 @@ export const PURE_LINGJIE_ITEMS = {
     "zone": "common"
   },
   "common/wand": {
-    "name": "靈木法杖",
+    "name": "魔導杖",
     "ids": [
       "wand",
       "staff",
-      "靈木法杖",
+      "魔導杖",
       "杖"
     ],
     "unit": "根",
@@ -267,7 +267,7 @@ export const PURE_LINGJIE_ITEMS = {
     },
     "value": 150,
     "weight": 2,
-    "desc": "以靈木心材製成的法杖，頂端嵌靈石，能讓基本法術的威力更集中。",
+    "desc": "頂端鑲著星晶的短杖，能讓魔導的威力更集中。",
     "id": "common/wand",
     "kind": "item",
     "zone": "common"

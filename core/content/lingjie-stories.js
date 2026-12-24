@@ -45,7 +45,7 @@ const STORY_MORTAL_PATH = {
       done: '外門教習負手道：「我們天淵外門由凡入修，法體兼修第一課是別把肉身當法器耗材。先輸入 body 看雙軌境界，再到鐵血藥泉以凡階淬體藥散淬體；靈石、妖血與補給可在客棧和散修坊市取得。」',
       reward: { exp: 220, pot: 80, gold: 120, items: [`${B}mortal-temper-powder`] } },
     { title: '鐵血藥泉初淬', desc: '到外城鐵血藥泉第一次淬體（temper 凡階淬體藥散）。',
-      goal: { type: 'enter', room: `${B}body-tempering-spring` },
+      goal: { type: 'enter', room: 'w-lingjie-dajin-sects/body-tempering-spring' },
       done: '藥泉熱氣蒸騰，凡階淬體藥散化作暖流滲入筋骨。你輸入 body，看見體修由凡胎鍛骨邁向銅皮境；從此法修與體修雙軌並進，體修獨立成長，不再覆寫主等級。',
       reward: { exp: 240, pot: 90, gold: 120 } },
     { title: '青溪深峽除妖蟒', desc: '深入青溪深峽，擊敗盤踞溪谷的藥谷妖蟒（kill 藥谷妖蟒）。',
@@ -53,23 +53,23 @@ const STORY_MORTAL_PATH = {
       done: '藥谷妖蟒頹然倒地，峽谷中藥香重歸清寧。你帶著一身淬體後的筋骨回到鎮上，鎮老含笑點頭：「凡途已上路，往後外城坊市、礦洞與四宗分脈，都有你的去處。」',
       reward: { exp: 520, pot: 180, gold: 260, title: '凡途入道' } },
   ],
-  finale: '你以凡人之身完成測靈、擇師、淬體與除妖，L1 凡途正式入道。外城坊市與四宗分脈的大門已開，接下來可往天淵城見識人妖兩族的風起雲湧。',
+  finale: '你以凡人之身完成測靈、擇師、淬體與除妖，L1 凡途正式入道。外城坊市與四宗分脈的大門已開，接下來可往天淵城見識人妖兩族的風雲。',
   thanks: '鎮老送你到界碑前：「別忘了靈米餅與靈泉葫蘆，也別忘了辟穀丹——修到結丹便不用再為吃喝奔波。去吧，後生。」',
 };
 
 // 第一章：L459–986 天淵初立（v2.1 新增；接續凡途，L987 與天淵主線匯流）。
 const STORY_OUTER_RISE = {
   id: 'w-lingjie-outer-rise',
-  title: '天淵初立・人妖風起',
+  title: '天淵初立・人妖風雲',
   giver: `${T}qingming-aide`,
-  topic: '外城|人妖風起|天淵初立|青冥預備',
+  topic: '外城|人妖風雲|天淵初立|青冥預備',
   min: 459,
   levels: '459–986',
   requires: ['w-lingjie-mortal-path'],
   intro: '天淵城青冥衛任務殿中，執事白果兒將一封薦信交給你：「結丹之後，外城已留不住你。持此信入天淵外城坊市，先去靈獸深林斬野豬歷練，再看人妖兩族如何在界碑前結盟；若你能登聚靈試煉塔，化神之門便為你開。」',
   steps: [
     { title: '青冥預備營報到', desc: '向青冥衛執事打聽外城推薦與人妖近況（ask 青冥衛執事 about 外城）。',
-      goal: { type: 'ask', npc: `${T}qingming-aide`, topic: '外城|人妖風起|天淵初立' },
+      goal: { type: 'ask', npc: `${T}qingming-aide`, topic: '外城|人妖風雲|天淵初立' },
       done: '執事展開天淵外城圖：「青冥預備役先在坊市置辦中階妖血與丹藥，再往靈獸深林。近來人妖界碑震動，天靈城與萬妖谷的使者往來頻繁，你可去見銀狼妖帥。」',
       reward: { exp: 5200, pot: 1800, gold: 1800 } },
     { title: '持薦信入天淵坊市', desc: '進入天淵城・外城坊市，見識靈界腹地的繁華。',
@@ -85,7 +85,7 @@ const STORY_OUTER_RISE = {
       done: '銀狼妖帥負手立於萬妖谷總壇：「人妖兩族舊怨未消，魔劫卻已壓境。你若真想見證盟約，就親自走過人妖界碑，到天靈城與萬妖外谷看看我妖族如何修行。」',
       reward: { exp: 9200, pot: 3000, gold: 2400 } },
     { title: '人妖界碑與萬妖外谷', desc: '走到人妖界碑，親眼見證兩族共守的疆界。',
-      goal: { type: 'enter', room: `${T}tianling-border` },
+      goal: { type: 'enter', room: 'w-lingjie-tianling/tianling-border' },
       done: '界碑一面刻人族道紋、一面刻妖族獸文，兩族旗幟在碑頂並立。外谷小妖見你佩戴青冥衛佩劍，竟也收起了敵意。',
       reward: { exp: 9800, pot: 3000, gold: 2600 } },
     { title: '聚靈試煉塔登頂', desc: '挑戰外城聚靈試煉塔的守關者，證明根基已足以問造化神（duel 聚靈塔守關者）。',
@@ -306,9 +306,9 @@ const STORY_MOJIE = {
       reward: { exp: 320000, pot: 85000, gold: 120000 },
     },
     {
-      title: '迎戰元魘始祖', desc: '與元魘始祖一戰，證明你有資格參與終局（duel 元魘始祖）。',
-      goal: { type: 'duel', target: `${M}yuanyan-shizu`, count: 1 },
-      done: '元魘始祖踉蹌後退，玄天黑匕拄地，三首魔蛟虛影黯淡下來。他抹去嘴角魔血，神色複雜：「有幾分本事……馬良那血祭大陣裡，我會看著你怎麼死。」',
+      title: '迎戰元魘始祖魔影', desc: '與元魘始祖魔影一戰，證明你有資格參與終局（duel 元魘始祖魔影）。',
+      goal: { type: 'duel', target: `${M}yuanyan-shadow`, count: 1 },
+      done: '元魘始祖魔影踉蹌後退，黑氣消散。遠處傳來元魘始祖冷哼：「有幾分本事……馬良那血祭大陣裡，我會看著你怎麼死。」',
       reward: { exp: 720000, pot: 180000, gold: 240000, items: [`${M}xuanti-heibi`] },
     },
     {

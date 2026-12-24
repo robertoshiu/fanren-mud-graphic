@@ -2,7 +2,7 @@
 
 import { Item, Npc, Player } from '../entity.js';
 import { findIn, findLiving } from '../parser.js';
-import { pad } from '../text.js';
+import { pad, link } from '../text.js';
 import {
   FAMILIES, EXTRA_SECT_WORLDS, SECT_TOTAL_SLOTS, sectLimit, normalizeSectRegion,
   isRenjieWorldRegion, normalizeRenjieFamilyWorlds,
@@ -13,7 +13,7 @@ import { NPC_ARTS } from '../content/related-arts.js';
 import { SECT_ITEMS } from '../content/sect-items.js';
 
 // 師門貢獻的實際用途：二階掌門收徒門檻、貢獻兌換與專屬稱號。
-export const SECT_CONTRIB = Object.freeze({ rank2: 20, manual: 12, token: 8, crystal: 6, title: 30 });
+export const SECT_CONTRIB = Object.freeze({ rank2: 20, manual: 12, token: 8, comet: 6, title: 30 });
 
 function familyItemId(w, family, kind) {
   const fam = FAMILIES[family];
@@ -108,20 +108,20 @@ export default [
     },
   },
   {
-    name: 'learn', aliases: ['xue', '學'], usage: 'learn 〈師父〉 〈技能〉 [次數]', help: '向師父學習武功，每次消耗 1 點潛能與一些精神。',
+    name: 'learn', aliases: ['xue', '學'], usage: 'learn 〈師父〉 〈技能〉 [次數｜max]', help: '向師父學習武功，每次消耗 1 點潛能與一些精神（功夫越高耗神越少）。次數填 max 一路學到上限。',
     fn(me, arg, w) {
       const S = w.d.skills;
-      let m = arg.match(/^(\S+)\s+from\s+(\S+)(?:\s+(\d+))?$/i);
+      let m = arg.match(/^(\S+)\s+from\s+(\S+)(?:\s+(\d+|max|all|滿))?$/i);
       let npcWord;
       let skill;
       let times;
       if (m) [, skill, npcWord, times] = m;
       else {
-        m = arg.match(/^(\S+)\s+(\S+)(?:\s+(\d+))?$/);
-        if (!m) return me.tell('用法：learn 〈師父〉 〈技能〉 [次數]\n');
+        m = arg.match(/^(\S+)\s+(\S+)(?:\s+(\d+|max|all|滿))?$/i);
+        if (!m) return me.tell('用法：learn 〈師父〉 〈技能〉 [次數｜max]\n');
         [, npcWord, skill, times] = m;
       }
-      times = Math.min(50, Math.max(1, Number(times) || 1));
+      times = /^(max|all|滿)$/i.test(String(times || '')) ? 2000 : Math.min(50, Math.max(1, Number(times) || 1));
       const npc = findLiving(me, npcWord);
       if (!npc || !(npc instanceof Npc)) return me.tell('這裡沒有這位師父。\n');
       if (!npc.master) return me.tell(`${npc.name}不會教人武功。\n`);
@@ -130,8 +130,19 @@ export default [
         const found = Object.entries(S.defs).find(([, d]) => d.name === skill);
         if (found) skill = found[0];
       }
-      if (npc.master.teaches[skill] === undefined) return me.tell(`${npc.name}不會這門功夫。\n`);
+      if (npc.master.teaches[skill] === undefined) {
+        // U-12：部分中文比對（「象甲」找得到「象甲功」）。
+        const word = skill;
+        const near = Object.keys(npc.master.teaches).filter((id) => String(S.name(id)).includes(word));
+        if (near.length > 1) return me.tell(`「${word}」有好幾門：${near.map((id) => link(`learn ${npc.name} ${S.name(id)}`, S.name(id), 'cmd')).join('、')}。\n`);
+        if (near.length === 1) skill = near[0];
+      }
+      if (npc.master.teaches[skill] === undefined) return me.tell(`${npc.name}不會這門功夫。輸入 ${link(`skills ${npc.name}`, `skills ${npc.name}`, 'cmd')} 看能學什麼。\n`);
       if (npc.isFighting() || npc.unconscious > 0) return me.tell(`${npc.name}現在沒空教你。\n`);
+      if (skill === 'yuanci-shenguang' && (w.pureLingjie || me.fanren?.lingjie?.active)) {
+        const yc = w.d.lingjie?.canLearnYuanci?.(me);
+        if (!yc?.ok) return me.tell(`【元磁神光】${yc?.reason || '此術須五行靈根或元磁神山機緣；靈界可由 lingjie yuanci 查詢。'}\n`);
+      }
       const def = S.def(skill);
       const allowedFamilies = [def.family, def.lingjieFamily, npc.master.family].filter(Boolean);
       if (def.family && !allowedFamilies.some((f) => me.hasFamily(f))) return me.tell('那是別派的功夫，你學不了。\n');
@@ -154,7 +165,9 @@ export default [
           me.tell('你的潛能用完了，多去歷練一番吧。\n');
           break;
         }
-        const cost = Math.max(5, 15 - Math.floor(me.attr('int') / 3));
+        const base = Math.max(5, 15 - Math.floor(me.attr('int') / 3));
+        // G-13（純靈界）：功夫越熟，耗神越少。
+        const cost = w.pureLingjie ? Math.max(1, Math.round((base * 100) / (100 + cur))) : base;
         if (me.jing < cost) {
           me.tell('你精神不濟，學不進去了。休息一下或用 tuna 恢復精神。\n');
           break;
@@ -168,6 +181,64 @@ export default [
         me.tell(`你向${npc.name}請教了 ${done} 次「${def.name}」，耗費 ${done} 點潛能。\n`);
         me.room().broadcast(`${me.name}向${npc.name}請教了一些${def.name}的訣竅。\n`, me);
       }
+    },
+  },
+  {
+    name: 'wudao', aliases: ['悟道'], usage: 'wudao [all｜百分比]｜wudao 熟練 〈技能〉 [級數]｜wudao 調息',
+    help: '把用不完的潛能花掉：悟道化為修為；熟練直接精進已學會的功夫（不超過技能上限）；調息解除破境調息或神魂受創。',
+    fn(me, arg, w) {
+      if (!w.pureLingjie) return me.tell('這個世界沒有悟道之法。\n');
+      const S = w.d.skills;
+      const L = w.d.leveling.levelOf(me);
+      const unit = Math.max(5, Math.ceil(L * L * 0.07));
+      const [head = '', a = '', b = ''] = String(arg || '').trim().split(/\s+/);
+      if (!head) {
+        return me.tell(`悟道：每 1% 修為耗潛能 ${unit}（目前潛能 ${me.pot}，可悟 ${Math.floor(me.pot / unit)}%）。\n  wudao all 全部化為修為｜wudao 熟練 〈技能〉 [級數]｜wudao 調息\n`);
+      }
+      if (/^(調息|调息|reset)$/i.test(head)) {
+        const resting = (Number(me.breakthroughRest) || 0) > Date.now();
+        if (!resting && !me.soulWoundStacks?.()) return me.tell('你氣息平穩，不需要調息。\n');
+        const cost = Math.max(100, Math.floor(w.d.combat.potCap(me) * 0.2));
+        if (me.pot < cost) return me.tell(`調息需潛能 ${cost}（目前 ${me.pot}）。\n`);
+        me.pot -= cost;
+        me.breakthroughRest = 0;
+        me.soulWound = null;
+        return me.tell(`你以 ${cost} 點潛能梳理經脈，氣息盡復。\n`);
+      }
+      if (/^(熟練|熟练|skill)$/i.test(head)) {
+        let skill = a;
+        if (!S.def(skill)) skill = Object.entries(S.defs).find(([, d]) => d.name === a)?.[0] || a;
+        const def = S.def(skill);
+        if (!def || !(me.skills[skill] > 0)) return me.tell('只能熟練已經學會的功夫：wudao 熟練 〈技能〉。\n');
+        const want = /^(max|all|滿)$/i.test(b) ? 100000 : Math.max(1, Math.min(100000, Number(b) || 1));
+        let spent = 0;
+        let up = 0;
+        while (up < want) {
+          const cur = me.skills[skill];
+          if (cur >= S.cap(me)) break;
+          if (def.type === 'special' && (me.skills[primaryCat(def, skill)] || 0) <= cur) break;
+          const need = Math.max(1, S.need(cur) - (me.pts?.[skill] || 0));
+          if (me.pot < need) break;
+          me.pot -= need;
+          spent += need;
+          S.improve(me, skill, need);
+          if (me.skills[skill] <= cur) break;
+          up += me.skills[skill] - cur;
+        }
+        if (!up) return me.tell(`${def.name}暫時無法再精進（已達上限、基本功不足或潛能不夠）。\n`);
+        return me.tell(`你靜心揣摩，${def.name}精進 ${up} 級（耗潛能 ${spent}，剩 ${me.pot}）。\n`);
+      }
+      const all = /^(all|max|全部|滿)$/i.test(head);
+      const want = all ? Infinity : Math.floor(Number(head));
+      if (!(want > 0)) return me.tell('用法：wudao all 或 wudao 〈百分比〉。\n');
+      const cap = w.d.leveling.currentCapFor(me, L);
+      if (L >= cap) return me.tell(`修為已達鎖頂（L${cap}），需先破境。\n`);
+      const room = (cap - L) * 100 - Math.floor(me.cultivation || 0);
+      const pct = Math.min(want, Math.floor(me.pot / unit), room, 500);
+      if (pct < 1) return me.tell(`潛能不足：每 1% 需 ${unit}（目前 ${me.pot}）。\n`);
+      me.pot -= pct * unit;
+      me.tell(`你閉目悟道，以 ${pct * unit} 點潛能化開 ${pct}% 修為。\n`);
+      w.d.leveling.gainCultivation(me, pct);
     },
   },
   {
@@ -340,8 +411,8 @@ export default [
       if (me.neili < pf.cost) return me.tell(`你的內力不足以施展${pf.name}。\n`);
       const left = S.cooldownLeft(me, pf);
       if (left) return me.tell(`${pf.name}才剛用過，還要 ${left} 秒才能再施展。\n`);
-      if (!S.attackCats(me).includes(pf.cat)) {
-        const need = { sword: '手持劍類兵器', blade: '手持刀類兵器', whip: '手持鞭類兵器', staff: '手持棍杖類兵器', unarmed: '空出雙手（或裝備拳套）', spells: '空手或手持法杖／法器，並激發基本法術（spells）' };
+      if (!S.performCats(me).includes(pf.cat)) {
+        const need = { sword: '手持劍類兵器', blade: '手持刀類兵器', whip: '手持鞭類兵器', staff: '手持棍杖類兵器', unarmed: '空出雙手（或裝備拳套）' };
         return me.tell(`施展${pf.name}要${need[pf.cat] || '使用適合的兵器'}。\n`);
       }
       let t = rest.length ? findLiving(me, rest.join(' ')) : me.targets[0];
@@ -387,15 +458,21 @@ export default [
     },
   },
   {
-    name: 'dazuo', aliases: ['dz', '打坐'], usage: 'dazuo 〈氣血數值〉', help: '打坐把氣血轉成內力；內力滿溢時內力上限會提升（每次提升的量是原本的兩倍），最多到內功有效等級×20。',
+    name: 'dazuo', aliases: ['dz', '打坐'], usage: 'dazuo 〈氣血數值｜auto〉', help: '打坐把氣血轉成內力；內力滿溢時內力上限會提升（每次提升的量是原本的兩倍），最多到內功有效等級×20。dazuo auto 自動取安全的氣血量。',
     fn(me, arg, w) {
+      if (/^(auto|自動)$/i.test(String(arg || '').trim())) {
+        // 保留至少六成氣血，一次最多用三成。
+        const n = Math.floor(Math.min(me.hp - me.maxHp * 0.6, me.maxHp * 0.3));
+        if (n < 10) return me.tell('你的氣血不足六成，先休息療傷再打坐。\n');
+        return w.d.cultivate.dazuo(me, n);
+      }
       w.d.cultivate.dazuo(me, Number(arg));
     },
   },
   {
-    name: 'tuna', aliases: ['吐納'], usage: 'tuna 〈內力數值〉', help: '用內力恢復精神。',
+    name: 'tuna', aliases: ['吐納'], usage: 'tuna [內力數值|all]', help: '用內力恢復精神；不帶參數或輸入 all 會自動補足所需內力。',
     fn(me, arg, w) {
-      w.d.cultivate.tuna(me, Number(arg));
+      w.d.cultivate.tuna(me, String(arg ?? '').trim());
     },
   },
   {
@@ -420,7 +497,7 @@ export default [
       const words = raw.split(/\s+/).filter(Boolean);
       const verb = words[0] || '';
       if (!['exchange', '換', '兌換', '兑換', 'list', '清單', '目錄'].includes(verb)) {
-        const crystalLabel = w.pureLingjie ? '靈汐晶' : '星流碎晶';
+        const crystalLabel = w.pureLingjie ? '靈汐晶' : '彗星碎晶';
         let o = '{HIY}◎ 師門貢獻 ◎{NOR}\n';
         for (const s of sects) {
           const fam = FAMILIES[s.family];
@@ -430,7 +507,7 @@ export default [
         }
         o += '\n用途：\n';
         o += `  ・二階掌門收徒：師門貢獻達 ${SECT_CONTRIB.rank2} 點，且經驗足夠，即可 bai 本派掌門成為親傳弟子，解鎖掌門的高階武功。\n`;
-        o += `  ・在本門師父面前 contribute exchange：本派秘笈 ${SECT_CONTRIB.manual} 點、本派信物 ${SECT_CONTRIB.token} 點、${crystalLabel} ${SECT_CONTRIB.crystal} 點、專屬稱號 ${SECT_CONTRIB.title} 點。\n`;
+        o += `  ・在本門師父面前 contribute exchange：本派秘笈 ${SECT_CONTRIB.manual} 點、本派信物 ${SECT_CONTRIB.token} 點、${crystalLabel} ${SECT_CONTRIB.comet} 點、專屬稱號 ${SECT_CONTRIB.title} 點。\n`;
         o += '  ・contribute exchange 看本門可兌換的清單；contribute exchange manual 換秘笈（也可打 秘笈／信物／碎晶／稱號）。\n';
         return me.tell(o);
       }
@@ -443,13 +520,13 @@ export default [
       const manualId = familyItemId(w, family, 'manual');
       const tokenId = familyItemId(w, family, 'token');
       const pureMat = !!w.pureLingjie;
-      const cometId = pureMat ? 'common/lingxi-crystal' : 'common/crystal-crystal';
-      const crystalLabel = pureMat ? '靈汐晶' : '星流碎晶';
+      const cometId = pureMat ? 'common/lingxi-crystal' : 'common/comet-crystal';
+      const crystalLabel = pureMat ? '靈汐晶' : '彗星碎晶';
       const title = contribTitle(family);
       const catalog = [];
       if (manualId) catalog.push({ key: 'manual', label: '本派秘笈', names: ['manual', 'book', '秘笈', '書', '書冊'], item: manualId, cost: SECT_CONTRIB.manual, name: SECT_ITEMS[manualId]?.name || w.protos.get(manualId)?.name || manualId });
       if (tokenId) catalog.push({ key: 'token', label: '本派信物', names: ['token', '信物', '令牌', '令'], item: tokenId, cost: SECT_CONTRIB.token, name: SECT_ITEMS[tokenId]?.name || w.protos.get(tokenId)?.name || tokenId });
-      catalog.push({ key: 'crystal', label: crystalLabel, names: pureMat ? ['lingxi', 'crystal', '靈汐晶', '靈晶', '碎晶'] : ['crystal', 'crystal', '星流碎晶', '碎晶', '星晶'], item: cometId, cost: SECT_CONTRIB.crystal, name: w.protos.get(cometId)?.name || crystalLabel });
+      catalog.push({ key: 'comet', label: crystalLabel, names: pureMat ? ['lingxi', 'crystal', '靈汐晶', '靈晶', '碎晶'] : ['comet', 'crystal', '彗星碎晶', '碎晶', '星晶'], item: cometId, cost: SECT_CONTRIB.comet, name: w.protos.get(cometId)?.name || crystalLabel });
       if (pureMat) {
         const temperId = 'w-lingjie-tianyuan/fabao-temper-stone';
         if (w.protos.has(temperId)) catalog.push({ key: 'temper', label: '溫養靈材', names: ['temper', 'stone', '溫養石', '溫養', '玄陽溫養石'], item: temperId, cost: 10, name: w.protos.get(temperId)?.name || '玄陽溫養石' });
@@ -488,7 +565,7 @@ export default [
     },
   },
   {
-    name: 'bai', aliases: ['apprentice', '拜師'], usage: 'bai 〈師父〉', help: '拜師入門。每個區域通常只能拜一位師父（靈界四選一、各異界多選一）；但苦境武林、俠客古道、風起城門派規模較大，各可多拜一位（每區最多兩位）。不同區域可以同時拜師，人界與舊異界最多同時保有 13 門師門；三界名額依位面計：人界同一世界可拜 4 門、靈界 4 門、仙界 3 門，三界合計最多同時保有 11 門師門（舊共享世界另計：人界 13 門、含靈界 17 門）。入門師父收新人（不限經驗，叛師過的人也收），掌門只收經驗夠、師門貢獻足的本門弟子。',
+    name: 'bai', aliases: ['apprentice', '拜師'], usage: 'bai 〈師父〉', help: '拜師入門。每個區域通常只能拜一位師父（星團四選一、各異界多選一）；但苦境武林、俠客古道、風雲城門派規模較大，各可多拜一位（每區最多兩位）。不同區域可以同時拜師，人界與舊異界最多同時保有 13 門師門；三界名額依位面計：人界同一世界可拜 4 門、靈界 4 門、仙界 3 門，三界合計最多同時保有 11 門師門（舊共享世界另計：人界 13 門、含靈界 17 門）。入門師父收新人（不限經驗，叛師過的人也收），掌門只收經驗夠、師門貢獻足的本門弟子。',
     fn(me, arg, w) {
       const npc = findLiving(me, arg);
       if (!npc || !(npc instanceof Npc) || !npc.master || npc.master.public) return me.tell('這裡沒有可以拜的師父。\n');
@@ -497,10 +574,16 @@ export default [
       const fam = FAMILIES[m.family];
       if (!fam) return me.tell('這個門派目前無法拜入。\n');
       // 新格式（rj-* 正規化後為新大界名；fr-* 舊凡人人界保留舊字串以相容 ensureSects）。
-      const region = fam.world || '靈界';
+      const region = fam.world || '星團';
       me.ensureSects();
       const mine = me.sectsInRegion(region);
       const cur = mine.find((s) => s.family === m.family);
+      // S-02：師父自身的收徒門檻（master.minLevel）。
+      const floor = Number(m.minLevel) || 0;
+      const myLevel = Number.isFinite(Number(me.level)) ? Number(me.level) : (w.d.leveling?.levelOf?.(me) || 1);
+      if (w.pureLingjie && floor > 1 && myLevel < floor && cur?.master !== npc.protoId) {
+        return npc.say(`拜入我門下需 L${floor} 以上；你目前 L${myLevel}，還差 ${floor - myLevel} 級。`);
+      }
       if (cur) {
         if (cur.master === npc.protoId) return me.tell(`你已經是${npc.name}的弟子了。\n`);
         if (m.rank !== 2) return npc.say('你已經是本門弟子了，好好用功吧。');
@@ -554,7 +637,7 @@ export default [
     },
   },
   {
-    name: 'betray', aliases: ['叛師'], usage: 'betray [世界|門派] yes', help: '叛出師門。betray yes 叛出所有門派；betray 俠客古道 yes 叛出該世界所有師門（風起城等可拜兩位時會一起叛出）；betray 華山派 yes 只叛出那一門。原門派學到的武功與絕招全部保留、照樣能用；之後可以改投別派或回頭重新拜入。',
+    name: 'betray', aliases: ['叛師'], usage: 'betray [世界|門派] yes', help: '叛出師門。betray yes 叛出所有門派；betray 俠客古道 yes 叛出該世界所有師門（風雲城等可拜兩位時會一起叛出）；betray 華山派 yes 只叛出那一門。原門派學到的武功與絕招全部保留、照樣能用；之後可以改投別派或回頭重新拜入。',
     fn(me, arg, w) {
       me.ensureSects();
       const list = me.sectList();
