@@ -45,10 +45,13 @@ const unreachable = (p, sel) => p.evaluate((s) => {
     const shot = (n) => p.locator('#map-wrap').screenshot({ path: path.join(OUT, `${n}.png`) });
     const send = (t) => p.evaluate((x) => window.FANREN_CLIENT.send(x, true), t);
     const atlas = await p.evaluate(() => new Promise((r) => { window.FANREN_CLIENT.onData((t, d) => t === 'atlas' && d && r(d.planes.map((x) => x.blocks.map((y) => [y.id, y.name])))); window.FANREN_CLIENT.requestData('atlas'); }));
-    let miss = [], rooms = 0; const thin = [], clash = [];
+    let miss = [], rooms = 0; const thin = [], clash = [], names = [];
     for (const [i, zones] of atlas.entries()) for (const [id, name] of zones) {
       await send(`ui map ${id}`);
       await p.waitForFunction((n) => document.querySelector('#map-name').textContent.includes(n), name);
+      // 一打開就要看得到地名，而且同一列的地名不互相重疊
+      const nm = await p.evaluate(() => { const v = document.querySelector('#map-svg').getBoundingClientRect(); const b = [...document.querySelectorAll('.m-labels text')].filter((t) => getComputedStyle(t).display !== 'none').map((t) => t.getBoundingClientRect()).filter((q) => q.width && q.left > v.left && q.right < v.right && q.top > v.top && q.bottom < v.bottom); let n = 0; b.forEach((x, i) => b.slice(i + 1).forEach((y) => { if (x.left < y.right - 2 && y.left < x.right - 2 && x.top < y.bottom - 3 && y.top < x.bottom - 3) n++; })); return { n, seen: b.length, small: b.some((q) => q.height < 11) }; });
+      if (nm.n || nm.small || nm.seen < 2) names.push(`${name} 重疊${nm.n} 可見${nm.seen}`);
       // 縮到整層都看得到再檢查
       for (let k = 0; k < 4; k++) await p.click('#map-out');
       await p.waitForTimeout(50);
@@ -62,6 +65,7 @@ const unreachable = (p, sel) => p.evaluate((s) => {
     }
     ok('43 個板塊的每間房都點得到', miss.length === 0 && rooms > 700, miss.length ? miss.slice(0, 5).join('｜') : `${rooms} 間`);
     ok('查看別區時，預設樓層不會只剩零星房間', thin.length === 0, thin.join('、'));
+    ok('一打開就看得到地名、字夠大且互不重疊', names.length === 0, `${names.length} 區 ${names.slice(0, 5).join('｜')}`);
     ok('設施標記互不重疊', clash.length === 0, clash.slice(0, 6).join('｜'));
     ok('有圖示說明，且不再顯示文字代號說明', await p.isVisible('.iso-legend') && !(await p.isVisible('#map-hint')));
     // 三界總覽
@@ -87,7 +91,7 @@ const unreachable = (p, sel) => p.evaluate((s) => {
     }
     // 鍵盤、切換、記住選擇
     await p.click('#map-center'); await p.waitForTimeout(200); await p.click('#map-overview'); await p.waitForTimeout(200);
-    await p.locator('#map-listbtn').focus(); await p.keyboard.press('Tab'); await p.keyboard.press('Tab');
+    await p.locator('#map-svg').focus(); await p.keyboard.press('Tab'); await p.keyboard.press('Tab');
     ok('鍵盤移到的島有明顯外框', await p.evaluate(() => { const g = document.activeElement.closest?.('.ov-hit'); return !!g && getComputedStyle(g.querySelector('.ov-block')).strokeOpacity === '1' && !g.querySelector('.iso-pad.cur'); }));
     await p.locator('.ov-hit').nth(3).focus(); await p.keyboard.press('Enter');
     ok('總覽可用鍵盤開啟板塊選單', await p.isVisible('#pop >> text=前往'));

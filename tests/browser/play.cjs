@@ -116,6 +116,48 @@ const T = {
     const f1 = await r.evaluate(() => window.FANREN_GFX.stage.view.stats.frames);
     ok('減少動態：靜止時不重畫', f1 - f0 <= 2, f1 - f0);
   },
+  // 地圖操作、背包與買賣
+  async bag(b) {
+    const p = await open(b, DESK);
+    await p.click('#tab-map'); await p.waitForTimeout(300);
+    const box = await p.locator('#map-svg').boundingBox();
+    const view = async () => (await p.getAttribute('#map-svg', 'viewBox')).split(' ').map(Number);
+    const a = await view();
+    await p.mouse.move(box.x + 200, box.y + 150);
+    await p.mouse.wheel(50, 40); await p.waitForTimeout(80);
+    const c = await view();
+    ok('觸控板兩指滑動：移動地圖、不縮放', c[0] > a[0] && c[1] > a[1] && c[2] === a[2]);
+    await p.keyboard.down('Control'); await p.mouse.wheel(0, -40); await p.keyboard.up('Control'); await p.waitForTimeout(80);
+    const d = await view();
+    const under = (v) => [v[0] + (200 / box.width) * v[2], v[1] + (150 / box.height) * v[3]];
+    ok('捏合：放大，而且游標下的地點不動', d[2] < c[2] && under(d).every((n, i) => Math.abs(n - under(c)[i]) < 1.5));
+    await p.mouse.wheel(99999, 99999); await p.waitForTimeout(80);
+    ok('移到底也不會把地圖整個移出畫面', await p.evaluate(() => { const v = document.querySelector('#map-svg').getBoundingClientRect(); return [...document.querySelectorAll('.m-room')].some((g) => { const r = g.getBoundingClientRect(); return r.right > v.left && r.left < v.right && r.bottom > v.top && r.top < v.bottom; }); }));
+    await p.click('#map-big'); await p.waitForTimeout(250);
+    ok('放大地圖鋪滿視窗', (await p.locator('#map-svg').boundingBox()).width > 1200);
+    await p.keyboard.press('Escape');
+    const send = (t, ms) => p.evaluate((x) => window.FANREN_CLIENT.send(x, true), t).then(() => p.waitForTimeout(ms));
+    const gold = () => p.evaluate(() => Number(document.querySelector('.money b').textContent.replace(/,/g, '')));
+    await send('travel 嘉元城南街', 2500);
+    await p.click('#tab-inv'); await p.waitForTimeout(200);
+    const g0 = await gold();
+    await p.click('[data-fk="inv:sell"]'); await p.waitForTimeout(300);
+    await p.click('[data-fk="q:all"]'); await p.click('[data-fk="sell:go"]'); await p.waitForSelector('.toast');
+    await p.click('#tab-inv'); await p.waitForTimeout(200);
+    const g1 = await gold();
+    ok('勾選後一次賣出', g1 > g0, `${g0} → ${g1}`);
+    await p.click('.toast button'); await p.waitForTimeout(300);
+    ok('賣出可復原', (await gold()) === g0);
+    const rows = () => p.locator('#tp-inv .list li').count();
+    const n = await rows();
+    await p.click('[data-fk="inv:dropall"]'); await p.click('.bag-dialog button[value=cancel]'); await p.waitForTimeout(150);
+    ok('全部丟棄要先確認，取消就不動', (await rows()) === n);
+    await p.click('[data-fk="inv:dropall"]'); await p.click('.bag-dialog .danger'); await p.waitForSelector('.toast'); await p.waitForTimeout(200);
+    ok('丟棄後裝備中的還在', (await rows()) < n && (await rows()) > 0);
+    await p.click('.toast button'); await p.waitForTimeout(300);
+    ok('丟棄可復原', (await rows()) === n);
+    ok('沒有錯誤', p.errors.length === 0, p.errors[0]);
+  },
   async error(b) {
     const p = await open(b, DESK);
     await p.evaluate(() => { window.FANREN_GFX.stage.setRoom = () => {}; CanvasRenderingContext2D.prototype.drawImage = () => { throw new Error('gfx 測試錯誤'); }; window.FANREN_GFX.stage.view.dirty = true; });
