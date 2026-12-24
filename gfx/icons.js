@@ -58,3 +58,6 @@ export function icon(name, cls = '') {
   svg.append(u);
   return svg;
 }
+
+// 圖示的路徑資料，給樣式遮罩使用
+export const iconPath = (name) => P[name] || P.inv;

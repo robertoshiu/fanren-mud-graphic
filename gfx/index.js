@@ -1,7 +1,7 @@
 // 圖形層入口：接上文字版客戶端的擴充介面，把資料分派給舞台、戰鬥紀錄與分頁。
 // 任何圖形錯誤都在這裡攔下：記錄一次、切到純文字，遊戲繼續。
 import { el } from './util.js';
-import { icon, installIcons } from './icons.js';
+import { icon, iconPath, installIcons } from './icons.js';
 import { createSettings } from './settings.js';
 import { createStage } from './stage.js';
 import { createFightLog } from './fightlog.js';
@@ -90,6 +90,10 @@ function detectQuality(stage, settings, client) {
 
 // 分頁與常用按鈕加上圖示
 function decorate() {
+  // 背包分類每次更新都會重畫，圖示改用樣式掛上，不必逐次補
+  const cats = { all: 'inv', weapon: 'fabao', armor: 'safe', treasure: 'treasure', pill: 'pill', mat: 'herb', book: 'skills', token: 'quest', pet: 'puppet' };
+  const css = Object.entries(cats).map(([k, n]) => `.inv-cats [data-cat="${k}"]{--cat:url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${iconPath(n)}"/></svg>`)}")}`).join('');
+  document.head.append(Object.assign(document.createElement('style'), { textContent: css }));
   for (const b of document.querySelectorAll('#tabs [data-tab]')) if (!b.querySelector('.ico')) b.prepend(icon({ feed: 'news', gallery: 'treasure', atlas: 'scene' }[b.dataset.tab] || b.dataset.tab));
   const cmds = { look: 'look', hp: 'hp', score: 'status', flee: 'flee', defend: 'defend', help: 'help', 'get all': 'take', kill: 'attack', 'eat salve': 'pill', 'exert recover': 'sit' };
   for (const b of document.querySelectorAll('#chips [data-cmd], #combat-chips [data-cmd]')) { const k = cmds[b.dataset.cmd]; if (k && !b.classList.contains('center')) b.prepend(icon(k)); }

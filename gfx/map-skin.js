@@ -181,7 +181,7 @@ function legend(client) {
   return h('div', { class: 'iso-legend iso-badges' },
     LEGEND.map(([n, label, kind]) => h('span', { class: `k-${kind}` }, icon(n), label)),
     h('span', { class: 'edge deadly' }, '紅框：遠強於你'), h('span', { class: 'edge risky' }, '橘框：比你強'), h('span', { class: 'edge inn' }, '綠框：可休息'),
-    h('span', null, '拖曳移動、雙指或滾輪縮放，點地點可以走過去。'));
+    h('span', null, '兩指滑動或拖曳移動，捏合縮放；點一下看地點，點兩下走過去。'));
 }
 
 // 「斜角／平面」切換鈕，選擇記在畫面設定
