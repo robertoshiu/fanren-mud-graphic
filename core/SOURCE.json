@@ -1,7 +1,7 @@
 {
  "repo": "robertoshiu/fanren-mud",
- "commit": "5bd433a8738be788a5cf81184d287b86d1501711",
- "subject": "feat(圖形版): 曲魂、傀儡、化身與道侶的協戰事件由本人出招",
+ "commit": "fc2bfda29755e3a7ee18bbc027f08a04ee7daeab",
+ "subject": "fix(平衡): 新手升級時氣血上限不再倒退",
  "files": {
   "core/commands/avatar.js": "5eccd927eaf7d0e1",
   "core/commands/body.js": "b635bb883e8587e5",
@@ -101,7 +101,7 @@
   "core/daemons/flame.js": "9741b2e14764ad27",
   "core/daemons/guide.js": "7ea12ac91e0ef09d",
   "core/daemons/items.js": "5053ceffd1b80ba9",
-  "core/daemons/leveling.js": "58e5d19f3b5700b0",
+  "core/daemons/leveling.js": "674f8344c916293b",
   "core/daemons/life.js": "c51338065e83e913",
   "core/daemons/lingjie.js": "57d0bbbfc34f575d",
   "core/daemons/login.js": "0ea385004a64f1e8",
@@ -130,7 +130,7 @@
   "core/daemons/wuchang-auction.js": "9fc773df34867fb2",
   "core/daemons/wuchang.js": "9df9359a1c419184",
   "core/daemons/xianstory.js": "a4e463bc413b6a71",
-  "core/entity.js": "afd2e85bb3abafa4",
+  "core/entity.js": "0c0d976c14e24a43",
   "core/fanren-index.js": "1b331f2a60c4b322",
   "core/fanren-realms.js": "532c2d83e14233de",
   "core/optional.js": "7d6f9ccd42202852",
