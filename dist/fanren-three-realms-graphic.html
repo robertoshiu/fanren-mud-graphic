@@ -735,6 +735,44 @@ body.sr .map-hint { display: none; }
 .perform-chips:empty { display: none; }
 @media (max-width: 639px) { .chips.combat { padding: 6px 10px; } #perform-toggle:has(+ :empty), .chips.combat:has(.perform-chips:empty) .perform-toggle { display: none; } }
 
+/* ---------- 儀式 ---------- */
+.gfx-rite { position: fixed; inset: 0; z-index: 2000; background: #060910; cursor: pointer; animation: rite-in 0.35s ease both; }
+.gfx-rite.out { opacity: 0; transition: opacity 0.3s; }
+.rite-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.gfx-rite::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgba(4, 6, 12, 0.62)); }
+.rite-cap { position: absolute; z-index: 1; left: 0; right: 0; top: 13%; text-align: center; font-family: var(--serif); color: var(--gold); opacity: var(--k, 0); transform: translateY(calc((1 - var(--k, 0)) * 14px)); text-shadow: 0 2px 3px rgba(4, 6, 12, 0.95), 0 0 22px rgba(4, 6, 12, 0.85); }
+.rite-cap strong { display: block; font-size: clamp(34px, 7vw, 68px); letter-spacing: 0.18em; text-indent: 0.18em; }
+.rite-cap span { font-size: clamp(14px, 2vw, 19px); letter-spacing: 0.12em; color: #f4ecd6; }
+.gfx-rite.fail .rite-cap { color: #b9c8dc; }
+.rite-skip { position: absolute; z-index: 1; right: 18px; bottom: calc(16px + env(safe-area-inset-bottom)); font-size: 13px; color: rgba(244, 236, 214, 0.75); text-shadow: 0 1px 3px #04060c; }
+@keyframes rite-in { from { opacity: 0; } }
+
+/* ---------- 法寶閣與星圖 ---------- */
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.relic { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 6px; }
+.relic .ico { width: 30px; height: 30px; color: var(--gold); }
+.relic.locked { opacity: 0.5; } .relic.locked .ico { color: var(--dim); }
+.gfx-view { width: min(620px, calc(100vw - 20px)); max-height: calc(100dvh - 20px); padding: 0; border: 1px solid var(--gold2); border-radius: 14px; background: #0c121f; color: var(--ink); overflow: hidden auto; }
+.gfx-view.atlas { width: min(1080px, calc(100vw - 20px)); }
+.gfx-view::backdrop { background: rgba(3, 7, 16, 0.8); }
+.view-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 16px; }
+.view-head h2 { margin: 0; font-family: var(--serif); font-size: 19px; color: var(--gold); letter-spacing: 0.1em; }
+.view-close { min-width: 44px; min-height: 44px; border: 0; background: none; color: var(--ink); font-size: 16px; }
+.view-stage { position: relative; height: min(56dvh, 480px); overflow: hidden; background: #080c16; }
+.atlas .view-stage { height: min(66dvh, 640px); }
+.view-stage.flat { height: auto; min-height: 160px; }
+.view-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.view-canvas:active { cursor: grabbing; }
+.view-icon { display: grid; place-items: center; height: 220px; } .view-icon .ico { width: 120px; height: 120px; stroke-width: 1; color: var(--gold); }
+.view-desc { margin: 12px 16px 4px; line-height: 1.7; } .view-hint { margin: 0 16px 14px; font-size: 12px; color: var(--dim); }
+.atlas-labels { position: absolute; inset: 0; pointer-events: none; }
+.atlas-node { position: absolute; left: 0; top: 0; pointer-events: auto; padding: 0 6px; min-height: 0; border: 0; border-radius: 6px; background: rgba(8, 12, 22, 0.62); color: #eef0e4; font-size: 12px; line-height: 19px; white-space: nowrap; will-change: transform; }
+.atlas-node::after { content: ""; position: absolute; inset: -9px -4px; }
+.atlas-node.here { color: var(--gold); } .atlas-node.on { outline: 1px solid var(--gold); }
+.atlas-labels.list { position: static; display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; } .atlas-labels.list .atlas-node { position: static; transform: none !important; visibility: visible !important; padding: 10px 12px; font-size: 14px; }
+.atlas-planes { display: flex; gap: 6px; padding: 10px 12px 0; } .atlas-planes button { flex: 1; min-height: 42px; font-family: var(--serif); font-size: 15px; } .atlas-planes [aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+.atlas-card { padding: 10px 14px 14px; min-height: 74px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; } .atlas-card span { color: var(--dim); font-size: 13px; } .atlas-card .btns { margin-left: auto; display: flex; gap: 8px; }
+
 </style>
 <style>
 /* ============================================================
@@ -2032,6 +2070,7 @@ const caveAbode = __require("ext/daemons/cave-abode.js").default;
 const furnace = __require("ext/daemons/furnace.js").default;
 const caveCmds = __require("ext/commands/cave.js").default;
 const furnaceCmds = __require("ext/commands/furnace.js").default;
+const { galleryOf, atlasOf } = __require("ext/daemons/showcase.js");
 
 function createWorld(opts = {}) {
   const w = createCoreWorld({ ...opts, pureLingjie: true, lingjie: true });
@@ -2039,7 +2078,7 @@ function createWorld(opts = {}) {
   w.registerDaemon('furnace', Object.create(furnace));
   w.registerCommands([...caveCmds, ...furnaceCmds]);
   w.saveFields = ['cave', 'furnace']; // 隨角色存檔
-  w.extraPanels = { cave: (p) => w.d.caveAbode.snapshot(p), furnace: (p) => w.d.furnace.snapshot(p) }; // 介面分頁
+  w.extraPanels = { cave: (p) => w.d.caveAbode.snapshot(p), furnace: (p) => w.d.furnace.snapshot(p), gallery: (p) => galleryOf(w, p), atlas: (p) => atlasOf(w, p) }; // 介面分頁
   // 每分鐘結算洞府
   const minute = w.minute.bind(w);
   w.minute = () => {
@@ -3348,6 +3387,7 @@ class Player extends Living {
     this.level = typeof data.level === 'number' && Number.isFinite(data.level) ? data.level : null;
     this.cultivation = Math.max(0, Number(data.cultivation) || 0);
     this.pillUse = data.pillUse && typeof data.pillUse === 'object' ? { ...data.pillUse } : {};
+    this.trialPassed = data.trialPassed || null;
     this.soulWound = data.soulWound || null;
     this.breakthroughRest = Number(data.breakthroughRest) || 0;
     this.breakthroughFails = Number(data.breakthroughFails) || 0;
@@ -3616,6 +3656,7 @@ class Player extends Living {
       pets: this.pets || {}, petActive: this.petActive || null, betrayedSects: this.betrayedSects || [],
       level: this.level, leapfrogClaimed: this.leapfrogClaimed, breakthroughBonus: this.breakthroughBonus,
       cultivation: this.cultivation || 0, pillUse: this.pillUse || {},
+      trialPassed: this.trialPassed || null, // 已渡過、尚未破境的天劫
       soulWound: this.soulWound || null, breakthroughRest: this.breakthroughRest || 0, breakthroughFails: this.breakthroughFails || 0,
       shikigami: this.shikigami, shikigamiActive: this.shikigamiActive, shikigamiCooldown: this.shikigamiCooldown,
       shikigamiStarter: this.shikigamiStarter, track: this.track, trackCooldown: this.trackCooldown, trackDone: this.trackDone,
@@ -31411,7 +31452,10 @@ const lingjieDaemon = {
       via = '仙界接引台';
     }
     if (!dest) return `目標位面「${target}」尚未掛載，無法前往。`;
+    const rank = { renjie: 0, lingjie: 1, xianjie: 2 };
+    const from = String(p.room()?.zone || '').match(/^w-(renjie|lingjie|xianjie)-/)?.[1];
     w.d.move.teleport(p, dest);
+    if (from && rank[target] > rank[from]) w.d.view?.ceremony(p, { kind: 'ascend', plane: target, result: 'success', from: null, to: { lingjie: '靈界', xianjie: '仙界' }[target], level: L });
     const ps = planeSuppressionFor(p, target);
     const sup = ps.tag
       ? `｜{HIY}${ps.tag}{NOR}真實等級 L${ps.realLevel} 暫壓為實戰有效 L${ps.effectiveLevel}`
@@ -31980,7 +32024,12 @@ const lingjieDaemon = {
     if (!g) return null;
     g.ascension = { stage: 3, wave: 3, memorySealed: true, meridianDamaged: true, startedAt: this.world.pulses || 0 };
     const dest = this.world.room('w-xianjie-linghuan/luopo-valley');
-    if (dest && p?.moveTo) { try { p.moveTo(dest); } catch (err) { swallow('lingjie.beginAscensionStage3', err); /* 傳送失敗保留原地 */ } }
+    if (dest && p?.moveTo) {
+      try {
+        p.moveTo(dest);
+        this.world.d.login?.sendRoom?.(p); // 位面已換：面板、地圖與場景要跟著更新
+      } catch (err) { swallow('lingjie.beginAscensionStage3', err); /* 傳送失敗保留原地 */ }
+    }
     try {
       p?.tell?.('{HIM}【飛昇通道・高升截殺與空間風暴】飛昇雷劫剛散，仙使「高升」自通道現身阻截；掌天瓶護主爆開空間裂縫，你被捲入下界靈寰界——記憶封塵、仙竅受損……{NOR}\n');
       p?.tell?.('{HIY}【靈寰界・落魄山谷甦醒】你在落魄山谷醒來（L2027 真仙初期，仙界位面）。往東出海經青狐島（狐三初遇）→ 紅月島 → 古雲大陸浮山城；至冷焰宗修習《小北斗星元功》重塑玄竅，再赴高升客棧解開記憶封塵。{NOR}\n');
@@ -52896,7 +52945,7 @@ __exports.default = {
       room.broadcast(`{HIM}天空驟然變色，${trial.name}降臨在${me.name}面前！{NOR}\n`, me);
       me.tell(`{HIM}你運起全身功力衝擊${next.name}關隘，天地感應，${trial.name}降臨了！擊敗它才能突破！{NOR}\n`);
       w.d.combat.startFight(trial, me, 'kill');
-      w.d.view?.ceremony(me, { kind: 'trial', to: next.name, name: trial.name });
+      w.d.view?.ceremony(me, { kind: 'trial', from: st.stage?.name || null, to: next.name, name: trial.name });
       return `天劫降臨：${trial.name}`;
     }
     const pillSpec = UNIFIED_PILLS[st.nextIndex];
@@ -52946,12 +52995,12 @@ __exports.default = {
       me.tell(`${msg}\n`);
       try { w.d.channel?.system?.(`{HIY}【天象】${me.name}突破至${next.name}境界，天邊隱隱傳來一聲清鳴。{NOR}`); } catch (err) { swallow('cultivate._unifiedBreakthrough', err); /* 選配 */ }
       try { w.d.login?.save?.(me); } catch (err) { swallow('cultivate._unifiedBreakthrough', err); /* 選配 */ }
-      w.d.view?.ceremony(me, { kind: st.nextIndex === 9 ? 'ascend' : 'breakthrough', result: 'success', to: next.name, level: me.level });
+      w.d.view?.ceremony(me, { kind: st.nextIndex === 9 ? 'ascend' : 'breakthrough', ...(st.nextIndex === 9 ? { plane: 'xianjie' } : {}), result: 'success', from: st.stage?.name || null, to: next.name, level: me.level });
       return msg;
     }
     const bonusNow = Math.min(35, (Number(me.breakthroughBonus) || 0) + (w.pureLingjie ? 10 : 5));
     me.breakthroughBonus = bonusNow;
-    w.d.view?.ceremony(me, { kind: 'breakthrough', result: 'fail', to: next.name, level: st.level });
+    w.d.view?.ceremony(me, { kind: 'breakthrough', result: 'fail', from: st.stage?.name || null, to: next.name, level: st.level });
     if (w.pureLingjie) {
       me.breakthroughFails = (Number(me.breakthroughFails) || 0) + 1;
       me.breakthroughRest = Date.now() + 5 * 60 * 1000;
@@ -56086,7 +56135,7 @@ const { REALMS, realmIndexOfLevel } = __require("core/realms.js");
 const { RENJIE_WOMEN, RENJIE_WOMAN_BY_ID } = __require("core/content/renjie-sects.js");
 const { LINGJIE_WOMEN, LINGJIE_WOMAN_BY_ID, LINGJIE_STYLE_LABELS } = __require("core/content/lingjie-abyss.js");
 const { XIANJIE_WOMEN, XIANJIE_WOMAN_BY_ID, XIANJIE_STYLE_LABELS } = __require("core/content/xianjie-minghan.js");
-const { ADULT_PARTNER_IDS, RETIRED_PARTNER_IDS, PARTNER_PERSON_IDS } = __require("core/content/partner-roster.js");
+const { ADULT_PARTNER_IDS, RETIRED_PARTNER_IDS, REMOVED_PARTNER_IDS, PARTNER_PERSON_IDS } = __require("core/content/partner-roster.js");
 
 const DIANFENG_TIERS = Object.freeze([
   { tier: 1, name: '培元固本', level: 20, pct: 0.06 },    // 練氣初期：開卷即可修煉
@@ -56142,7 +56191,7 @@ const WOMAN_ROOTS_BY_KEY = Object.freeze({
   '鐘衛娘': ['fire', 'metal'], '田琴兒': ['earth', 'wood'],
   '柳水兒': ['ice', 'water'], '雷蘭': ['thunder', 'wind'], '芝仙': ['wood', 'earth'],
   '冰鳳': ['ice', 'wind'], '寶花分身': ['wood', 'dark'], '葉穎': ['metal', 'water'], '朱果兒': ['fire', 'wood'],
-  '雲霓': ['water', 'fire'], '藍顏': ['metal', 'wood', 'water'], '曲鱗': ['earth', 'water'],
+  '雲霓': ['water', 'fire'], '藍顏': ['metal', 'wood', 'water'],
   '白素媛': ['ice', 'water'], '柳樂兒': ['wind', 'fire'],
 });
 const YAN_RUYAN_WOMAN = Object.freeze({
@@ -56176,7 +56225,6 @@ const V138_XIANJIE_WOMEN = Object.freeze([
   { id: 'xj-nangong-wan', name: '南宮婉（仙界重逢版）', title: '輪迴真仙', level: 3450, mul: 1.42, xianjie: true, body: '素女仙體', room: 'w-xianjie-jinyuan/nangongwan-memory-pavilion', roots: ['water', 'ice'], styleKey: 'water', style: '輪迴', skill: '素女仙輪', skillTree: ['素女仙輪', '輪迴淨心'], passive: '冰水仙法威力 +18%', desc: '飛昇仙界後於金源記憶甦醒亭與韓立重逢之南宮婉，重掌輪迴玄功。' },
   { id: 'xj-yunni', name: '雲霓', title: '燭龍道副道主', level: 2860, mul: 1.30, xianjie: true, body: '流雲仙體', room: 'w-xianjie-beihan/yunni-pavilion', roots: ['water', 'fire'], styleKey: 'water', style: '燭龍', skill: '流雲真輪', skillTree: ['流雲真輪', '雲水雙化'], passive: '法力恢復速度 +12%', desc: '北寒燭龍道副道主，執掌宗門庶務且慧眼識英才。' },
   { id: 'xj-lanyan', name: '藍顏', title: '真言傳承女仙', level: 2780, mul: 1.32, xianjie: true, body: '真言靈眸', room: 'w-xianjie-beihan/lanyan-quiet-room', roots: ['metal', 'wood', 'water'], styleKey: 'metal', style: '真言', skill: '藍顏時光印', skillTree: ['藍顏時光印', '真言定身'], passive: '時間與五行術法威力提升', desc: '真言門核心女修，引導韓立追尋東乙神木與幻辰沙秘辛。' },
-  { id: 'xj-qulin', name: '曲鱗', title: '蠻荒大荒女修', level: 3120, mul: 1.30, xianjie: true, body: '天鱗仙軀', room: 'w-xianjie-manhuang/dahuang-ancestral-square', roots: ['earth', 'water'], styleKey: 'earth', style: '蠻荒', skill: '天鱗護體', skillTree: ['天鱗護體', '荒潮破甲'], passive: '防禦減傷 +10%', desc: '蠻荒八荒出身之高階女仙，擅長防禦與水土複合大道。' },
   { id: 'xj-bai-suyuan', name: '白素媛', title: '北寒玄冰仙子', level: 2640, mul: 1.28, xianjie: true, body: '寒泉仙體', room: 'w-xianjie-beihan/baishuyuan-spring', roots: ['ice', 'water'], styleKey: 'ice', style: '玄冰', skill: '素媛寒域', skillTree: ['素媛寒域', '冰鏡護心'], passive: '冰屬性抗性與控場提升', desc: '隱居北寒靈泉之女仙，精於玄冰陣法與寒系術法。' },
   { id: 'xj-liu-leer', name: '柳樂兒', title: '青狐族靈女', level: 2280, mul: 1.30, xianjie: true, body: '青狐仙脈', room: 'w-xianjie-linghuan/liuleer-courtyard', roots: ['wind', 'fire'], styleKey: 'wind', style: '青狐', skill: '青狐幻月', skillTree: ['青狐幻月', '九尾迷煙'], passive: '閃避與暴擊率提升', desc: '韓立初入靈寰仙界所照拂之青狐族少女，情深義重。' },
 ]);
@@ -56328,6 +56376,7 @@ __exports.default = {
     for (const [rawId, rec] of Object.entries(s.roster)) {
       const cid = canonicalPartnerId(rawId);
       if (RETIRED_PARTNER_IDS.includes(cid)) { drop.push([rawId, rec, true]); continue; }
+      if (REMOVED_PARTNER_IDS.includes(cid)) { drop.push([rawId, rec, false, true]); continue; }
       const def = PARTNER_WOMAN_BY_ID[cid];
       if (!def) continue;
       const cur = best.get(def.personId);
@@ -56338,7 +56387,8 @@ __exports.default = {
     if (!drop.length) return;
     const I = this.world?.d?.items;
     const names = [];
-    for (const [rawId, rec, isRetired] of drop) {
+    const removed = [];
+    for (const [rawId, rec, isRetired, isRemoved] of drop) {
       for (const snap of Object.values(rec?.equip || {})) {
         const it = I?.fromJSON?.(snap);
         if (it) { it.equipped = null; it.moveTo(p); }
@@ -56346,7 +56396,9 @@ __exports.default = {
       delete s.roster[rawId];
       if (s.released) delete s.released[rawId];
       if (isRetired) names.push(rec?.name || rawId);
+      if (isRemoved) removed.push(rec?.name || rawId);
     }
+    if (removed.length) p.tell?.(`{CYN}${removed.join('、')}不再列入道侶名冊；身上裝備已退回背包。{NOR}\n`);
     if (names.length) {
       s.mentors = [...new Set([...(s.mentors || []), ...names])];
       p.tell?.(`{CYN}${names.join('、')}改為師友，不再列入道侶名冊；身上裝備已退回背包。{NOR}\n`);
@@ -57380,11 +57432,14 @@ const ADULT_PARTNER_IDS = Object.freeze([
   'lj-bingpo-xianzi', 'lj-ziling', 'lj-yuanyao', 'lj-ying-xianzi', 'lj-lan-yao',
   'lj-liu-shuier', 'lj-lei-lan', 'lj-bingfeng-true', 'lj-baohua-avatar', 'lj-ye-ying',
   'xj-ganjiuzhen', 'xj-luyuqing', 'xj-miaofa-xianzun', 'xj-chimeng', 'xj-nangong-wan',
-  'xj-yunni', 'xj-lanyan', 'xj-qulin', 'xj-bai-suyuan', 'lj-zhu-guoer',
+  'xj-yunni', 'xj-lanyan', 'xj-bai-suyuan', 'lj-zhu-guoer',
 ]);
 
 // 移出道侶池改為師友：原作中以孩童或少年樣貌出場（柳樂兒、白果兒、田琴兒），或查無成年形象（芝仙）。
 const RETIRED_PARTNER_IDS = Object.freeze(['rj-baiguoer', 'rj-tian-qiner', 'lj-zhixian', 'xj-liu-leer']);
+
+// 完全移出名冊、也不作師友：曲鱗是太歲府的男性噬金仙首領，先前誤列為蠻荒女修。既有存檔載入時移除並退回裝備。
+const REMOVED_PARTNER_IDS = Object.freeze(['xj-qulin']);
 
 // 同一人物的跨界版本共用 personId，只算一位、以高位面版本升級。
 const PARTNER_PERSON_IDS = Object.freeze({
@@ -57396,6 +57451,7 @@ const PARTNER_PERSON_IDS = Object.freeze({
 
 Object.defineProperty(__exports, "ADULT_PARTNER_IDS", { enumerable: true, get: () => ADULT_PARTNER_IDS });
 Object.defineProperty(__exports, "RETIRED_PARTNER_IDS", { enumerable: true, get: () => RETIRED_PARTNER_IDS });
+Object.defineProperty(__exports, "REMOVED_PARTNER_IDS", { enumerable: true, get: () => REMOVED_PARTNER_IDS });
 Object.defineProperty(__exports, "PARTNER_PERSON_IDS", { enumerable: true, get: () => PARTNER_PERSON_IDS });
 };
 __defs["core/daemons/body.js"] = function (__exports, __require) {
@@ -68232,7 +68288,9 @@ __exports.default = {
   // ---------- 儀式 ----------
   // 結果已由引擎決定；畫面跳過或關閉都不影響
   ceremony(p, d) {
-    if (watching(p)) p.session.data('ceremony', { v: VIEW_VERSION, ...d });
+    if (!watching(p)) return;
+    const el = { wind: 'wind', thunder: 'thunder', ice: 'ice', dark: 'dark' }[p.fanren?.root?.id] || null;
+    p.session.data('ceremony', { v: VIEW_VERSION, el, female: p.gender === 'female', ...d });
   },
 };
 
@@ -85869,6 +85927,52 @@ __exports.default = [
 
 
 };
+__defs["ext/daemons/showcase.js"] = function (__exports, __require) {
+// 圖形版的法寶閣與三界星圖資料。只讀狀態，不影響遊戲。
+// 每件法寶的 items 是引擎中的物品代號，持有任一即算取得；鍵與 gfx/gl/treasures.js 對應。
+const GALLERY = Object.freeze([
+  { id: 'zhangtian-ping', name: '掌天瓶', items: ['renjie/zhangtian-ping', 'xian/zhangtianping-unsealed', 'w-xianjie-gear/zhangtian-ping-full'], has: (p) => !!p.fanren?.bottle },
+  { id: 'qingzhu-sword', name: '青竹蜂雲劍', items: ['w-lingjie-treasure/qingzhu-fengyun-sword', 'renjie/qingzhu-fengyun-jian', 'xian/qingzhufengyun-jian', 'xian/sj-x1-sword'], has: (p) => !!p.fanren?.fabao?.natal?.unlocked },
+  { id: 'xutian-ding', name: '虛天鼎', items: ['renjie/xutian-ding', 'w-lingjie-treasure/xutian-ding-qianlan'], wheel: 'xutian-ding' },
+  { id: 'fenglei-chi', name: '風雷翅', items: ['renjie/fenglei-chi'], wheel: 'fenglei-chi' },
+  { id: 'yuanci-shenshan', name: '元磁神山', items: ['renjie/yuanci-shenshan'], wheel: 'yuanci-shenshan' },
+  { id: 'ganlan-bingyan', name: '乾藍冰焰', items: ['renjie/qianlan-bingyan'], wheel: 'ganlan-bingyan' },
+  { id: 'shanhe-zhu', name: '山河珠', items: ['w-lingjie-canon/shanhe-zhu'], wheel: 'shanhe-zhu' },
+  { id: 'pingtian-chi', name: '平天尺', items: ['w-lingjie-treasure/pingtian-chi'], wheel: 'pingtian-chi' },
+  { id: 'baling-chi', name: '八靈尺', items: ['renjie/baling-chi', 'w-lingjie-treasure/baling-chi'] },
+  { id: 'suiyue-shendeng', name: '歲月神燈', items: ['xian/suiyue-shendeng', 'w-xianjie-gear/suiyue-shendeng'] },
+  { id: 'xuantian-hulu', name: '玄天葫蘆', items: ['w-lingjie-treasure/xuantian-hulu', 'xian/xuantian-gourd', 'w-xianjie-gear/xuantian-hulu'] },
+  { id: 'zhanling-jian', name: '玄天斬靈劍', items: ['w-lingjie-tianyuan/xuantian-zhanling-jian', 'w-lingjie-canon/xuantian-zhanling-jian'] },
+]);
+
+function galleryOf(w, p) {
+  const have = new Set([...(p.inv || []).map((it) => it.protoId), ...(p.storage || []).map((s) => s?.p || s?.id)]);
+  const f = p.fanren?.fabao || {};
+  return {
+    items: GALLERY.map((g) => ({
+      id: g.id, name: g.name,
+      desc: g.items.map((id) => w.protos.get(id)?.desc).find(Boolean) || '',
+      owned: g.items.some((id) => have.has(id)) || !!g.has?.(p) || (!!g.wheel && ((f.owned || []).includes(g.wheel) || (f.wheel || []).includes(g.name))),
+    })),
+  };
+}
+
+const PLANES = Object.freeze(['renjie', 'lingjie', 'xianjie']);
+function atlasOf(w, p) {
+  // 板塊與連線在開機後固定，只算一次
+  w._atlas ||= PLANES.map((plane) => {
+    const o = w.d.ui.overviewBlocks(plane);
+    return { plane, blocks: o.blocks.map(({ id, name, short, levels, roomCount, center, entry }) => ({ id, name, short, levels, roomCount, center, entry })), links: o.links };
+  });
+  const zone = p.room?.()?.zone || null;
+  return { here: zone === 'w-pocket-space' ? null : zone, planes: w._atlas };
+}
+
+Object.defineProperty(__exports, "GALLERY", { enumerable: true, get: () => GALLERY });
+Object.defineProperty(__exports, "galleryOf", { enumerable: true, get: () => galleryOf });
+Object.defineProperty(__exports, "PLANES", { enumerable: true, get: () => PLANES });
+Object.defineProperty(__exports, "atlasOf", { enumerable: true, get: () => atlasOf });
+};
 __defs["web/edition.js"] = function (__exports, __require) {
 // 單機版的版本設定。文字版用預設值；圖形版在載入 local-fanren.js 之前呼叫 setEdition，
 // 換成自己的名稱、存檔命名空間與世界入口，其餘（分頁鎖、備份、匯出入）共用同一套程式。
@@ -89882,6 +89986,8 @@ const { createSettings } = __require("gfx/settings.js");
 const { createStage } = __require("gfx/stage.js");
 const { createFightLog } = __require("gfx/fightlog.js");
 const { installPanels } = __require("gfx/panels.js");
+const { installShowcase } = __require("gfx/showcase.js");
+const { createCeremony } = __require("gfx/ceremony.js");
 
 function start(client) {
   const settings = createSettings();
@@ -89904,6 +90010,8 @@ function start(client) {
   window.addEventListener('error', (e) => { if (/gfx/.test(`${e.error?.stack || ''}`) && !failed) safe(() => { throw e.error; })(); });
 
   installPanels(client);
+  const showcase = installShowcase(client, settings);
+  const ceremony = createCeremony({ settings, onTrial: (d) => stage.trial(d) });
   decorate(client);
   const dialog = settingsDialog(settings);
   const more = document.getElementById('tools-menu');
@@ -89923,12 +90031,12 @@ function start(client) {
     vitals: safe((d) => stage.setVitals(d)),
     combat: safe((d) => { log.combat(d); stage.combat(d); }),
     fightText: (d) => (failed ? client.print(d.text) : log.text(d)),
-    ceremony: safe((d) => stage.ceremony?.(d)),
+    ceremony: safe((d) => ceremony.play(d)),
   };
   client.onData((t, d) => { if (d != null) routes[t]?.(d); });
   settings.onChange((k) => { if (k === 'merge' || k === 'quality') log.flush(); });
   // 測試與除錯用
-  window.FANREN_GFX = { settings, stage, get failed() { return failed; } };
+  window.FANREN_GFX = { settings, stage, ceremony, showcase, get failed() { return failed; } };
 }
 
 // 自動畫質：入場後量一秒的實際耗時，夠快才開華麗；之後連續 3 秒低於 30 格就降檔
@@ -89954,7 +90062,7 @@ function detectQuality(stage, settings, client) {
 
 // 分頁與常用按鈕加上圖示
 function decorate() {
-  for (const b of document.querySelectorAll('#tabs [data-tab]')) if (!b.querySelector('.ico')) b.prepend(icon(b.dataset.tab === 'feed' ? 'news' : b.dataset.tab));
+  for (const b of document.querySelectorAll('#tabs [data-tab]')) if (!b.querySelector('.ico')) b.prepend(icon({ feed: 'news', gallery: 'treasure', atlas: 'scene' }[b.dataset.tab] || b.dataset.tab));
   const cmds = { look: 'look', hp: 'hp', score: 'status', flee: 'flee', defend: 'defend', help: 'help', 'get all': 'take', kill: 'attack', 'eat salve': 'pill', 'exert recover': 'sit' };
   for (const b of document.querySelectorAll('#chips [data-cmd], #combat-chips [data-cmd]')) { const k = cmds[b.dataset.cmd]; if (k && !b.classList.contains('center')) b.prepend(icon(k)); }
   const stat = { hp: 'hp', jing: 'jing', neili: 'neili', food: 'food', water: 'water', body: 'body', cult: 'level' };
@@ -89973,12 +90081,16 @@ function settingsDialog(settings) {
   const sel = el('select', {}, [['auto', '自動'], ['text', '純文字'], ['standard', '標準'], ['rich', '華麗']].map(([v, t]) => el('option', { value: v }, t)));
   sel.value = settings.get('quality');
   sel.addEventListener('change', () => settings.set('quality', sel.value));
+  const rite = el('select', {}, [['auto', '首次完整，之後短版'], ['full', '每次完整'], ['short', '短版'], ['off', '關閉']].map(([v, t]) => el('option', { value: v }, t)));
+  rite.value = settings.get('rite');
+  rite.addEventListener('change', () => settings.set('rite', rite.value));
   const close = el('button', { type: 'button', class: 'primary' }, '完成');
   const d = el('dialog', { class: 'gfx-dialog', 'aria-labelledby': 'gfx-dlg-title' },
     el('h2', { id: 'gfx-dlg-title' }, '畫面設定'),
     row('畫質', '純文字會完全關閉場景', sel),
     row('顯示場景', '也可以用場景右下角的按鈕收合', check('open')),
     row('合併普通攻擊文字', '每回合收成一行，可點開看細節', check('merge')),
+    row('破境與飛昇動畫', '隨時可按任意鍵跳過；華麗畫質為 3D', rite),
     row('震動', '首領大招與渡劫', check('shake')),
     row('閃光', '命中與雷光', check('flash')),
     el('p', { class: 'note' }, '這些設定只存在這個瀏覽器，不寫入角色存檔。系統若要求減少動態，會自動關閉震動、閃光與持續飄動的效果。'),
@@ -90124,9 +90236,9 @@ Object.defineProperty(__exports, "installIcons", { enumerable: true, get: () => 
 Object.defineProperty(__exports, "icon", { enumerable: true, get: () => icon });
 };
 __defs["gfx/settings.js"] = function (__exports, __require) {
-// 畫面偏好：只存在瀏覽器（與角色存檔分開）。quality：auto／text／standard／rich
+// 畫面偏好：只存在瀏覽器（與角色存檔分開）。quality：auto／text／standard／rich；rite（儀式動畫）：auto 首次完整、之後短版／full／short／off
 const KEY = 'fanren-gfx:gfx';
-const DEFAULTS = { quality: 'auto', open: true, merge: true, shake: true, flash: true };
+const DEFAULTS = { quality: 'auto', open: true, merge: true, shake: true, flash: true, rite: 'auto' };
 
 function createSettings(store = globalThis.localStorage) {
   let data = { ...DEFAULTS };
@@ -90156,7 +90268,7 @@ Object.defineProperty(__exports, "createSettings", { enumerable: true, get: () =
 };
 __defs["gfx/stage.js"] = function (__exports, __require) {
 // 舞台：場景橫幅與戰鬥舞台共用同一塊畫布。名牌、血條、出口用 DOM 疊上，點擊等同點文字中的同一個連結。
-const { clamp, ease, el, lerp } = __require("gfx/util.js");
+const { clamp, ease, el, lerp, rng } = __require("gfx/util.js");
 const { ELEMENTS, GOLD } = __require("gfx/palette.js");
 const { drawFigure, figureColors, POSES, RANK_SCALE } = __require("gfx/figures.js");
 const { GROUND, MARGIN, paintLandscape, PARALLAX } = __require("gfx/landscape.js");
@@ -90343,6 +90455,7 @@ function createStage({ client, settings }) {
     if (V.sky?.weather === 'thunder' && settings.flash && !V.scene.indoor && V.scene.biome !== 'void' && V.t % 9000 < 130) { ctx.fillStyle = 'rgba(214,226,255,.16)'; ctx.fillRect(0, 0, w, h); }
     if (battle.on) {
       ctx.fillStyle = `rgba(8,12,22,${(0.2 + battle.dim()).toFixed(3)})`; ctx.fillRect(0, 0, w, h);
+      if (V.storm > 0) storm(w);
       for (const a of allies().reverse()) fighter(a, a.ref, 1);
       const list = battle.foes.map((f) => [f, f.ref]).reverse();
       for (const [f, ref] of list) fighter(f, ref, -1);
@@ -90365,6 +90478,14 @@ function createStage({ client, settings }) {
   // 高大的首領縮到臉部落在血條下方
   const barsBottom = () => (V.h < 100 ? 30 : narrow() ? 50 : 60);
   const fitSize = (a) => Math.min(figure(), (groundY() - barsBottom()) / (0.86 * (RANK_SCALE[a.rank] || 1)));
+  // 雷劫：每 0.6 秒換一道折線，亮度平緩，不閃全畫面
+  function storm(w) {
+    const n = Math.floor(V.storm / 600), k = Math.min(1, (V.storm % 600) / 380), R = rng(n * 77 + 5), x0 = battleX('me') + (R() - 0.4) * w * 0.34;
+    ctx.save(); ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.beginPath(); for (let i = 0; i <= 11; i++) ctx.lineTo(x0 + (R() - 0.5) * 34, (i / 11) * groundY());
+    for (const [lw, c, a] of [[13, ELEMENTS.thunder, 0.3], [5, ELEMENTS.thunder, 0.5], [2, '#f7f4ff', 1]]) { ctx.globalAlpha = a * k ** 1.6; ctx.lineWidth = lw; ctx.strokeStyle = c; ctx.stroke(); }
+    ctx.restore();
+  }
   function fighter(a, ref, dir) {
     const s = battle.stance(ref);
     if (s.gone) return;
@@ -90394,6 +90515,7 @@ function createStage({ client, settings }) {
     if (!settings.still) weather.step(step, V.w, V.h);
     battle.step(step, battleX, groundY, figure());
     sparks.step(step);
+    V.storm = Math.max(0, (V.storm || 0) - step);
     draw();
     if (battle.on) drawBars();
     V.dirty = false;
@@ -90403,7 +90525,7 @@ function createStage({ client, settings }) {
     if (moving()) V.raf = requestAnimationFrame(frame);
   }
   // 沒有任何東西在動就停止重畫
-  const moving = () => battle.on || sparks.active || V.fade < 1 || Math.abs(V.px - V.tx) >= 0.004 || V.dirty || (!settings.still && (weather.count() > 0 || settings.level === 'rich'));
+  const moving = () => battle.on || V.storm > 0 || sparks.active || V.fade < 1 || Math.abs(V.px - V.tx) >= 0.004 || V.dirty || (!settings.still && (weather.count() > 0 || settings.level === 'rich'));
   function wake() {
     V.dirty = true;
     if (!V.raf && visible() && !document.hidden) { V.last = 0; V.raf = requestAnimationFrame(frame); }
@@ -90453,6 +90575,8 @@ function createStage({ client, settings }) {
     setSky(d) { V.sky = d; repaint(true); },
     setVitals(d) { V.me = { ...V.me, name: d.name, hp: d.hp, maxHp: d.maxHp }; if (battle.on) wake(); },
     setMe(d) { V.me = { ...V.me, ...d }; wake(); },
+    // 天劫降臨：招式名＋數道落雷，之後就是一場正常的戰鬥
+    trial(d) { battle.banner = { text: d.name || '天劫降臨', t: 0, len: 2200, color: ELEMENTS.thunder }; V.storm = 2400; wake(); },
     combat(d) { battle.push(d); if (!visible() || document.hidden) battle.skip(); },
   };
 }
@@ -94366,6 +94490,1051 @@ function installPanels(client) {
 }
 
 Object.defineProperty(__exports, "installPanels", { enumerable: true, get: () => installPanels });
+};
+__defs["gfx/showcase.js"] = function (__exports, __require) {
+// 法寶閣與三界星圖：兩個分頁加上各自的檢視視窗。WebGL 只在視窗開著時存在，關閉即釋放。
+const { clamp, el } = __require("gfx/util.js");
+const { icon } = __require("gfx/icons.js");
+const { createGL } = __require("gfx/gl/core.js");
+const { treasureView } = __require("gfx/gl/treasures.js");
+const { atlasView } = __require("gfx/gl/atlas.js");
+
+const PLANE = { renjie: '人界', lingjie: '靈界', xianjie: '仙界' };
+
+// 星圖標籤用短地名：大區名在前的取後段，只留第一個地點；完整名稱顯示在資訊卡
+function shortName(b) {
+  const parts = String(b.short || b.name).split('・');
+  const s = /^(天南|大晉|亂星海|風元(大陸)?)$/.test(parts[0]) && parts[1] ? parts[1] : parts[0];
+  return s.replace(/(與|＆|、|（).*$/, '') || s;
+}
+
+// 可拖曳旋轉的檢視窗。make(G) 回傳 { draw(t, dt, view) }；沒有 WebGL 時 onFail 顯示替代內容
+function viewer({ cls, title, settings, make, onFail, onFrame, view }) {
+  const stage = el('div', { class: 'view-stage' });
+  const close = el('button', { type: 'button', class: 'view-close', 'aria-label': '關閉' }, '✕');
+  const dlg = el('dialog', { class: `gfx-view ${cls}`, 'aria-label': title }, el('div', { class: 'view-head' }, el('h2', {}, title), close), stage);
+  document.body.append(dlg);
+  let G = null, scene = null, raf = 0, last = 0, t = 0;
+  const canvas = el('canvas', { class: 'view-canvas', tabindex: '0', role: 'img', 'aria-label': `${title}，可用方向鍵旋轉、加減鍵縮放` });
+  const quit = () => { cancelAnimationFrame(raf); ro.disconnect(); G?.dispose(); G = null; dlg.remove(); };
+  dlg.addEventListener('close', quit);
+  close.addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  const size = () => { const d = Math.min(settings.level === 'rich' ? 2 : 1.25, window.devicePixelRatio || 1); canvas.width = Math.max(2, Math.round(stage.clientWidth * d)); canvas.height = Math.max(2, Math.round(stage.clientHeight * d)); };
+  const ro = new ResizeObserver(() => { if (G) size(); });
+  dlg.showModal();
+  try {
+    stage.prepend(canvas);
+    size();
+    G = createGL(canvas);
+    scene = make(G);
+    const frame = (ts) => {
+      if (!G) return;
+      if (G.lost) { fail(); return; }
+      const dt = Math.min(0.1, (ts - (last || ts)) / 1000);
+      last = ts;
+      if (!settings.still) t += dt;
+      if (!settings.still && !drag && ts - touched > 2500 && view.spin) view.yaw += dt * view.spin;
+      scene.draw(t, dt, view);
+      onFrame?.(G, scene, stage);
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+  } catch (e) { console.warn('[gfx] 無法使用 3D 檢視：', e?.message || e); fail(); }
+  function fail() { cancelAnimationFrame(raf); try { G?.dispose(); } catch { /* 環境已遺失 */ } G = null; canvas.remove(); stage.classList.add('flat'); onFail(stage); }
+  ro.observe(stage);
+
+  // 拖曳旋轉、滾輪與雙指縮放、鍵盤
+  let drag = null, touched = -1e9, pinch = 0;
+  const pts = new Map();
+  const zoom = (k) => { view.zoom = clamp(view.zoom * k, view.zoomMin ?? 0.6, view.zoomMax ?? 2.2); touched = performance.now(); };
+  canvas.addEventListener('pointerdown', (e) => { pts.set(e.pointerId, [e.clientX, e.clientY]); canvas.setPointerCapture(e.pointerId); drag = [e.clientX, e.clientY]; pinch = 0; });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, [e.clientX, e.clientY]);
+    touched = performance.now();
+    if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoom(d / pinch); pinch = d; return; }
+    view.yaw -= (e.clientX - drag[0]) * 0.008; view.pitch = clamp(view.pitch + (e.clientY - drag[1]) * 0.006, view.pitchMin ?? -1.2, view.pitchMax ?? 1.35);
+    drag = [e.clientX, e.clientY];
+  });
+  const up = (e) => { pts.delete(e.pointerId); pinch = 0; drag = pts.size ? [...pts.values()][0] : null; };
+  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoom(e.deltaY < 0 ? 1.1 : 0.91); }, { passive: false });
+  canvas.addEventListener('keydown', (e) => {
+    const k = { ArrowLeft: [0.14, 0], ArrowRight: [-0.14, 0], ArrowUp: [0, 0.1], ArrowDown: [0, -0.1] }[e.key];
+    if (k) { view.yaw += k[0]; view.pitch = clamp(view.pitch + k[1], view.pitchMin ?? -1.2, view.pitchMax ?? 1.35); } else if (e.key === '+' || e.key === '=') zoom(1.12); else if (e.key === '-') zoom(0.89); else return;
+    touched = performance.now();
+    e.preventDefault();
+  });
+  return { dlg, stage, get gl() { return G; }, get scene() { return scene; } };
+}
+
+function installShowcase(client, settings) {
+  const { h, act } = client;
+  const api = { view: null };
+
+  function openTreasure(it) {
+    api.view = viewer({
+      cls: 'treasure', title: it.name, settings, view: { yaw: 0.5, pitch: 0.2, zoom: 1, spin: 0.45, zoomMin: 0.7 },
+      make: (G) => treasureView(G, it.id),
+      onFail: (stage) => stage.append(el('div', { class: 'view-icon' }, icon('fabao'))),
+    });
+    api.view.dlg.append(el('p', { class: 'view-desc' }, it.desc || '一件來歷不凡的法寶。'), el('p', { class: 'view-hint' }, '拖曳旋轉，滾輪或雙指縮放；鍵盤可用方向鍵與 ＋ －。'));
+  }
+
+  client.addTab({
+    id: 'gallery', label: '法寶閣',
+    render(d) {
+      if (!d) return h('p', { class: 'empty' }, '尚未取得法寶閣資料。');
+      const n = d.items.filter((x) => x.owned).length;
+      return [
+        h('p', { class: 'note' }, `十二件標誌法寶，已得 ${n} 件。得到後可以取出細看。`),
+        h('div', { class: 'gallery' }, d.items.map((it) => h('button', {
+          type: 'button', class: `card relic${it.owned ? '' : ' locked'}`, 'data-fk': `relic:${it.id}`, onclick: () => (it.owned ? openTreasure(it) : act(`intel ${it.name}`)),
+          'aria-label': `${it.name}，${it.owned ? '細看' : '尚未取得，查來源'}`,
+        }, icon(it.owned ? 'fabao' : 'misc'), h('span', { class: 'name' }, it.name), h('span', { class: 'lv' }, it.owned ? '細看' : '查來源')))),
+      ];
+    },
+  });
+
+  // 選中的板塊：前往、看該區地圖
+  function openAtlas(d) {
+    const planeOf = (zone) => Math.max(0, d.planes.findIndex((p) => p.blocks.some((b) => b.id === zone)));
+    const view = { yaw: 0.35, pitch: window.innerWidth < 640 ? 1.02 : 0.68, // 直式螢幕用較俯視的角度，標籤才不會擠在一起
+      zoom: 1, focus: planeOf(d.here), pick: null, spin: 0, zoomMin: 0.55, zoomMax: 1.9, pitchMin: 0.12, pitchMax: 1.4 };
+    const card = el('div', { class: 'atlas-card', 'aria-live': 'polite' });
+    const labels = el('div', { class: 'atlas-labels' });
+    const tabs = el('div', { class: 'atlas-planes', role: 'group', 'aria-label': '選擇位面' });
+    let nodes = [];
+    const pick = (b) => {
+      view.pick = b?.id || null;
+      nodes.forEach(([n, x]) => n.classList.toggle('on', x.id === view.pick));
+      const go = (cmd) => () => { v.dlg.close(); act(cmd); };
+      const see = () => { v.dlg.close(); client.openTab('map'); client.send(`ui map ${b.id}`); };
+      card.replaceChildren(...(b ? [
+        el('strong', {}, b.name), el('span', {}, `${b.levels}・${b.roomCount} 處${b.id === d.here ? '・你在這裡' : ''}`),
+        el('div', { class: 'btns' }, ...[['前往', go(`travel ${b.entry}`)], ['查看該區地圖', see]].map(([t, fn]) => { const x = el('button', { type: 'button', class: 'mini-btn' }, t); x.addEventListener('click', fn); return x; })),
+      ] : [el('span', {}, '點選一塊浮島，查看它的位置與等級。')]));
+    };
+    const fill = () => {
+      const P = d.planes[view.focus];
+      nodes = P.blocks.map((b) => { const n = el('button', { type: 'button', class: `atlas-node${b.id === d.here ? ' here' : ''}` }, shortName(b)); n.addEventListener('click', () => pick(b)); return [n, b]; });
+      labels.replaceChildren(...nodes.map(([n]) => n));
+      [...tabs.children].forEach((x, i) => x.setAttribute('aria-pressed', String(i === view.focus)));
+      pick(P.blocks.find((b) => b.id === d.here) || null);
+    };
+    d.planes.forEach((p, i) => { const b = el('button', { type: 'button', 'aria-pressed': 'false' }, PLANE[p.plane]); b.addEventListener('click', () => { view.focus = i; fill(); }); tabs.append(b); });
+    const v = viewer({
+      cls: 'atlas', title: '三界星圖', settings, view,
+      make: (G) => atlasView(G, d),
+      onFail: () => labels.classList.add('list'),
+      onFrame(G, scene, stage) {
+        const L = scene.layers[view.focus], [w, hh] = [stage.clientWidth, stage.clientHeight];
+        const used = [];
+        // 由近到遠放標籤；重疊時往下錯開
+        const spots = nodes.map(([n, b]) => { const at = L.isles.find((x) => x.id === b.id).at; const [x, y, z] = G.project([at[0], L.y - 0.32, at[2]]); return { n, x: x * w, y: y * hh, z }; }).sort((a, b) => a.z - b.z);
+        for (const s of spots) {
+          s.n.style.visibility = s.z < 1 ? '' : 'hidden';
+          const hw = (s.n._w ||= s.n.offsetWidth / 2 + 2);
+          const x = clamp(s.x, hw, w - hw);
+          let y = clamp(s.y, 2, hh - 24);
+          for (let k = 0; k < 16; k++) { const o = used.find((u) => Math.abs(u.x - x) < u.hw + hw && Math.abs(u.y - y) < 21); if (!o) break; y = o.y + 21; }
+          used.push({ x, y, hw });
+          s.n.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translateX(-50%)`;
+        }
+      },
+    });
+    api.view = v;
+    v.stage.append(labels);
+    v.dlg.append(tabs, card);
+    fill();
+  }
+
+  client.addTab({
+    id: 'atlas', label: '星圖',
+    render(d) {
+      if (!d) return h('p', { class: 'empty' }, '尚未取得星圖資料。');
+      const here = d.planes.flatMap((p) => p.blocks.map((b) => ({ ...b, plane: p.plane }))).find((b) => b.id === d.here);
+      return [
+        h('button', { type: 'button', class: 'wide primary', 'data-fk': 'atlas:open', onclick: () => openAtlas(d) }, '展開三界星圖'),
+        h('p', { class: 'note' }, here ? `你在${PLANE[here.plane]}・${here.name}（${here.levels}）。` : '你不在三界板塊之中。'),
+        ...d.planes.map((p) => h('div', { class: 'card' }, h('div', { class: 'row-main' }, h('span', { class: 'name' }, PLANE[p.plane]), h('span', { class: 'lv' }, `${p.blocks.length} 大板塊・${p.blocks.reduce((s, b) => s + b.roomCount, 0)} 處`)))),
+      ];
+    },
+  });
+  return api;
+}
+
+Object.defineProperty(__exports, "shortName", { enumerable: true, get: () => shortName });
+Object.defineProperty(__exports, "installShowcase", { enumerable: true, get: () => installShowcase });
+};
+__defs["gfx/gl/core.js"] = function (__exports, __require) {
+// WebGL 2 薄層：水墨著色的網格、實例化粒子、全幅天空。只供儀式、法寶檢視、三界星圖使用；用完即釋放。
+const V3 = {
+  add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], mul: (a, k) => [a[0] * k, a[1] * k, a[2] * k],
+  cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+  norm(a) { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; },
+};
+// 4×4 矩陣（欄優先）
+const M4 = {
+  id: () => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+  mul(a, b) { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; },
+  persp(fov, asp, n, f) { const t = 1 / Math.tan(fov / 2); return [t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, (2 * f * n) / (n - f), 0]; },
+  look(e, c, u = [0, 1, 0]) { const z = V3.norm(V3.sub(e, c)), x = V3.norm(V3.cross(u, z)), y = V3.cross(z, x); return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -V3.dot(x, e), -V3.dot(y, e), -V3.dot(z, e), 1]; },
+  move: (x, y, z) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1],
+  scale: (x, y = x, z = x) => [x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0, 0, 0, 0, 1],
+  rotX(a) { const c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]; },
+  rotY(a) { const c = Math.cos(a), s = Math.sin(a); return [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]; },
+  rotZ(a) { const c = Math.cos(a), s = Math.sin(a); return [c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; },
+  chain: (...m) => m.reduce((a, b) => M4.mul(a, b)),
+  apply: (m, p) => [m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13], m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14], m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15]],
+};
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+
+const NOISE = `
+float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*noise(p);p=p*2.03+7.1;a*=.5;}return v;}`;
+const HEAD = '#version 300 es\nprecision highp float;\n';
+
+// 頂點色的 alpha 是「會發光的程度」，不是透明度
+const MESH_VS = `${HEAD}layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec4 aC;
+uniform mat4 uVP,uM;out vec3 vP,vN;out vec4 vC;
+void main(){vec4 w=uM*vec4(aP,1.);vP=w.xyz;vN=mat3(uM)*aN;vC=aC;gl_Position=uVP*w;}`;
+const MESH_FS = `${HEAD}in vec3 vP,vN;in vec4 vC;out vec4 o;
+uniform vec3 uEye,uSun,uSunCol,uAmb,uFogCol,uRim,uGlow;uniform float uFog,uMistTop,uGlowTop,uGlowK,uAlpha,uGloss,uFlat;
+void main(){
+  if(uFlat>.5){o=vec4(vC.rgb*uGlow,1.)*uAlpha;return;}
+  vec3 n=normalize(vN),v=normalize(uEye-vP);if(dot(n,v)<0.)n=-n;
+  float d=dot(n,uSun),f=1.-max(dot(n,v),0.);
+  float band=smoothstep(-.2,.08,d)*.42+smoothstep(.32,.62,d)*.58;
+  vec3 c=vC.rgb*(uAmb+uSunCol*band);
+  c=mix(c,vC.rgb*.14,smoothstep(.6,.95,f)*.6);
+  c+=uRim*pow(f,2.6)*smoothstep(-.35,.5,d);
+  c+=uSunCol*pow(max(dot(n,normalize(uSun+v)),0.),42.)*uGloss;
+  float g=vC.a*uGlowK*smoothstep(uGlowTop+.12,uGlowTop-.12,vP.y);
+  c=mix(c,vC.rgb*uGlow*(1.+max(g-1.,0.)),clamp(g,0.,1.)); // 發光處保留自身顏色，不疊成死白
+  float dist=length(uEye-vP);float fog=1.-exp(-pow(dist*uFog,1.7));
+  fog=max(fog,smoothstep(uMistTop,uMistTop-2.4,vP.y)*.92);
+  o=vec4(mix(c,uFogCol,clamp(fog,0.,1.)*(1.-g*.5)),1.)*uAlpha;
+}`;
+
+const SPRITE_VS = `${HEAD}layout(location=0) in vec2 aQ;layout(location=1) in vec4 aPS;layout(location=2) in vec4 aC;layout(location=3) in vec2 aK;
+uniform mat4 uVP;uniform vec3 uRight,uUp;out vec2 vQ;out vec4 vC;flat out vec2 vK;
+void main(){float s=sin(aK.y),c=cos(aK.y);vec2 q=mat2(c,s,-s,c)*(aQ*(aK.x>2.5?vec2(.16,1.9):vec2(1.)));vQ=aQ;vC=aC;vK=aK;gl_Position=uVP*vec4(aPS.xyz+(uRight*q.x+uUp*q.y)*aPS.w,1.);}`;
+const SPRITE_FS = `${HEAD}in vec2 vQ;in vec4 vC;flat in vec2 vK;out vec4 o;${NOISE}
+void main(){float r=length(vQ),a;
+  if(vK.x<.5)a=pow(max(0.,1.-r),2.2)+smoothstep(.2,.05,r)*.8;
+  else if(vK.x<1.5)a=smoothstep(1.,.72,abs(vQ.x)*2.2+abs(vQ.y));
+  else if(vK.x<2.5){float n=fbm(vQ*1.9+vK.y*9.);a=smoothstep(1.,.15,r)*smoothstep(.3,.75,n+.32*(1.-r));}
+  else a=pow(max(0.,1.-abs(vQ.x)),2.)*pow(max(0.,1.-abs(vQ.y)),1.4);
+  if(a<.004)discard;o=vec4(vC.rgb*vC.a*a,vC.a*a);}`;
+
+const SKY_VS = `${HEAD}out vec2 vU;void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);vU=p*.5+.5;gl_Position=vec4(p,.9999,1.);}`;
+const SKY_FS = `${HEAD}in vec2 vU;out vec4 o;uniform vec3 uTop,uMid,uLow,uSunC;uniform vec4 uSunP;uniform float uT,uCloud,uVortex,uTunnel,uAsp,uFlash;${NOISE}
+void main(){vec2 u=vU;vec3 c=mix(uLow,uMid,smoothstep(0.,.5,u.y));c=mix(c,uTop,smoothstep(.42,1.,u.y));
+  vec2 s=(u-uSunP.xy)*vec2(uAsp,1.);float sr=length(s);
+  c+=uSunC*(exp(-sr*sr/max(.0001,uSunP.z*uSunP.z*9.))*.55+smoothstep(uSunP.z,uSunP.z*.93,sr)*.75*step(.5,uSunP.w))*uSunP.w;
+  vec2 q=u*vec2(uAsp,1.);float n=fbm(q*vec2(2.2,4.6)+vec2(uT*.03,0.));
+  c=mix(c,mix(uLow,vec3(1.),.12),smoothstep(.46,.8,n)*uCloud*.55);
+  if(uVortex>0.){vec2 w=(u-vec2(.5,1.04))*vec2(uAsp,1.9);float r=length(w),a=atan(w.y,w.x);
+    float m=fbm(vec2(a*1.6+r*5.-uT*.9,r*4.-uT*.25))*.7+fbm(vec2(a*3.2-uT*.5,r*9.))*.3;
+    float k=smoothstep(1.25,.12,r)*uVortex;c=mix(c,mix(uTop*.22,uMid*.9,smoothstep(.35,.72,m)),k*.94);}
+  if(uTunnel>0.){vec2 w=(u-.5)*vec2(uAsp,1.);float r=length(w)+.0001;vec2 d=w/r;
+    float m=fbm(d*1.7+vec2(.28/r+uT*2.2,d.x*1.3)),st=pow(noise(d*13.+4.),4.5)*(.5+1.1*noise(vec2(.5/r+uT*5.,d.x*4.+d.y*7.)));
+    vec3 t=mix(uTop*.35,uMid,smoothstep(.3,.8,m))+uSunC*(st*1.5*smoothstep(.02,.5,r)+exp(-r*r*26.)*1.35+exp(-r*5.)*.32);
+    c=mix(c,t,uTunnel);}
+  c+=(hash(gl_FragCoord.xy)-.5)*.014;o=vec4(c+uFlash,1.);}`;
+
+function createGL(canvas) {
+  const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: false });
+  if (!gl) throw new Error('這個瀏覽器不支援 WebGL 2');
+  const program = (vs, fs) => {
+    const p = gl.createProgram();
+    for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h); }
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(`著色器連結失敗：${gl.getProgramInfoLog(p) || gl.getAttachedShaders(p).map((h) => gl.getShaderInfoLog(h)).join(' ')}`);
+    const u = {};
+    for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const name = gl.getActiveUniform(p, i).name; u[name] = gl.getUniformLocation(p, name); }
+    return { p, u };
+  };
+  const set = (prog, vals) => { for (const [k, v] of Object.entries(vals)) { const l = prog.u[k]; if (l == null) continue; if (typeof v === 'number') gl.uniform1f(l, v); else if (v.length === 16) gl.uniformMatrix4fv(l, false, v); else if (v.length === 4) gl.uniform4fv(l, v); else gl.uniform3fv(l, v); } };
+  const mesh = program(MESH_VS, MESH_FS), sprite = program(SPRITE_VS, SPRITE_FS), sky = program(SKY_VS, SKY_FS);
+  const empty = gl.createVertexArray();
+
+  // 粒子：每枚 10 個浮點數（位置、大小、顏色、形狀與旋轉）
+  const MAX = 900;
+  const buf = new Float32Array(MAX * 10);
+  const spriteVao = gl.createVertexArray(), spriteBuf = gl.createBuffer();
+  gl.bindVertexArray(spriteVao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, spriteBuf); gl.bufferData(gl.ARRAY_BUFFER, buf.byteLength, gl.DYNAMIC_DRAW);
+  [[1, 4, 0], [2, 4, 16], [3, 2, 32]].forEach(([l, n, o]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 40, o); gl.vertexAttribDivisor(l, 1); });
+  gl.bindVertexArray(null);
+  gl.enable(gl.DEPTH_TEST);
+
+  let cam = null, env = null;
+  const G = {
+    gl,
+    get lost() { return gl.isContextLost(); },
+    get aspect() { return canvas.width / canvas.height; },
+    // 幾何（mesh.js 的頂點陣列，每頂點 10 個浮點數）→ 可重複使用的模型
+    model(verts) {
+      const vao = gl.createVertexArray(), b = gl.createBuffer();
+      gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+      [[0, 3, 0], [1, 3, 12], [2, 4, 24]].forEach(([l, n, o]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 40, o); });
+      gl.bindVertexArray(null);
+      return { vao, n: verts.length / 10, free() { gl.deleteBuffer(b); gl.deleteVertexArray(vao); } };
+    },
+    // 每格開始：設定鏡頭與環境，畫天空
+    begin({ eye, at, fov = 0.8, up }, e) {
+      const w = canvas.width, h = canvas.height;
+      const view = M4.look(eye, at, up);
+      cam = { vp: M4.mul(M4.persp(fov, w / h, 0.05, 200), view), eye, right: [view[0], view[4], view[8]], up: [view[1], view[5], view[9]] };
+      env = { uSun: [0.4, 0.7, 0.5], uSunCol: [1, 0.95, 0.85], uAmb: [0.34, 0.38, 0.46], uFogCol: e.low, uFog: 0.03, uMistTop: -99, uRim: [0.4, 0.36, 0.26], uGloss: 0, ...e.light };
+      env.uSun = V3.norm(env.uSun);
+      gl.viewport(0, 0, w, h); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);
+      gl.disable(gl.BLEND); gl.depthMask(false); gl.useProgram(sky.p); gl.bindVertexArray(empty);
+      set(sky, { uTop: e.top, uMid: e.mid, uLow: e.low, uSunC: e.sunCol || [1, 0.9, 0.7], uSunP: e.sun || [0.5, 0.7, 0.05, 0], uT: e.t || 0, uCloud: e.cloud ?? 0.5, uVortex: e.vortex || 0, uTunnel: e.tunnel || 0, uAsp: w / h, uFlash: e.flash || 0 });
+      gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthMask(true);
+      return cam;
+    },
+    // o：glow 顏色、glowK 強度、glowTop 發光高度、alpha、add 疊加發光（閃電、光環）、gloss 光澤
+    draw(m, mat, o = {}) {
+      gl.useProgram(mesh.p); gl.bindVertexArray(m.vao);
+      const clear = o.add || (o.alpha ?? 1) < 1;
+      if (clear) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, o.add ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); } else { gl.disable(gl.BLEND); gl.depthMask(true); }
+      set(mesh, { ...env, uVP: cam.vp, uM: mat, uEye: cam.eye, uGlow: o.glow || [1, 1, 1], uGlowK: o.glowK ?? 0, uGlowTop: o.glowTop ?? 99, uAlpha: o.alpha ?? 1, uGloss: o.gloss ?? env.uGloss, uFlat: o.add ? 1 : 0, ...(o.rim != null ? { uRim: env.uRim.map((v) => v * o.rim) } : {}) });
+      gl.drawArrays(gl.TRIANGLES, 0, m.n);
+      gl.depthMask(true);
+    },
+    // list：[x, y, z, 大小, r, g, b, a, 形狀 0 光點／1 稜片／2 雲／3 光束, 旋轉]
+    sprites(list, add = true) {
+      const n = Math.min(MAX, list.length);
+      if (!n) return;
+      for (let i = 0; i < n; i++) buf.set(list[i], i * 10);
+      gl.useProgram(sprite.p); gl.bindVertexArray(spriteVao); gl.bindBuffer(gl.ARRAY_BUFFER, spriteBuf);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, buf.subarray(0, n * 10));
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, add ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+      set(sprite, { uVP: cam.vp, uRight: cam.right, uUp: cam.up });
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
+      gl.depthMask(true);
+    },
+    // 世界座標 → 畫布比例座標（0..1），z > 1 表示在鏡頭後
+    project(p) { const c = M4.apply(cam.vp, p); return [c[0] / c[3] * 0.5 + 0.5, 0.5 - c[1] / c[3] * 0.5, c[3] > 0 ? c[2] / c[3] : 2]; },
+    // 測試用：讀回畫面像素
+    pixels() { const w = canvas.width, h = canvas.height, a = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, a); return a; },
+    dispose() { gl.getExtension('WEBGL_lose_context')?.loseContext(); canvas.width = canvas.height = 1; },
+  };
+  return G;
+}
+
+Object.defineProperty(__exports, "V3", { enumerable: true, get: () => V3 });
+Object.defineProperty(__exports, "M4", { enumerable: true, get: () => M4 });
+Object.defineProperty(__exports, "rgb", { enumerable: true, get: () => rgb });
+Object.defineProperty(__exports, "createGL", { enumerable: true, get: () => createGL });
+};
+__defs["gfx/gl/treasures.js"] = function (__exports, __require) {
+// 十二件標誌法寶的程序化模型與檢視場景。鍵與 ext/index.js 的 gallery 對應。
+const { M4, rgb } = __require("gfx/gl/core.js");
+const { ball, box, crag, curve, extrude, join, lathe, paint, ring, tube } = __require("gfx/gl/mesh.js");
+const { rng } = __require("gfx/util.js");
+
+const TAU = Math.PI * 2;
+const gold = (g = 0) => paint('#c9a24f', g);
+const around = (n, fn) => Array.from({ length: n }, (_, i) => fn((i / n) * TAU, i));
+const T = M4.move, X = (...m) => M4.chain(...m);
+// 劍：刃長 len、寬 w；ridge 為中脊
+const blade = (len, w, col, edge) => extrude([[-w, 0], [w, 0], [w * 0.92, len * 0.86], [0, len], [-w * 0.92, len * 0.86]], 0.07, col, edge, 0.55);
+
+// parts：{ g 幾何, m?(t) 隨時間的矩陣, o 繪製選項 }；c 主色；h 檢視高度
+const TREASURES = {
+  'zhangtian-ping': { c: '#7fd6a0', h: 0.05, build: () => [
+    { g: join([lathe([[0.001, -0.95], [0.34, -0.93], [0.36, -0.84], [0.52, -0.62], [0.62, -0.28], [0.58, 0.06], [0.38, 0.32], [0.2, 0.46], [0.17, 0.66], [0.24, 0.8], [0.2, 0.86], [0.001, 0.84]], paint('#2f6b4c', 0.1), { seg: 40 })],
+      ...[[0.365, -0.86], [0.235, 0.44], [0.25, 0.8]].map(([r, y]) => [ring(r, 0.024, gold()), T(0, y, 0)]),
+      ...around(6, (a) => [tube(curve([[0.5, -0.66, 0], [0.655, -0.3, 0.1], [0.585, 0.08, -0.04], [0.36, 0.36, 0.05]]), (t) => 0.02 * (1.1 - t), paint('#a8f0c4', 1), 6), M4.rotY(a)])), o: { gloss: 0.8, glowK: 0.7 } }] },
+  'qingzhu-sword': { c: '#7fc58a', h: 0, build: () => {
+    const one = join([blade(1.75, 0.1, paint('#4f8f63', 0.25), paint('#b8efc8', 0.4)), T(0, -0.45, 0)], [box(0.42, 0.07, 0.13, gold()), T(0, -0.47, 0)],
+      ...[0, 1, 2, 3].map((i) => [lathe([[0.046, 0], [0.04, 0.05], [0.04, 0.09], [0.047, 0.13]], paint(i % 2 ? '#3d6b46' : '#4c7f55')), T(0, -1.03 + i * 0.132, 0)]), [ball(0.06, gold()), T(0, -1.07, 0)]);
+    return [{ g: one, o: { gloss: 0.9, glowK: 0.6 } }, ...around(8, (a, i) => ({ g: one, m: (t) => X(M4.rotY(a + t * 0.5), T(1.25, Math.sin(t * 1.3 + i) * 0.12 - 0.05, 0), M4.rotX(0.12), M4.scale(0.36)), o: { gloss: 0.6, glowK: 0.9 } }))];
+  } },
+  'xutian-ding': { c: '#8fb4e8', h: -0.05, build: () => [
+    { g: join([lathe([[0.001, -0.42], [0.42, -0.4], [0.68, -0.22], [0.76, 0.04], [0.72, 0.28], [0.66, 0.36], [0.76, 0.42], [0.76, 0.5], [0.62, 0.5]], paint('#52606a'), { seg: 40 })],
+      [lathe([[0.66, 0.5], [0.6, 0.6], [0.36, 0.74], [0.12, 0.8], [0.08, 0.88], [0.13, 0.96], [0.001, 1.04]], paint('#5d6c76'), { seg: 40 })],
+      ...around(3, (a) => [tube(curve([[0.44, -0.3, 0], [0.56, -0.62, 0], [0.6, -1.02, 0]]), (t) => 0.13 - t * 0.055, paint('#48545d'), 10), M4.rotY(a + 0.5)]),
+      ...[-1, 1].map((s) => [tube(curve([[s * 0.62, 0.46, -0.16], [s * 0.86, 0.76, -0.16], [s * 0.86, 0.76, 0.16], [s * 0.62, 0.46, 0.16]]), 0.055, paint('#606f79'), 8)]),
+      [ring(0.765, 0.026, gold()), T(0, 0.46, 0)], [ring(0.75, 0.016, gold()), T(0, -0.02, 0)],
+      ...around(8, (a) => [ball(0.05, paint('#8fc4ff', 1)), X(M4.rotY(a), T(0.755, 0.17, 0))]), ...around(8, (a) => [box(0.02, 0.2, 0.09, gold()), X(M4.rotY(a + 0.39), T(0.75, 0.17, 0))])), o: { gloss: 0.6, glowK: 1.1 } }] },
+  'fenglei-chi': { c: '#b7a4f4', h: -0.1, build: () => [-1, 1].map((s) => ({
+    g: join(...Array.from({ length: 9 }, (_, i) => { const L = 1.5 - i * 0.105, w = 0.115; return [extrude([[0, -w], [L * 0.7, -w * 0.95], [L, 0], [L * 0.7, w * 0.75], [0, w * 0.6]], 0.035, paint(i % 2 ? '#5d7590' : '#7089a4'), paint('#a08fe0', 0.45), 0.4), X(T(0.12, 0.5 - i * 0.115, i * 0.012), M4.rotZ(0.92 - i * 0.2))]; }),
+      ...Array.from({ length: 5 }, (_, i) => [extrude([[0, -0.08], [0.46, -0.05], [0.6, 0], [0.4, 0.07], [0, 0.07]], 0.05, paint('#a9b9c9'), paint('#c3b6ee', 0.3), 0.3), X(T(0.08, 0.5 - i * 0.12, 0.05), M4.rotZ(0.8 - i * 0.22))]), [tube(curve([[0, 0.62, 0], [0.1, 0.2, 0], [0.02, -0.4, 0]]), 0.055, gold(), 8)]),
+    m: (t) => X(M4.rotY(s < 0 ? Math.PI - 0.3 - Math.sin(t * 1.8) * 0.28 : 0.3 + Math.sin(t * 1.8) * 0.28)), o: { gloss: 0.5, glowK: 0.8 } })) },
+  'yuanci-shenshan': { c: '#c9a06a', h: -0.25, build: () => {
+    const R = rng(77);
+    return [{ g: join([crag(R, 0.85, 1.7, paint('#4a4550'), { seg: 13, rows: 9 }), T(0, -0.8, 0)], ...[[0.55, 0.3], [-0.5, 0.42], [0.1, -0.6]].map(([x, z]) => [crag(R, 0.42, 0.85, paint('#544d57'), { seg: 9 }), T(x, -0.8, z)]), [lathe([[0.95, -0.92], [1.02, -0.86], [0.98, -0.79], [0.001, -0.78]], paint('#3a3640'), { seg: 24, flat: true })]) },
+      ...['#e8d9a0', '#7fc58a', '#6fb4e8', '#f0805a', '#c9a06a'].map((c, i) => ({ g: ring(1.02 + i * 0.05, 0.011, paint(c, 1)), m: (t) => X(T(0, -0.42 + i * 0.27, 0), M4.rotX(0.24 * Math.sin(t * 0.7 + i)), M4.rotZ(0.24 * Math.cos(t * 0.6 + i * 1.3)), M4.scale(1 - i * 0.13)), o: { add: true, alpha: 0.9, glow: [0.55, 0.55, 0.55] } }))];
+  } },
+  'ganlan-bingyan': { c: '#6fc4ff', h: -0.05, build: () => [
+    ...[[0.5, 1.75, '#2f7fd6', 0.42], [0.34, 1.35, '#7fd0ff', 0.6], [0.19, 0.85, '#e8fbff', 0.85]].map(([r, h, c, a], i) => ({ g: lathe(Array.from({ length: 15 }, (_, k) => { const t = k / 14; return [Math.max(0.001, r * Math.sin(Math.PI * (0.16 + t * 0.84)) ** 0.8 * (1 - t * 0.45)), t * h - 0.62]; }), paint(c, 1), { seg: 26, wob: (g, t) => 1 + 0.16 * Math.sin(g * 3 + t * 7 + i) }), m: (t) => X(M4.rotY(t * (0.9 + i * 0.5)), M4.scale(1 + Math.sin(t * 5 + i) * 0.03, 1 + Math.sin(t * 6.3 + i * 2) * 0.05)), o: { add: true, alpha: a, glow: [1, 1, 1] } })),
+    { g: join(...around(9, (a, i) => [extrude([[-0.13, 0], [0.13, 0], [0.17, 0.3], [0, 0.62], [-0.17, 0.3]], 0.05, paint('#4d83b0', 0.15), paint('#cfeeff', 0.5), 0.4), X(M4.rotY(a), T(0, -0.86, 0.3), M4.rotX(0.95 - (i % 3) * 0.16))]), [lathe([[0.001, -0.92], [0.36, -0.9], [0.4, -0.8], [0.3, -0.7], [0.001, -0.7]], paint('#35506b'))]), o: { gloss: 1, glowK: 0.6 } }] },
+  'shanhe-zhu': { c: '#8fd9c8', h: 0, build: () => {
+    const R = rng(31);
+    return [{ g: join([lathe([[0.001, -0.34], [0.6, -0.3], [0.62, -0.24], [0.001, -0.22]], paint('#3f6b6a'))], ...[[0, -0.1, 0.34, 0.66], [0.3, 0.12, 0.24, 0.42], [-0.32, 0.08, 0.25, 0.5], [0.08, 0.34, 0.18, 0.26]].map(([x, z, r, h]) => [crag(R, r, h, paint('#4a7364'), { seg: 9 }), T(x, -0.26, z)]), [tube(curve([[-0.1, 0.02, 0.2], [0.04, -0.12, 0.3], [-0.05, -0.2, 0.42], [0.12, -0.225, 0.56]]), 0.018, paint('#bff4ff', 1), 6)]), m: (t) => M4.rotY(t * 0.4), o: { glowK: 0.9 } },
+      { g: ball(0.92, paint('#9fe6dc'), { seg: 40 }), o: { alpha: 0.2, gloss: 3 } }, { g: ring(1.06, 0.03, gold()), m: (t) => X(M4.rotZ(0.4), M4.rotX(t * 0.5)), o: { gloss: 0.6 } }, { g: ring(1.14, 0.018, gold()), m: (t) => X(M4.rotX(1.2), M4.rotZ(t * 0.4)), o: { gloss: 0.6 } }];
+  } },
+  'pingtian-chi': { c: '#e6c36a', h: 0, build: () => [{ g: join([box(0.34, 2.1, 0.09, paint('#4a4238', 0.05))], ...[-1, 1].map((s) => [box(0.03, 2.12, 0.12, gold()), T(s * 0.17, 0, 0)]), ...[-1, 1].map((s) => [box(0.38, 0.07, 0.13, gold()), T(0, s * 1.05, 0)]), ...Array.from({ length: 19 }, (_, i) => [box(i % 3 ? 0.09 : 0.17, 0.014, 0.012, paint('#ffe6a0', 1)), T(-0.155 + (i % 3 ? 0.045 : 0.085), -0.9 + i * 0.1, 0.048)]), ...[-0.6, 0, 0.6].map((y) => [ring(0.075, 0.012, paint('#ffe6a0', 1), 24), X(T(0.07, y, 0.05), M4.rotX(Math.PI / 2))])), m: () => M4.rotZ(-0.35), o: { gloss: 0.7, glowK: 0.9 } }] },
+  'baling-chi': { c: '#a5e3c9', h: 0, build: () => [{ g: join([box(0.26, 1.95, 0.12, paint('#6fa793', 0.08))], [box(0.3, 0.1, 0.16, gold()), T(0, -0.98, 0)], [lathe([[0.15, 0], [0.18, 0.09], [0.05, 0.24], [0.001, 0.26]], gold(), { seg: 6 }), T(0, 0.97, 0)], [ball(0.075, gold()), T(0, -1.1, 0)], [tube(curve([[0, -1.14, 0], [0.09, -1.34, 0.03], [-0.03, -1.55, 0], [0.07, -1.74, 0.02]]), 0.018, paint('#d8a24a'), 6)]), m: () => M4.rotZ(0.3), o: { gloss: 1, glowK: 0.4 } },
+    ...['#f0805a', '#e8d9a0', '#7fc58a', '#6fb4e8', '#b79cf2', '#bfe6f5', '#c9a06a', '#8fd9c8'].map((c, i) => ({ g: join([ball(0.075, paint(c, 1))], [ring(0.12, 0.01, paint(c, 1), 24), M4.rotX(Math.PI / 2)]), m: (t) => { const a = (i / 8) * TAU + t * 0.8; return X(M4.rotZ(0.3), T(Math.cos(a) * 0.62, -0.75 + i * 0.215, Math.sin(a) * 0.62)); }, o: { glowK: 0.8 } }))] },
+  'suiyue-shendeng': { c: '#ffc56e', h: -0.1, build: () => [{ g: join([lathe([[0.001, -1], [0.46, -0.98], [0.5, -0.9], [0.24, -0.8], [0.11, -0.6], [0.1, -0.2], [0.18, -0.06], [0.14, 0.02], [0.4, 0.14], [0.58, 0.3], [0.56, 0.36], [0.34, 0.26], [0.001, 0.22]], paint('#7a5a34'), { seg: 36 })], ...[[0.5, -0.92], [0.185, -0.06], [0.575, 0.33]].map(([r, y]) => [ring(r, 0.02, gold()), T(0, y, 0)]), ...around(12, (a, i) => [box(0.012, i % 3 ? 0.07 : 0.13, 0.03, paint('#ffdf9a', 1)), X(M4.rotY(a), T(0.5, 0.235, 0))])), o: { gloss: 0.7, glowK: 0.8 } },
+    ...[[0.17, 0.62, '#ff9a3c', 0.7], [0.1, 0.42, '#fff0c0', 0.95]].map(([r, h, c, a], i) => ({ g: lathe(Array.from({ length: 12 }, (_, k) => { const t = k / 11; return [Math.max(0.001, r * Math.sin(Math.PI * (0.2 + t * 0.8)) * (1 - t * 0.3)), 0.28 + t * h]; }), paint(c, 1), { seg: 16 }), m: (t) => X(M4.rotZ(Math.sin(t * 4 + i) * 0.03), M4.scale(1, 1 + Math.sin(t * 7 + i) * 0.05)), o: { add: true, alpha: a } })),
+    { g: join([ring(0.95, 0.008, paint('#ffdf9a', 1), 72)], ...around(12, (a, i) => [box(0.1, 0.008, i % 3 ? 0.012 : 0.03, paint('#ffdf9a', 1)), X(M4.rotY(a), T(0.88, 0, 0))])), m: (t) => X(T(0, 0.55, 0), M4.rotX(0.5), M4.rotY(-t * 0.35)), o: { add: true, alpha: 0.7, glow: rgb('#ffc56e') } }] },
+  'xuantian-hulu': { c: '#9fd67a', h: -0.05, build: () => [{ g: join([lathe([[0.001, -0.95], [0.4, -0.9], [0.64, -0.6], [0.62, -0.26], [0.36, 0], [0.27, 0.12], [0.39, 0.34], [0.38, 0.56], [0.2, 0.76], [0.08, 0.86], [0.07, 0.98]], (t) => paint(t < 0.5 ? '#5f7a34' : '#6d8a3c', 0.06), { seg: 40 })], [lathe([[0.085, 0.95], [0.1, 1], [0.07, 1.12], [0.001, 1.14]], gold())], [ring(0.3, 0.036, paint('#b0492f')), T(0, 0.1, 0)], [tube(curve([[0.28, 0.1, 0.1], [0.62, -0.02, 0.32], [0.66, -0.42, 0.44], [0.78, -0.8, 0.38]]), 0.02, paint('#b0492f'), 6)],
+      ...around(5, (a) => [tube(curve([[0.4, -0.88, 0], [0.655, -0.58, 0.06], [0.63, -0.25, -0.05], [0.37, 0, 0.02]]), 0.011, paint('#dcf7a0', 1), 5), M4.rotY(a)])), o: { gloss: 0.8, glowK: 0.55 } }] },
+  'zhanling-jian': { c: '#e07a8a', h: 0, build: () => [{ g: join([blade(2, 0.21, paint('#2b2831', 0.02), paint('#6c6676', 0.05)), T(0, -0.55, 0)], [tube(curve([[0, -0.4, 0.045], [0.05, 0, 0.05], [-0.04, 0.42, 0.048], [0.03, 0.85, 0.045], [0, 1.2, 0.03]]), 0.013, paint('#ff6f86', 1), 5)], [tube(curve([[0, -0.4, -0.045], [-0.05, 0, -0.05], [0.04, 0.42, -0.048], [0, 1.1, -0.03]]), 0.013, paint('#ff6f86', 1), 5)], [extrude([[-0.5, 0.1], [-0.36, -0.06], [0.36, -0.06], [0.5, 0.1], [0.2, 0.06], [-0.2, 0.06]], 0.16, gold(), paint('#8a6d33'), 0.25), T(0, -0.6, 0)], [ball(0.075, paint('#ff5570', 1)), T(0, -0.58, 0.06)], [lathe([[0.055, -1.2], [0.05, -0.9], [0.062, -0.62]], paint('#3a2230')), M4.id()], [ball(0.085, gold()), T(0, -1.24, 0)]), o: { gloss: 0.8, glowK: 1 } }] },
+};
+
+function treasureView(G, id) {
+  const T0 = TREASURES[id];
+  const parts = T0.build().map((p) => ({ ...p, model: G.model(p.g) }));
+  const c = rgb(T0.c), R = rng(501);
+  const dust = Array.from({ length: 46 }, () => ({ a: R() * TAU, r: 0.9 + R() * 1.3, y: R(), s: 0.012 + R() * 0.025, v: 0.05 + R() * 0.12 }));
+  const base = G.model(join([ring(1.25, 0.006, [1, 1, 1, 1], 96, 5)], [ring(1.12, 0.004, [1, 1, 1, 1], 96, 5)], ...around(32, (a, i) => [box(0.005, 0.004, i % 4 ? 0.05 : 0.12, [1, 1, 1, 1]), X(M4.rotY(a), T(0, 0, i % 4 ? 1.185 : 1.185))])));
+  return {
+    // yaw、pitch 為弧度，zoom 1 為預設距離
+    draw(t, { yaw = 0, pitch = 0.18, zoom = 1 } = {}) {
+      const d = 4.5 / zoom;
+      G.begin({ eye: [Math.sin(yaw) * Math.cos(pitch) * d, Math.sin(pitch) * d, Math.cos(yaw) * Math.cos(pitch) * d], at: [0, T0.h, 0], fov: 0.66 }, {
+        t, top: [0.045, 0.06, 0.1], mid: c.map((v, i) => [0.07, 0.09, 0.14][i] + v * 0.05), low: c.map((v, i) => [0.05, 0.065, 0.1][i] + v * 0.09), cloud: 0.35, sunCol: c, sun: [0.5, 0.52, 0.2, 0.16],
+        light: { uSun: [Math.sin(yaw + 0.7), 0.85, Math.cos(yaw + 0.7)], uSunCol: [0.72, 0.68, 0.6], uAmb: [0.36, 0.38, 0.43], uFog: 0, uRim: c.map((v) => v * 0.42) },
+      });
+      G.draw(base, T(0, -1.32 + T0.h, 0), { add: true, alpha: 0.5, glow: c });
+      const order = [...parts].sort((a, b) => Number(!!a.o?.add || (a.o?.alpha ?? 1) < 1) - Number(!!b.o?.add || (b.o?.alpha ?? 1) < 1));
+      for (const p of order) G.draw(p.model, p.m ? p.m(t) : M4.id(), { glow: [1.1, 1.1, 1.1], ...p.o });
+      G.sprites(dust.map((q) => { const y = (q.y + t * q.v) % 1; return [Math.cos(q.a + t * 0.12) * q.r, y * 2.8 - 1.4, Math.sin(q.a + t * 0.12) * q.r, q.s, ...c, Math.sin(y * Math.PI) * 0.8, 0, 0]; }));
+    },
+    free() { parts.forEach((p) => p.model.free()); base.free(); },
+  };
+}
+
+Object.defineProperty(__exports, "TREASURES", { enumerable: true, get: () => TREASURES });
+Object.defineProperty(__exports, "treasureView", { enumerable: true, get: () => treasureView });
+};
+__defs["gfx/gl/mesh.js"] = function (__exports, __require) {
+// 程序化模型：旋轉體、擠出、管、方塊與變形。頂點格式：位置 3、法線 3、顏色 3、發光 1。
+const { M4, rgb, V3 } = __require("gfx/gl/core.js");
+const { lerp } = __require("gfx/util.js");
+
+const TAU = Math.PI * 2;
+const paint = (hex, glow = 0) => [...rgb(hex), glow];
+
+function tri(o, a, b, c, col, na, nb, nc) {
+  const n = na || V3.norm(V3.cross(V3.sub(b, a), V3.sub(c, a)));
+  o.push(...a, ...n, ...col, ...b, ...(nb || n), ...col, ...c, ...(nc || n), ...col);
+}
+const quad = (o, a, b, c, d, col) => { tri(o, a, b, c, col); tri(o, a, c, d, col); };
+
+// 旋轉體：profile 為 [半徑, 高]，由下往上；col 可為函式 (t) → 顏色；wob(角度, t) 為半徑倍率
+function lathe(profile, col, { seg = 28, wob = null, flat = false } = {}) {
+  const o = [];
+  const P = (i, j) => { const [r, y] = profile[i], a = (j / seg) * TAU, k = wob ? wob(a, i / (profile.length - 1)) : 1; return [Math.cos(a) * r * k, y, Math.sin(a) * r * k]; };
+  const N = (i, j) => { const p = profile[Math.max(0, i - 1)], q = profile[Math.min(profile.length - 1, i + 1)], a = (j / seg) * TAU; return V3.norm([Math.cos(a) * (q[1] - p[1]), p[0] - q[0], Math.sin(a) * (q[1] - p[1])]); };
+  for (let i = 0; i < profile.length - 1; i++) for (let j = 0; j < seg; j++) {
+    const c = typeof col === 'function' ? col(i / (profile.length - 1), j / seg) : col;
+    const [a, b, d, e] = [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)];
+    if (flat) quad(o, a, b, d, e, c); else { tri(o, a, b, d, c, N(i, j), N(i + 1, j), N(i + 1, j + 1)); tri(o, a, d, e, c, N(i, j), N(i + 1, j + 1), N(i, j + 1)); }
+  }
+  return o;
+}
+const ball = (r, col, opt) => lathe(Array.from({ length: 13 }, (_, i) => { const a = (i / 12) * Math.PI - Math.PI / 2; return [Math.max(0.0001, Math.cos(a) * r), Math.sin(a) * r]; }), col, opt);
+
+// 以控制點內插出平滑曲線（Catmull-Rom）
+function curve(pts, per = 6) {
+  const o = [], at = (i) => pts[Math.max(0, Math.min(pts.length - 1, i))];
+  for (let i = 0; i < pts.length - 1; i++) for (let j = 0; j < per; j++) {
+    const t = j / per, [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    o.push([0, 1, 2].map((k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t)));
+  }
+  return [...o, pts.at(-1)];
+}
+
+// 沿路徑的管；radius 可為函式 (t)
+function tube(path, radius, col, seg = 8) {
+  const o = [];
+  const rings = path.map((p, i) => {
+    const d = V3.norm(V3.sub(path[Math.min(path.length - 1, i + 1)], path[Math.max(0, i - 1)]));
+    const u = V3.norm(V3.cross(d, Math.abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])), v = V3.cross(d, u);
+    const r = typeof radius === 'function' ? radius(i / (path.length - 1)) : radius;
+    return Array.from({ length: seg }, (_, j) => { const a = (j / seg) * TAU; const n = V3.add(V3.mul(u, Math.cos(a)), V3.mul(v, Math.sin(a))); return [V3.add(p, V3.mul(n, r)), n]; });
+  });
+  for (let i = 0; i < rings.length - 1; i++) for (let j = 0; j < seg; j++) {
+    const k = (j + 1) % seg, [a, na] = rings[i][j], [b, nb] = rings[i + 1][j], [c, nc] = rings[i + 1][k], [d, nd] = rings[i][k];
+    const cc = typeof col === 'function' ? col(i / (rings.length - 1)) : col;
+    tri(o, a, b, c, cc, na, nb, nc); tri(o, a, c, d, cc, na, nc, nd);
+  }
+  return o;
+}
+const ring = (R, r, col, seg = 64, side = 8) => tube(Array.from({ length: seg + 1 }, (_, i) => [Math.cos((i / seg) * TAU) * R, 0, Math.sin((i / seg) * TAU) * R]), r, col, side);
+
+// 平面輪廓（xy，逆時針）擠出厚度 d；bevel 讓邊緣內收
+function extrude(shape, d, col, side = col, bevel = 0) {
+  const o = [], n = shape.length, h = d / 2;
+  const c = shape.reduce((s, p) => [s[0] + p[0] / n, s[1] + p[1] / n], [0, 0]);
+  const inner = shape.map(([x, y]) => [x + (c[0] - x) * bevel, y + (c[1] - y) * bevel]);
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n, [a, b, p, q] = [shape[i], shape[j], inner[i], inner[j]];
+    tri(o, [...c, h], [...p, h], [...q, h], col); tri(o, [...c, -h], [...q, -h], [...p, -h], col);
+    quad(o, [...a, 0], [...b, 0], [...q, h], [...p, h], side); quad(o, [...b, 0], [...a, 0], [...p, -h], [...q, -h], side);
+  }
+  return o;
+}
+function box(w, h, d, col) {
+  const [x, y, z] = [w / 2, h / 2, d / 2], o = [];
+  const p = (a, b, c) => [a * x, b * y, c * z];
+  quad(o, p(-1, -1, 1), p(1, -1, 1), p(1, 1, 1), p(-1, 1, 1), col); quad(o, p(1, -1, -1), p(-1, -1, -1), p(-1, 1, -1), p(1, 1, -1), col);
+  quad(o, p(-1, 1, 1), p(1, 1, 1), p(1, 1, -1), p(-1, 1, -1), col); quad(o, p(-1, -1, -1), p(1, -1, -1), p(1, -1, 1), p(-1, -1, 1), col);
+  quad(o, p(1, -1, 1), p(1, -1, -1), p(1, 1, -1), p(1, 1, 1), col); quad(o, p(-1, -1, -1), p(-1, -1, 1), p(-1, 1, 1), p(-1, 1, -1), col);
+  return o;
+}
+
+// 變形後併成一個模型：join([幾何, 矩陣], …)
+function join(...parts) {
+  const o = [];
+  for (const part of parts) {
+    const [g, m] = Array.isArray(part[0]) ? part : [part, null];
+    if (!m) { for (const v of g) o.push(v); continue; }
+    for (let i = 0; i < g.length; i += 10) {
+      const p = M4.apply(m, [g[i], g[i + 1], g[i + 2]]);
+      const n = V3.norm([m[0] * g[i + 3] + m[4] * g[i + 4] + m[8] * g[i + 5], m[1] * g[i + 3] + m[5] * g[i + 4] + m[9] * g[i + 5], m[2] * g[i + 3] + m[6] * g[i + 4] + m[10] * g[i + 5]]);
+      o.push(p[0], p[1], p[2], n[0], n[1], n[2], g[i + 6], g[i + 7], g[i + 8], g[i + 9]);
+    }
+  }
+  return o;
+}
+
+// 山石：旋轉體加上隨高度收斂的起伏，平面著色呈現岩面
+function crag(R, r, h, col, { seg = 11, rows = 7, rough = 0.28 } = {}) {
+  const phase = Array.from({ length: 5 }, () => R() * TAU);
+  const jit = Array.from({ length: (rows + 1) * seg }, () => 1 + (R() - 0.5) * rough);
+  const profile = Array.from({ length: rows + 1 }, (_, i) => { const t = i / rows; return [Math.max(0.001, r * (1 - t) ** 1.25 * (1 + 0.1 * Math.sin(t * 9 + phase[0]))), t * h]; });
+  return lathe(profile, col, { seg, flat: true, wob: (a, t) => (1 + 0.22 * Math.sin(a * 2 + phase[1]) + 0.14 * Math.sin(a * 3 + phase[2])) * jit[Math.round(t * rows) * seg + (Math.round((a / TAU) * seg) % seg)] });
+}
+
+// 浮島：上平下尖
+function islet(R, r, col, grass, depth = 1.3) {
+  const top = lathe([[0.001, 0.05], [r * 0.6, 0.06], [r, 0]].reverse(), grass, { seg: 13, flat: true });
+  const under = crag(R, r, r * depth, col, { seg: 13, rough: 0.34 });
+  return join([top, M4.id()], [under, M4.rotX(Math.PI)]);
+}
+
+// 折線閃電：兩片交叉薄帶，供疊加發光用
+function bolt(R, from, to, { width = 0.05, jag = 0.55, forks = 3 } = {}) {
+  const o = [], col = [1, 1, 1, 1];
+  const strand = (a, b, n, w, j) => {
+    const pts = Array.from({ length: n + 1 }, (_, i) => { const t = i / n, k = t > 0 && t < 1 ? j * (0.35 + 0.65 * Math.sin(t * Math.PI)) : 0; return [a[0] + (b[0] - a[0]) * t + (R() - 0.5) * k, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t + (R() - 0.5) * k]; });
+    for (let i = 0; i < n; i++) { const [p, q] = [pts[i], pts[i + 1]], s = w * (1 - (i / n) * 0.55); for (const d of [[s, 0, 0], [0, 0, s]]) quad(o, V3.sub(p, d), V3.sub(q, d), V3.add(q, d), V3.add(p, d), col); }
+    return pts;
+  };
+  const main = strand(from, to, 26, width, jag);
+  for (let i = 0; i < forks; i++) { const p = main[13 + Math.floor(R() * 11)]; strand(p, [p[0] + (R() < 0.5 ? -1 : 1) * (0.7 + R() * 1.2), p[1] - 0.4 - R() * 1.1, p[2] + (R() - 0.5)], 8, width * 0.45, jag * 0.5); }
+  o.path = main;
+  return o;
+}
+
+// 水墨山稜：一整片朝向 +z 的剪影，上緣是峰巒，頂點色帶皴紋；多片由遠到近疊出層次
+function ridgeSheet(R, width, height, hex, { peaks = 7, step = 220, sharp = 1.5 } = {}) {
+  const base = rgb(hex), o = [];
+  const tops = Array.from({ length: peaks }, (_, i) => ({ x: (i + 0.5 + (R() - 0.5) * 0.7) / peaks, h: 0.45 + R() * 0.55, w: (0.5 + R() * 0.7) / peaks }));
+  const wob = Array.from({ length: 6 }, () => [R() * TAU, 9 + R() * 60]);
+  const top = (t) => {
+    let y = 0.1;
+    for (const p of tops) { const d = Math.abs(t - p.x) / p.w; if (d < 1.6) y = Math.max(y, p.h * Math.exp(-(d ** sharp) * 1.5)); }
+    return (y + wob.reduce((s, [a, f], i) => s + Math.sin(t * f * TAU * 0.35 + a) * 0.018 / (1 + i * 0.35), 0)) * height;
+  };
+  // 皴紋：粗細不一的筆觸，不是等寬條紋
+  const cun = []; let run = 0, tone = 1;
+  for (let i = 0; i <= step; i++) { if (run-- <= 0) { run = R() < 0.6 ? 0 : Math.floor(R() * 9); tone = R() < 0.3 ? 0.72 + R() * 0.16 : 0.94 + R() * 0.12; } cun.push(tone); }
+  for (let i = 0; i < step; i++) {
+    const [a, b] = [i / step, (i + 1) / step], [xa, xb] = [(a - 0.5) * width, (b - 0.5) * width], [ya, yb] = [top(a), top(b)];
+    const lit = 1 + clampSlope((yb - ya) * step / width) * 0.22;
+    const shade = (j, r) => [...base.map((v) => v * lerp(cun[j], 1, r * 0.45) * lit * (0.86 + r * 0.1)), 0]; // 峰頂濃、山腳淡
+    const rows = [1, 0.72, 0.35, -1.2];
+    for (let r = 0; r < 3; r++) { const [h, l] = [rows[r], rows[r + 1]]; tri(o, [xa, ya * l, 0], [xb, yb * l, 0], [xb, yb * h, 0], shade(i, r), [0, 0.3, 1], [0, 0.3, 1], [0, 0.3, 1]); tri(o, [xa, ya * l, 0], [xb, yb * h, 0], [xa, ya * h, 0], shade(i, r), [0, 0.3, 1], [0, 0.3, 1], [0, 0.3, 1]); }
+  }
+  return o;
+}
+const clampSlope = (v) => Math.max(-1, Math.min(1, v * 0.5));
+
+Object.defineProperty(__exports, "paint", { enumerable: true, get: () => paint });
+Object.defineProperty(__exports, "lathe", { enumerable: true, get: () => lathe });
+Object.defineProperty(__exports, "ball", { enumerable: true, get: () => ball });
+Object.defineProperty(__exports, "curve", { enumerable: true, get: () => curve });
+Object.defineProperty(__exports, "tube", { enumerable: true, get: () => tube });
+Object.defineProperty(__exports, "ring", { enumerable: true, get: () => ring });
+Object.defineProperty(__exports, "extrude", { enumerable: true, get: () => extrude });
+Object.defineProperty(__exports, "box", { enumerable: true, get: () => box });
+Object.defineProperty(__exports, "join", { enumerable: true, get: () => join });
+Object.defineProperty(__exports, "crag", { enumerable: true, get: () => crag });
+Object.defineProperty(__exports, "islet", { enumerable: true, get: () => islet });
+Object.defineProperty(__exports, "bolt", { enumerable: true, get: () => bolt });
+Object.defineProperty(__exports, "ridgeSheet", { enumerable: true, get: () => ridgeSheet });
+};
+__defs["gfx/gl/atlas.js"] = function (__exports, __require) {
+// 三界星圖：三層星盤，由下而上為人界、靈界、仙界，中央一道飛昇光軸。板塊是浮在盤上的小島。
+const { M4, rgb } = __require("gfx/gl/core.js");
+const { ball, box, islet, join, lathe, paint, ring, tube } = __require("gfx/gl/mesh.js");
+const { clamp, lerp, rng } = __require("gfx/util.js");
+
+const PLANES = ['renjie', 'lingjie', 'xianjie'];
+const TONE = { renjie: '#8fb0d6', lingjie: '#7fd9c4', xianjie: '#e6c36a' };
+const GAP = 3.1, RAD = 3.4;
+const TAU = Math.PI * 2;
+
+// 板塊方位（北為 +y）攤平到圓盤；太近的互相推開
+function place(blocks) {
+  const c = blocks.map((b) => [...b.center]);
+  const mid = [0, 1].map((k) => (Math.min(...c.map((p) => p[k])) + Math.max(...c.map((p) => p[k]))) / 2);
+  const span = Math.max(1, ...c.map((p) => Math.hypot(p[0] - mid[0], p[1] - mid[1])));
+  const at = c.map((p, i) => [(p[0] - mid[0]) / span * RAD * 0.8 + Math.cos(i * 2.4) * 0.02, -(p[1] - mid[1]) / span * RAD * 0.8 + Math.sin(i * 2.4) * 0.02]);
+  for (let n = 0; n < 60; n++) for (let i = 0; i < at.length; i++) {
+    for (let j = i + 1; j < at.length; j++) { const dx = at[j][0] - at[i][0], dy = at[j][1] - at[i][1], d = Math.hypot(dx, dy) || 0.01, push = (1.28 - d) * 0.25; if (push > 0) { at[i][0] -= dx / d * push; at[i][1] -= dy / d * push; at[j][0] += dx / d * push; at[j][1] += dy / d * push; } }
+    const r = Math.hypot(...at[i]); if (r > RAD * 0.9) { at[i][0] *= RAD * 0.9 / r; at[i][1] *= RAD * 0.9 / r; }
+  }
+  return at;
+}
+
+function atlasView(G, data) {
+  const R = rng(88);
+  const layers = PLANES.map((plane, n) => {
+    const d = data.planes.find((p) => p.plane === plane), c = rgb(TONE[plane]), y = (n - 1) * GAP;
+    const at = place(d.blocks);
+    const stone = paint(['#46535f', '#3a5a5c', '#5a5342'][n]), grass = paint(['#5d7360', '#4c8a78', '#a08a54'][n]);
+    const isles = d.blocks.map((b, i) => { const r = 0.24 + Math.sqrt(b.roomCount) * 0.034; return { ...b, r, at: [at[i][0], y, at[i][1]], m: G.model(join([islet(R, r, stone, grass, 0.95)], [box(r * 0.5, r * 0.3, r * 0.34, paint('#cfc4a8')), M4.move(0, r * 0.2, 0)], [lathe([[r * 0.46, 0], [r * 0.3, r * 0.12], [0.001, r * 0.34]], paint(TONE[plane]), { seg: 4, flat: true }), M4.move(0, r * 0.34, 0)])) }; });
+    const pos = Object.fromEntries(isles.map((b) => [b.id, b.at]));
+    const lines = d.links.filter((l) => pos[l.a] && pos[l.b]).map((l) => { const [a, b] = [pos[l.a], pos[l.b]]; const up = l.walk ? 0.05 : 0.42; return tube(Array.from({ length: 9 }, (_, i) => { const t = i / 8; return [lerp(a[0], b[0], t), Math.sin(t * Math.PI) * up - 0.02, lerp(a[2], b[2], t)]; }), l.walk ? 0.012 : 0.006, [1, 1, 1, 1], 5); });
+    const disc = G.model(join([ring(RAD, 0.014, [1, 1, 1, 1], 120, 5)], [ring(RAD * 1.05, 0.006, [1, 1, 1, 1], 120, 5)], [ring(RAD * 0.62, 0.004, [1, 1, 1, 1], 96, 4)], ...Array.from({ length: 48 }, (_, i) => [box(0.006, 0.006, i % 4 ? 0.07 : 0.17, [1, 1, 1, 1]), M4.chain(M4.rotY(i / 48 * TAU), M4.move(0, 0, RAD * 1.025))]), ...lines.map((g) => [g])));
+    return { plane, c, y, isles, disc };
+  });
+  const beam = G.model(tube([[0, -GAP * 1.6, 0], [0, GAP * 1.7, 0]], 0.03, [1, 1, 1, 1], 8));
+  const mark = G.model(join([ring(1, 0.03, [1, 1, 1, 1], 48, 5)], [ring(0.8, 0.012, [1, 1, 1, 1], 48, 4)]));
+  const gem = G.model(ball(0.09, paint('#ffe6a0', 1)));
+  const stars = Array.from({ length: 150 }, () => { const a = R() * TAU, r = 6 + R() * 9; return [Math.cos(a) * r, (R() - 0.5) * 16, Math.sin(a) * r, 0.02 + R() * 0.05, 0.8, 0.88, 1, 0.3 + R() * 0.6, 0, 0]; });
+  let fy = null;
+  return {
+    layers,
+    // focus：目前看哪一界（0..2）
+    draw(t, dt, { yaw = 0, pitch = 0.62, zoom = 1, focus = 0, pick = null } = {}) {
+      const target = layers[focus].y;
+      fy = fy === null ? target : lerp(fy, target, 1 - Math.exp(-dt * 5));
+      const d = 9.4 / zoom * Math.max(1, 1.12 / G.aspect); // 直式螢幕退遠一點，整個星盤都看得到
+      G.begin({ eye: [Math.sin(yaw) * Math.cos(pitch) * d, fy + Math.sin(pitch) * d, Math.cos(yaw) * Math.cos(pitch) * d], at: [0, fy, 0], fov: 0.74 }, {
+        t, top: [0.03, 0.045, 0.085], mid: [0.05, 0.075, 0.13], low: [0.08, 0.1, 0.16], cloud: 0.4, sunCol: layers[focus].c, sun: [0.5, 0.5, 0.3, 0.1],
+        light: { uSun: [0.5, 0.8, 0.4], uSunCol: [0.95, 0.9, 0.8], uAmb: [0.5, 0.54, 0.62], uFog: 0.018, uRim: layers[focus].c.map((v) => v * 0.4) },
+      });
+      G.sprites(stars);
+      G.draw(beam, M4.id(), { add: true, alpha: 0.32, glow: [1, 0.85, 0.5] });
+      for (const [n, L] of layers.entries()) {
+        const near = clamp(1 - Math.abs(L.y - fy) / GAP, 0, 1), on = 0.16 + near * 0.84;
+        for (const b of L.isles) {
+          const bob = Math.sin(t * 0.9 + b.at[0] * 3) * 0.03, me = b.id === data.here, sel = b.id === pick;
+          G.draw(b.m, M4.move(b.at[0], L.y + bob, b.at[2]), on < 0.98 ? { alpha: on, rim: 0.4 } : { rim: 0.35 });
+          if (me || sel) G.draw(mark, M4.chain(M4.move(b.at[0], L.y + bob + 0.02, b.at[2]), M4.rotY(t * 0.6), M4.scale(b.r * (1.5 + Math.sin(t * 2.4) * 0.06))), { add: true, alpha: on, glow: me ? [1, 0.82, 0.4] : L.c });
+          if (me) G.draw(gem, M4.move(b.at[0], L.y + b.r * 1.5 + 0.12 + Math.sin(t * 2.2) * 0.05, b.at[2]), { glowK: 1 });
+        }
+        G.draw(L.disc, M4.move(0, L.y, 0), { add: true, alpha: (n === focus ? 0.7 : 0.34) * (0.4 + on * 0.6), glow: L.c });
+      }
+    },
+  };
+}
+
+Object.defineProperty(__exports, "PLANES", { enumerable: true, get: () => PLANES });
+Object.defineProperty(__exports, "atlasView", { enumerable: true, get: () => atlasView });
+};
+__defs["gfx/ceremony.js"] = function (__exports, __require) {
+// 儀式播放：華麗用 WebGL，標準或無法使用 WebGL 時用 2D 版本。文字結果早已寫入紀錄，這裡只是演出。
+//  - 任意鍵、點擊、Esc、切到背景都會立即結束；按鍵照常送進輸入框，不攔截。
+//  - 每種場面首次完整播放，之後預設 2 秒短版（只播結果揭曉前後）。
+const { clamp, el } = __require("gfx/util.js");
+const { flatRite } = __require("gfx/rite-flat.js");
+const { createGL } = __require("gfx/gl/core.js");
+const { ascendRite, breakthroughRite } = __require("gfx/gl/rites.js");
+
+const SEEN = 'fanren-gfx:rites';
+const SHORT = 2;
+const BOOT_LIMIT = 1000; // 毫秒；超過就改 2D
+
+const caption = (d) => (d.kind === 'ascend' ? [`飛昇・${d.plane === 'lingjie' ? '靈界' : '仙界'}`, d.plane === 'lingjie' ? '跨越空間節點，踏入靈界' : '雷劫散盡，超脫凡塵'] : d.result === 'fail' ? ['衝關未成', '道基未損，底蘊更厚一分'] : [`破境・${d.to}`, d.from ? `${d.from}圓滿，桎梏應聲而破` : '桎梏應聲而破']);
+
+function createCeremony({ settings, onTrial }) {
+  let cur = null;
+  let slow = false; // 這台裝置跑不動 3D：之後直接用 2D，不再嘗試
+  const seen = () => { try { return JSON.parse(localStorage.getItem(SEEN) || '{}'); } catch { return {}; } };
+
+  function play(d, { force3d = false, full = false } = {}) {
+    if (d.kind === 'trial') { onTrial(d); return null; }
+    const mode = settings.get('rite');
+    if (mode === 'off' || settings.level === 'text' || settings.still || document.hidden) return null;
+    cur?.end(true);
+    const key = d.kind === 'ascend' ? `ascend-${d.plane}` : `${d.kind}-${d.result}`;
+    const s = seen();
+    const short = !full && (mode === 'short' || (mode === 'auto' && !!s[key]));
+    try { localStorage.setItem(SEEN, JSON.stringify({ ...s, [key]: 1 })); } catch { /* 記不住就下次再播完整版 */ }
+
+    const [big, small] = caption(d);
+    const cap = el('div', { class: 'rite-cap' }, el('strong', {}, big), el('span', {}, small));
+    const root = el('div', { class: `gfx-rite ${d.result === 'fail' ? 'fail' : ''}`, 'aria-hidden': 'true' }, cap, el('span', { class: 'rite-skip' }, '按任意鍵或點擊跳過'));
+    document.body.append(root);
+    const me = { mode: '2d', t: 0, short, done: false, frames: 0, busy: 0 };
+    let canvas, scene, G = null, raf = 0, last = 0;
+    const prefs = { shake: settings.shake, flash: settings.flash };
+    const mount = () => {
+      canvas?.remove();
+      canvas = el('canvas', { class: 'rite-canvas' });
+      root.prepend(canvas);
+      const dpr = Math.min(1.6, window.devicePixelRatio || 1);
+      canvas.width = Math.round(root.clientWidth * dpr); canvas.height = Math.round(root.clientHeight * dpr);
+      return dpr;
+    };
+    const flat = () => { if (G) G.dispose(); G = null; const dpr = mount(); me.mode = '2d'; scene = flatRite(canvas.getContext('2d'), root.clientWidth, root.clientHeight, dpr, d, prefs); };
+    if ((settings.level === 'rich' && !slow) || force3d) {
+      try {
+        const t0 = performance.now();
+        mount();
+        G = createGL(canvas);
+        scene = (d.kind === 'ascend' ? ascendRite : breakthroughRite)(G, d, prefs);
+        scene.draw(0.01, 0);
+        G.gl.finish();
+        if (performance.now() - t0 > BOOT_LIMIT && !force3d) { slow = true; throw new Error('3D 啟動過慢'); }
+        me.mode = '3d';
+        canvas.addEventListener('webglcontextlost', () => { if (!me.done) flat(); });
+      } catch (e) { console.warn('[gfx] 儀式改用 2D：', e?.message || e); flat(); }
+    } else flat();
+
+    // 短版從結果揭曉前 0.4 秒開始，共 2 秒
+    const from = short ? Math.max(0, scene.result - 0.4) : 0;
+    const until = () => (short ? from + SHORT : scene.length);
+    me.t = from;
+    me.end = (now = false) => {
+      if (me.done) return;
+      me.done = true;
+      if (cur === me) cur = null;
+      cancelAnimationFrame(raf);
+      window.removeEventListener('keydown', skip, true);
+      document.removeEventListener('visibilitychange', skip);
+      const clean = () => { if (G) G.dispose(); G = null; root.remove(); };
+      if (now) clean(); else { root.classList.add('out'); setTimeout(clean, 320); }
+      me.resolve?.();
+    };
+    const skip = () => me.end();
+    const frame = (ts) => {
+      const dt = (ts - (last || ts)) / 1000; // 用實際時間：跑得慢只會掉格，不會拖長
+      last = ts;
+      me.t += dt;
+      if (me.t >= until()) { me.end(); return; }
+      const t0 = performance.now();
+      try { scene.draw(me.t, dt); } catch (e) { if (me.mode === '3d') { console.warn('[gfx] 儀式改用 2D：', e?.message || e); const k = me.t / scene.length; flat(); me.t = k * scene.length; } else { me.end(true); throw e; } }
+      me.frames++;
+      // 開頭 10 格平均間隔超過 90 毫秒：這台裝置跑不動 3D，換 2D 接著播
+      me.busy += dt;
+      if (me.mode === '3d' && me.frames === 11 && me.busy / 10 > 0.09 && !force3d) {
+        slow = true;
+        if (!short) { const k = me.t / scene.length; flat(); me.t = k * scene.length; }
+      }
+      me.cost = Math.max(me.cost || 0, performance.now() - t0);
+      cap.classList.toggle('on', me.t >= scene.result + 0.15);
+      cap.style.setProperty('--k', clamp((me.t - scene.result) / 0.6, 0, 1).toFixed(2));
+      raf = requestAnimationFrame(frame);
+    };
+    me.finished = new Promise((r) => { me.resolve = r; });
+    root.addEventListener('pointerdown', skip);
+    window.addEventListener('keydown', skip, true);
+    document.addEventListener('visibilitychange', skip);
+    raf = requestAnimationFrame(frame);
+    cur = me;
+    return me;
+  }
+  return { play, get current() { return cur; }, skip: () => cur?.end() };
+}
+
+Object.defineProperty(__exports, "SHORT", { enumerable: true, get: () => SHORT });
+Object.defineProperty(__exports, "createCeremony", { enumerable: true, get: () => createCeremony });
+};
+__defs["gfx/rite-flat.js"] = function (__exports, __require) {
+// 儀式的 2D 版本：沿用場景山水與剪影筆法。介面與 gl/rites.js 相同：length、result、draw(t, dt)。
+const { clamp, ease, lerp, rgba, rng } = __require("gfx/util.js");
+const { ELEMENTS, GOLD } = __require("gfx/palette.js");
+const { MARGIN, paintLandscape } = __require("gfx/landscape.js");
+const { drawFigure, figureColors, POSES } = __require("gfx/figures.js");
+
+const ss = (a, b, t) => ease(clamp((t - a) / (b - a), 0, 1));
+
+function seatedInk(ctx, x, y, s, color, glow, lit) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = '#0c111b';
+  ctx.beginPath(); ctx.moveTo(-46, 0); ctx.quadraticCurveTo(-50, -15, -24, -21); ctx.quadraticCurveTo(-20, -46, -13, -56); ctx.quadraticCurveTo(0, -62, 13, -56); ctx.quadraticCurveTo(20, -46, 24, -21); ctx.quadraticCurveTo(50, -15, 46, 0); ctx.quadraticCurveTo(0, 7, -46, 0); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0, -71, 9, 11, 0, 0, 7); ctx.ellipse(0, -86, 4.6, 4.4, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = rgba(GOLD, 0.85); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(-9, -85); ctx.lineTo(9, -86); ctx.moveTo(-15, -30); ctx.lineTo(15, -30); ctx.stroke();
+  if (lit > 0) {
+    ctx.save(); ctx.beginPath(); ctx.rect(-60, -100 * lit, 120, 104); ctx.clip();
+    ctx.strokeStyle = glow; ctx.lineWidth = 1.7; ctx.lineCap = 'round'; ctx.globalAlpha = lit;
+    ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(0, -60); for (const k of [-1, 1]) { ctx.moveTo(0, -52); ctx.quadraticCurveTo(k * 15, -50, k * 17, -36); ctx.quadraticCurveTo(k * 18, -24, k * 4, -21); ctx.moveTo(0, -34); ctx.quadraticCurveTo(k * 14, -20, k * 34, -9); } ctx.stroke();
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(0, -34, 3.4, 0, 7); ctx.fill(); ctx.restore();
+  }
+  ctx.strokeStyle = color; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-24, -21); ctx.quadraticCurveTo(-20, -46, -13, -56); ctx.stroke();
+  ctx.restore();
+}
+
+function flatRite(ctx, w, h, dpr, d, prefs) {
+  const R = rng(613), ok = d.result !== 'fail', asc = d.kind === 'ascend', el = ELEMENTS[d.el] || '#8fd9ff';
+  const xian = d.plane !== 'lingjie', tone = asc ? (xian ? GOLD : '#7fe0cc') : ok ? GOLD : el;
+  const land = (scene, sky) => paintLandscape({ w, h, dpr: 1, scene: { seed: 61, qi: 'thin', ...scene }, sky: { weather: 'clear', ...sky } });
+  const dark = land({ biome: 'mountain' }, { shichen: 0, night: true, weather: 'thunder' });
+  const bright = land({ biome: asc ? 'sect' : 'mountain', qi: asc && !xian ? 'rich' : 'xian' }, { shichen: 5, night: false });
+  const fig = Math.min(h * 0.3, w * 0.34), gy = h * 0.84, cx = w / 2;
+  const bits = Array.from({ length: 70 }, () => ({ a: R() * 6.28, v: 0.3 + R(), s: 1 + R() * 2.4 }));
+  const bolts = [0.9, 1.5, 2.1].map((at, n) => ({ at, pts: Array.from({ length: 15 }, (_, i) => [cx + (i < 14 ? (R() - 0.5) * w * 0.1 * (1.25 - i / 14) : 0) + (n - 1) * 5, (i / 14) * (gy - fig * 0.95)]), forks: Array.from({ length: 3 }, () => [2 + Math.floor(R() * 9), (R() - 0.5) * w * 0.3, h * (0.08 + R() * 0.12)]) }));
+  const RES = 2.5;
+  const paint = (L, a) => { ctx.globalAlpha = a; for (const l of L.layers) ctx.drawImage(l, -MARGIN, 0, L.W, h); ctx.globalAlpha = 1; };
+  return {
+    length: 4.8, result: RES,
+    draw(t) {
+      const after = Math.max(0, t - RES), win = ok ? ss(0, 0.9, after) : 0;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      paint(dark, 1);
+      if (win > 0) paint(bright, win);
+      let hit = 0;
+      if (!asc) for (const b of bolts) if (t > b.at) hit = Math.max(hit, Math.exp(-(t - b.at) * 7));
+      if (hit > 0.03 && prefs.flash) { ctx.fillStyle = `rgba(214,226,255,${(hit * 0.16).toFixed(3)})`; ctx.fillRect(0, 0, w, h); }
+      const lift = asc ? ease(clamp(t / RES, 0, 1)) * h * 0.34 * (1 - win) : 0;
+      if (asc || win > 0) {
+        const g = ctx.createLinearGradient(cx - w * 0.09, 0, cx + w * 0.09, 0), a = asc ? 0.5 * (1 - win * 0.5) : win * 0.32;
+        g.addColorStop(0, rgba(tone, 0)); g.addColorStop(0.5, rgba(tone, a)); g.addColorStop(1, rgba(tone, 0));
+        ctx.fillStyle = g; ctx.fillRect(cx - w * 0.09, 0, w * 0.18, gy);
+      }
+      ctx.lineCap = ctx.lineJoin = 'round';
+      const rings = asc ? [0, 1, 2].map((i) => (t * 0.6 + i / 3) % 1) : win > 0 ? [0, 0.22, 0.44].map((o) => clamp((after - o) / 1.6, 0, 1)) : [];
+      for (const k of rings) if (k > 0 && k < 1) { ctx.strokeStyle = rgba(tone, asc ? Math.sin(k * 3.14) * 0.7 : (1 - k) * 0.9); ctx.lineWidth = 1.6; ctx.beginPath(); const rx = asc ? fig * (0.4 + k * 0.4) : fig * 0.4 + k * w * 0.42; ctx.ellipse(cx, (asc ? gy - lift + fig * 0.1 - k * fig * 1.3 : gy - fig * 0.2), rx, rx * 0.2, 0, 0, 7); ctx.stroke(); }
+      if (asc) drawFigure(ctx, { shape: 'human', female: d.female, weapon: null }, { x: cx, y: gy - lift, size: fig, pose: { ...POSES.idle, arm: 0.3, wing: 1 }, colors: figureColors(win > 0.5 ? bright.P : dark.P, tone), t: t * 1000, shadow: win > 0.9 });
+      else seatedInk(ctx, cx, gy, fig / 92, rgba(win > 0.3 ? GOLD : '#9fb6d6', 0.9), win > 0.3 ? GOLD : el, ss(0.2, 2.2, t) * (ok ? 1 : 1 - ss(0, 0.5, after)));
+      if (!asc) for (const b of bolts) {
+        const k = t - b.at;
+        if (k <= 0 || k > 0.4) continue;
+        for (const [lw, c, a] of [[9, el, 0.22], [2.6, '#f2f6ff', 0.95]]) {
+          ctx.globalAlpha = Math.exp(-k * 8) * a; ctx.strokeStyle = c; ctx.lineWidth = lw;
+          ctx.beginPath(); b.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+          for (const [i, dx, dy] of b.forks) { const [x, y] = b.pts[i]; ctx.moveTo(x, y); ctx.lineTo(x + dx * 0.45, y + dy * 0.6); ctx.lineTo(x + dx, y + dy); }
+          ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+      if (after > 0 && !asc) for (const p of bits) {
+        const k = after / 1.9; if (k >= 1) break;
+        const r = (1 - Math.exp(-after * 2)) * p.v * w * 0.24, x = cx + Math.cos(p.a) * r, y = gy - fig * 0.5 + Math.sin(p.a) * r * 0.6 + (ok ? -after * 46 : after * after * 70);
+        ctx.globalAlpha = 1 - k; ctx.fillStyle = ok ? GOLD : '#a9bdd2';
+        if (ok) { ctx.beginPath(); ctx.arc(x, y, p.s, 0, 7); ctx.fill(); } else { ctx.save(); ctx.translate(x, y); ctx.rotate(p.a + after * 3); ctx.fillRect(-p.s, -p.s * 1.8, p.s * 2, p.s * 3.6); ctx.restore(); }
+      }
+      ctx.globalAlpha = 1;
+      if (!ok && after > 0) { ctx.fillStyle = `rgba(6,9,16,${(ss(0, 1, after) * 0.35).toFixed(3)})`; ctx.fillRect(0, 0, w, h); }
+      if (lerp(1, 0, t / 0.5) > 0) { ctx.fillStyle = `rgba(6,9,16,${(1 - t / 0.5).toFixed(3)})`; ctx.fillRect(0, 0, w, h); }
+    },
+  };
+}
+
+Object.defineProperty(__exports, "flatRite", { enumerable: true, get: () => flatRite });
+};
+__defs["gfx/gl/rites.js"] = function (__exports, __require) {
+// 儀式場面：破境渡劫、飛昇。每個場面提供 length（秒）、result（結果揭曉的時間點）、draw(t, dt)。
+// 只負責演出，結果由引擎事件決定。
+const { M4, rgb } = __require("gfx/gl/core.js");
+const { ball, bolt, box, crag, curve, islet, join, lathe, paint, ridgeSheet, ring, tube } = __require("gfx/gl/mesh.js");
+const { clamp, ease, lerp, rng } = __require("gfx/util.js");
+const { ELEMENTS, GOLD } = __require("gfx/palette.js");
+
+const ss = (a, b, t) => { const k = clamp((t - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+const mix3 = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
+const INK = '#0f141d', ROBE = '#1a2029', SKIN = '#93806a', HAIR = '#07090f';
+
+// 臉部橢球上的點：a 左右、b 上下（弧度），out 為離面高度
+const face = (a, b, out = 0.001) => { const r = 1 + out / 0.16; return [Math.sin(a) * Math.cos(b) * 0.1485 * r, 1.29 + Math.sin(b) * 0.1848 * r, 0.015 + Math.cos(a) * Math.cos(b) * 0.1584 * r]; };
+
+// 盤坐修士：面向 +z。經脈的發光寫在頂點色，由 glowTop 控制點亮高度
+function seated({ female = false } = {}) {
+  const robe = paint(ROBE), dark = paint(INK), trim = paint('#a8874a'), vein = paint('#ffffff', 1);
+  const S = M4.scale;
+  return join(
+    [lathe([[0.001, 0], [0.82, 0.02], [0.86, 0.12], [0.66, 0.26], [0.4, 0.34], [0.32, 0.4]], robe, { wob: (a) => 1 + 0.05 * Math.sin(a * 5) }), S(1, 1, 0.82)],
+    ...[-1, 1].map((s) => [ball(0.3, dark), M4.chain(M4.move(s * 0.44, 0.2, 0.3), M4.rotY(s * -0.5), S(1.25, 0.52, 0.72))]),
+    [lathe([[0.31, 0.34], [0.27, 0.52], [0.29, 0.72], [0.33, 0.9], [0.29, 1], [0.1, 1.08]], robe), S(1, 1, 0.72)],
+    [lathe([[0.292, 0.52], [0.298, 0.56], [0.296, 0.61]], trim), S(1, 1, 0.74)],
+    [tube(curve([[0.17, 1.03, 0.14], [0.03, 0.84, 0.235], [-0.1, 0.62, 0.225]]), 0.022, trim), M4.id()],
+    ...[-1, 1].map((s) => [tube(curve([[s * 0.14, 0.97, 0], [s * 0.33, 0.9, 0.01], [s * 0.45, 0.72, 0.1], [s * 0.4, 0.5, 0.3], [s * 0.1, 0.44, 0.43]]), (t) => 0.085 + t * 0.07, robe, 10), M4.id()]),
+    ...[-1, 1].map((s) => [ball(0.062, paint(SKIN)), M4.move(s * 0.055, 0.42, 0.47)]),
+    [lathe([[0.075, 1.02], [0.07, 1.16]], paint(SKIN)), M4.id()],
+    [ball(0.165, paint(SKIN)), M4.chain(M4.move(0, 1.29, 0.015), S(0.9, 1.12, 0.96))],
+    [ball(0.182, paint(HAIR)), M4.chain(M4.move(0, 1.36, -0.05), S(0.95, 1, 0.98))],
+    ...[-1, 1].map((s) => [tube(curve([[s * 0.13, 1.42, 0.08], [s * 0.165, 1.25, 0.07], [s * 0.15, 1.08, 0.09]]), (t) => 0.036 * (1 - t * 0.6), paint(HAIR), 6), M4.id()]),
+    // 垂目、眉、鼻、唇：都貼著臉的橢球面
+    ...[-1, 1].flatMap((s) => [[tube(curve([face(s * 0.2, -0.02), face(s * 0.38, -0.1), face(s * 0.58, -0.02)]), 0.0052, paint(HAIR), 5), M4.id()], [tube(curve([face(s * 0.18, 0.2), face(s * 0.4, 0.27), face(s * 0.62, 0.18)]), (t) => 0.0058 * (1 - t * 0.5), paint(HAIR), 5), M4.id()]]),
+    [tube(curve([face(0, 0.12), face(0.012, -0.14, 0.012), face(0, -0.22, 0.014)]), 0.0055, paint('#7d6a55'), 5), M4.id()],
+    [tube(curve([face(-0.13, -0.47), face(0, -0.5), face(0.13, -0.47)]), 0.005, paint('#7a4038'), 5), M4.id()],
+    [ball(0.075, paint(HAIR)), M4.move(0, 1.56, -0.05)],
+    [tube(curve([[-0.15, 1.555, -0.05], [0.15, 1.565, -0.05]]), 0.011, trim, 6), M4.id()],
+    [tube(curve(female ? [[0, 1.42, -0.19], [0.03, 1.05, -0.27], [-0.02, 0.62, -0.3], [0.05, 0.3, -0.42]] : [[0, 1.4, -0.19], [0, 1.12, -0.25], [0.02, 0.86, -0.24]]), (t) => (female ? 0.12 : 0.09) * (1 - t * 0.55), paint(HAIR), 8), M4.id()],
+    // 經脈：丹田、任脈、雙臂
+    [ball(0.05, vein), M4.move(0, 0.66, 0.225)],
+    [tube(curve([[0, 0.66, 0.225], [0, 0.85, 0.245], [0, 1, 0.2], [0, 1.12, 0.1]]), 0.013, vein, 6), M4.id()],
+    ...[-1, 1].map((s) => [tube(curve([[0, 0.95, 0.215], [s * 0.17, 0.98, 0.17], [s * 0.36, 0.84, 0.15], [s * 0.5, 0.68, 0.22], [s * 0.42, 0.55, 0.4], [s * 0.12, 0.5, 0.52]]), 0.011, vein, 6), M4.id()]),
+    ...[-1, 1].map((s) => [tube(curve([[0, 0.66, 0.225], [s * 0.16, 0.5, 0.27], [s * 0.4, 0.33, 0.5], [s * 0.66, 0.24, 0.45]]), 0.011, vein, 6), M4.id()]),
+  );
+}
+
+// 站立修士：衣袂向後揚起，飛昇用
+function standing({ female = false } = {}) {
+  const robe = paint(ROBE), trim = paint('#c9a75c'), S = M4.scale;
+  return join(
+    [lathe([[0.001, 0], [0.42, 0.02], [0.4, 0.3], [0.27, 0.75], [0.2, 1.02], [0.24, 1.3], [0.26, 1.45], [0.2, 1.54], [0.07, 1.6]], robe, { wob: (a, t) => 1 + (1 - t) * (0.16 * Math.max(0, -Math.sin(a)) + 0.05 * Math.sin(a * 7)) }), S(1, 1, 0.78)],
+    [lathe([[0.205, 1], [0.21, 1.05], [0.21, 1.1]], trim), S(1, 1, 0.8)],
+    ...[-1, 1].map((s) => [tube(curve([[s * 0.08, 1.49, 0], [s * 0.26, 1.42, 0], [s * 0.42, 1.2, -0.02], [s * 0.6, 0.96, -0.1], [s * 0.74, 0.7, -0.22]]), (t) => 0.07 + t * 0.11, robe, 10), M4.id()]),
+    ...[-1, 1].map((s) => [tube(curve([[s * 0.1, 1.05, -0.14], [s * 0.3, 0.9, -0.5], [s * 0.2, 0.66, -0.9], [s * 0.42, 0.62, -1.3]]), (t) => 0.035 * (1 - t * 0.6), paint('#5f86a3', 0.12), 6), M4.id()]),
+    [lathe([[0.06, 1.56], [0.055, 1.68]], paint(SKIN)), M4.id()],
+    [ball(0.13, paint(SKIN)), M4.chain(M4.move(0, 1.79, 0.012), S(0.9, 1.12, 0.96))],
+    [ball(0.144, paint(HAIR)), M4.chain(M4.move(0, 1.83, -0.028), S(0.95, 1.02, 1))],
+    [ball(0.06, paint(HAIR)), M4.move(0, 2.0, -0.04)],
+    [tube(curve([[-0.12, 2, -0.04], [0.12, 2.01, -0.04]]), 0.009, trim, 6), M4.id()],
+    [tube(curve([[0, 1.9, -0.14], [0.03, 1.6, -0.26], [-0.04, 1.25, female ? -0.42 : -0.34], ...(female ? [[0.05, 0.95, -0.62]] : [])]), (t) => 0.085 * (1 - t * 0.6), paint(HAIR), 8), M4.id()],
+  );
+}
+
+const colorOf = (d) => rgb(ELEMENTS[d.el] || '#8fd9ff');
+const spark = (p, s, c, a, k = 0, r = 0) => [p[0], p[1], p[2], s, c[0], c[1], c[2], a, k, r];
+
+function breakthroughRite(G, d, S) {
+  const R = rng(4127), el = colorOf(d), gold = rgb(GOLD), ok = d.result !== 'fail';
+  const body = G.model(seated(d));
+  const rock = G.model(join(
+    [lathe([[1.9, -0.5], [1.75, -0.16], [1.5, 0], [0.001, 0.02]], paint('#2c3743'), { seg: 22, flat: true, wob: (a) => 1 + 0.08 * Math.sin(a * 3 + 1) }), M4.id()],
+    [crag(R, 1.9, 6, paint('#27313d'), { seg: 20, rows: 10, rough: 0.22 }), M4.chain(M4.move(0, -0.45, 0), M4.rotX(Math.PI))],
+    ...[[1.25, 0.5, 0.3], [-1.35, 0.35, 0.36], [-0.9, -1.05, 0.26]].map(([x, z, s]) => [crag(R, s, s * 1.5, paint('#27323e'), { seg: 9, rows: 5 }), M4.move(x, -0.06, z)]),
+  ));
+  const hills = [['#76828c', -25, 14, 6], ['#4c5964', -17, 9.5, 7], ['#2b363f', -10.5, 5.6, 6]].map(([c, z, h, peaks], i) => ({ m: G.model(ridgeSheet(R, 62 - i * 14, h, c, { peaks })), at: M4.move((R() - 0.5) * 6, -4.6 - i * 0.5, z) }));
+  const halo = G.model(ring(1, 0.007, [1, 1, 1, 1], 96, 5));
+  const seal = G.model(join(ring(1, 0.005, [1, 1, 1, 1], 96, 5), ring(0.95, 0.003, [1, 1, 1, 1], 96, 5), ring(0.7, 0.004, [1, 1, 1, 1], 72, 5), ...Array.from({ length: 24 }, (_, i) => [box(0.006, 0.004, i % 3 ? 0.07 : 0.22, [1, 1, 1, 1]), M4.chain(M4.rotY((i / 24) * Math.PI * 2), M4.move(0, 0, i % 3 ? 0.9 : 0.825))]), ...Array.from({ length: 8 }, (_, i) => [ring(0.055, 0.004, [1, 1, 1, 1], 20, 4), M4.chain(M4.rotY((i / 8) * Math.PI * 2 + 0.2), M4.move(0, 0, 0.6))])));
+  const strikes = [1.9, 2.75, 3.55].map((at, i) => { const g = bolt(R, [(R() - 0.5) * 3, 11, -2 + R() * 2], [(i - 1) * 0.16, 1.5 - (i % 2) * 0.1, 0], { width: 0.012 + i * 0.003, jag: 0.75, forks: 4 + i }); return { at, m: G.model(g), path: g.path }; });
+  const qi = Array.from({ length: 110 }, () => ({ a: R() * 6.28, r: 1.4 + R() * 3.6, y: R() * 3.4 - 0.4, s: 0.25 + R() * 0.5, o: R() }));
+  const burst = Array.from({ length: 150 }, () => { const a = R() * 6.28, v = 1.2 + R() * 3.4; return { v: [Math.cos(a) * v, (ok ? 1 : 0.7) * (0.8 + R() * 3.2), Math.sin(a) * v], s: 0.03 + R() * 0.06, r: R() * 6 }; });
+  const mist = Array.from({ length: 24 }, () => ({ x: (R() - 0.5) * 28, y: -1.6 - R() * 2.4, z: -R() * 17 + 1, s: 2.2 + R() * 3, r: R() * 6 }));
+  const RES = 4.1;
+  return {
+    length: 7, result: RES,
+    draw(t) {
+      const after = Math.max(0, t - RES);
+      const win = ok ? ss(0, 1.3, after) : 0, lose = ok ? 0 : ss(0, 1, after);
+      let hit = 0;
+      for (const s of strikes) if (t > s.at) hit = Math.max(hit, Math.exp(-(t - s.at) * 7));
+      const shake = S.shake ? hit * 0.045 : 0;
+      const a = lerp(-0.52, 0.3, ease(clamp(t / 7, 0, 1))), dist = lerp(6.4, 4.7, ss(0, 3.8, t)) + win * 1.3 + lose * 0.5;
+      const eye = [Math.sin(a) * dist + Math.sin(t * 61) * shake, lerp(2.3, 1.25, ss(0, 3, t)) + Math.cos(t * 53) * shake, Math.cos(a) * dist];
+      const dark = 1 - win * 0.85;
+      const top = mix3([0.055, 0.075, 0.13], [0.17, 0.24, 0.3], win), low = mix3(mix3([0.27, 0.31, 0.39], [0.86, 0.74, 0.52], win), [0.12, 0.14, 0.2], lose * 0.6);
+      const flash = S.flash ? hit * 0.16 : 0;
+      G.begin({ eye, at: [0, 0.95 + win * 0.25, 0], fov: 0.72 }, {
+        t, top, mid: mix3([0.12, 0.15, 0.23], [0.5, 0.5, 0.45], win), low, cloud: 0.6, vortex: dark * ss(0, 1.6, t), sunCol: [0.75, 0.6, 0.34], sun: [0.5, 0.62, 0.16, win * 0.85], flash,
+        light: { uSun: [0.45, 0.75, 0.55], uSunCol: mix3([0.5, 0.54, 0.62], [0.82, 0.72, 0.52], win).map((v) => v + hit * 0.4), uAmb: mix3([0.46, 0.49, 0.55], [0.56, 0.54, 0.5], win), uFogCol: low, uFog: 0.036, uMistTop: -1.5, uRim: mix3([0.2, 0.25, 0.33], [0.8, 0.58, 0.26], win).map((v) => v * (1 + hit * 1.4)) },
+      });
+      for (const g of hills) G.draw(g.m, g.at, { glowK: 0 });
+      G.draw(rock, M4.id());
+      const lit = ss(0.5, 3.4, t) * (1 - lose);
+      const lean = M4.chain(M4.rotX(lose * 0.2), M4.scale(1, 1 + Math.sin(t * 2.2) * 0.008, 1));
+      G.draw(body, lean, { glow: mix3(el, gold, win * 0.8), glowK: 0.85 * (1 - lose) * (0.8 + 0.2 * Math.sin(t * 5)) + hit * 0.4, glowTop: lerp(0.2, 1.4, lit) });
+      G.sprites(mist.map((m) => spark([m.x + Math.sin(t * 0.12 + m.r) * 0.6, m.y, m.z], m.s, low, 0.5, 2, m.r)), false);
+      // 陣紋與光環
+      const sealA = ss(0.3, 1.4, t) * (1 - lose) * 0.6;
+      if (sealA > 0) G.draw(seal, M4.chain(M4.move(0, 0.05, 0), M4.rotY(t * 0.35), M4.scale(1.36)), { add: true, alpha: sealA, glow: mix3(el, gold, win) });
+      if (win > 0) for (let i = 0; i < 3; i++) { const k = clamp((after - i * 0.32) / 1.7, 0, 1); if (k > 0 && k < 1) G.draw(halo, M4.chain(M4.move(0, 0.4 + k * 0.7, 0), M4.scale(0.6 + ease(k) * 5.4)), { add: true, alpha: (1 - k) ** 1.4, glow: gold }); }
+      if (win > 0) G.draw(seal, M4.chain(M4.move(0, 1.12, -0.75), M4.rotZ(after * 0.16), M4.rotX(Math.PI / 2), M4.scale(lerp(0.5, 1.3, ease(clamp(after / 1.5, 0, 1))))), { add: true, alpha: win * 0.8, glow: gold });
+      for (const s of strikes) { const k = t - s.at; if (k > 0 && k < 0.42) G.draw(s.m, M4.id(), { add: true, alpha: Math.exp(-k * 8) * (k < 0.07 || (k > 0.11 && k < 0.2) ? 1 : 0.55), glow: mix3([0.85, 0.9, 1], el, 0.3).map((v) => v * 1.5) }); }
+      const P = [];
+      const pull = ss(0, 3.6, t);
+      if (after < 0.6) for (const q of qi) { const k = (t * q.s + q.o) % 1, r = lerp(q.r, 0.35, k * k); const g = q.a + t * 0.5 + k * 2.4; P.push(spark([Math.cos(g) * r, lerp(q.y, 0.75, k), Math.sin(g) * r], 0.045 + 0.03 * k, el, Math.sin(k * 3.14) * 0.8 * pull * (1 - after / 0.6))); }
+      for (const s of strikes) { const k = t - s.at; if (k > 0 && k < 0.42) for (const p of s.path) P.push(spark(p, 0.42, mix3([0.7, 0.78, 1], el, 0.5), Math.exp(-k * 8) * 0.34)); }
+      if (hit > 0.05) P.push(spark([0, 1.5, 0], 1.3, mix3([0.8, 0.86, 1], el, 0.4), hit * 0.75));
+      if (after > 0) {
+        for (const b of burst) {
+          const k = after / (ok ? 2.7 : 2.2);
+          if (k >= 1) continue;
+          const drag = (1 - Math.exp(-after * 1.7)) / 1.7;
+          const p = [b.v[0] * drag, 0.85 + b.v[1] * drag * (ok ? 1.25 : 0.8) + (ok ? after * 0.25 : -after * after * 0.62), b.v[2] * drag];
+          P.push(spark(p, b.s * (ok ? 1.3 : 1.5), ok ? gold : mix3(el, [0.55, 0.6, 0.72], 0.6), (1 - k) * (ok ? 0.95 : 0.7), ok ? 0 : 1, b.r + after * 3));
+        }
+        if (ok) { P.push(spark([0, 3.6, -0.4], 3.4, gold, win * 0.3 * (1 - ss(1.6, 2.9, after) * 0.5), 3)); P.push(spark([0, 1.1, -0.9], 2.2, gold, win * 0.32)); }
+      }
+      G.sprites(P);
+    },
+  };
+}
+
+function ascendRite(G, d, S) {
+  const R = rng(9176), gold = rgb(GOLD), xian = d.plane !== 'lingjie';
+  const tone = xian ? [1, 0.84, 0.5] : [0.5, 0.95, 0.86];
+  const body = G.model(standing(d));
+  const stone = paint(xian ? '#5d5a55' : '#3f545d'), grass = paint(xian ? '#6f745d' : '#466a60'), wall = paint('#b9b09c'), roof = paint(xian ? '#6e4d2a' : '#24424d');
+  const palace = (k) => join(
+    [box(1.7, 0.16, 1.1, paint('#9a9282')), M4.move(0, 0.08, 0)], [box(1.2, 0.5, 0.7, wall), M4.move(0, 0.42, 0)],
+    [lathe([[1.02, 0], [0.82, 0.12], [0.3, 0.4], [0.001, 0.46]], roof, { seg: 4, flat: true }), M4.chain(M4.move(0, 0.66, 0), M4.scale(1, 1, 0.68), M4.rotY(Math.PI / 4))],
+    [box(0.66, 0.34, 0.42, wall), M4.move(0, 1.12, 0)], [lathe([[0.62, 0], [0.48, 0.1], [0.16, 0.32], [0.001, 0.4]], roof, { seg: 4, flat: true }), M4.chain(M4.move(0, 1.28, 0), M4.scale(1, 1, 0.72), M4.rotY(Math.PI / 4))],
+    [ball(0.05, paint(GOLD, 1)), M4.move(0, 1.72, 0)], [box(0.24, 0.34, 0.02, paint('#ffd98c', 1)), M4.move(0, 0.34, 0.36)],
+  ).map((v, i) => (i % 10 < 3 ? v * k : v));
+  const world = G.model(join(
+    [islet(R, 2.3, stone, grass, 1.2), M4.move(0, 0, 0)],
+    ...[[-7, 0.6, -9, 2.8, 1], [6.6, 2.2, -11, 3, 1], [0.5, 4.4, -21, 5, 2.1], [-14, 4.6, -20, 3.6, 1.2], [14, 5.6, -24, 3.6, 1.2], [-3.4, -2.4, -14, 1.8, 0], [10, -1.6, -15, 1.6, 0]].flatMap(([x, y, z, r, k]) => [[islet(R, r, stone, grass, 1.35), M4.move(x, y, z)], ...(k ? [[palace(k), M4.move(x, y + 0.03, z)]] : [])]),
+  ));
+  const halo = G.model(ring(1, 0.02, [1, 1, 1, 1], 72, 6));
+  const clouds = Array.from({ length: 70 }, () => ({ x: (R() - 0.5) * 17, y: R() * 34, z: -R() * 11 + 2, s: 1.6 + R() * 2.8, r: R() * 6 }));
+  const sea = Array.from({ length: 44 }, () => ({ x: (R() - 0.5) * 46, y: -4.4 - R() * 1.6, z: -R() * 34 + 5, s: 3.4 + R() * 4, r: R() * 6 }));
+  const dust = Array.from({ length: 120 }, () => ({ a: R() * 6.28, r: 0.5 + R() * 3.4, y: R(), s: 0.02 + R() * 0.05, v: 0.3 + R() }));
+  const T1 = 2.7, T2 = 5.3;
+  return {
+    length: 8.4, result: T2,
+    draw(t) {
+      if (t < T2) {
+        // 乘光破雲 → 通道
+        const tun = ss(T1 - 0.4, T1 + 0.5, t), white = ss(T2 - 0.5, T2, t);
+        const rise = t * t * 1.5;
+        const eye = [Math.sin(t * 0.45) * 0.9, lerp(0.35, 1.05, tun), lerp(4.6, 5.4, tun)];
+        const low = mix3([0.5, 0.56, 0.62], tone, 0.25 + tun * 0.35), top = mix3([0.1, 0.16, 0.27], tone.map((v) => v * 0.28), tun);
+        G.begin({ eye, at: [0, lerp(1.5, 1.05, tun), 0], fov: 0.82 }, {
+          t: t * (1 + tun * 0.5), top, mid: mix3([0.27, 0.36, 0.46], tone.map((v) => v * 0.6), tun), low, cloud: 0.8 * (1 - tun), sunCol: tone, sun: [0.5, 0.92, 0.09, 0.8 * (1 - tun)], tunnel: tun, flash: white * (S.flash ? 0.3 : 0.12),
+          light: { uSun: [0.1, 0.9, lerp(0.5, -0.6, tun)], uSunCol: tone.map((v) => v * 1.2), uAmb: [0.36, 0.4, 0.46], uFogCol: low, uFog: 0.02, uRim: tone.map((v) => v * (0.6 + tun * 0.7)) },
+        });
+        if (tun < 1) G.sprites(clouds.map((c) => spark([c.x, ((c.y - rise * 2.6) % 34 + 34) % 34 - 10, c.z], c.s, mix3([0.8, 0.84, 0.88], tone, 0.25), 0.55 * (1 - tun), 2, c.r)), false);
+        G.draw(body, M4.chain(M4.move(0, Math.sin(t * 1.6) * 0.06, 0), M4.rotY(Math.PI + Math.sin(t * 0.5) * 0.35), M4.rotX(-0.06 - tun * 0.14)), { glow: tone, glowK: 0.8 });
+        const P = dust.map((q) => { const y = (q.y * 9 - t * q.v * (2 + t * 1.5)) % 9; const g = q.a + t * 0.6; return spark([Math.cos(g) * q.r, (y < 0 ? y + 9 : y) - 3, Math.sin(g) * q.r], q.s * 1.3, tone, 0.8); });
+        P.push(spark([0, 2.6, -0.4], 4.4, tone, 0.42 * (1 - tun * 0.7), 3), spark([0, 1.1, -0.6], 2, tone, 0.3));
+        G.sprites(P);
+        for (let i = 0; i < 3; i++) { const k = (t * 0.55 + i / 3) % 1; G.draw(halo, M4.chain(M4.move(0, 2.9 - k * 3.6, 0), M4.scale(0.75 + k * 0.7)), { add: true, alpha: Math.sin(k * Math.PI) * 0.55 * (1 - tun * 0.6), glow: tone }); }
+        return;
+      }
+      // 抵達：雲海浮島
+      const s = t - T2, k = ease(clamp(s / 3.1, 0, 1));
+      const low = mix3(xian ? [0.93, 0.83, 0.62] : [0.68, 0.84, 0.82], [1, 1, 1], 0.12);
+      G.begin({ eye: [lerp(1.2, -0.7, k), lerp(1.7, 2.5, k), lerp(4.2, 7.4, k)], at: [0, lerp(1.5, 1.75, k), -4], fov: 0.86 }, {
+        t, top: xian ? [0.36, 0.5, 0.62] : [0.16, 0.38, 0.46], mid: xian ? [0.8, 0.76, 0.62] : [0.42, 0.68, 0.7], low, cloud: 0.7, sunCol: tone, sun: [0.56, 0.72, 0.11, 1], flash: (1 - ss(0, 0.8, s)) * (S.flash ? 0.3 : 0.12),
+        light: { uSun: [0.3, 0.55, -0.8], uSunCol: tone.map((v) => v * 0.95), uAmb: [0.5, 0.5, 0.5], uFogCol: low, uFog: 0.026, uMistTop: -3, uRim: tone.map((v) => v * 0.8) },
+      });
+      G.draw(world, M4.id(), { glow: [1, 0.8, 0.45], glowK: 0.8, rim: 0.25 });
+      G.draw(body, M4.chain(M4.move(0, 0.05 + (1 - ss(0, 1.1, s)) * 0.8, 0.5), M4.rotY(Math.PI), M4.scale(0.72)), { glow: tone, glowK: 0.5 });
+      G.sprites(sea.map((c) => spark([c.x + s * 0.25, c.y, c.z], c.s, mix3(low, [1, 1, 1], 0.4), 0.6, 2, c.r)), false);
+      G.sprites(dust.map((q) => spark([Math.cos(q.a) * q.r * 2.6, ((q.y * 6 + s * q.v * 0.5) % 6) - 1, Math.sin(q.a) * q.r * 2 - 2], q.s, xian ? gold : tone, 0.75 * Math.sin(((q.y * 6 + s * q.v * 0.5) % 6) / 6 * 3.14))));
+    },
+  };
+}
+
+Object.defineProperty(__exports, "seated", { enumerable: true, get: () => seated });
+Object.defineProperty(__exports, "standing", { enumerable: true, get: () => standing });
+Object.defineProperty(__exports, "breakthroughRite", { enumerable: true, get: () => breakthroughRite });
+Object.defineProperty(__exports, "ascendRite", { enumerable: true, get: () => ascendRite });
 };
 const __entry = __require("gfx/index.js");
 })();

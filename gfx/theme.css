@@ -96,3 +96,41 @@
 @media (max-height: 420px) { .gfx-stage { height: 0; border: 0; } .gfx-stage > * { display: none; } }
 .perform-chips:empty { display: none; }
 @media (max-width: 639px) { .chips.combat { padding: 6px 10px; } #perform-toggle:has(+ :empty), .chips.combat:has(.perform-chips:empty) .perform-toggle { display: none; } }
+
+/* ---------- 儀式 ---------- */
+.gfx-rite { position: fixed; inset: 0; z-index: 2000; background: #060910; cursor: pointer; animation: rite-in 0.35s ease both; }
+.gfx-rite.out { opacity: 0; transition: opacity 0.3s; }
+.rite-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.gfx-rite::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgba(4, 6, 12, 0.62)); }
+.rite-cap { position: absolute; z-index: 1; left: 0; right: 0; top: 13%; text-align: center; font-family: var(--serif); color: var(--gold); opacity: var(--k, 0); transform: translateY(calc((1 - var(--k, 0)) * 14px)); text-shadow: 0 2px 3px rgba(4, 6, 12, 0.95), 0 0 22px rgba(4, 6, 12, 0.85); }
+.rite-cap strong { display: block; font-size: clamp(34px, 7vw, 68px); letter-spacing: 0.18em; text-indent: 0.18em; }
+.rite-cap span { font-size: clamp(14px, 2vw, 19px); letter-spacing: 0.12em; color: #f4ecd6; }
+.gfx-rite.fail .rite-cap { color: #b9c8dc; }
+.rite-skip { position: absolute; z-index: 1; right: 18px; bottom: calc(16px + env(safe-area-inset-bottom)); font-size: 13px; color: rgba(244, 236, 214, 0.75); text-shadow: 0 1px 3px #04060c; }
+@keyframes rite-in { from { opacity: 0; } }
+
+/* ---------- 法寶閣與星圖 ---------- */
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.relic { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 6px; }
+.relic .ico { width: 30px; height: 30px; color: var(--gold); }
+.relic.locked { opacity: 0.5; } .relic.locked .ico { color: var(--dim); }
+.gfx-view { width: min(620px, calc(100vw - 20px)); max-height: calc(100dvh - 20px); padding: 0; border: 1px solid var(--gold2); border-radius: 14px; background: #0c121f; color: var(--ink); overflow: hidden auto; }
+.gfx-view.atlas { width: min(1080px, calc(100vw - 20px)); }
+.gfx-view::backdrop { background: rgba(3, 7, 16, 0.8); }
+.view-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 16px; }
+.view-head h2 { margin: 0; font-family: var(--serif); font-size: 19px; color: var(--gold); letter-spacing: 0.1em; }
+.view-close { min-width: 44px; min-height: 44px; border: 0; background: none; color: var(--ink); font-size: 16px; }
+.view-stage { position: relative; height: min(56dvh, 480px); overflow: hidden; background: #080c16; }
+.atlas .view-stage { height: min(66dvh, 640px); }
+.view-stage.flat { height: auto; min-height: 160px; }
+.view-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.view-canvas:active { cursor: grabbing; }
+.view-icon { display: grid; place-items: center; height: 220px; } .view-icon .ico { width: 120px; height: 120px; stroke-width: 1; color: var(--gold); }
+.view-desc { margin: 12px 16px 4px; line-height: 1.7; } .view-hint { margin: 0 16px 14px; font-size: 12px; color: var(--dim); }
+.atlas-labels { position: absolute; inset: 0; pointer-events: none; }
+.atlas-node { position: absolute; left: 0; top: 0; pointer-events: auto; padding: 0 6px; min-height: 0; border: 0; border-radius: 6px; background: rgba(8, 12, 22, 0.62); color: #eef0e4; font-size: 12px; line-height: 19px; white-space: nowrap; will-change: transform; }
+.atlas-node::after { content: ""; position: absolute; inset: -9px -4px; }
+.atlas-node.here { color: var(--gold); } .atlas-node.on { outline: 1px solid var(--gold); }
+.atlas-labels.list { position: static; display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; } .atlas-labels.list .atlas-node { position: static; transform: none !important; visibility: visible !important; padding: 10px 12px; font-size: 14px; }
+.atlas-planes { display: flex; gap: 6px; padding: 10px 12px 0; } .atlas-planes button { flex: 1; min-height: 42px; font-family: var(--serif); font-size: 15px; } .atlas-planes [aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+.atlas-card { padding: 10px 14px 14px; min-height: 74px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; } .atlas-card span { color: var(--dim); font-size: 13px; } .atlas-card .btns { margin-left: auto; display: flex; gap: 8px; }

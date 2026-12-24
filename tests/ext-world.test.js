@@ -72,3 +72,40 @@ test('14 階境界表：與引擎一致、區間連續、邊界等級對應正�
     if (i) { assert.equal(r.min, UNIFIED_THREE_REALMS[i - 1].max + 1); assert.equal(realmIndexOfLevel(r.min - 1), i - 1); }
   });
 });
+
+test('法寶閣與星圖：代號都存在、模型齊全、取得判定正確、板塊對應引擎', async () => {
+  const { GALLERY, galleryOf, atlasOf } = await import('../ext/daemons/showcase.js');
+  const { TREASURES } = await import('../gfx/gl/treasures.js');
+  const { shortName } = await import('../gfx/showcase.js');
+  const w = makeWorld({ seed: 8 });
+  assert.deepEqual(GALLERY.map((g) => g.id).sort(), Object.keys(TREASURES).sort());
+  for (const g of GALLERY) for (const id of g.items) assert.ok(w.protos.has(id), `${g.name} 的 ${id} 不存在`);
+  const { player: p } = await createPlayer(w, { id: 'relics', name: '韓立', origin: '1' });
+  const owned = () => galleryOf(w, p).items.filter((x) => x.owned).map((x) => x.id);
+  assert.deepEqual(owned(), ['zhangtian-ping']);
+  w.clone('renjie/baling-chi').moveTo(p);
+  assert.ok(owned().includes('baling-chi'));
+  assert.ok(galleryOf(w, p).items.every((x) => x.desc));
+  const before = JSON.stringify(p.toJSON());
+  const a = atlasOf(w, p);
+  assert.equal(a.here, 'w-renjie-jingzhou');
+  assert.deepEqual(a.planes.map((x) => x.blocks.length), [13, 14, 16]);
+  for (const x of a.planes) { const n = x.blocks.map(shortName); assert.equal(new Set(n).size, n.length, `${x.plane} 地名重複`); for (const b of x.blocks) assert.ok(w.zones.has(b.id) && b.entry); }
+  assert.equal(JSON.stringify(p.toJSON()), before, '取資料不得改動角色');
+});
+
+test('程序化模型：頂點有限、法線為單位長度、數量合理', async () => {
+  const { TREASURES } = await import('../gfx/gl/treasures.js');
+  const { seated, standing } = await import('../gfx/gl/rites.js');
+  const check = (name, v) => {
+    assert.equal(v.length % 30, 0, `${name} 不是完整三角形`);
+    assert.ok(v.length / 10 < 60000, `${name} 頂點過多 ${v.length / 10}`);
+    for (let i = 0; i < v.length; i += 10) {
+      for (let k = 0; k < 10; k++) assert.ok(Number.isFinite(v[i + k]), `${name} 頂點不是數字`);
+      const n = Math.hypot(v[i + 3], v[i + 4], v[i + 5]);
+      assert.ok(Math.abs(n - 1) < 0.01 || n === 0, `${name} 法線 ${n}`);
+    }
+  };
+  for (const [id, t] of Object.entries(TREASURES)) for (const p of t.build()) check(id, p.g);
+  check('盤坐', seated({})); check('盤坐女', seated({ female: true })); check('站立', standing({}));
+});

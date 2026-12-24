@@ -4,6 +4,7 @@ import caveAbode from './daemons/cave-abode.js';
 import furnace from './daemons/furnace.js';
 import caveCmds from './commands/cave.js';
 import furnaceCmds from './commands/furnace.js';
+import { galleryOf, atlasOf } from './daemons/showcase.js';
 
 export function createWorld(opts = {}) {
   const w = createCoreWorld({ ...opts, pureLingjie: true, lingjie: true });
@@ -11,7 +12,7 @@ export function createWorld(opts = {}) {
   w.registerDaemon('furnace', Object.create(furnace));
   w.registerCommands([...caveCmds, ...furnaceCmds]);
   w.saveFields = ['cave', 'furnace']; // 隨角色存檔
-  w.extraPanels = { cave: (p) => w.d.caveAbode.snapshot(p), furnace: (p) => w.d.furnace.snapshot(p) }; // 介面分頁
+  w.extraPanels = { cave: (p) => w.d.caveAbode.snapshot(p), furnace: (p) => w.d.furnace.snapshot(p), gallery: (p) => galleryOf(w, p), atlas: (p) => atlasOf(w, p) }; // 介面分頁
   // 每分鐘結算洞府
   const minute = w.minute.bind(w);
   w.minute = () => {

@@ -6,6 +6,8 @@ import { createSettings } from './settings.js';
 import { createStage } from './stage.js';
 import { createFightLog } from './fightlog.js';
 import { installPanels } from './panels.js';
+import { installShowcase } from './showcase.js';
+import { createCeremony } from './ceremony.js';
 
 function start(client) {
   const settings = createSettings();
@@ -28,6 +30,8 @@ function start(client) {
   window.addEventListener('error', (e) => { if (/gfx/.test(`${e.error?.stack || ''}`) && !failed) safe(() => { throw e.error; })(); });
 
   installPanels(client);
+  const showcase = installShowcase(client, settings);
+  const ceremony = createCeremony({ settings, onTrial: (d) => stage.trial(d) });
   decorate(client);
   const dialog = settingsDialog(settings);
   const more = document.getElementById('tools-menu');
@@ -47,12 +51,12 @@ function start(client) {
     vitals: safe((d) => stage.setVitals(d)),
     combat: safe((d) => { log.combat(d); stage.combat(d); }),
     fightText: (d) => (failed ? client.print(d.text) : log.text(d)),
-    ceremony: safe((d) => stage.ceremony?.(d)),
+    ceremony: safe((d) => ceremony.play(d)),
   };
   client.onData((t, d) => { if (d != null) routes[t]?.(d); });
   settings.onChange((k) => { if (k === 'merge' || k === 'quality') log.flush(); });
   // 測試與除錯用
-  window.FANREN_GFX = { settings, stage, get failed() { return failed; } };
+  window.FANREN_GFX = { settings, stage, ceremony, showcase, get failed() { return failed; } };
 }
 
 // 自動畫質：入場後量一秒的實際耗時，夠快才開華麗；之後連續 3 秒低於 30 格就降檔
@@ -78,7 +82,7 @@ function detectQuality(stage, settings, client) {
 
 // 分頁與常用按鈕加上圖示
 function decorate() {
-  for (const b of document.querySelectorAll('#tabs [data-tab]')) if (!b.querySelector('.ico')) b.prepend(icon(b.dataset.tab === 'feed' ? 'news' : b.dataset.tab));
+  for (const b of document.querySelectorAll('#tabs [data-tab]')) if (!b.querySelector('.ico')) b.prepend(icon({ feed: 'news', gallery: 'treasure', atlas: 'scene' }[b.dataset.tab] || b.dataset.tab));
   const cmds = { look: 'look', hp: 'hp', score: 'status', flee: 'flee', defend: 'defend', help: 'help', 'get all': 'take', kill: 'attack', 'eat salve': 'pill', 'exert recover': 'sit' };
   for (const b of document.querySelectorAll('#chips [data-cmd], #combat-chips [data-cmd]')) { const k = cmds[b.dataset.cmd]; if (k && !b.classList.contains('center')) b.prepend(icon(k)); }
   const stat = { hp: 'hp', jing: 'jing', neili: 'neili', food: 'food', water: 'water', body: 'body', cult: 'level' };
@@ -97,12 +101,16 @@ function settingsDialog(settings) {
   const sel = el('select', {}, [['auto', '自動'], ['text', '純文字'], ['standard', '標準'], ['rich', '華麗']].map(([v, t]) => el('option', { value: v }, t)));
   sel.value = settings.get('quality');
   sel.addEventListener('change', () => settings.set('quality', sel.value));
+  const rite = el('select', {}, [['auto', '首次完整，之後短版'], ['full', '每次完整'], ['short', '短版'], ['off', '關閉']].map(([v, t]) => el('option', { value: v }, t)));
+  rite.value = settings.get('rite');
+  rite.addEventListener('change', () => settings.set('rite', rite.value));
   const close = el('button', { type: 'button', class: 'primary' }, '完成');
   const d = el('dialog', { class: 'gfx-dialog', 'aria-labelledby': 'gfx-dlg-title' },
     el('h2', { id: 'gfx-dlg-title' }, '畫面設定'),
     row('畫質', '純文字會完全關閉場景', sel),
     row('顯示場景', '也可以用場景右下角的按鈕收合', check('open')),
     row('合併普通攻擊文字', '每回合收成一行，可點開看細節', check('merge')),
+    row('破境與飛昇動畫', '隨時可按任意鍵跳過；華麗畫質為 3D', rite),
     row('震動', '首領大招與渡劫', check('shake')),
     row('閃光', '命中與雷光', check('flash')),
     el('p', { class: 'note' }, '這些設定只存在這個瀏覽器，不寫入角色存檔。系統若要求減少動態，會自動關閉震動、閃光與持續飄動的效果。'),

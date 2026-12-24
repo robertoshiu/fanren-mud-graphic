@@ -1,5 +1,5 @@
 // 舞台：場景橫幅與戰鬥舞台共用同一塊畫布。名牌、血條、出口用 DOM 疊上，點擊等同點文字中的同一個連結。
-import { clamp, ease, el, lerp } from './util.js';
+import { clamp, ease, el, lerp, rng } from './util.js';
 import { ELEMENTS, GOLD } from './palette.js';
 import { drawFigure, figureColors, POSES, RANK_SCALE } from './figures.js';
 import { GROUND, MARGIN, paintLandscape, PARALLAX } from './landscape.js';
@@ -186,6 +186,7 @@ export function createStage({ client, settings }) {
     if (V.sky?.weather === 'thunder' && settings.flash && !V.scene.indoor && V.scene.biome !== 'void' && V.t % 9000 < 130) { ctx.fillStyle = 'rgba(214,226,255,.16)'; ctx.fillRect(0, 0, w, h); }
     if (battle.on) {
       ctx.fillStyle = `rgba(8,12,22,${(0.2 + battle.dim()).toFixed(3)})`; ctx.fillRect(0, 0, w, h);
+      if (V.storm > 0) storm(w);
       for (const a of allies().reverse()) fighter(a, a.ref, 1);
       const list = battle.foes.map((f) => [f, f.ref]).reverse();
       for (const [f, ref] of list) fighter(f, ref, -1);
@@ -208,6 +209,14 @@ export function createStage({ client, settings }) {
   // 高大的首領縮到臉部落在血條下方
   const barsBottom = () => (V.h < 100 ? 30 : narrow() ? 50 : 60);
   const fitSize = (a) => Math.min(figure(), (groundY() - barsBottom()) / (0.86 * (RANK_SCALE[a.rank] || 1)));
+  // 雷劫：每 0.6 秒換一道折線，亮度平緩，不閃全畫面
+  function storm(w) {
+    const n = Math.floor(V.storm / 600), k = Math.min(1, (V.storm % 600) / 380), R = rng(n * 77 + 5), x0 = battleX('me') + (R() - 0.4) * w * 0.34;
+    ctx.save(); ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.beginPath(); for (let i = 0; i <= 11; i++) ctx.lineTo(x0 + (R() - 0.5) * 34, (i / 11) * groundY());
+    for (const [lw, c, a] of [[13, ELEMENTS.thunder, 0.3], [5, ELEMENTS.thunder, 0.5], [2, '#f7f4ff', 1]]) { ctx.globalAlpha = a * k ** 1.6; ctx.lineWidth = lw; ctx.strokeStyle = c; ctx.stroke(); }
+    ctx.restore();
+  }
   function fighter(a, ref, dir) {
     const s = battle.stance(ref);
     if (s.gone) return;
@@ -237,6 +246,7 @@ export function createStage({ client, settings }) {
     if (!settings.still) weather.step(step, V.w, V.h);
     battle.step(step, battleX, groundY, figure());
     sparks.step(step);
+    V.storm = Math.max(0, (V.storm || 0) - step);
     draw();
     if (battle.on) drawBars();
     V.dirty = false;
@@ -246,7 +256,7 @@ export function createStage({ client, settings }) {
     if (moving()) V.raf = requestAnimationFrame(frame);
   }
   // 沒有任何東西在動就停止重畫
-  const moving = () => battle.on || sparks.active || V.fade < 1 || Math.abs(V.px - V.tx) >= 0.004 || V.dirty || (!settings.still && (weather.count() > 0 || settings.level === 'rich'));
+  const moving = () => battle.on || V.storm > 0 || sparks.active || V.fade < 1 || Math.abs(V.px - V.tx) >= 0.004 || V.dirty || (!settings.still && (weather.count() > 0 || settings.level === 'rich'));
   function wake() {
     V.dirty = true;
     if (!V.raf && visible() && !document.hidden) { V.last = 0; V.raf = requestAnimationFrame(frame); }
@@ -296,6 +306,8 @@ export function createStage({ client, settings }) {
     setSky(d) { V.sky = d; repaint(true); },
     setVitals(d) { V.me = { ...V.me, name: d.name, hp: d.hp, maxHp: d.maxHp }; if (battle.on) wake(); },
     setMe(d) { V.me = { ...V.me, ...d }; wake(); },
+    // 天劫降臨：招式名＋數道落雷，之後就是一場正常的戰鬥
+    trial(d) { battle.banner = { text: d.name || '天劫降臨', t: 0, len: 2200, color: ELEMENTS.thunder }; V.storm = 2400; wake(); },
     combat(d) { battle.push(d); if (!visible() || document.hidden) battle.skip(); },
   };
 }

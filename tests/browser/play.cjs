@@ -1,4 +1,4 @@
-// 瀏覽器實測（垂直切片）。需要 playwright：node tests/browser/play.cjs [desk|phone|text|error|perf|server …]
+// 瀏覽器實測（垂直切片）。需要 playwright：node tests/browser/play.cjs [desk|phone|text|error|perf|rite|server …]
 const { chromium, devices } = require('playwright');
 const { spawn } = require('node:child_process');
 const path = require('node:path');
@@ -166,6 +166,113 @@ const T = {
     for (let i = 0; i < 30; i++) await run(p, i % 2 ? 'east' : 'west', 120);
     const h1 = await heap();
     ok('連續換場 30 次，記憶體不持續增加', h1 - h0 < 12, `${h0.toFixed(0)} → ${h1.toFixed(0)} MB`);
+  },
+  // 階段七：儀式、法寶閣、三界星圖
+  async rite(b) {
+    const p = await open(b, { viewport: { width: 900, height: 600 } }, { settings: { quality: 'rich' } });
+    const D = { win: { kind: 'breakthrough', result: 'success', from: '練氣', to: '築基', el: 'thunder' }, fail: { kind: 'breakthrough', result: 'fail', from: '練氣', to: '築基' }, asc: { kind: 'ascend', plane: 'xianjie', result: 'success', to: '真仙' } };
+    const play = (d, o = {}) => p.evaluate(([d, o]) => { const m = window.FANREN_GFX.ceremony.play(d, o); return m && { mode: m.mode, short: m.short }; }, [d, o]);
+    const on = () => p.locator('.gfx-rite:not(.out)').count();
+    const saved = () => p.evaluate(() => { window.FANREN_CLIENT.send('save'); return new Promise((r) => { setTimeout(() => { const d = JSON.parse(localStorage.getItem('fanren-gfx:p:hanli')); r(JSON.stringify([d.level, d.realm, d.exp, d.gold, d.location])); }, 250); }); });
+    const before = await saved();
+    ok('華麗畫質使用 3D', (await play(D.win, { force3d: true, full: true })).mode === '3d');
+    await p.waitForFunction(() => (window.FANREN_GFX.ceremony.current?.frames || 0) >= 3);
+    const shot = await p.locator('.gfx-rite').screenshot();
+    ok('3D 畫面不是空白', shot.length > 40000, `${(shot.length / 1024).toFixed(0)} KB`);
+    ok('播放中焦點仍在輸入框，按鍵照常輸入並結束動畫', await (async () => { await p.focus('#cmd'); await p.keyboard.type('hp'); await p.waitForTimeout(400); return (await p.inputValue('#cmd')) === 'hp' && (await on()) === 0; })());
+    await p.fill('#cmd', '');
+    // 開頭、中段、結束各跳過一次，三種跳過方式
+    for (const [i, d] of [D.win, D.fail, D.asc].entries()) for (const at of [0, 0.5, 0.92]) {
+      await play(d, { full: true, force3d: at === 0.5 });
+      await p.evaluate((k) => { const m = window.FANREN_GFX.ceremony.current; m.t = k * 4.5; }, at);
+      await p.waitForTimeout(60);
+      if (i === 0) await p.keyboard.press('Escape'); else if (i === 1) await p.mouse.click(300, 300); else await p.evaluate(() => window.FANREN_GFX.ceremony.skip());
+      await p.waitForTimeout(40);
+      if (await on()) ok(`跳過失敗 ${d.kind} ${at}`, false);
+    }
+    await p.waitForTimeout(400);
+    ok('開頭、中段、結束跳過後，角色狀態不變、沒有殘留', (await saved()) === before && (await p.locator('.gfx-rite').count()) === 0);
+    const full = await p.evaluate(async (d) => { const t = performance.now(); const m = window.FANREN_GFX.ceremony.play(d, { full: true }); await m.finished; return performance.now() - t; }, D.win);
+    const brief = await p.evaluate(async (d) => { const t = performance.now(); const m = window.FANREN_GFX.ceremony.play(d); await m.finished; return [m.short, performance.now() - t]; }, D.win);
+    ok('完整版會自行結束；看過之後預設 2 秒短版', full > 4000 && full < 9500 && brief[0] && brief[1] < 2700, `${Math.round(full)}ms、${Math.round(brief[1])}ms`);
+    // 連續 20 次（含 3D）
+    const cdp = await p.context().newCDPSession(p);
+    const heap = async () => { await cdp.send('HeapProfiler.collectGarbage'); return (await cdp.send('Runtime.getHeapUsage')).usedSize / 1048576; };
+    const cycle = (n) => p.evaluate(async ([d, n]) => { const modes = []; for (let i = 0; i < n; i++) { const m = window.FANREN_GFX.ceremony.play(i % 2 ? d.asc : d.win, { force3d: true, full: true }); modes.push(m.mode); await new Promise((r) => { setTimeout(r, 120); }); m.end(true); await new Promise((r) => { setTimeout(r, 30); }); } return modes.filter((x) => x === '3d').length; }, [D, n]);
+    await cycle(4);
+    const h0 = await heap();
+    const n3 = await cycle(20);
+    const h1 = await heap();
+    ok('連續播放 20 次都能建立 3D，記憶體不持續增加', n3 === 20 && h1 - h0 < 8, `${n3} 次，${h0.toFixed(0)} → ${h1.toFixed(0)} MB`);
+    // 播放中環境遺失
+    await play(D.win, { force3d: true, full: true });
+    await p.waitForFunction(() => window.FANREN_GFX.ceremony.current.frames >= 2);
+    await p.evaluate(() => document.querySelector('.rite-canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+    await p.waitForTimeout(500);
+    ok('播放中 3D 環境遺失：接續播放 2D', await p.evaluate(() => window.FANREN_GFX.ceremony.current?.mode === '2d'));
+    await p.keyboard.press('Escape');
+    await p.waitForTimeout(400);
+    // 法寶閣
+    await p.click('#tab-more'); await p.click('#tab-gallery'); await p.waitForTimeout(400);
+    ok('法寶閣：12 件，開局已有掌天瓶', (await p.locator('.relic').count()) === 12 && (await p.locator('.relic:not(.locked)').count()) === 1);
+    await p.click('.relic:not(.locked)');
+    await p.waitForTimeout(900);
+    const v1 = await p.locator('.view-canvas').screenshot();
+    await p.focus('.view-canvas');
+    for (let i = 0; i < 6; i++) await p.keyboard.press('ArrowUp');
+    await p.waitForTimeout(400);
+    const v2 = await p.locator('.view-canvas').screenshot();
+    ok('法寶檢視：不是空白，方向鍵可轉動', v1.length > 9000 && !v1.equals(v2));
+    await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+    ok('關閉後釋放 3D', (await p.locator('.gfx-view').count()) === 0 && await p.evaluate(() => window.FANREN_GFX.showcase.view.gl === null));
+    // 星圖
+    await p.click('#tab-atlas'); await p.click('text=展開三界星圖'); await p.waitForTimeout(900);
+    const counts = [];
+    for (let i = 0; i < 3; i++) { await p.locator('.atlas-planes button').nth(i).click(); await p.waitForTimeout(700); counts.push(await p.locator('.atlas-node').count()); }
+    ok('星圖：三界板塊齊全', counts.join() === '13,14,16', counts.join('／'));
+    await p.locator('.atlas-planes button').nth(0).click(); await p.waitForTimeout(1500);
+    const lay = await p.evaluate(() => { const s = document.querySelector('.view-stage').getBoundingClientRect(); const r = [...document.querySelectorAll('.atlas-node')].filter((e) => e.style.visibility !== 'hidden').map((e) => e.getBoundingClientRect()); let hit = 0; for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) if (r[i].left < r[j].right - 1 && r[j].left < r[i].right - 1 && r[i].top < r[j].bottom - 1 && r[j].top < r[i].bottom - 1) hit++; return { n: r.length, hit, out: r.filter((x) => x.left < s.left - 1 || x.right > s.right + 1 || x.top < s.top || x.bottom > s.bottom).length }; });
+    ok('星圖：標籤不重疊、不出界', lay.n === 13 && lay.hit === 0 && lay.out === 0, JSON.stringify(lay));
+    await p.locator('.atlas-node', { hasText: '墜魔谷' }).click();
+    ok('星圖：點板塊顯示資訊與前往', /墜魔谷/.test(await p.textContent('.atlas-card')) && await p.isVisible('.atlas-card >> text=前往'));
+    await p.click('.atlas-card >> text=查看該區地圖'); await p.waitForTimeout(600);
+    ok('星圖：可跳到該區地圖', (await p.getAttribute('#tab-map', 'aria-selected')) === 'true');
+    ok('階段七：沒有錯誤', p.errors.length === 0, p.errors.slice(0, 2).join('｜'));
+
+    // 整條流程：真實存檔輸入 breakthrough → 文字結果 → 儀式 → 場景換成仙界
+    const save = require('node:child_process').execFileSync(process.execPath, [path.join(ROOT, 'tests/fixtures-ascend.mjs')], { encoding: 'utf8', maxBuffer: 1e8 });
+    const u = await (await b.newContext({ viewport: { width: 900, height: 600 } })).newPage();
+    u.setDefaultTimeout(9000);
+    await u.addInitScript((s) => { if (!localStorage.getItem('fanren-gfx:p:ascendme')) { localStorage.setItem('fanren-gfx:p:ascendme', s); localStorage.setItem('fanren-gfx:last', 'ascendme'); } localStorage.setItem('fanren-gfx:gfx', '{"quality":"standard"}'); }, save);
+    await u.goto(FILE); await u.waitForTimeout(700);
+    await u.fill('#login-id', 'ascendme'); await u.click('#btn-login');
+    await u.waitForFunction(() => /飛昇仙界接引台/.test(document.querySelector('.gfx-title')?.textContent || ''));
+    await run(u, 'breakthrough', 0);
+    await u.waitForSelector('.gfx-rite');
+    ok('飛昇：儀式播放時，文字結果已寫入、場景已換到仙界', /突破到了「真仙」/.test(await out(u)) && /落魄山谷/.test(await u.textContent('.gfx-title')));
+    await u.waitForFunction(() => document.querySelector('.rite-cap')?.classList.contains('on'));
+    ok('飛昇：標題為仙界', /飛昇・仙界/.test(await u.textContent('.rite-cap')));
+    await u.waitForSelector('.gfx-rite', { state: 'detached' });
+    await run(u, 'save');
+    ok('飛昇：存檔已在仙界', /w-xianjie-/.test(await u.evaluate(() => JSON.parse(localStorage.getItem('fanren-gfx:p:ascendme')).location)));
+
+    // 沒有 WebGL、關閉、減少動態
+    const c = await b.newContext({ viewport: { width: 900, height: 600 } });
+    await c.addInitScript(() => { localStorage.setItem('fanren-gfx:gfx', '{"quality":"rich"}'); const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function get(t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); }; });
+    const q = await c.newPage();
+    await q.goto(FILE); await q.waitForTimeout(600);
+    await q.fill('#login-id', 'nogl'); await q.fill('#create-name', '無三維'); await q.click('#btn-ascend'); await q.waitForTimeout(1500);
+    ok('沒有 WebGL：儀式改播 2D', (await q.evaluate((d) => window.FANREN_GFX.ceremony.play(d, { full: true }).mode, D.win)) === '2d');
+    await q.waitForTimeout(500);
+    ok('2D 版不是空白', await q.evaluate(() => { const k = document.querySelector('.rite-canvas'); const d = k.getContext('2d').getImageData(0, 0, k.width, k.height).data; const s = new Set(); for (let i = 0; i < d.length; i += 4004) s.add((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]); return s.size > 40; }));
+    await q.keyboard.press('Escape'); await q.waitForTimeout(400);
+    await q.click('#tab-more'); await q.click('#tab-atlas'); await q.click('text=展開三界星圖'); await q.waitForTimeout(400);
+    ok('沒有 WebGL：星圖改用清單，仍可操作', (await q.locator('.atlas-labels.list .atlas-node').count()) === 13);
+    await q.keyboard.press('Escape');
+    await q.evaluate(() => window.FANREN_GFX.settings.set('rite', 'off'));
+    ok('關閉動畫後不播放', (await q.evaluate((d) => window.FANREN_GFX.ceremony.play(d), D.win)) === null);
+    const r = await open(b, { viewport: { width: 900, height: 600 }, reducedMotion: 'reduce' });
+    ok('系統要求減少動態時不自動播放', (await r.evaluate((d) => window.FANREN_GFX.ceremony.play(d), D.win)) === null);
   },
   async server(b) {
     const port = 18000 + Math.floor(Math.random() * 900);
