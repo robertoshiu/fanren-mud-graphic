@@ -97,16 +97,20 @@ export function createStage({ client, settings }) {
   // 站位有限時，由最近出手的同伴輪番上場（換下最久沒動的那位）
   const companions = () => V.actors.filter((a) => a.kind === 'puppet' || a.kind === 'partner');
   let line = [];
+  let lined = null; // 站位每格會問很多次，名單或上場順序沒變就沿用
   const allies = () => {
+    if (lined && lined.of === V.actors && lined.slim === narrow()) return lined.list;
     const all = companions(), max = narrow() ? 1 : 4;
     line = line.filter((r) => all.some((a) => a.ref === r)).slice(0, max);
     for (const a of all) if (line.length < max && !line.includes(a.ref)) line.push(a.ref);
-    return line.map((r) => all.find((a) => a.ref === r));
+    lined = { of: V.actors, slim: narrow(), list: line.map((r) => all.find((a) => a.ref === r)) };
+    return lined.list;
   };
   function callUp(ref) {
     if (!companions().some((a) => a.ref === ref) || allies().some((a) => a.ref === ref)) return;
     const idle = line.reduce((m, r) => (battle.unit(r).poseT > battle.unit(m).poseT ? r : m), line[0]);
     line[line.indexOf(idle)] = ref;
+    lined = null;
     battle.unit(ref).enter = 0;
     battle.floats = battle.floats.filter((f) => !(f.centre && f.ref === idle));
   }
@@ -202,7 +206,7 @@ export function createStage({ client, settings }) {
     if (battle.on) {
       ctx.fillStyle = `rgba(8,12,22,${(0.2 + battle.dim()).toFixed(3)})`; ctx.fillRect(0, 0, w, h);
       if (V.storm > 0) storm(w);
-      for (const a of allies().reverse()) fighter(a, a.ref, 1);
+      for (const a of [...allies()].reverse()) fighter(a, a.ref, 1);
       const list = battle.foes.map((f) => [f, f.ref]).reverse();
       for (const [f, ref] of list) fighter(f, ref, -1);
       fighter(player(), 'me', 1);

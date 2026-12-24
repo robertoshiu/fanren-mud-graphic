@@ -158,7 +158,7 @@ export function createBattle({ settings, sparks }) {
         ctx.globalAlpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
         ctx.font = `700 ${Math.round(f.size * (k < 0.12 ? 1.35 - k * 2.9 : 1))}px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`;
         ctx.textAlign = 'center'; ctx.lineJoin = 'round';
-        const half = ctx.measureText(f.text).width / 2 + 5, px = clamp(px0, half, w - half); // 不超出畫面
+        const half = (f.half ??= f.text.length * f.size * 0.52 + 5), px = clamp(px0, half, w - half); // 不超出畫面
         ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(8,11,20,.85)'; ctx.strokeText(f.text, px, top);
         ctx.fillStyle = f.color; ctx.fillText(f.text, px, top);
       }
