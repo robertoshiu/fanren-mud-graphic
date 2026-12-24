@@ -71,6 +71,8 @@ const unreachable = (p, sel) => p.evaluate((s) => {
       await p.waitForTimeout(250);
       const r = await unreachable(p, '.ov-hit');
       ok(`總覽 ${['人界', '靈界', '仙界'][i]}：每座島都點得到`, r.miss.length === 0 && r.seen >= zones.length, `${r.seen} 座 ${r.miss.join('、')}`);
+      const hit = await p.evaluate(() => [...document.querySelectorAll('.ov-hit')].filter((g) => { const d = g.querySelector('.iso-deco'), t = [...g.querySelectorAll('.ov-block-sub')].pop(); return d && t && d.getBBox().y < t.getBBox().y + t.getBBox().height - 3; }).map((g) => g.dataset.ov));
+      ok('　地標沒有壓到文字', hit.length === 0, hit.join('、'));
       await shot(`overview-${i}`);
       const drag = await p.evaluate(async () => {
         const s = document.querySelector('#map-svg'), r = s.getBoundingClientRect(), ev = (t, x, y) => s.dispatchEvent(new PointerEvent(t, { pointerId: 1, clientX: x, clientY: y, bubbles: true, isPrimary: true, button: 0 }));
