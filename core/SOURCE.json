@@ -1,7 +1,7 @@
 {
  "repo": "robertoshiu/fanren-mud",
- "commit": "970c8a681168b5afbe415aeb3751b6f7f077b972",
- "subject": "feat(地圖): 設施標記也可由外觀接口替換",
+ "commit": "9562582ff58a3cf1812ca9d8281efc3d93970ef7",
+ "subject": "docs: 圖形階段五驗收完成",
  "files": {
   "core/commands/avatar.js": "5eccd927eaf7d0e1",
   "core/commands/body.js": "b635bb883e8587e5",
@@ -146,7 +146,7 @@
   "core/world.js": "7a93ee9661d1e4d2",
   "tools/pure-text.mjs": "4bc8a93372f7161a",
   "web/client.css": "ebdc74d83be1b4a3",
-  "web/client.js": "912207d5c4c23e55",
+  "web/client.js": "62bef906e31e283e",
   "web/edition.js": "ea96c5c1b2ee0b26",
   "web/fanren-login.css": "cf18e70720bd9604",
   "web/fanren-login.js": "3b321c5f95b34e15",

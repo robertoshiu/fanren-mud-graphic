@@ -104,7 +104,7 @@ const T = {
     await run(p, 'east', 500);
     await run(p, 'kill 青竹野犬', 0);
     const bar = await p.waitForSelector('#foe', { state: 'visible' }).then(() => true, () => false);
-    await p.waitForTimeout(4000);
+    for (let i = 0; i < 24 && !/\(-?\d+\)/.test(await out(p)); i++) await p.waitForTimeout(500);
     const t = await out(p);
     ok('純文字：戰鬥逐行顯示，沒有合併', /\(-?\d+\)/.test(t) && (await p.locator('.fight-sum').count()) === 0);
     ok('純文字：原本的敵人血條照常', bar);
@@ -122,7 +122,9 @@ const T = {
     await run(p, 'east', 1500);
     await run(p, 'kill 青竹野犬', 3000);
     ok('圖形出錯：自動移除場景並說明', !(await p.isVisible('.gfx-stage')) && /改用純文字/.test(await out(p)));
-    ok('圖形出錯：戰鬥敘述照常逐行顯示', /\(-?\d+\)/.test(await out(p)));
+    // 頭幾招可能全被格擋，等到出現傷害數字為止
+    for (let i = 0; i < 24 && !/\(-?\d+\)/.test(await out(p)); i++) await p.waitForTimeout(500);
+    ok('圖形出錯：戰鬥敘述照常逐行顯示', /\(-?\d+\)/.test(await out(p)) && (await p.locator('.fight-sum').count()) === 0);
     await run(p, 'save'); ok('圖形出錯：仍可存檔', /存檔完畢/.test(await out(p)));
   },
   async perf(b) {

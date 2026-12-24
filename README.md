@@ -42,6 +42,7 @@ gfx/                    圖形層（不匯入引擎）
   landscape.js ink.js   多層山水與筆法；biomes.js 地標與地貌登錄；biomes-*.js 各地貌
   figures.js            七種體型剪影與姿態；looks*.js 十二位要角；effects.js 招式與靈根特效；particles.js 天氣、靈氣、火花
   map-skin.js           斜角地圖與浮空島總覽（SVG）
+  map-motifs.js         地圖的地貌配色與小景物
   palette.js            十二時辰、靈根配色；icons.js 64 個圖示；theme.css 樣式
   panels.js             洞府、煉寶爐分頁
   ceremony.js           破境與飛昇的播放、跳過與退路；rite-flat.js 2D 版
