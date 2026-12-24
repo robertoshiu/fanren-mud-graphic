@@ -134,3 +134,17 @@
 .atlas-labels.list { position: static; display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; } .atlas-labels.list .atlas-node { position: static; transform: none !important; visibility: visible !important; padding: 10px 12px; font-size: 14px; }
 .atlas-planes { display: flex; gap: 6px; padding: 10px 12px 0; } .atlas-planes button { flex: 1; min-height: 42px; font-family: var(--serif); font-size: 15px; } .atlas-planes [aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
 .atlas-card { padding: 10px 14px 14px; min-height: 74px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; } .atlas-card span { color: var(--dim); font-size: 13px; } .atlas-card .btns { margin-left: auto; display: flex; gap: 8px; }
+
+/* ---------- 斜角地圖 ---------- */
+.iso-tile .box { fill: var(--top); stroke: rgba(253, 246, 226, 0.55); stroke-width: 1; }
+.m-room.cur .iso-tile .box { fill: var(--gold); stroke: #fff3c4; stroke-width: 2; }
+.m-room.deadly .iso-tile .box { fill: var(--top); stroke: #ff4d4d; stroke-width: 2.6; }
+.m-room.risky .iso-tile .box { fill: var(--top); stroke: #ffae42; stroke-width: 2.2; }
+.m-room.inn:not(.cur) .iso-tile .box { stroke: #6fe08a; stroke-width: 2; }
+.m-room.quest-target:not(.cur) .iso-tile .box { fill: var(--top); stroke: var(--gold); stroke-width: 2.6; }
+.m-room.faint:has(.iso-tile) { opacity: 0.3; }
+.iso-link { stroke: #b9a781; stroke-width: 3; stroke-opacity: 0.75; }
+.iso-link.stair { stroke: #8fb0d6; stroke-width: 2; stroke-dasharray: 2 4; }
+.iso-pad { fill-opacity: 0; stroke-opacity: 0; } .iso-pad.cur, .iso-pad.sel { stroke-opacity: 1; fill-opacity: 0.1; }
+.iso-face { stroke: rgba(253, 246, 226, 0.4); stroke-width: 1; } .iso-face.cur { stroke: var(--gold); stroke-width: 2; }
+.iso-bridge { stroke: #b9a781; stroke-opacity: 0.55; stroke-width: 3; }

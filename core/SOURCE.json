@@ -1,7 +1,7 @@
 {
  "repo": "robertoshiu/fanren-mud",
- "commit": "6f9539790012265202edd0dc003a8d69aaedf01d",
- "subject": "docs: 補上自動省電檔的實作說明",
+ "commit": "970c8a681168b5afbe415aeb3751b6f7f077b972",
+ "subject": "feat(地圖): 設施標記也可由外觀接口替換",
  "files": {
   "core/commands/avatar.js": "5eccd927eaf7d0e1",
   "core/commands/body.js": "b635bb883e8587e5",
@@ -121,7 +121,7 @@
   "core/daemons/social.js": "348f32f1fa3fed97",
   "core/daemons/story.js": "e540cb3b521fed11",
   "core/daemons/team.js": "ba4d12fac4422b10",
-  "core/daemons/ui.js": "78c292580dc3e890",
+  "core/daemons/ui.js": "6d0e2399628fed40",
   "core/daemons/view.js": "ec690ca6fbc7c1e5",
   "core/daemons/where.js": "df06f5b4aedba247",
   "core/daemons/world-map.js": "1b8f57681e8deaef",
@@ -146,7 +146,7 @@
   "core/world.js": "7a93ee9661d1e4d2",
   "tools/pure-text.mjs": "4bc8a93372f7161a",
   "web/client.css": "ebdc74d83be1b4a3",
-  "web/client.js": "bd7dba9f7a25aae7",
+  "web/client.js": "912207d5c4c23e55",
   "web/edition.js": "ea96c5c1b2ee0b26",
   "web/fanren-login.css": "cf18e70720bd9604",
   "web/fanren-login.js": "3b321c5f95b34e15",
