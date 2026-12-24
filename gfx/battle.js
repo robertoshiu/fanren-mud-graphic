@@ -9,18 +9,20 @@ import { LOOK_HEIGHT } from './looks.js';
 export const MAX_LAG = 2000;
 const HIT_MS = 340;
 const BIG_MS = 760;
+const ALLY_MS = 230;
 
 export function createBattle({ settings, sparks }) {
   const S = {
     on: false, fightId: null, seq: -1, foes: [], units: new Map(),
-    queue: [], lag: 0, now: 0, floats: [], cuts: [], banner: null, shakeT: 0, ending: 0, onEnd: null, onUpdate: null,
+    queue: [], lag: 0, now: 0, floats: [], cuts: [], banner: null, shakeT: 0, ending: 0, onEnd: null, onUpdate: null, onAct: null,
   };
   const unit = (ref) => {
     let u = S.units.get(ref);
     if (!u) S.units.set(ref, (u = { ref, hp: 100, shown: 100, pose: 'idle', poseT: 1e9, poseLen: 1, off: 0, offFrom: 0, flash: 0, down: 0, enter: 0, phase: S.units.size * 1.7 }));
     return u;
   };
-  const duration = (e) => (e.t === 'attack' ? (e.big ? BIG_MS : HIT_MS) : e.t === 'down' ? 420 : e.t === 'guard' ? 120 : e.t === 'ability' ? 520 : 0);
+  // 協戰出招彼此重疊：每人只佔一小段時間，不拖慢節奏
+  const duration = (e) => (e.t === 'attack' ? (e.ally ? ALLY_MS : e.big ? BIG_MS : HIT_MS) : e.t === 'down' ? 420 : e.t === 'guard' ? 120 : e.t === 'ability' ? 520 : 0);
 
   // 直接套用事件的結果，不播動畫（追趕進度時用）
   function settle(e) {
@@ -33,13 +35,19 @@ export function createBattle({ settings, sparks }) {
     if (e.t === 'attack') {
       const from = unit(e.from);
       const color = ELEMENTS[e.el] || (e.from === 'me' ? '#eef4f7' : '#ffd9c2');
-      const len = duration(e);
-      Object.assign(from, { pose: 'attack', poseT: 0, poseLen: len * 0.8, lunge: (x(e.to) - x(e.from)) * (e.big ? 0.34 : 0.22) });
+      const len = e.ally ? 620 : duration(e);
+      if (e.ally) {
+        S.onAct?.(e.from); // 站不下時輪到他上場
+        from.weapon = e.cat;
+        if (e.skill) S.floats.push({ ref: e.from, text: e.skill, t: 0, color: ELEMENTS[e.el] || '#f0dca8', size: 13, dy: 0.22, centre: true });
+      }
+      Object.assign(from, { pose: 'attack', poseT: 0, poseLen: len * 0.8, lunge: (x(e.to) - x(e.from)) * (e.ally ? 0.42 : e.big ? 0.34 : 0.22) });
       S.cuts.push({ e, t: -len * 0.26, len: len * 0.5, color, seed: Math.random() * 6 }); // 純裝飾，不影響遊戲
       if (e.big && e.skill) S.banner = { text: e.skill, t: 0, len: 900, color: ELEMENTS[e.el] || GOLD };
     } else if (e.t === 'guard') {
       S.floats.push({ ref: e.to, text: `護 ${e.dmg}`, t: 0, color: '#c9b8f0', size: 14, dy: -0.25 });
       const g = S.guards?.(e.from);
+      if (g) S.onAct?.(g);
       if (g) Object.assign(unit(g), { pose: 'attack', poseT: 0, poseLen: 420, lunge: (x(e.to) - x(g)) * 1.25 });
     } else if (e.t === 'awe') {
       S.floats.push({ ref: e.to, text: e.skill || '失神', t: 0, color: '#ffe08a', size: 15, dy: -0.2 });
@@ -51,6 +59,10 @@ export function createBattle({ settings, sparks }) {
     }
   }
 
+  // 同伴接連命中：數字錯開，不疊成一團
+  let hits = 0;
+  const spread = () => { const i = hits++ % 4; return { dx: [0.34, -0.5, 0.62, -0.24][i], dy: [0.16, 0.02, -0.12, -0.26][i] }; };
+
   // 刀光抵達時的結果
   function land(c, x, y, size) {
     const { e } = c;
@@ -60,7 +72,7 @@ export function createBattle({ settings, sparks }) {
     if (e.result === 'hit') {
       to.hp = e.left;
       Object.assign(to, { pose: 'hurt', poseT: 0, poseLen: 260, flash: settings.flash ? 1 : 0, knock: dir * (e.big ? 16 : 8) });
-      S.floats.push({ ref: e.to, text: `${e.n > 1 ? `×${e.n} ` : ''}${e.dmg}`, t: 0, color: e.to === 'me' ? '#ff8a78' : e.big || e.crit ? GOLD : '#f4f1e6', size: e.big || e.crit ? 23 : 16, dy: 0 });
+      S.floats.push({ ref: e.to, text: `${e.n > 1 ? `×${e.n} ` : ''}${e.dmg}`, t: 0, color: e.to === 'me' ? '#ff8a78' : e.big || e.crit ? GOLD : '#f4f1e6', size: e.big || e.crit ? 23 : 16, ...(e.ally ? spread() : { dy: 0 }) });
       // 墨點先畫，屬性火花疊在上面才看得清形狀
       if (e.to !== 'me' || e.big) sparks.burst(tx, ty - size * 0.5, '#0b0f18', e.big ? 14 : 5, { dir, shape: 'ink', speed: 90 });
       // 屬性火花圖形較大：少放幾枚、少往前衝，免得糊成一團或蓋住傷害數字
@@ -142,10 +154,11 @@ export function createBattle({ settings, sparks }) {
       for (const f of S.floats) {
         const k = f.t / 900;
         // 從胸口往上飄，不進入上方血條區
-        const px = x(f.ref) + size * 0.42, top = Math.max(h * 0.37, y(f.ref) - size * (0.62 + (f.dy || 0)) - ease(k) * 22);
+        const px0 = x(f.ref) + (f.centre ? 0 : size * (0.42 + (f.dx || 0))), top = Math.max(h * (w < 560 ? (f.centre ? 0.5 : 0.46) : 0.37), y(f.ref) - size * (0.62 + (f.dy || 0)) - ease(k) * 22);
         ctx.globalAlpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
         ctx.font = `700 ${Math.round(f.size * (k < 0.12 ? 1.35 - k * 2.9 : 1))}px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`;
         ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+        const half = (f.half ??= f.text.length * f.size * 0.52 + 5), px = clamp(px0, half, w - half); // 不超出畫面
         ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(8,11,20,.85)'; ctx.strokeText(f.text, px, top);
         ctx.fillStyle = f.color; ctx.fillText(f.text, px, top);
       }

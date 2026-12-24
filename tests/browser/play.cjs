@@ -6,6 +6,7 @@ const ROOT = path.join(__dirname, '..', '..');
 const FILE = `file://${ROOT}/dist/fanren-three-realms-graphic.html`;
 const ok = (n, v, x = '') => { console.log(v ? 'PASS' : 'FAIL', n, x); if (!v) process.exitCode = 1; };
 const phone = (d) => { const { deviceScaleFactor, ...x } = devices[d]; return x; };
+const HURT = /\(-?\d+\)|造成 \d+ 點傷害/; // 主角的傷害數字，或曲魂等同伴的協戰
 const DESK = { viewport: { width: 1440, height: 900 } };
 const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
 
@@ -104,9 +105,9 @@ const T = {
     await run(p, 'east', 500);
     await run(p, 'kill 青竹野犬', 0);
     const bar = await p.waitForSelector('#foe', { state: 'visible' }).then(() => true, () => false);
-    for (let i = 0; i < 24 && !/\(-?\d+\)/.test(await out(p)); i++) await p.waitForTimeout(500);
+    for (let i = 0; i < 24 && !HURT.test(await out(p)); i++) await p.waitForTimeout(500);
     const t = await out(p);
-    ok('純文字：戰鬥逐行顯示，沒有合併', /\(-?\d+\)/.test(t) && (await p.locator('.fight-sum').count()) === 0);
+    ok('純文字：戰鬥逐行顯示，沒有合併', HURT.test(t) && (await p.locator('.fight-sum').count()) === 0);
     ok('純文字：原本的敵人血條照常', bar);
     ok('純文字：不跑動畫', (await p.evaluate(() => window.FANREN_GFX.stage.view.stats.frames)) === 0);
     const r = await open(b, { ...DESK, reducedMotion: 'reduce' });
@@ -115,6 +116,40 @@ const T = {
     await r.waitForTimeout(1200);
     const f1 = await r.evaluate(() => window.FANREN_GFX.stage.view.stats.frames);
     ok('減少動態：靜止時不重畫', f1 - f0 <= 2, f1 - f0);
+  },
+  // 曲魂、傀儡、道侶由自己出招；人比站位多時輪番上場
+  async ally(b) {
+    for (const [name, ctx, max] of [['桌機', DESK, 4], ['手機', phone('iPhone 13'), 1]]) {
+      const p = await open(b, ctx);
+      const r = await p.evaluate(async () => {
+        const { stage } = window.FANREN_GFX;
+        const seen = [];
+        window.FANREN_CLIENT.onData((t, d) => { if (t === 'combat') seen.push(...d.events); });
+        window.FANREN_CLIENT.send('east', true);
+        await new Promise((q) => setTimeout(q, 500));
+        window.FANREN_CLIENT.send('kill 青竹野犬', true);
+        for (let i = 0; i < 100 && !seen.some((e) => e.ally); i++) await new Promise((q) => setTimeout(q, 100));
+        const real = seen.find((e) => e.ally);
+        const who = stage.view.actors.find((a) => a.ref === real?.from)?.name;
+        // 六位同伴同時協戰
+        const refs = ['@11', '@12', '@13', '@14', '@15', '@16'];
+        stage.setActors({ seed: stage.view.scene.seed, actors: refs.map((ref, i) => ({ ref, name: ref, shape: i % 2 ? 'human' : 'golem', kind: i % 2 ? 'partner' : 'puppet', hostile: false, cmd: '' })) });
+        stage.combat({ v: 1, fightId: 'ally', seq: 0, foes: [{ ref: '@1', name: '木樁', shape: 'beast', hostile: true, hp: 80 }], events: refs.map((from) => ({ t: 'attack', from, to: '@1', cat: 'sword', el: 'fire', skill: '試招', result: 'hit', dmg: 5, ally: true, left: 80 })) });
+        const acted = new Set(); let most = 0;
+        const until = performance.now() + 3200;
+        while (performance.now() < until) {
+          await new Promise(requestAnimationFrame);
+          const line = stage.view.line();
+          most = Math.max(most, line.length);
+          for (const x of line) { const u = stage.battle.unit(x); if (u.pose === 'attack' && u.poseT < u.poseLen) acted.add(x); }
+          if (stage.battle.banner) acted.add('banner');
+        }
+        return { real: !!real, who, acted: [...acted], most };
+      });
+      ok(`${name}：實戰中曲魂自己出招`, r.real && /曲魂/.test(r.who || ''), r.who);
+      ok(`${name}：六位同伴都有上場出招，同時最多 ${max} 位，不跳全螢幕招名`, r.acted.length === 6 && !r.acted.includes('banner') && r.most === max, JSON.stringify(r));
+      ok(`${name}：沒有錯誤`, p.errors.length === 0, p.errors[0]);
+    }
   },
   // 地圖操作、背包與買賣
   async bag(b) {
@@ -165,8 +200,8 @@ const T = {
     await run(p, 'kill 青竹野犬', 3000);
     ok('圖形出錯：自動移除場景並說明', !(await p.isVisible('.gfx-stage')) && /改用純文字/.test(await out(p)));
     // 頭幾招可能全被格擋，等到出現傷害數字為止
-    for (let i = 0; i < 24 && !/\(-?\d+\)/.test(await out(p)); i++) await p.waitForTimeout(500);
-    ok('圖形出錯：戰鬥敘述照常逐行顯示', /\(-?\d+\)/.test(await out(p)) && (await p.locator('.fight-sum').count()) === 0);
+    for (let i = 0; i < 24 && !HURT.test(await out(p)); i++) await p.waitForTimeout(500);
+    ok('圖形出錯：戰鬥敘述照常逐行顯示', HURT.test(await out(p)) && (await p.locator('.fight-sum').count()) === 0);
     await run(p, 'save'); ok('圖形出錯：仍可存檔', /存檔完畢/.test(await out(p)));
   },
   async perf(b) {

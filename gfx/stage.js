@@ -94,14 +94,33 @@ export function createStage({ client, settings }) {
   const spotX = (i) => spots()[i] * V.w;
   const meX = () => V.w * (battle.on ? (narrow() ? 0.26 : 0.29) : narrow() ? 0.24 : 0.36);
   // 傀儡與道侶在戰鬥中站在主角身後
-  const allies = () => V.actors.filter((a) => a.kind === 'puppet' || a.kind === 'partner').slice(0, narrow() ? 1 : 3);
+  // 站位有限時，由最近出手的同伴輪番上場（換下最久沒動的那位）
+  const companions = () => V.actors.filter((a) => a.kind === 'puppet' || a.kind === 'partner');
+  let line = [];
+  let lined = null; // 站位每格會問很多次，名單或上場順序沒變就沿用
+  const allies = () => {
+    if (lined && lined.of === V.actors && lined.slim === narrow()) return lined.list;
+    const all = companions(), max = narrow() ? 1 : 4;
+    line = line.filter((r) => all.some((a) => a.ref === r)).slice(0, max);
+    for (const a of all) if (line.length < max && !line.includes(a.ref)) line.push(a.ref);
+    lined = { of: V.actors, slim: narrow(), list: line.map((r) => all.find((a) => a.ref === r)) };
+    return lined.list;
+  };
+  function callUp(ref) {
+    if (!companions().some((a) => a.ref === ref) || allies().some((a) => a.ref === ref)) return;
+    const idle = line.reduce((m, r) => (battle.unit(r).poseT > battle.unit(m).poseT ? r : m), line[0]);
+    line[line.indexOf(idle)] = ref;
+    lined = null;
+    battle.unit(ref).enter = 0;
+    battle.floats = battle.floats.filter((f) => !(f.centre && f.ref === idle));
+  }
 
   // 敵人站右、己方站左
   function battleX(ref) {
     if (ref === 'me') return meX();
     const foes = battle.foes.filter((f) => f.hostile !== false);
     const i = Math.max(0, foes.findIndex((f) => f.ref === ref));
-    if (foes.findIndex((f) => f.ref === ref) < 0) { const k = Math.max(0, allies().findIndex((a) => a.ref === ref)); return meX() - V.w * (narrow() ? 0.15 : 0.09) * (k + 1); }
+    if (foes.findIndex((f) => f.ref === ref) < 0) { const k = Math.max(0, allies().findIndex((a) => a.ref === ref)); return meX() - V.w * (narrow() ? 0.15 : 0.062) * (k + 1); }
     const n = foes.length;
     const mid = narrow() ? 0.73 : n === 1 ? 0.67 : 0.71; // 單獨一名敵人站在血條左側，不被擋住
     return V.w * (mid + (i - (n - 1) / 2) * Math.min(0.13, 0.4 / n));
@@ -160,7 +179,7 @@ export function createStage({ client, settings }) {
         cols[x.side].append(n.root);
         barEls.set(x.ref, n);
       }
-      const hp = x.ref === 'me' && V.me ? Math.round((V.me.hp / Math.max(1, V.me.maxHp)) * 100) : battle.unit(x.ref).shown;
+      const hp = x.ref === 'me' && V.me ? Math.min(100, Math.round((V.me.hp / Math.max(1, V.me.maxHp)) * 100)) : battle.unit(x.ref).shown;
       n.fill.style.transform = `scaleX(${clamp(hp / 100, 0, 1).toFixed(3)})`;
       const t = `${Math.round(hp)}%`;
       if (n.pct.textContent !== t) n.pct.textContent = t;
@@ -187,7 +206,7 @@ export function createStage({ client, settings }) {
     if (battle.on) {
       ctx.fillStyle = `rgba(8,12,22,${(0.2 + battle.dim()).toFixed(3)})`; ctx.fillRect(0, 0, w, h);
       if (V.storm > 0) storm(w);
-      for (const a of allies().reverse()) fighter(a, a.ref, 1);
+      for (const a of [...allies()].reverse()) fighter(a, a.ref, 1);
       const list = battle.foes.map((f) => [f, f.ref]).reverse();
       for (const [f, ref] of list) fighter(f, ref, -1);
       fighter(player(), 'me', 1);
@@ -217,6 +236,7 @@ export function createStage({ client, settings }) {
     for (const [lw, c, a] of [[13, ELEMENTS.thunder, 0.3], [5, ELEMENTS.thunder, 0.5], [2, '#f7f4ff', 1]]) { ctx.globalAlpha = a * k ** 1.6; ctx.lineWidth = lw; ctx.strokeStyle = c; ctx.stroke(); }
     ctx.restore();
   }
+  const ARMS = new Set(['sword', 'blade', 'whip', 'staff']); // 同伴只在使兵器時才拿出來
   function fighter(a, ref, dir) {
     const s = battle.stance(ref);
     if (s.gone) return;
@@ -225,7 +245,7 @@ export function createStage({ client, settings }) {
     const alpha = (1 - s.fall * 0.9) * s.enter;
     const u = battle.unit(ref);
     if (s.dodge > 0) drawActor(a, ref, x, { dir, size: fitSize(a), pose: s.pose, alpha: 0.28 * s.dodge, wash, shadow: false });
-    drawActor({ ...a, phase: u.phase }, ref, x - dir * s.dodge * 26 - dir * (1 - s.enter) * 40, { dir, size: fitSize(a), pose: s.pose, alpha, rot: -dir * s.fall * 1.2, flash: s.flash * 0.7, wash });
+    drawActor({ ...a, phase: u.phase, weapon: a.weapon ?? (ARMS.has(u.weapon) ? u.weapon : undefined) }, ref, x - dir * s.dodge * 26 - dir * (1 - s.enter) * 40, { dir, size: fitSize(a), pose: s.pose, alpha, rot: -dir * s.fall * 1.2, flash: s.flash * 0.7, wash });
   }
 
   function frame(ts) {
@@ -262,7 +282,9 @@ export function createStage({ client, settings }) {
     if (!V.raf && visible() && !document.hidden) { V.last = 0; V.raf = requestAnimationFrame(frame); }
   }
 
-  battle.guards = (by) => { const a = allies().find((x) => (by === 'quhun' ? /曲魂/.test(x.name) : x.kind === 'puppet')); return a?.ref; };
+  battle.onAct = callUp;
+  V.line = () => allies().map((x) => x.ref);
+  battle.guards = (by) => { const a = companions().find((x) => x.ref === by) || allies().find((x) => (by === 'quhun' ? /曲魂/.test(x.name) : x.kind === 'puppet')); return a?.ref; };
   battle.onUpdate = () => { root.classList.add('fighting'); layout(); wake(); };
   battle.onEnd = () => { root.classList.remove('fighting'); barEls.forEach((n) => n.root.remove()); barEls.clear(); layout(); wake(); };
 
