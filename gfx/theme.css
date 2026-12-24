@@ -150,7 +150,8 @@
 .m-room.risky .iso-l { fill: #a66a22; } .m-room.risky .iso-r { fill: #744815; }
 .m-room.inn:not(.cur) .iso-tile .box { stroke: #6fe08a; stroke-width: 2; }
 .m-room.quest-target:not(.cur) .iso-tile .box { fill: var(--top); stroke: var(--gold); stroke-width: 2.6; }
-.m-room.faint:has(.iso-tile) { opacity: 0.4; }
+.m-room.faint:has(.above) { opacity: 0.5; } .m-room.faint:has(.below) { opacity: 0.34; }
+.iso-tile.above .box { stroke-dasharray: 5 3; }
 .m-room:has(.iso-tile) .m-portal-mark { display: none; }
 .map-svg:has(.iso-tile) .m-stair { stroke: #08101d; stroke-width: 1; }
 .ov-hit:focus-visible .iso-pad { stroke-opacity: 1; fill-opacity: 0.16; }
