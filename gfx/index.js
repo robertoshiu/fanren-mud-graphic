@@ -8,6 +8,7 @@ import { createFightLog } from './fightlog.js';
 import { installPanels } from './panels.js';
 import { installShowcase } from './showcase.js';
 import { createCeremony } from './ceremony.js';
+import { installMap } from './map-skin.js';
 
 function start(client) {
   const settings = createSettings();
@@ -31,6 +32,7 @@ function start(client) {
 
   installPanels(client);
   const showcase = installShowcase(client, settings);
+  safe(() => installMap(client, settings))();
   const ceremony = createCeremony({ settings, onTrial: (d) => stage.trial(d) });
   decorate(client);
   const dialog = settingsDialog(settings);
