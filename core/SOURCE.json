@@ -1,7 +1,7 @@
 {
  "repo": "robertoshiu/fanren-mud",
- "commit": "fc2bfda29755e3a7ee18bbc027f08a04ee7daeab",
- "subject": "fix(平衡): 新手升級時氣血上限不再倒退",
+ "commit": "db3027423d2bd841b4f825734f3ef3fb38c282e7",
+ "subject": "feat(combat): add human-realm partner skillTrees and wuziAuto cold-flame move rotation",
  "files": {
   "core/commands/avatar.js": "5eccd927eaf7d0e1",
   "core/commands/body.js": "b635bb883e8587e5",
@@ -97,7 +97,7 @@
   "core/daemons/cultivate.js": "0332ba67097c2d38",
   "core/daemons/death.js": "876f66ee0492622f",
   "core/daemons/emote.js": "2a823edc824363ad",
-  "core/daemons/fanren.js": "d01a906a3a5729a2",
+  "core/daemons/fanren.js": "d0c7d638408b2dfe",
   "core/daemons/flame.js": "9741b2e14764ad27",
   "core/daemons/guide.js": "7ea12ac91e0ef09d",
   "core/daemons/items.js": "5053ceffd1b80ba9",
@@ -108,7 +108,7 @@
   "core/daemons/move.js": "0d7005208c799012",
   "core/daemons/nature.js": "ff002f7084fb0357",
   "core/daemons/nav.js": "86d7cd3a37c3529a",
-  "core/daemons/partner.js": "2223a5ef8f982fd5",
+  "core/daemons/partner.js": "e6632e31d5f546ae",
   "core/daemons/pet.js": "f30568e84a8b275e",
   "core/daemons/pocket.js": "9b3463fd5d3d2baf",
   "core/daemons/quest.js": "2e7a0ec382ca8deb",
