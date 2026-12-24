@@ -40488,7 +40488,7 @@ const fanrenDaemon = {
     const modeText = mode === '替劫' ? '替劫・護主反擊' : '攻伐';
     const itemText = ctrl.held.length ? `（${ctrl.held.join('／')}）` : '';
     return {
-      dmg, mode, index, slot,
+      dmg, mode, index, slot, skill: wuziFlameMult > 1 ? '五色寒焰魔陣' : '五魔合擊',
       msg: `{HIM}【${wuziFlameMult > 1 ? '五色寒焰魔陣' : '五魔合擊'}】{NOR}第 ${index + 1} 槽的「${wuziFlameMult > 1 ? '五色寒焰・五子同心魔' : '五子同心魔'}」自行踏出魔光${itemText}，五魔同心、五爪合一，以【${modeText}】之勢猛撲「${target.name}」！${wuziFlameMult > 1 ? '五色寒焰交織成陣，凍結 1 回合並無視 35% 護盾！' : ''}`,
     };
   },
@@ -40561,6 +40561,7 @@ const fanrenDaemon = {
         name: s.name,
         slot: i + 1,
         cat,
+        skill: skillName,
         dmg,
         msg: `{HIC}【化身】${s.name}{NOR}（第 ${i + 1} 槽・L${effLv}）運轉「${skillName}」，化出靈光直擊「${target.name}」，造成 {HIR}${dmg}{NOR} 點傷害！`,
       });
@@ -49888,7 +49889,7 @@ __exports.default = {
     if (r) {
       if (r.msg) this.msg(a.room(), r.msg, a, t);
       if (!r.skip && r.dmg > 0) {
-        this.receiveDamage(t, r.dmg, a, { cat: 'unarmed', source: 'deployed-entity', entity: 'wuzi-tongxinmo' });
+        this.receiveDamage(t, r.dmg, a, { cat: 'unarmed', source: 'deployed-entity', entity: 'wuzi-tongxinmo', fx: { cat: 'unarmed', special: r.skill } });
         if (a.wuziUpgraded && !t.dead && t.unconscious <= 0) this.triggerWuxingAwe(a, t);
         acted = true;
       }
@@ -49899,7 +49900,7 @@ __exports.default = {
       if (!av || t.dead || !t.env) break;
       if (av.msg) this.msg(a.room(), av.msg, a, t);
       if (!av.skip && av.dmg > 0) {
-        this.receiveDamage(t, av.dmg, a, { cat: av.cat || 'spells', source: 'avatar-entity', entity: av.protoId });
+        this.receiveDamage(t, av.dmg, a, { cat: av.cat || 'spells', source: 'avatar-entity', entity: av.protoId, fx: { cat: av.cat || 'spells', special: av.skill } });
         acted = true;
       }
     }
@@ -50466,7 +50467,7 @@ __exports.default = {
       t.damageTotal = (Number(t.damageTotal) || 0) + dmg;
     }
     t.hp -= dmg;
-    if (a) this.world.d.view?.attack(a, t, opts.fx || { cat: opts.cat, special: opts.source ? true : null }, 'hit', dmg);
+    if (a) this.world.d.view?.attack(a, t, opts.fx || { cat: opts.cat, special: opts.source ? true : null }, 'hit', dmg, opts.entity);
     if (t.isPlayer) this.world.d.login.sendVitals(t);
     const subdueOwner = t instanceof Npc ? (a?.isPlayer ? a : (t.spar?.player || null)) : null;
     if (subdueOwner && this.world.d.story?.isSubdueTarget?.(subdueOwner, t.protoId || t.id) && t.hp <= 0) {
@@ -62000,15 +62001,29 @@ __exports.default = {
     return fx.special && fx.cat === 'sword' && n?.unlocked ? Math.min(MAX_SWORDS, Number(n.count) || 0) : 0;
   },
 
-  attack(a, t, fx, result, dmg = 0) {
-    const swords = this.swordsOf(a, fx);
+  // 協戰的傀儡、化身、道侶在房間裡的角色；entity 為部署代號或道侶代號
+  companionOf(p, entity) {
+    if (!entity || !p?.isPlayer) return null;
+    const here = (l) => l.env && l.room() === p.room();
+    return (p.puppetNpcs || []).find((l) => here(l) && (l.puppetUnit === entity || l.ids?.includes(entity)))
+      || (p.partnerNpcs || []).find((l) => here(l) && l.partnerId === entity) || null;
+  },
+
+  // entity：由同伴代打時的代號。ally 事件由同伴出招，招式名只是提示，不算主角的大招
+  attack(a, t, fx, result, dmg = 0, entity = null) {
+    const swords = entity ? 0 : this.swordsOf(a, fx);
+    const by = this.companionOf(a, entity);
     this.emit(a, t, (ref) => ({
-      t: 'attack', from: ref(a), to: ref(t), cat: fx.cat || 'unarmed', el: this.elementOf(fx.sp, fx.special), skill: this.skillName(fx.sp, fx.special),
-      result, dmg, big: !!fx.special, crit: !!fx.crit, left: pct(Math.max(0, t.hp), t.maxHp),
+      t: 'attack', from: ref(by || a), to: ref(t), cat: fx.cat || 'unarmed', el: this.elementOf(fx.sp, fx.special), skill: this.skillName(fx.sp, fx.special),
+      result, dmg, big: !!fx.special && !by, crit: !!fx.crit, left: pct(Math.max(0, t.hp), t.maxHp),
+      ...(by ? { ally: true } : {}),
       ...(swords > 1 ? { swords } : {}),
     }));
   },
-  guard(t, by, dmg) { this.emit(t, t, (ref) => ({ t: 'guard', from: by, to: ref(t), dmg })); },
+  guard(t, by, dmg) {
+    const c = this.companionOf(t, by === 'wuzi' ? 'wuzi-tongxinmo' : by);
+    this.emit(t, t, (ref) => ({ t: 'guard', from: c ? ref(c) : by, to: ref(t), dmg }));
+  },
   ability(a, t, name, kind) { this.emit(a, t, (ref) => ({ t: 'ability', from: ref(a), to: ref(t), skill: name, kind, left: pct(a.hp, a.maxHp) })); },
   awe(a, t, kind, label) { this.emit(a, t, (ref) => ({ t: 'awe', from: ref(a), to: ref(t), kind, skill: label })); },
   down(t, a, dead) { this.emit(a || t, t, (ref) => ({ t: 'down', to: ref(t), dead: !!dead })); },
@@ -62021,7 +62036,7 @@ __exports.default = {
     const merged = new Map();
     for (const e of events) {
       if (keep(e)) { out.push(e); continue; }
-      const k = `${e.from}|${e.to}|${e.result}`;
+      const k = `${e.from}|${e.to}|${e.result}|${e.ally ? e.skill : ''}`;
       const m = merged.get(k);
       if (!m) { const c = { ...e, n: 1 }; merged.set(k, c); out.push(c); } else { m.dmg += e.dmg; m.left = e.left; m.n++; }
     }
@@ -91318,14 +91333,29 @@ function createStage({ client, settings }) {
   const spotX = (i) => spots()[i] * V.w;
   const meX = () => V.w * (battle.on ? (narrow() ? 0.26 : 0.29) : narrow() ? 0.24 : 0.36);
   // 傀儡與道侶在戰鬥中站在主角身後
-  const allies = () => V.actors.filter((a) => a.kind === 'puppet' || a.kind === 'partner').slice(0, narrow() ? 1 : 3);
+  // 站位有限時，由最近出手的同伴輪番上場（換下最久沒動的那位）
+  const companions = () => V.actors.filter((a) => a.kind === 'puppet' || a.kind === 'partner');
+  let line = [];
+  const allies = () => {
+    const all = companions(), max = narrow() ? 1 : 4;
+    line = line.filter((r) => all.some((a) => a.ref === r)).slice(0, max);
+    for (const a of all) if (line.length < max && !line.includes(a.ref)) line.push(a.ref);
+    return line.map((r) => all.find((a) => a.ref === r));
+  };
+  function callUp(ref) {
+    if (!companions().some((a) => a.ref === ref) || allies().some((a) => a.ref === ref)) return;
+    const idle = line.reduce((m, r) => (battle.unit(r).poseT > battle.unit(m).poseT ? r : m), line[0]);
+    line[line.indexOf(idle)] = ref;
+    battle.unit(ref).enter = 0;
+    battle.floats = battle.floats.filter((f) => !(f.centre && f.ref === idle));
+  }
 
   // 敵人站右、己方站左
   function battleX(ref) {
     if (ref === 'me') return meX();
     const foes = battle.foes.filter((f) => f.hostile !== false);
     const i = Math.max(0, foes.findIndex((f) => f.ref === ref));
-    if (foes.findIndex((f) => f.ref === ref) < 0) { const k = Math.max(0, allies().findIndex((a) => a.ref === ref)); return meX() - V.w * (narrow() ? 0.15 : 0.09) * (k + 1); }
+    if (foes.findIndex((f) => f.ref === ref) < 0) { const k = Math.max(0, allies().findIndex((a) => a.ref === ref)); return meX() - V.w * (narrow() ? 0.15 : 0.062) * (k + 1); }
     const n = foes.length;
     const mid = narrow() ? 0.73 : n === 1 ? 0.67 : 0.71; // 單獨一名敵人站在血條左側，不被擋住
     return V.w * (mid + (i - (n - 1) / 2) * Math.min(0.13, 0.4 / n));
@@ -91384,7 +91414,7 @@ function createStage({ client, settings }) {
         cols[x.side].append(n.root);
         barEls.set(x.ref, n);
       }
-      const hp = x.ref === 'me' && V.me ? Math.round((V.me.hp / Math.max(1, V.me.maxHp)) * 100) : battle.unit(x.ref).shown;
+      const hp = x.ref === 'me' && V.me ? Math.min(100, Math.round((V.me.hp / Math.max(1, V.me.maxHp)) * 100)) : battle.unit(x.ref).shown;
       n.fill.style.transform = `scaleX(${clamp(hp / 100, 0, 1).toFixed(3)})`;
       const t = `${Math.round(hp)}%`;
       if (n.pct.textContent !== t) n.pct.textContent = t;
@@ -91441,6 +91471,7 @@ function createStage({ client, settings }) {
     for (const [lw, c, a] of [[13, ELEMENTS.thunder, 0.3], [5, ELEMENTS.thunder, 0.5], [2, '#f7f4ff', 1]]) { ctx.globalAlpha = a * k ** 1.6; ctx.lineWidth = lw; ctx.strokeStyle = c; ctx.stroke(); }
     ctx.restore();
   }
+  const ARMS = new Set(['sword', 'blade', 'whip', 'staff']); // 同伴只在使兵器時才拿出來
   function fighter(a, ref, dir) {
     const s = battle.stance(ref);
     if (s.gone) return;
@@ -91449,7 +91480,7 @@ function createStage({ client, settings }) {
     const alpha = (1 - s.fall * 0.9) * s.enter;
     const u = battle.unit(ref);
     if (s.dodge > 0) drawActor(a, ref, x, { dir, size: fitSize(a), pose: s.pose, alpha: 0.28 * s.dodge, wash, shadow: false });
-    drawActor({ ...a, phase: u.phase }, ref, x - dir * s.dodge * 26 - dir * (1 - s.enter) * 40, { dir, size: fitSize(a), pose: s.pose, alpha, rot: -dir * s.fall * 1.2, flash: s.flash * 0.7, wash });
+    drawActor({ ...a, phase: u.phase, weapon: a.weapon ?? (ARMS.has(u.weapon) ? u.weapon : undefined) }, ref, x - dir * s.dodge * 26 - dir * (1 - s.enter) * 40, { dir, size: fitSize(a), pose: s.pose, alpha, rot: -dir * s.fall * 1.2, flash: s.flash * 0.7, wash });
   }
 
   function frame(ts) {
@@ -91486,7 +91517,9 @@ function createStage({ client, settings }) {
     if (!V.raf && visible() && !document.hidden) { V.last = 0; V.raf = requestAnimationFrame(frame); }
   }
 
-  battle.guards = (by) => { const a = allies().find((x) => (by === 'quhun' ? /曲魂/.test(x.name) : x.kind === 'puppet')); return a?.ref; };
+  battle.onAct = callUp;
+  V.line = () => allies().map((x) => x.ref);
+  battle.guards = (by) => { const a = companions().find((x) => x.ref === by) || allies().find((x) => (by === 'quhun' ? /曲魂/.test(x.name) : x.kind === 'puppet')); return a?.ref; };
   battle.onUpdate = () => { root.classList.add('fighting'); layout(); wake(); };
   battle.onEnd = () => { root.classList.remove('fighting'); barEls.forEach((n) => n.root.remove()); barEls.clear(); layout(); wake(); };
 
@@ -95156,18 +95189,20 @@ const { LOOK_HEIGHT } = __require("gfx/looks.js");
 const MAX_LAG = 2000;
 const HIT_MS = 340;
 const BIG_MS = 760;
+const ALLY_MS = 230;
 
 function createBattle({ settings, sparks }) {
   const S = {
     on: false, fightId: null, seq: -1, foes: [], units: new Map(),
-    queue: [], lag: 0, now: 0, floats: [], cuts: [], banner: null, shakeT: 0, ending: 0, onEnd: null, onUpdate: null,
+    queue: [], lag: 0, now: 0, floats: [], cuts: [], banner: null, shakeT: 0, ending: 0, onEnd: null, onUpdate: null, onAct: null,
   };
   const unit = (ref) => {
     let u = S.units.get(ref);
     if (!u) S.units.set(ref, (u = { ref, hp: 100, shown: 100, pose: 'idle', poseT: 1e9, poseLen: 1, off: 0, offFrom: 0, flash: 0, down: 0, enter: 0, phase: S.units.size * 1.7 }));
     return u;
   };
-  const duration = (e) => (e.t === 'attack' ? (e.big ? BIG_MS : HIT_MS) : e.t === 'down' ? 420 : e.t === 'guard' ? 120 : e.t === 'ability' ? 520 : 0);
+  // 協戰出招彼此重疊：每人只佔一小段時間，不拖慢節奏
+  const duration = (e) => (e.t === 'attack' ? (e.ally ? ALLY_MS : e.big ? BIG_MS : HIT_MS) : e.t === 'down' ? 420 : e.t === 'guard' ? 120 : e.t === 'ability' ? 520 : 0);
 
   // 直接套用事件的結果，不播動畫（追趕進度時用）
   function settle(e) {
@@ -95180,13 +95215,19 @@ function createBattle({ settings, sparks }) {
     if (e.t === 'attack') {
       const from = unit(e.from);
       const color = ELEMENTS[e.el] || (e.from === 'me' ? '#eef4f7' : '#ffd9c2');
-      const len = duration(e);
-      Object.assign(from, { pose: 'attack', poseT: 0, poseLen: len * 0.8, lunge: (x(e.to) - x(e.from)) * (e.big ? 0.34 : 0.22) });
+      const len = e.ally ? 620 : duration(e);
+      if (e.ally) {
+        S.onAct?.(e.from); // 站不下時輪到他上場
+        from.weapon = e.cat;
+        if (e.skill) S.floats.push({ ref: e.from, text: e.skill, t: 0, color: ELEMENTS[e.el] || '#f0dca8', size: 13, dy: 0.22, centre: true });
+      }
+      Object.assign(from, { pose: 'attack', poseT: 0, poseLen: len * 0.8, lunge: (x(e.to) - x(e.from)) * (e.ally ? 0.42 : e.big ? 0.34 : 0.22) });
       S.cuts.push({ e, t: -len * 0.26, len: len * 0.5, color, seed: Math.random() * 6 }); // 純裝飾，不影響遊戲
       if (e.big && e.skill) S.banner = { text: e.skill, t: 0, len: 900, color: ELEMENTS[e.el] || GOLD };
     } else if (e.t === 'guard') {
       S.floats.push({ ref: e.to, text: `護 ${e.dmg}`, t: 0, color: '#c9b8f0', size: 14, dy: -0.25 });
       const g = S.guards?.(e.from);
+      if (g) S.onAct?.(g);
       if (g) Object.assign(unit(g), { pose: 'attack', poseT: 0, poseLen: 420, lunge: (x(e.to) - x(g)) * 1.25 });
     } else if (e.t === 'awe') {
       S.floats.push({ ref: e.to, text: e.skill || '失神', t: 0, color: '#ffe08a', size: 15, dy: -0.2 });
@@ -95198,6 +95239,10 @@ function createBattle({ settings, sparks }) {
     }
   }
 
+  // 同伴接連命中：數字錯開，不疊成一團
+  let hits = 0;
+  const spread = () => { const i = hits++ % 4; return { dx: [0.34, -0.5, 0.62, -0.24][i], dy: [0.16, 0.02, -0.12, -0.26][i] }; };
+
   // 刀光抵達時的結果
   function land(c, x, y, size) {
     const { e } = c;
@@ -95207,7 +95252,7 @@ function createBattle({ settings, sparks }) {
     if (e.result === 'hit') {
       to.hp = e.left;
       Object.assign(to, { pose: 'hurt', poseT: 0, poseLen: 260, flash: settings.flash ? 1 : 0, knock: dir * (e.big ? 16 : 8) });
-      S.floats.push({ ref: e.to, text: `${e.n > 1 ? `×${e.n} ` : ''}${e.dmg}`, t: 0, color: e.to === 'me' ? '#ff8a78' : e.big || e.crit ? GOLD : '#f4f1e6', size: e.big || e.crit ? 23 : 16, dy: 0 });
+      S.floats.push({ ref: e.to, text: `${e.n > 1 ? `×${e.n} ` : ''}${e.dmg}`, t: 0, color: e.to === 'me' ? '#ff8a78' : e.big || e.crit ? GOLD : '#f4f1e6', size: e.big || e.crit ? 23 : 16, ...(e.ally ? spread() : { dy: 0 }) });
       // 墨點先畫，屬性火花疊在上面才看得清形狀
       if (e.to !== 'me' || e.big) sparks.burst(tx, ty - size * 0.5, '#0b0f18', e.big ? 14 : 5, { dir, shape: 'ink', speed: 90 });
       // 屬性火花圖形較大：少放幾枚、少往前衝，免得糊成一團或蓋住傷害數字
@@ -95289,10 +95334,11 @@ function createBattle({ settings, sparks }) {
       for (const f of S.floats) {
         const k = f.t / 900;
         // 從胸口往上飄，不進入上方血條區
-        const px = x(f.ref) + size * 0.42, top = Math.max(h * 0.37, y(f.ref) - size * (0.62 + (f.dy || 0)) - ease(k) * 22);
+        const px0 = x(f.ref) + (f.centre ? 0 : size * (0.42 + (f.dx || 0))), top = Math.max(h * (w < 560 ? (f.centre ? 0.5 : 0.46) : 0.37), y(f.ref) - size * (0.62 + (f.dy || 0)) - ease(k) * 22);
         ctx.globalAlpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
         ctx.font = `700 ${Math.round(f.size * (k < 0.12 ? 1.35 - k * 2.9 : 1))}px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`;
         ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+        const half = ctx.measureText(f.text).width / 2 + 5, px = clamp(px0, half, w - half); // 不超出畫面
         ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(8,11,20,.85)'; ctx.strokeText(f.text, px, top);
         ctx.fillStyle = f.color; ctx.fillText(f.text, px, top);
       }
