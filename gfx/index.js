@@ -63,6 +63,7 @@ function start(client) {
 function detectQuality(stage, settings, client) {
   const frames = [];
   let slow = 0;
+  let span = 0, drawn = 0;
   let decided = false;
   stage.view.onFrame = (dt, ms) => {
     if (!decided && settings.get('quality') === 'auto') {
@@ -75,6 +76,11 @@ function detectQuality(stage, settings, client) {
         if (strong && !settings.still) { settings.auto = 'rich'; stage.applyOpen(); }
       }
     }
+    // 戰鬥中 2 秒平均低於 40 格：切到省電檔（只有標準畫質；平靜時本來就限 30 格，不算）
+    if (settings.level === 'standard' && !settings.lite && stage.battle.on) {
+      span += dt; drawn++;
+      if (span >= 2000) { if (drawn / span < 0.04) { settings.lite = true; stage.applyOpen(); } span = drawn = 0; }
+    } else span = drawn = 0;
     slow = ms > 33 ? slow + ms : Math.max(0, slow - dt);
     if (slow > 3000 && settings.level === 'rich') { slow = 0; client.print('\n{YEL}（畫面效果較吃力，已自動改為「標準」畫質；可在「畫面設定」調整。）{NOR}\n'); settings.auto = 'standard'; if (settings.get('quality') === 'rich') settings.set('quality', 'standard'); else stage.applyOpen(); }
   };

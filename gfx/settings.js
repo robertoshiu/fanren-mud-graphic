@@ -9,6 +9,7 @@ export function createSettings(store = globalThis.localStorage) {
   const motion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   const s = {
     auto: 'standard', // auto 時的實際檔位，由效能偵測決定
+    lite: false, // 標準畫質仍掉格時的省電檔：解析度 1 倍、粒子與飛劍減半（只在這次有效）
     get: (k) => data[k],
     set(k, v) {
       if (data[k] === v) return;

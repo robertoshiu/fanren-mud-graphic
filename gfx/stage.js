@@ -37,7 +37,7 @@ export function createStage({ client, settings }) {
   const root = el('section', { class: 'gfx-stage', 'aria-label': '場景' }, canvas, title, exitsEl, labels, bars, fold);
   const ctx = canvas.getContext('2d');
   const weather = createWeather();
-  const sparks = createSparks(() => (settings.level === 'rich' ? 600 : 120));
+  const sparks = createSparks(() => (settings.level === 'rich' ? 600 : settings.lite ? 60 : 120));
   const battle = createBattle({ settings, sparks });
 
   const V = {
@@ -51,7 +51,7 @@ export function createStage({ client, settings }) {
     const r = root.getBoundingClientRect();
     const on = settings.level !== 'text' && settings.get('open');
     const w = on ? Math.round(r.width) : 0, h = on ? Math.round(canvas.parentElement.clientHeight) : 0;
-    const dpr = Math.min(settings.level === 'rich' ? 2 : 1.5, window.devicePixelRatio || 1);
+    const dpr = Math.min(settings.level === 'rich' ? 2 : settings.lite ? 1 : 1.5, window.devicePixelRatio || 1);
     if (w === V.w && h === V.h && dpr === V.dpr) return;
     Object.assign(V, { w, h, dpr });
     canvas.width = Math.max(1, Math.round(w * dpr));
@@ -80,7 +80,7 @@ export function createStage({ client, settings }) {
       for (const c of rest) x.drawImage(c, 0, 0);
       V.land.layers.unshift(base, null, null);
     }
-    weather.setup(V.w, V.h, V.sky, V.scene, settings.still ? 0 : settings.level === 'rich' ? 3 : 1);
+    weather.setup(V.w, V.h, V.sky, V.scene, settings.still ? 0 : settings.level === 'rich' ? 3 : settings.lite ? 0.5 : 1);
     layout();
     wake();
   }
@@ -253,7 +253,7 @@ export function createStage({ client, settings }) {
     const ms = performance.now() - t0;
     V.stats.frames++; V.stats.ms += ms; V.stats.worst = Math.max(V.stats.worst, ms);
     V.onFrame?.(step, ms);
-    if (moving()) V.raf = requestAnimationFrame(frame);
+    if (moving() && !V.raf) V.raf = requestAnimationFrame(frame); // onFrame 裡切換畫質時可能已經排好下一格
   }
   // 沒有任何東西在動就停止重畫
   const moving = () => battle.on || V.storm > 0 || sparks.active || V.fade < 1 || Math.abs(V.px - V.tx) >= 0.004 || V.dirty || (!settings.still && (weather.count() > 0 || settings.level === 'rich'));
@@ -308,7 +308,10 @@ export function createStage({ client, settings }) {
     setMe(d) { V.me = { ...V.me, ...d }; wake(); },
     // 天劫降臨：招式名＋數道落雷，之後就是一場正常的戰鬥
     trial(d) { battle.banner = { text: d.name || '天劫降臨', t: 0, len: 2200, color: ELEMENTS.thunder }; V.storm = 2400; wake(); },
-    combat(d) { battle.push(d); if (!visible() || document.hidden) battle.skip(); },
+    combat(d) {
+      if (settings.lite) for (const e of d.events) if (e.swords > 6) e.swords = 6;
+      battle.push(d); if (!visible() || document.hidden) battle.skip();
+    },
   };
 }
 export { GOLD };

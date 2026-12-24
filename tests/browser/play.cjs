@@ -128,6 +128,8 @@ const T = {
   async perf(b) {
     for (const [name, ctx, slow, q, fps] of [['桌機標準', DESK, 1, 'standard', 58], ['桌機華麗', DESK, 1, 'rich', 58], ['手機標準（CPU 降速 6 倍）', { ...devices['Pixel 5'] }, 6, 'standard', 30]]) {
       const p = await open(b, ctx, { settings: { quality: q } });
+      // 播放中切換畫質：不得留下兩個同時在跑的繪圖迴圈
+      await p.evaluate(() => { const { stage } = window.FANREN_GFX; const old = stage.view.onFrame; stage.view.onFrame = (...a) => { stage.view.onFrame = old; stage.applyOpen(); return old?.(...a); }; });
       const cdp = await p.context().newCDPSession(p);
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: slow });
       await run(p, 'east', 600);
@@ -156,6 +158,7 @@ const T = {
       });
       ok(`效能 ${name}：量測期間在戰鬥中`, r.on);
       ok(`效能 ${name}：≥${fps} 格`, r.fps >= fps, JSON.stringify(r));
+      ok(`效能 ${name}：每次畫面更新最多畫一次`, r.drawn <= r.fps + 2, `${r.drawn}／${r.fps}`);
       ok(`效能 ${name}：每格繪圖 p95 在預算內`, r.p95 <= (q === 'rich' ? 10 : 6) * (slow > 1 ? 2.5 : 1), r.p95);
     }
     const p = await open(b, DESK, { settings: { quality: 'rich' } });

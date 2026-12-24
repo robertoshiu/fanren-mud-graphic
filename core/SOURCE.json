@@ -1,7 +1,7 @@
 {
  "repo": "robertoshiu/fanren-mud",
- "commit": "de6418bbeca1614d521e4588fff6b29c49e52120",
- "subject": "docs: 圖形階段七驗收完成",
+ "commit": "6f9539790012265202edd0dc003a8d69aaedf01d",
+ "subject": "docs: 補上自動省電檔的實作說明",
  "files": {
   "core/commands/avatar.js": "5eccd927eaf7d0e1",
   "core/commands/body.js": "b635bb883e8587e5",
