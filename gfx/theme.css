@@ -185,3 +185,4 @@
 
 /* ---------- 背包分類圖示（形狀由 index.js 依圖示表產生） ---------- */
 .inv-cats [data-cat]::before { content: ''; width: 20px; height: 20px; background: currentColor; mask: var(--cat) center / contain no-repeat; -webkit-mask: var(--cat) center / contain no-repeat; }
+.inv-tabs button.warn { color: #ff9a9a; border-color: #5a2630; }

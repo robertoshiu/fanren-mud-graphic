@@ -8,11 +8,19 @@ export function installPanels(client) {
   const sec = (t) => h('h2', { class: 'sec-title' }, t);
 
   let tool = 'array';
+  let armed = null; // 會拆換既有設施的格局：第一下只「預備」，第二下才送出 cave preset <key> yes
   client.addTab({
     id: 'cave', label: '洞府',
     render(d) {
       if (!d) return h('p', { class: 'empty' }, '尚未取得洞府資料。');
-      if (!d.unlocked) return h('div', { class: 'card' }, h('p', { class: 'empty' }, '築基（L230）後可以開闢一座自己的洞府：佈陣聚靈、種靈草、設丹房。'), btn('開闢洞府', 'cave open'));
+      const presets = d.presets || [];
+      if (!d.unlocked) return h('div', { class: 'card' },
+        h('p', { class: 'empty' }, '築基（L230）後選一種預設格局，即可開闢自己的洞府（建造費依格局計算）：'),
+        h('ul', { class: 'list' }, presets.map((pr) => h('li', { class: 'card' },
+          h('div', { class: 'row-main' }, h('span', { class: 'name' }, pr.name), h('span', { class: 'lv' }, `${pr.cells} 格・約 ${pr.cost} 靈石`)),
+          h('p', { class: 'note' }, pr.desc),
+          h('div', { class: 'btns' }, btn(`開闢・${pr.name}`, `cave open ${pr.key}`))))),
+        h('div', { class: 'btns' }, btn('只開闢空地（自行營建）', 'cave open')));
       const plot = new Map((d.gardenPlots || []).map((p) => [`${p.x},${p.y}`, p]));
       const cells = [];
       for (let y = 0; y < d.gridH; y++) for (let x = 0; x < d.gridW; x++) {
@@ -27,6 +35,23 @@ export function installPanels(client) {
           h('div', { class: 'row-main' }, h('span', { class: 'name' }, `${PLANE[d.plane]}洞府・第 ${d.tier} 階`), h('span', { class: `tag ${d.frozen ? 'warn' : 'on'}` }, d.frozen ? '陣法休眠' : '運轉中')),
           h('p', { class: 'note' }, `儲備 ${d.reserve} 靈石｜聚靈 ${d.spiritStoneRate}／分｜維護 ${d.upkeep}／分｜護洞 ${d.raidsWon} 勝 ${d.raidsLost} 負${d.guard ? `｜護洞弟子 ${d.guard.name}` : ''}`),
           h('div', { class: 'btns' }, btn('收成靈草', 'cave harvest'), btn('存入 500 靈石', 'cave charge 500'), btn('晉階', 'cave upgrade'), btn('招護洞弟子', 'cave guard'))),
+        sec('預設格局（一鍵套用）'),
+        h('div', { class: 'inv-tabs', role: 'radiogroup', 'aria-label': '洞府格局' }, presets.map((pr) => {
+          const on = d.preset === pr.key;
+          const isArmed = armed === pr.key;
+          const label = isArmed ? `確認改為${pr.name}？` : pr.name;
+          const tip = `${pr.desc}｜${on ? '目前格局' : `${pr.cost >= 0 ? `花費 ${pr.cost}` : `退回 ${-pr.cost}`} 靈石${pr.removes ? `，拆換 ${pr.removes} 格既有設施` : ''}`}`;
+          return h('button', {
+            type: 'button', role: 'radio', 'aria-checked': String(on), class: on ? 'on' : isArmed ? 'warn' : '', title: tip, 'aria-label': `${pr.name}：${tip}`, 'data-fk': `preset:${pr.key}`,
+            onclick: () => {
+              if (on) return;
+              if (pr.removes && !isArmed) { armed = pr.key; client.requestData('cave'); return; }
+              armed = null;
+              act(`cave preset ${pr.key}${pr.removes ? ' yes' : ''}`);
+            },
+          }, label);
+        })),
+        h('p', { class: 'note' }, `目前格局：${presets.find((pr) => pr.key === d.preset)?.name || '自訂'}。只對變動的格位收建造費，被換掉的設施退回一半靈石；靈藥園裡的靈草若格位不變會保留。`),
         sec('選擇要建造的設施，再點空地'),
         h('div', { class: 'inv-tabs', role: 'radiogroup', 'aria-label': '設施' }, Object.entries(FAC).map(([k, [, name]]) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(tool === k), class: tool === k ? 'on' : '', 'data-fk': `tool:${k}`, onclick: () => { tool = k; client.requestData('cave'); } }, name))),
         h('div', { class: 'cave-grid', style: `--n:${d.gridW}` }, cells),

@@ -8,6 +8,9 @@
 //  - 丹房／傀儡室於離線或掛機時自動煉丹、修復傀儡，結算上限 8 小時（免 BOT 掛機）。
 //  - 護洞禁制抵禦定期觸發的「魔劫餘孽／仇家尋仇」守衛事件：成功擊退有獎，失敗只損失部分儲備，建築無損。
 //  - 單機模式可招募模擬散修任護洞弟子（cave guard），無需多人連署。
+//  - 四種對稱預設格局（CAVE_PRESETS）可在開闢時或之後一鍵套用（cave open <格局>／cave preset <格局>），
+//    與單格 cave build 共用同一份 16×16 格網，不另存欄位：只對有變動的格位收建造費、拆掉的設施退回一半（同 cave remove），
+//    原本就種在靈藥園且套用後仍是靈藥園的靈草保留不動。
 
 const GRID = 16;
 // 計時用真實時間，單位 15 秒（1 分鐘 = 4）。不能用 world.pulses：重新開啟頁面就歸零，離線收益永遠不會結算。
@@ -22,6 +25,47 @@ export const CAVE_FACILITIES = Object.freeze({
   puppet: { name: '傀儡室', cost: 900, size: 1, key: 'puppet', desc: '離線溫養修復受損傀儡，並可收容護洞傀儡。' },
   ward: { name: '護洞禁制', cost: 600, size: 1, key: 'ward', defense: 18, desc: '陣旗與禁制紋，提升洞府對魔劫餘孽與仇家尋仇的防禦。' },
 });
+
+// 四種對稱預設格局：以洞府中心（7.5, 7.5）為軸，sym4 取四象限鏡像、pt2 取中心點對稱。
+const LAST = 15; // GRID - 1
+const sym4 = (x, y, type) => [[x, y, type], [LAST - x, y, type], [x, LAST - y, type], [LAST - x, LAST - y, type]];
+const pt2 = (x, y, type) => [[x, y, type], [LAST - x, LAST - y, type]];
+const presetCells = (...groups) => {
+  const byKey = new Map();
+  for (const [x, y, type] of groups.flat()) byKey.set(`${x},${y}`, Object.freeze([x, y, type]));
+  return Object.freeze([...byKey.values()]);
+};
+
+export const CAVE_PRESETS = Object.freeze({
+  array: Object.freeze({
+    key: 'array', name: '靈脈聚靈府', aliases: ['聚靈', '靈脈', '聚靈府', 'spirit'],
+    desc: '聚靈大陣雙環居中、四角護洞禁制、玉磚靈路通四方，主打靈石產出與修煉加成。',
+    cells: presetCells(sym4(7, 7, 'array'), sym4(5, 5, 'array'), sym4(7, 3, 'path'), sym4(3, 3, 'ward')),
+  }),
+  garden: Object.freeze({
+    key: 'garden', name: '百草丹廬', aliases: ['藥園', '百草', '丹廬', 'herb'],
+    desc: '四象限大片靈藥園環抱中央丹房與聚靈陣，主打靈草收成與離線煉丹。',
+    cells: presetCells(sym4(5, 5, 'garden'), sym4(6, 5, 'garden'), pt2(7, 7, 'alchemy'), pt2(8, 7, 'array'), sym4(7, 3, 'path'), pt2(3, 3, 'ward')),
+  }),
+  puppet: Object.freeze({
+    key: 'puppet', name: '大衍傀儡府', aliases: ['傀儡', '大衍', '傀儡府', 'guard'],
+    desc: '四間傀儡室拱衛聚靈陣，外圍重重護洞禁制，主打傀儡溫養修復與防禦守衛。',
+    cells: presetCells(sym4(6, 6, 'puppet'), pt2(7, 7, 'array'), sym4(7, 4, 'path'), sym4(3, 3, 'ward'), pt2(7, 2, 'ward')),
+  }),
+  balanced: Object.freeze({
+    key: 'balanced', name: '四象均衡府', aliases: ['均衡', '四象', '均衡府', 'balance'],
+    desc: '玉磚十字靈路分出四象：青龍藥園、朱雀丹房、白虎傀儡室、玄武禁制，中央聚靈大陣。',
+    cells: presetCells(sym4(7, 7, 'array'), sym4(7, 4, 'path'), sym4(4, 7, 'path'),
+      [[4, 5, 'garden'], [5, 4, 'garden']], [[11, 5, 'alchemy'], [10, 4, 'alchemy']],
+      [[4, 10, 'puppet'], [5, 11, 'puppet']], [[11, 10, 'ward'], [10, 11, 'ward']]),
+  }),
+});
+
+export function findCavePreset(word) {
+  const w = String(word || '').trim().toLowerCase();
+  if (!w) return null;
+  return Object.values(CAVE_PRESETS).find((pr) => pr.key === w || pr.name === w || pr.aliases.some((a) => a.toLowerCase() === w)) || null;
+}
 
 export const CAVE_TIER_MAX = 3;
 export const HERB_STAGES = Object.freeze([
@@ -72,20 +116,99 @@ export default {
     return this.levelOf(p) >= 230;
   },
 
-  open(p) {
+  open(p, presetKey = null) {
     const c = this.ensure(p);
     if (!c) return '此身無法開闢洞府。\n';
     if (c.unlocked) return `你已開闢洞府（${c.plane}・第 ${c.tier} 階）；輸入 cave 查看洞府。\n`;
     if (!this.canOpen(p)) return `{YEL}開闢洞府需達築基初期（L230）；你目前 L${this.levelOf(p)}。先修煉破境再來選一處靈脈。{NOR}\n`;
     const room = p.room?.();
-    const zone = room?.zone || '';
-    c.plane = zone.startsWith('w-xianjie') ? 'xianjie' : zone.startsWith('w-lingjie') ? 'lingjie' : 'renjie';
+    c.plane = this.planeAt(room);
     c.unlocked = true;
-    c.tier = c.plane === 'xianjie' ? 3 : c.plane === 'lingjie' ? 2 : 1;
+    c.tier = this.tierForPlane(c.plane);
     c.reserve = Math.max(Number(c.reserve) || 0, 200);
     c.settledPulses = worldPulses(this.world);
+    const chosen = presetKey ? findCavePreset(presetKey) : null;
+    let out = `{HIG}【洞府開闢】{NOR}你於${room?.name || '靈脈點'}闢開一處${c.plane === 'xianjie' ? '仙家洞府' : c.plane === 'lingjie' ? '靈界洞府' : '人界洞府'}（第 ${c.tier} 階）。\n`;
+    if (chosen) out += this.applyPreset(p, chosen.key, true);
+    else {
+      if (presetKey) out += `{YEL}沒有「${presetKey}」這套格局。{NOR}\n`;
+      this.push(p);
+    }
+    out += `${this.presetHint()}\n也可用 cave build <設施> <x> <y> 逐格微調（array 聚靈大陣／garden 靈藥園／alchemy 丹房／puppet 傀儡室／ward 護洞禁制／path 玉磚靈路）。\n建築消耗靈石；聚靈大陣每分鐘凝聚靈石，儲備不足時僅休眠凍結、絕不毀損。\n`;
+    return out;
+  },
+
+  planeAt(room) {
+    const zone = room?.zone || '';
+    return zone.startsWith('w-xianjie') ? 'xianjie' : zone.startsWith('w-lingjie') ? 'lingjie' : 'renjie';
+  },
+  tierForPlane(plane) {
+    return plane === 'xianjie' ? 3 : plane === 'lingjie' ? 2 : 1;
+  },
+
+  presetHint() {
+    return `預設格局一鍵套用：cave preset <${Object.keys(CAVE_PRESETS).join('|')}>（${Object.values(CAVE_PRESETS).map((pr) => pr.name).join('／')}）。`;
+  },
+
+  // 單格建造費（依洞府階數加成，與 cave build 一致）與拆除退費（與 cave remove 一致）。
+  buildCost(c, type, tier = c.tier) {
+    return Math.round(CAVE_FACILITIES[type].cost * (1 + (tier - 1) * 0.5));
+  },
+  refundOf(type) {
+    return Math.round(CAVE_FACILITIES[type].cost * 0.5);
+  },
+
+  // 套用格局的差異：只對變動的格位收費，被換掉的既有設施退回一半。
+  // tier：尚未開闢時以所在位面的開闢階數估價（面板顯示用）。
+  presetPlan(c, preset, tier = c.tier) {
+    const target = new Map(preset.cells.map(([x, y, type]) => [`${x},${y}`, type]));
+    let build = 0; let refund = 0; let changed = 0; let removes = 0;
+    for (let y = 0; y < GRID; y++) for (let x = 0; x < GRID; x++) {
+      const cur = c.grid[y][x] || null;
+      const want = target.get(`${x},${y}`) || null;
+      if (cur === want) continue;
+      changed++;
+      if (cur) { refund += this.refundOf(cur); removes++; }
+      if (want) build += this.buildCost(c, want, tier);
+    }
+    return { build, refund, net: build - refund, changed, removes };
+  },
+
+  // 目前格網恰好等於哪一套預設格局（動態比對，不另存欄位）。
+  presetMatch(c) {
+    for (const pr of Object.values(CAVE_PRESETS)) if (this.presetPlan(c, pr).changed === 0) return pr.key;
+    return null;
+  },
+
+  applyPreset(p, key, confirmed = false) {
+    const c = this.ensure(p);
+    if (!c?.unlocked) return '尚未開闢洞府；先輸入 cave open <格局>。\n';
+    const preset = findCavePreset(key);
+    if (!preset) {
+      const list = Object.values(CAVE_PRESETS).map((pr) => `  ${pr.key.padEnd(9)}${pr.name}：${pr.desc}（約 ${this.presetPlan(c, pr).net} 靈石）`).join('\n');
+      return `${key ? `沒有「${key}」這套格局。` : ''}{HIC}◎ 洞府預設格局 ◎{NOR}\n${list}\n用法：cave preset <格局>（已有設施要被換掉時需加 yes 確認）。\n`;
+    }
+    const plan = this.presetPlan(c, preset);
+    if (!plan.changed) return `洞府已是「${preset.name}」格局。\n`;
+    if (plan.removes && !confirmed) {
+      return `{YEL}套用「${preset.name}」會拆換 ${plan.removes} 格既有設施（退回 ${plan.refund} 靈石），新建花費 ${plan.build} 靈石，淨支出 ${plan.net} 靈石。{NOR}\n確認請輸入 cave preset ${preset.key} yes。\n`;
+    }
+    if (plan.net > (p.gold || 0)) {
+      this.push(p);
+      return `{YEL}套用「${preset.name}」需淨支出 ${plan.net} 靈石，你身上只有 ${p.gold || 0}。{NOR}先賺些靈石再來，或用 cave build 逐格營建。\n`;
+    }
+    p.gold = (p.gold || 0) - plan.net;
+    const keepPlots = new Map(c.plots.map((pl) => [`${pl.x},${pl.y}`, pl]));
+    c.grid = makeGrid();
+    c.plots = [];
+    for (const [x, y, type] of preset.cells) {
+      if (!inGrid(x, y) || !CAVE_FACILITIES[type]) continue;
+      c.grid[y][x] = type;
+      if (type === 'garden') c.plots.push(keepPlots.get(`${x},${y}`) || { x, y, planted: false, plantedPulse: 0, stage: 0 });
+    }
     this.push(p);
-    return `{HIG}【洞府開闢】{NOR}你於${room?.name || '靈脈點'}闢開一處${c.plane === 'xianjie' ? '仙家洞府' : c.plane === 'lingjie' ? '靈界洞府' : '人界洞府'}（第 ${c.tier} 階）。\n洞府為 16×16 格網：cave build <設施> <x> <y>（array 聚靈大陣／garden 靈藥園／alchemy 丹房／puppet 傀儡室／ward 護洞禁制／path 玉磚靈路）。\n建築消耗靈石；聚靈大陣每分鐘凝聚靈石，儲備不足時僅休眠凍結、絕不毀損。\n`;
+    const money = plan.net >= 0 ? `花費 ${plan.net} 靈石` : `退回 ${-plan.net} 靈石`;
+    return `{HIG}【洞府易型】{NOR}洞府格局改為「${preset.name}」（${money}）：${preset.desc}\n`;
   },
 
   facilityCount(c, key) {
@@ -308,6 +431,11 @@ export default {
     const now = worldPulses(this.world);
     return {
       unlocked: c.unlocked, plane: c.plane, tier: c.tier, frozen: c.frozen,
+      preset: c.unlocked ? this.presetMatch(c) : null,
+      presets: Object.values(CAVE_PRESETS).map((pr) => {
+        const plan = this.presetPlan(c, pr, c.unlocked ? c.tier : this.tierForPlane(this.planeAt(p.room?.())));
+        return { key: pr.key, name: pr.name, desc: pr.desc, cost: plan.net, removes: plan.removes, cells: pr.cells.length };
+      }),
       spiritStoneRate: this.spiritRate(p), reserve: c.reserve, upkeep: this.upkeepOf(c),
       gridW: GRID, gridH: GRID, grid: c.grid.map((row) => [...row]), facilities,
       gardenPlots: c.plots.map((pl) => ({ x: pl.x, y: pl.y, planted: pl.planted, stage: this.herbStageAt(pl, now) })),
@@ -332,17 +460,20 @@ export default {
     const lines = [];
     if (!c.unlocked) {
       lines.push(`{HIC}◎ 修仙洞府 ◎{NOR}尚未開闢（需築基初期 L230，目前 L${this.levelOf(p)}）。`);
-      lines.push('  開闢後可於 16×16 格網佈設聚靈大陣、靈藥園、丹房、傀儡室與護洞禁制。輸入 cave open 開闢。');
+      lines.push('  開闢後可於 16×16 格網佈設聚靈大陣、靈藥園、丹房、傀儡室與護洞禁制。輸入 cave open 開闢，或 cave open <格局> 開闢並直接套用預設格局：');
+      for (const pr of Object.values(CAVE_PRESETS)) lines.push(`    ${pr.key.padEnd(9)}${pr.name}：${pr.desc}`);
       return lines.join('\n') + '\n';
     }
     const counts = {};
     for (const f of s.facilities) counts[f.type] = (counts[f.type] || 0) + 1;
     const facText = Object.entries(counts).map(([k, n]) => `${CAVE_FACILITIES[k].name}×${n}`).join('、') || '尚未建造設施';
     lines.push(`{HIC}◎ 修仙洞府（${c.plane === 'xianjie' ? '仙界' : c.plane === 'lingjie' ? '靈界' : '人界'}・第 ${c.tier} 階${c.frozen ? '・{HIR}陣法休眠凍結中{NOR}' : ''}）◎{NOR}`);
-    lines.push(`  設施：${facText}`);
+    const match = this.presetMatch(c);
+    lines.push(`  格局：${match ? CAVE_PRESETS[match].name : '自訂'}｜設施：${facText}`);
     lines.push(`  洞府儲備：${c.reserve} 靈石｜聚靈收益：${s.spiritStoneRate} 靈石/分｜維護：${s.upkeep} 靈石/分`);
     lines.push(`  靈藥園：${c.plots.filter((pl) => pl.planted).length} 株種植中｜護洞防禦：${c.raidsWon} 勝 ${c.raidsLost} 負${c.guard ? `｜護洞弟子：${c.guard.name}` : ''}`);
-    lines.push('  指令：cave build <array|garden|alchemy|puppet|ward|path> <x> <y>｜cave remove <x> <y>｜cave plant <x> <y>｜cave harvest｜cave charge <靈石>｜cave upgrade｜cave guard｜cave settle');
+    lines.push(`  ${this.presetHint()}`);
+    lines.push('  指令：cave preset <格局> [yes]｜cave build <array|garden|alchemy|puppet|ward|path> <x> <y>｜cave remove <x> <y>｜cave plant <x> <y>｜cave harvest｜cave charge <靈石>｜cave upgrade｜cave guard｜cave settle');
     return lines.join('\n') + '\n';
   },
 };
