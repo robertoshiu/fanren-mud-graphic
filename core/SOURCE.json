@@ -1,7 +1,7 @@
 {
  "repo": "robertoshiu/fanren-mud",
- "commit": "db3027423d2bd841b4f825734f3ef3fb38c282e7",
- "subject": "feat(combat): add human-realm partner skillTrees and wuziAuto cold-flame move rotation",
+ "commit": "da50d6cbcb59bfca077789e4b5898c076ecb6ebb",
+ "subject": "fix(combat): align wuziAuto tag to 【化身】五子同心魔, randomize 3-slot order, and update tests",
  "files": {
   "core/commands/avatar.js": "5eccd927eaf7d0e1",
   "core/commands/body.js": "b635bb883e8587e5",
@@ -93,11 +93,11 @@
   "core/content/xianjie-world.js": "9d88490f5887aadf",
   "core/daemons/body.js": "89eddeae974645ea",
   "core/daemons/channel.js": "329980b2bddf5efb",
-  "core/daemons/combat.js": "3c6bae32b5f62a8e",
+  "core/daemons/combat.js": "7502fa756b294bd7",
   "core/daemons/cultivate.js": "0332ba67097c2d38",
   "core/daemons/death.js": "876f66ee0492622f",
   "core/daemons/emote.js": "2a823edc824363ad",
-  "core/daemons/fanren.js": "d0c7d638408b2dfe",
+  "core/daemons/fanren.js": "79af8665238b9b5f",
   "core/daemons/flame.js": "9741b2e14764ad27",
   "core/daemons/guide.js": "7ea12ac91e0ef09d",
   "core/daemons/items.js": "5053ceffd1b80ba9",
