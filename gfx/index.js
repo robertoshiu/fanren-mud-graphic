@@ -34,6 +34,8 @@ function start(client) {
   const showcase = installShowcase(client, settings);
   safe(() => installMap(client, settings))();
   const ceremony = createCeremony({ settings, onTrial: (d) => stage.trial(d) });
+  // 稱號敕封沿用「破境與飛昇動畫」與畫質設定
+  if (window.FANREN_TITLE) window.FANREN_TITLE.mode = () => (settings.get('rite') === 'off' || settings.level === 'text' ? 'off' : settings.still ? 'still' : 'full');
   decorate(client);
   const dialog = settingsDialog(settings);
   const more = document.getElementById('tools-menu');
@@ -122,7 +124,7 @@ function settingsDialog(settings) {
     row('畫質', '純文字會完全關閉場景', sel),
     row('顯示場景', '也可以用場景右下角的按鈕收合', check('open')),
     row('合併普通攻擊文字', '每回合收成一行，可點開看細節', check('merge')),
-    row('破境與飛昇動畫', '隨時可按任意鍵跳過；華麗畫質為 3D', rite),
+    row('破境、飛昇與敕封動畫', '隨時可按任意鍵跳過；華麗畫質的破境與飛昇為 3D', rite),
     row('震動', '首領大招與渡劫', check('shake')),
     row('閃光', '命中與雷光', check('flash')),
     el('p', { class: 'note' }, '這些設定只存在這個瀏覽器，不寫入角色存檔。系統若要求減少動態，會自動關閉震動、閃光與持續飄動的效果。'),

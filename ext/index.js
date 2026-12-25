@@ -9,7 +9,7 @@ export function createWorld(opts = {}) {
   w.registerDaemon('furnace', Object.create(furnace));
   w.registerCommands([...furnaceCmds]);
   w.saveFields = ['furnace']; // 隨角色存檔（洞府由引擎存檔）
-  w.extraPanels = { cave: (p) => w.d.cave.snapshot(p), furnace: (p) => w.d.furnace.snapshot(p), gallery: (p) => galleryOf(w, p), atlas: (p) => atlasOf(w, p) }; // 介面分頁
+  w.extraPanels = { furnace: (p) => w.d.furnace.snapshot(p), gallery: (p) => galleryOf(w, p), atlas: (p) => atlasOf(w, p) }; // 介面分頁
   w.config.name = '凡人修仙傳・三界篇';
   return w;
 }

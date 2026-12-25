@@ -94,8 +94,8 @@ export const GFX_BUDGET = 700 * 1024;
 // 頁面＝文字版外殼（web/fanren.html、client、登入舞台）＋圖形層。local：內嵌引擎的單機版；否則連伺服器。
 export async function build({ local = true } = {}) {
   const read = async (f) => (await fs.readFile(path.join(ROOT, f), 'utf8')).replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
-  const [html, css, theme, loginCss, client, loginJs, iconSvg, gfx, engine] = await Promise.all([
-    read('web/fanren.html'), read('web/client.css'), read('gfx/theme.css'), read('web/fanren-login.css'), read('web/client.js'), read('web/fanren-login.js'), read('web/icon.svg'),
+  const [html, css, theme, loginCss, client, loginJs, caveJs, titleJs, iconSvg, gfx, engine] = await Promise.all([
+    read('web/fanren.html'), read('web/client.css'), read('gfx/theme.css'), read('web/fanren-login.css'), read('web/client.js'), read('web/fanren-login.js'), read('web/cave-panel.js'), read('web/title-rite.js'), read('web/icon.svg'),
     bundle('gfx/index.js'), local ? bundle('web/local-graphic.js') : '',
   ]);
   const size = Buffer.byteLength(gfx) + Buffer.byteLength(theme);
@@ -109,7 +109,9 @@ export async function build({ local = true } = {}) {
   page = swap(page, '<link rel="stylesheet" href="client.css">', `<style>\n${css}\n${theme}\n</style>`);
   page = swap(page, '<link rel="stylesheet" href="fanren-login.css">', `<style>\n${loginCss}\n</style>`);
   page = swap(page, '<link rel="icon" href="icon.svg" type="image/svg+xml">', `<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(iconSvg.trim())}" type="image/svg+xml">`);
-  page = swap(page, '<script src="client.js"></script>', `${local ? script(engine) : ''}\n${script(client)}\n${script(gfx)}`);
+  page = swap(page, '<script src="client.js"></script>', `${local ? script(engine) : ''}\n${script(client)}`);
+  page = swap(page, '<script src="cave-panel.js"></script>', script(caveJs));
+  page = swap(page, '<script src="title-rite.js"></script>', `${script(titleJs)}\n${script(gfx)}`);
   // 連線版由伺服器負責登入，不使用單機登入舞台
   page = swap(page, '<script src="fanren-login.js"></script>', local ? script(loginJs) : script("document.getElementById('login-stage')?.remove();"));
   page = page.replace(/<title>[^<]*<\/title>/, '<title>凡人修仙傳・三界篇｜圖形版</title>').replace(/(<span class="sub">)fanren-mud/, '$1圖形版');

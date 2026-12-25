@@ -197,7 +197,7 @@ function ribbon(ctx, pts, width) {
 function stroke(ctx, pts, width, color, alpha, dry = 0) {
   ctx.globalAlpha = alpha * 0.55; ctx.fillStyle = INK; ribbon(ctx, pts, (u) => width(u) * 1.2 + 1.3);
   ctx.globalAlpha = alpha; ctx.fillStyle = color; ribbon(ctx, pts, width);
-  ctx.fillStyle = '#ffffff'; ribbon(ctx, pts, (u) => width(u) * 0.28);
+  ctx.fillStyle = '#ffffff'; ctx.globalAlpha = alpha * 0.9; ribbon(ctx, pts, (u) => width(u) * 0.24);
   ctx.strokeStyle = color; ctx.globalAlpha = alpha * 0.85;
   for (let i = 1; i <= dry; i++) {
     ctx.lineWidth = 1.8 - i * 0.2; ctx.setLineDash([9 + i * 4, 3 + i * 2, 3, 4]);
@@ -215,35 +215,94 @@ function mark(ctx, pts, w, color, alpha) {
 const sample = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
 const belly = (w) => (u) => w * Math.max(0.03, Math.sin(Math.PI * u ** 0.85)) ** 0.8;
 
-// ── 六種兵器軌跡：各自畫出形狀，並回傳主筆的點列供屬性附著 ──
+// ── 招式軌跡：每種各自畫出形狀，並回傳主筆的點列供屬性附著 ──
+// v.k 為進度（HIT 時命中）；近身兵器的刀光在快打到時才出現，揮擊本身由兵器與殘影表現
+const START = 0.27;
+const late = (v) => ({ ...v, k: v.k < HIT ? Math.max(0, (v.k - START) / (HIT - START)) * 0.5 : 0.5 + ((v.k - HIT) / (1 - HIT)) * 0.5 });
+const after = (v) => clamp((v.k - HIT) / (1 - HIT), 0, 1); // 命中後 0..1
+const fly = (v) => clamp((v.k - 0.12) / (HIT - 0.12), 0, 1); // 飛行 0..1
+const tip = (w) => (u) => w * (0.12 + 0.88 * u) * Math.min(1, (1 - u) * 5 + 0.04); // 尾細頭粗、末端收尖
+// 貼地裂紋與震起的塵環
+function crack(ctx, v, w) {
+  const g = after(v);
+  if (g <= 0) return;
+  const { tx, ground, S, color, seed } = v, r = S * w * ease(g * 1.6);
+  for (let i = 0; i < 5; i++) {
+    const a = lerp(-0.12, Math.PI + 0.12, i / 4), jag = (n) => Math.sin(seed * 9 + i * 5 + n * 3) * 4;
+    mark(ctx, [[tx, ground], [tx + Math.cos(a) * r * 0.5, ground + Math.sin(a) * r * 0.1 + jag(1)], [tx + Math.cos(a) * r, ground + Math.sin(a) * r * 0.2 + jag(2) * 0.5]], 2.4 * (1 - g) + 0.6, color, v.fade * (1 - g * 0.5));
+  }
+  ctx.globalAlpha = v.fade * (1 - g); ctx.strokeStyle = color; ctx.lineWidth = 3.4 * (1 - g) + 0.6;
+  ctx.beginPath(); ctx.ellipse(tx, ground, r * 1.15, r * 0.24, 0, 0, TAU); ctx.stroke();
+}
+// 由 (x0,y0) 到 (x1,y1) 的貫穿直線，頭重尾輕
+function pierceLine(ctx, v, [x0, y0], [x1, y1], w) {
+  const h = ease((v.k - START) / (HIT - START)), t = ease((v.k - 0.36) / 0.64);
+  if (h <= 0) return [];
+  const pts = sample(12, (u) => { const s = lerp(t, h, u); return [lerp(x0, x1, s), lerp(y0, y1, s)]; });
+  stroke(ctx, pts, tip(w), v.color, v.fade);
+  return pts;
+}
 function crescent(ctx, v, { r, from, sweep, rot, w, len, dry }) {
+  if (v.k <= 0) return { pts: [], arc: () => [] }; // 還沒揮到：不附著屬性碎片
   const { tx, cy, dir, k } = v;
   const end = from + sweep * ease(k / 0.55);
-  const tail = Math.max(from, end - len * (1 - k * 0.55));
+  const tail = sweep > 0 ? Math.max(from, end - len * (1 - k * 0.55)) : Math.min(from, end - len * (1 - k * 0.55));
   const cx = tx - dir * r * 0.4, oy = cy + r * 0.05;
   const arc = (R) => sample(18, (u) => { const a = lerp(tail, end, u) + rot; return [cx + dir * Math.cos(a) * R, oy + Math.sin(a) * R * 0.85]; });
   const pts = arc(r);
   stroke(ctx, pts, belly(w), v.color, v.fade, dry);
   return { pts, arc };
 }
+// 握兵器的手大約在這裡（出手者已前衝）
+const handOf = (v) => v.hand || [v.hx + v.dir * v.size * 0.34, v.cy - v.size * 0.05];
 const CUTS = {
-  // 劍：細長新月，外側一絲劍氣
-  sword(ctx, v) {
-    const { pts, arc } = crescent(ctx, v, { r: v.S * 0.7, from: -2.45, sweep: 3.1, rot: 0.2 + v.tilt, w: v.S * 0.055, len: 2.5, dry: 0 });
-    mark(ctx, arc(v.S * 0.84).slice(4, 17), 1, v.color, v.fade * 0.8);
+  // 削、撩：細長新月，外側一絲劍氣
+  crescent(ctx, v0) {
+    const v = late(v0), up = v.up ? -1 : 1;
+    const { pts, arc } = crescent(ctx, v, { r: v.S * 0.7, from: -2.45 * up, sweep: 3.1 * up, rot: 0.2 * up + v.tilt * 0.5, w: v.S * (v.arm === 'blade' ? 0.085 : 0.05), len: 2.5 * up, dry: v.arm === 'blade' ? 3 : 0 });
+    if (v.arm !== 'blade' && v.k > 0) mark(ctx, arc(v.S * 0.84).slice(4, 17), 1, v.color, v.fade * 0.8);
     return pts;
   },
-  // 刀：短而厚的劈砍，尾端飛白
-  blade(ctx, v) {
-    return crescent(ctx, v, { r: v.S * 0.62, from: -2.5, sweep: 3, rot: 0.45 + v.tilt * 0.4, w: v.S * 0.13, len: 2.2, dry: 3 }).pts;
+  // 刺：一線寒芒貫穿，穿出處盪開兩圈
+  needle(ctx, v) {
+    const { tx, cy, dir, S } = v, g = after(v);
+    const pts = pierceLine(ctx, v, [tx - dir * S * 0.95, cy + S * 0.05], [tx + dir * S * 0.62, cy - S * 0.03], S * 0.05);
+    for (const s of [-1, 1]) mark(ctx, pts.slice(3).map(([x, y], i) => [x - dir * 6, y + s * (4 + i * 0.5)]), 0.9, v.color, v.fade * 0.6);
+    if (g > 0) for (let i = 0; i < 2; i++) { const r = S * (0.14 + g * (0.24 + i * 0.14)); mark(ctx, sample(20, (u) => [tx + dir * S * (0.12 + i * 0.2) + Math.cos(u * TAU) * r * 0.32, cy + Math.sin(u * TAU) * r]), 2.4 * (1 - g) + 0.5, v.color, v.fade * (1 - g * 0.6)); }
+    return pts;
+  },
+  // 旋身：兩道劍光交叉成十字
+  cross(ctx, v0) {
+    const v = late(v0);
+    const one = crescent(ctx, v, { r: v.S * 0.66, from: -2.5, sweep: 3.2, rot: 0.55, w: v.S * 0.055, len: 2.4, dry: 0 });
+    if (v0.k > 0.37) crescent(ctx, { ...late({ ...v0, k: v0.k - 0.1 }), fade: v.fade }, { r: v.S * 0.66, from: 2.5, sweep: -3.2, rot: -0.55, w: v.S * 0.055, len: -2.4, dry: 0 });
+    return one.pts;
+  },
+  // 劈：自頭頂直落的厚重刀光，劈開地面
+  cleft(ctx, v0) {
+    const v = late(v0), { tx, cy, dir, S, k } = v, h = ease(k / 0.5), t = ease((k - 0.3) / 0.7);
+    const pts = sample(16, (u) => { const s = lerp(t * 0.7, h, u); return [tx - dir * (S * 0.42 - Math.sin(s * Math.PI * 0.62) * S * 0.5), lerp(cy - S * 0.95, v.ground - 2, s)]; });
+    if (k <= 0) return [];
+    stroke(ctx, pts, belly(S * 0.095), v.color, v.fade, 3);
+    crack(ctx, v0, 0.6);
+    return pts;
+  },
+  // 橫斬、甩尾：齊腰一道寬弧
+  wide(ctx, v0) {
+    const v = late(v0), { tx, cy, dir, S, k } = v, h = ease(k / 0.55), t = ease((k - 0.35) / 0.65);
+    const pts = sample(18, (u) => { const a = lerp(2.75, 0.2, lerp(t * 0.75, h, u)); return [tx + dir * Math.cos(a) * S * 0.85, cy + S * 0.02 + Math.sin(a) * S * 0.3]; });
+    if (k <= 0) return [];
+    stroke(ctx, pts, belly(S * 0.075), v.color, v.fade, 3);
+    return pts;
   },
   // 鞭：自手中甩出的波浪長線，末端炸一聲脆響
-  whip(ctx, v) {
-    const { fx, tx, cy, dir, k, S, size } = v;
-    const p = ease(k / HIT), hx = fx + dir * size * 0.34, hy = cy - size * 0.05;
+  lash(ctx, v) {
+    const { tx, cy, dir, k, S } = v;
+    const p = ease((k - 0.2) / (HIT - 0.2)), [hx, hy] = handOf(v);
+    if (p <= 0) return [];
     const amp = S * 0.34 * (1 - 0.45 * p);
     const pts = sample(32, (u) => [lerp(hx, lerp(hx, tx + dir * 6, p), u), lerp(hy, cy, u) - Math.sin(u * Math.PI * 2.4 - p * 2) * amp * Math.sin(Math.PI * Math.min(1, u * 1.05))]);
-    stroke(ctx, pts, (u) => S * lerp(0.04, 0.013, u) + 0.4, v.color, v.fade);
+    stroke(ctx, pts, (u) => S * lerp(0.024, 0.008, u) + 0.5, v.color, v.fade);
     if (k >= HIT) {
       const g = (k - HIT) / (1 - HIT), [ex, ey] = pts[32];
       for (let i = 0; i < 6; i++) {
@@ -253,13 +312,27 @@ const CUTS = {
     }
     return pts;
   },
-  // 杖：直線橫掃，撞上後推出震波
-  staff(ctx, v) {
+  // 纏：繩索或藤蔓自手中飛出，在對手身上收緊三圈
+  bind(ctx, v) {
+    const { tx, cy, dir, k, S, ground } = v, [hx, hy] = handOf(v), p = fly(v), g = after(v);
+    const w = () => S * 0.014 + 0.7;
+    const pts = sample(26, (u) => { const s = u * p; return [lerp(hx, tx, s), lerp(hy, cy, s) - Math.sin(s * Math.PI * 3 + 0.4) * S * 0.12 * (1 - g)]; });
+    if (v.arm === 'whip' || g < 0.5) stroke(ctx, pts, w, v.color, v.fade * (v.arm === 'whip' ? 1 : 1 - g * 2));
+    const wrap = ease((k - HIT * 0.8) / 0.35), R = S * lerp(0.42, 0.24, ease(g * 1.4));
+    if (wrap > 0) for (let i = 0; i < 3; i++) {
+      const y = lerp(ground - S * 0.18, cy - S * 0.24, i / 2);
+      stroke(ctx, sample(22, (u) => { const a = u * wrap * 6.6 + i; return [tx + Math.cos(a) * R, y + Math.sin(a) * R * 0.24 + (u - 0.5) * 6]; }), (u) => (Math.sin(u * wrap * 6.6 + i) > -0.15 ? 1 : 0.3) * w(), v.color, v.fade); // 繞到身後的半圈較細
+    }
+    return pts;
+  },
+  // 棍：直線橫掃，撞上後推出震波
+  ram(ctx, v) {
     const { tx, cy, dir, k, S } = v;
-    const head = ease(k / HIT), tail = ease((k - 0.25) / 0.75);
+    const head = ease((k - START) / (HIT - START)), tail = ease((k - 0.36) / 0.64);
     const pos = (s) => [tx + dir * S * lerp(-0.85, 0.1, s), cy + S * lerp(-0.14, 0.04, s)];
     const pts = sample(10, (u) => pos(lerp(tail * 0.8, head, u)));
-    stroke(ctx, pts, (u) => S * 0.075 * (0.4 + 0.6 * u), v.color, v.fade, 2);
+    if (head <= 0) return [];
+    stroke(ctx, pts, tip(S * 0.065), v.color, v.fade, 2);
     if (k >= HIT * 0.9) {
       const g = ease((k - HIT * 0.9) / (1 - HIT));
       const [ex, ey] = pos(1);
@@ -270,24 +343,82 @@ const CUTS = {
     }
     return pts;
   },
-  // 拳腳：拳風層層推進，命中留下三道爪痕
-  unarmed(ctx, v) {
-    const { fx, tx, cy, dir, k, S, size } = v;
-    const front = lerp(fx + dir * size * 0.4, tx - dir * size * 0.12, ease(k / HIT));
-    const wind = k < HIT ? 1 : Math.max(0, 1 - (k - HIT) * 4);
-    for (let i = 0; i < 3 && wind > 0; i++) {
-      const r = S * (0.25 - i * 0.05);
-      const pts = sample(12, (u) => { const a = lerp(-1.15, 1.15, u); return [front - dir * (i * S * 0.17 + r - Math.cos(a) * r), cy + Math.sin(a) * r]; });
-      stroke(ctx, pts, belly(S * (0.035 - i * 0.008)), v.color, v.fade * wind * (1 - i * 0.2));
-    }
-    const slash = ease((k - HIT * 0.75) / 0.3);
-    if (slash <= 0) return [[front - dir * S * 0.4, cy], [front, cy]];
-    const claws = [-1, 0, 1].map((i) => sample(8, (u) => { const s = u * slash; return [tx + dir * (i * S * 0.13 + S * 0.16 - s * S * 0.3 + Math.sin(s * Math.PI) * 5), cy - S * 0.3 + s * S * 0.55 + i * 3]; }));
-    claws.forEach((c) => stroke(ctx, c, belly(S * 0.03), v.color, v.fade));
-    return claws[1];
+  // 砸：柱狀落勢，地面炸開
+  quake(ctx, v0) {
+    const v = late(v0), { tx, cy, S, k, dir } = v, h = ease(k / 0.42), t = ease((k - 0.3) / 0.7);
+    const pts = sample(10, (u) => [tx - dir * S * 0.2 * (1 - lerp(t, h, u)), lerp(cy - S * 0.85, v.ground - 3, lerp(t, h, u))]);
+    if (k <= 0) return [];
+    stroke(ctx, pts, tip(S * 0.075), v.color, v.fade, 2);
+    crack(ctx, v0, 0.8);
+    const g = after(v0);
+    if (g > 0) for (let i = 0; i < 7; i++) { const s = i - 3, up = Math.sin(Math.min(1, g * 1.2) * Math.PI) * S * (0.3 + v.h(i) * 0.4); at(ctx, tx + s * S * (0.13 + g * 0.12), v.ground - up, v.h(i) * 6 + g * 3, () => { ctx.globalAlpha = v.fade; ctx.fillStyle = v.color; ctx.strokeStyle = INK; const q = S * 0.032 * (1 + v.h(i + 9)); line(ctx, [[-q, -q], [q, -q * 0.6], [q * 0.8, q], [-q * 0.7, q * 0.8]]); ctx.closePath(); inked(ctx); }); }
+    return pts;
   },
-  // 法術：靈球拖尾飛出，命中擴散成環
-  spells(ctx, v) {
+  // 槍：直線貫出，槍尖帶旋
+  lance(ctx, v) {
+    const { tx, cy, dir, S } = v;
+    const pts = pierceLine(ctx, v, [tx - dir * S * 1.15, cy + S * 0.06], [tx + dir * S * 0.75, cy - S * 0.04], S * 0.055);
+    if (pts.length > 2) for (const s of [0, Math.PI]) mark(ctx, pts.map(([x, y], i) => [x, y + Math.sin(i * 0.9 + s + v.k * 12) * S * (0.05 + i * 0.012)]), 1.5, v.color, v.fade * 0.85);
+    const g = after(v);
+    if (g > 0) for (let i = 0; i < 6; i++) { const a = (i - 2.5) * 0.34, r0 = S * (0.3 + g * 0.3), r1 = S * (0.45 + g * 0.55); mark(ctx, [[tx + dir * Math.cos(a) * r0, cy + Math.sin(a) * r0], [tx + dir * Math.cos(a) * r1, cy + Math.sin(a) * r1]], 2, v.color, v.fade * (1 - g * 0.4)); }
+    return pts;
+  },
+  // 拳：拳風層層，命中處炸開短促的放射線
+  fist(ctx, v) {
+    const { tx, cy, dir, S } = v, g = after(v);
+    if (v.k < 0.2) return [];
+    if (v.k < HIT) {
+      const front = tx - dir * S * lerp(0.7, 0.1, fly(v));
+      for (let i = 0; i < 3; i++) stroke(ctx, sample(12, (u) => { const a = lerp(-1.15, 1.15, u), r = S * (0.24 - i * 0.05); return [front - dir * (i * S * 0.15 + r - Math.cos(a) * r), cy + Math.sin(a) * r]; }), belly(S * (0.035 - i * 0.008)), v.color, v.fade * (1 - i * 0.2));
+      return [[front - dir * S * 0.4, cy], [front, cy]];
+    }
+    const r = S * (0.14 + ease(g) * 0.22);
+    for (let i = 0; i < 11; i++) { const a = (i / 11) * TAU + v.seed, q = i % 2 ? 1.2 : 1.5; stroke(ctx, sample(3, (u) => { const s = lerp(r * 0.75, r * q, u); return [tx + Math.cos(a) * s, cy + Math.sin(a) * s * 0.9]; }), (u) => S * 0.026 * (1 - u) + 0.3, v.color, v.fade); }
+    ctx.globalAlpha = v.fade * (1 - g) * 0.9; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(tx, cy, S * 0.13 * (1 - g), 0, TAU); ctx.fill();
+    return [[tx - r, cy], [tx, cy], [tx + r, cy]];
+  },
+  // 掌：一枚巨大掌印推到對手身上
+  palm(ctx, v) {
+    const { tx, cy, dir, S, color } = v, p = ease(fly(v)), g = after(v);
+    const x = lerp(v.hx + dir * v.size * 0.5, tx, p), s = S * lerp(0.16, 0.34, p) * (1 + g * 0.3);
+    ctx.save(); ctx.translate(x, cy); ctx.scale(dir * s, s);
+    // 掌心在前：四指朝上、拇指在旁，略扁成透視
+    const hand = () => { ctx.beginPath(); ctx.ellipse(0, 0.24, 0.42, 0.5, 0, 0, TAU); for (const [fx, fy, r, q] of [[-0.33, -0.44, 0.11, -0.16], [-0.1, -0.6, 0.12, -0.05], [0.13, -0.58, 0.12, 0.07], [0.35, -0.42, 0.1, 0.18], [-0.5, 0.06, 0.12, -0.8]]) { ctx.moveTo(fx + r, fy); ctx.ellipse(fx, fy, r, 0.36, q, 0, TAU); } };
+    ctx.globalAlpha = v.fade * 0.75; ctx.fillStyle = INK; ctx.save(); ctx.scale(1.1, 1.1); hand(); ctx.fill(); ctx.restore();
+    ctx.globalAlpha = v.fade * 0.92; ctx.fillStyle = color; hand(); ctx.fill();
+    ctx.globalAlpha = v.fade * 0.8; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.035; ctx.beginPath(); ctx.moveTo(-0.3, 0.08); ctx.quadraticCurveTo(0, 0.22, 0.32, 0.02); ctx.moveTo(-0.26, 0.24); ctx.quadraticCurveTo(-0.02, 0.36, 0.06, 0.66); ctx.stroke();
+    ctx.restore();
+    for (let i = 1; i <= 3 && g <= 0; i++) mark(ctx, [[x - dir * s * (0.6 + i * 0.35), cy + (i - 2) * s * 0.5], [x - dir * s * (1.2 + i * 0.4), cy + (i - 2) * s * 0.5]], 1.6, color, v.fade * 0.7);
+    if (g > 0) { const r = S * (0.4 + g * 0.35); mark(ctx, sample(26, (u) => [tx + Math.cos(u * TAU) * r, cy + Math.sin(u * TAU) * r]), 3 * (1 - g) + 0.6, color, v.fade * (1 - g * 0.5)); }
+    return [[x - dir * s, cy], [x, cy], [x + dir * s * 0.5, cy]];
+  },
+  // 指、光、箭：自指尖射出的細長光束
+  beam(ctx, v) {
+    const { tx, cy, dir, S } = v, [hx, hy] = handOf(v), h = ease(fly(v)), g = after(v), thin = 1 - ease(g);
+    const pts = sample(12, (u) => [lerp(hx, tx + dir * S * 0.3 * (g > 0 ? 1 : 0), u * h), lerp(hy, cy, u * h)]);
+    stroke(ctx, pts, (u) => S * 0.038 * thin * Math.min(1, u * 5 + 0.2) * Math.min(1, (1 - u) * 6 + 0.05) + 0.4, v.color, v.fade);
+    for (let i = 0; i < 3; i++) { const u = clamp(h * (0.3 + i * 0.28), 0, 1), x = lerp(hx, tx, u), r = S * (0.09 + i * 0.03) * (0.4 + thin * 0.6); mark(ctx, sample(16, (q) => [x + Math.cos(q * TAU) * r * 0.35, lerp(hy, cy, u) + Math.sin(q * TAU) * r]), 1.4, v.color, v.fade * thin); }
+    return pts;
+  },
+  // 爪：三道撕裂的抓痕
+  claws(ctx, v) {
+    const { tx, cy, dir, S } = v, cut = ease((v.k - HIT * 0.7) / 0.28);
+    if (cut <= 0) return [];
+    const rows = [-1, 0, 1].map((i) => sample(10, (u) => { const s = u * cut; return [tx + dir * (i * S * 0.17 - S * 0.22 + s * S * 0.4 + Math.sin(s * Math.PI) * S * 0.07), cy - S * 0.42 + s * S * 0.8 + Math.abs(i) * S * 0.05]; }));
+    rows.forEach((c, i) => stroke(ctx, c, belly(S * (i === 1 ? 0.04 : 0.03)), v.color, v.fade));
+    return rows[1];
+  },
+  // 腿：自下而上的弧，帶一枚靴影與塵土
+  heel(ctx, v0) {
+    const v = late(v0), { tx, cy, dir, S, k } = v, h = ease(k / 0.5), t = ease((k - 0.35) / 0.65), g = after(v0);
+    const pts = sample(16, (u) => { const a = lerp(1.35, -0.75, lerp(t * 0.7, h, u)); return [tx - dir * S * 0.42 + dir * Math.cos(a) * S * 0.62, cy + S * 0.08 + Math.sin(a) * S * 0.55]; });
+    if (k <= 0) return [];
+    stroke(ctx, pts, (u) => S * 0.06 * Math.sin(Math.PI * Math.min(1, u * 0.9 + 0.08)), v.color, v.fade, 2);
+    if (g > 0) { for (let i = 0; i < 5; i++) { const a = -0.9 + i * 0.45, r = S * (0.22 + g * 0.4); mark(ctx, [[tx + dir * Math.cos(a) * r, cy - S * 0.08 + Math.sin(a) * r], [tx + dir * Math.cos(a) * r * 1.4, cy - S * 0.08 + Math.sin(a) * r * 1.4]], 2.4 * (1 - g) + 0.6, v.color, v.fade); } }
+    return pts;
+  },
+  // 靈球拖尾飛出，命中擴散成環
+  orb(ctx, v) {
     const { fx, tx, cy, dir, k, S, size } = v;
     const p = clamp(k / HIT, 0, 1);
     const pos = (s) => [lerp(fx + dir * size * 0.36, tx, s), cy - Math.sin(Math.PI * s) * size * 0.22];
@@ -311,8 +442,113 @@ const CUTS = {
     }
     return pts;
   },
+  // 符：三張黃符先後飛出，貼住後燃起
+  paper(ctx, v) {
+    const { tx, cy, dir, S, color } = v, [hx, hy] = handOf(v), g = after(v), P = [];
+    for (let i = 0; i < 3; i++) {
+      const s = ease(clamp((v.k - i * 0.05) / (HIT - 0.1), 0, 1)), ex = tx + (i - 1) * S * 0.24, ey = cy + [0.02, -0.24, 0.12][i] * S;
+      const x = lerp(hx, ex, s), y = lerp(hy, ey, s) - Math.sin(s * Math.PI) * S * (0.25 + i * 0.14);
+      P.push([x, y]);
+      at(ctx, x, y, s < 1 ? Math.sin(v.k * 26 + i * 2) * 0.35 + dir * 0.3 : (i - 1) * 0.16, () => {
+        const w = S * 0.085, H = S * 0.2;
+        ctx.globalAlpha = v.fade; ctx.fillStyle = INK; ctx.fillRect(-w - 1.4, -H - 1.4, w * 2 + 2.8, H * 2 + 2.8); ctx.fillStyle = '#f2dd9a'; ctx.fillRect(-w, -H, w * 2, H * 2);
+        ctx.strokeStyle = '#c23a2c'; ctx.lineWidth = 1.7; line(ctx, [[0, -H * 0.8], [0, H * 0.75]]); ctx.stroke(); line(ctx, [[-w * 0.6, -H * 0.5], [w * 0.6, -H * 0.4], [-w * 0.6, -H * 0.05], [w * 0.6, H * 0.1], [-w * 0.5, H * 0.45], [w * 0.5, H * 0.5]]); ctx.stroke();
+      });
+      if (g > 0) { const r = S * (0.08 + g * 0.26); mark(ctx, sample(16, (u) => [ex + Math.cos(u * TAU) * r, ey + Math.sin(u * TAU) * r]), 2.6 * (1 - g) + 0.5, color, v.fade * (1 - g * 0.4)); }
+    }
+    return P;
+  },
+  // 印：一方大印自高處壓下
+  seal(ctx, v) {
+    const { tx, S, color, ground, cy } = v, p = clamp(v.k / HIT, 0, 1) ** 2.4, g = after(v), w = S * 0.31;
+    const y = lerp(cy - S * 1.05, ground - w * 1.02, p), a = v.fade * clamp(v.k * 9, 0, 1);
+    ctx.globalAlpha = a * 0.22; ctx.fillStyle = color; line(ctx, [[tx - w, y - w * 1.1], [tx + w, y - w * 1.1], [tx + w * 1.15, ground], [tx - w * 1.15, ground]]); ctx.closePath(); ctx.fill(); // 落印的光柱
+    ctx.globalAlpha = a; ctx.fillStyle = INK; ctx.fillRect(tx - w - 2.5, y - w - 2.5, w * 2 + 5, w * 1.5 + 5);
+    ctx.fillStyle = color; ctx.fillRect(tx - w, y - w, w * 2, w * 1.5);
+    ctx.fillStyle = INK; ctx.globalAlpha = a * 0.35; ctx.fillRect(tx - w, y + w * 0.22, w * 2, w * 0.28); ctx.globalAlpha = a;
+    ctx.fillStyle = color; ctx.strokeStyle = INK; ctx.beginPath(); ctx.ellipse(tx, y - w * 1.18, w * 0.5, w * 0.3, 0, 0, TAU); inked(ctx); // 印鈕
+    ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.6, w * 0.08); line(ctx, [[tx - w * 0.62, y - w * 0.72], [tx + w * 0.62, y - w * 0.72], [tx + w * 0.62, y - w * 0.3], [tx - w * 0.62, y - w * 0.3], [tx - w * 0.62, y + w * 0.08], [tx + w * 0.62, y + w * 0.08]]); ctx.stroke();
+    crack(ctx, v, 0.75);
+    return [[tx - w, y], [tx, y], [tx + w, y]];
+  },
+  // 音：古鐘虛影震響，音波一圈圈盪向對手
+  chime(ctx, v) {
+    const { tx, cy, dir, S, color } = v, [hx, hy0] = handOf(v), hy = hy0 - v.size * 0.36, bw = v.size * 0.17, sw = Math.sin(v.k * 22) * 0.2 * (1 - v.k);
+    at(ctx, hx + dir * v.size * 0.06, hy, sw, () => { ctx.globalAlpha = v.fade; ctx.fillStyle = GOLD; ctx.strokeStyle = INK; ctx.beginPath(); ctx.moveTo(-bw, bw); ctx.quadraticCurveTo(-bw * 0.75, bw * 0.3, -bw * 0.66, -bw * 0.6); ctx.quadraticCurveTo(0, -bw * 1.6, bw * 0.66, -bw * 0.6); ctx.quadraticCurveTo(bw * 0.75, bw * 0.3, bw, bw); ctx.closePath(); inked(ctx); ctx.lineWidth = 1.2; line(ctx, [[-bw * 0.74, 0], [bw * 0.74, 0]]); ctx.stroke(); ctx.beginPath(); ctx.arc(0, bw * 1.12, bw * 0.2, 0, TAU); ctx.stroke(); });
+    const pts = [];
+    for (let i = 0; i < 4; i++) {
+      const s = clamp((v.k - i * 0.09) / HIT, 0, 1.25), x = lerp(hx, tx, s), r = S * (0.16 + s * 0.26);
+      if (s <= 0 || s >= 1.25) continue;
+      stroke(ctx, sample(16, (u) => { const a = lerp(-1.05, 1.05, u); return [x + dir * (Math.cos(a) * r * 0.5 - r * 0.4), lerp(hy, cy, Math.min(1, s)) + Math.sin(a) * r]; }), belly(S * 0.02 + 0.7), color, v.fade * (1 - i * 0.14));
+      pts.push([x, lerp(hy, cy, Math.min(1, s))]);
+    }
+    return pts;
+  },
+  // 天降：雲渦開處，光柱與流矢連落
+  sky(ctx, v) {
+    const { tx, cy, S, ground, color, dir } = v, open = ease(fly(v) * 1.3), top = cy - S * 1.05, pts = [];
+    for (let i = 0; i < 3; i++) mark(ctx, sample(24, (u) => { const a = u * TAU * 0.8 + v.k * 5 + i * 2; const r = S * (0.2 + i * 0.12) * open; return [tx + Math.cos(a) * r * 1.5, top + Math.sin(a) * r * 0.32]; }), 2, color, v.fade * 0.9);
+    for (let i = 0; i < 5; i++) {
+      const s = clamp((v.k - 0.16 - i * 0.055) / 0.2, 0, 1); if (s <= 0) continue;
+      const x = tx + (((i * 2) % 5) - 2) * S * 0.17, big = i === 2 ? 1.7 : 1, y1 = lerp(top, ground - S * 0.06, s), y0 = lerp(top, ground - S * 0.4, clamp((v.k - 0.3 - i * 0.055) / 0.4, 0, 1));
+      const col = sample(6, (u) => [x - dir * (1 - u) * S * 0.12, lerp(y0, y1, u)]); stroke(ctx, col, (u) => S * 0.022 * big * (0.3 + u) + 0.5, color, v.fade); if (i === 2) pts.push(...col);
+      if (s >= 1) { const q = clamp((v.k - 0.36 - i * 0.055) / 0.4, 0, 1); ctx.globalAlpha = v.fade * (1 - q); ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, ground - 2, S * (0.06 + q * 0.2), S * (0.02 + q * 0.05), 0, 0, TAU); ctx.stroke(); }
+    }
+    return pts;
+  },
+  // 飛刃：四枚月牙旋轉著射去
+  blades(ctx, v) {
+    const { tx, cy, dir, S, color } = v, [hx, hy] = handOf(v), P = [];
+    for (let i = 0; i < 4; i++) {
+      const s = clamp((v.k - i * 0.06) / (HIT - 0.12), 0, 1), g = clamp((v.k - i * 0.06 - HIT + 0.12) / 0.4, 0, 1); if (g >= 1) continue;
+      const x = lerp(hx, tx, s) + dir * g * S * 0.5, y = lerp(hy, cy + (i - 1.5) * S * 0.16, s) - Math.sin(s * Math.PI) * S * (0.34 - i * 0.2), r = S * 0.15;
+      P.push([x, y]);
+      at(ctx, x, y, dir * v.k * 24 + i, () => { ctx.globalAlpha = v.fade * (1 - g); ctx.fillStyle = color; ctx.strokeStyle = INK; ctx.beginPath(); ctx.arc(0, 0, r, -1.9, 1.9); ctx.quadraticCurveTo(r * 0.5, 0, r * Math.cos(-1.9), r * Math.sin(-1.9)); ctx.closePath(); inked(ctx); });
+    }
+    return P.length > 1 ? P : [[tx - dir * S * 0.2, cy], [tx, cy]];
+  },
+  // 焰浪、振翅：三股氣流直接捲去，不必有扇
+  gale(ctx, v) { return CUTS.fan(ctx, { ...v, bare: true }); },
+  // 扇：扇面一揮，捲起三股氣流
+  fan(ctx, v) {
+    const { tx, cy, dir, S, color, size } = v, [hx, hy] = handOf(v), open = ease(v.k * 5), r = size * 0.34;
+    ctx.save(); ctx.translate(hx, hy); ctx.scale(dir, 1); ctx.rotate(lerp(-1.5, 0.15, ease(v.k / 0.36)));
+    for (let i = 0; i < 7 && !v.bare; i++) { const a = (i - 3) * 0.2 * open; ctx.globalAlpha = v.fade; ctx.fillStyle = i % 2 ? '#ffffff' : color; ctx.strokeStyle = INK; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, r, a - 0.1 * open, a + 0.1 * open); ctx.closePath(); inked(ctx); }
+    ctx.restore();
+    const head = ease((v.k - 0.1) / (HIT - 0.1)), tail = ease((v.k - 0.4) / 0.6), rows = [-1, 0, 1].map((i) => sample(22, (u) => { const s = lerp(tail, head, u); return [lerp(hx + dir * r, tx + dir * S * 0.25, s), lerp(hy, cy + i * S * 0.26, s) + Math.sin(s * 9 + i * 2 + v.k * 6) * S * 0.09]; }));
+    if (head > 0) rows.forEach((q, i) => stroke(ctx, q, belly(S * (i === 1 ? 0.042 : 0.028)), color, v.fade));
+    return rows[1];
+  },
+  // 獠牙：上下兩排利齒咬合
+  fangs(ctx, v) {
+    const { tx, cy, S, color } = v, shut = clamp((v.k - 0.18) / (HIT - 0.18), 0, 1) ** 2, g = after(v), gap = S * lerp(0.42, 0.05, shut) + g * S * 0.1, w = S * 0.32;
+    for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { const x = tx + (i - 2) * w * 0.42, big = i === 1 || i === 3 ? 1.35 : 0.9, y = cy + s * gap; ctx.globalAlpha = v.fade * clamp((v.k - 0.16) * 9, 0, 1); ctx.fillStyle = '#f6f0de'; ctx.strokeStyle = INK; ctx.beginPath(); ctx.moveTo(x - w * 0.17, y + s * S * 0.16 * big); ctx.quadraticCurveTo(x - w * 0.03, y + s * S * 0.05, x, y - s * S * 0.08 * big); ctx.quadraticCurveTo(x + w * 0.06, y + s * S * 0.05, x + w * 0.17, y + s * S * 0.16 * big); ctx.closePath(); inked(ctx); }
+    if (g > 0) for (const s of [-1, 1]) mark(ctx, sample(14, (u) => { const a = lerp(0.35, Math.PI - 0.35, u); return [tx + Math.cos(a) * w * (0.9 + g * 0.3), cy + s * Math.sin(a) * S * (0.12 + g * 0.2)]; }), 2.4 * (1 - g) + 0.6, color, v.fade);
+    return [[tx - w, cy], [tx, cy], [tx + w, cy]];
+  },
+  // 御劍：飛劍本身由 swordVolley 畫，這裡只有劍指引出的一縷劍意
+  rain(ctx, v) {
+    const { tx, cy, S } = v, [hx, hy] = handOf(v), h = ease(fly(v)), t = ease((v.k - 0.2) / 0.5);
+    const pts = sample(12, (u) => { const s = lerp(t, h, u); return [lerp(hx, tx, s), lerp(hy, cy, s) - Math.sin(s * Math.PI) * S * 0.16]; });
+    mark(ctx, pts, 1.4, v.color, v.fade * 0.8);
+    return pts;
+  },
 };
-CUTS.magic = CUTS.spells;
+export const CUT_NAMES = Object.freeze(Object.keys(CUTS));
+
+// ── 兵器揮過的殘影：trail 為 [{ t, x0, y0, x1, y1 }]，t 是經過的毫秒 ──
+export function drawTrail(ctx, trail, color, life = 150) {
+  if (trail.length < 2) return;
+  ctx.save();
+  for (let i = 1; i < trail.length; i++) {
+    const a = trail[i - 1], b = trail[i], k = 1 - b.t / life;
+    if (k <= 0) continue;
+    ctx.globalAlpha = 0.55 * k * k; ctx.fillStyle = color;
+    ctx.beginPath(); ctx.moveTo(a.x1, a.y1); ctx.lineTo(b.x1, b.y1); ctx.lineTo(b.x0, b.y0); ctx.lineTo(a.x0, a.y0); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 0.9 * k; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(a.x1, a.y1); ctx.lineTo(b.x1, b.y1); ctx.stroke();
+  }
+  ctx.restore();
+}
 
 // ── 九靈根的命中氣象 ──
 // o.g：命中後進度 0..1；o.R：範圍半徑；o.a：淡出；o.h(i)：固定的偽亂數
@@ -488,15 +724,15 @@ export function drawCut(ctx, c, x, y, size) {
   const S = size * (e.big ? 1.3 : 0.85);
   const fade = k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4;
   const h = (i) => { const n = Math.sin(seed * 37.1 + i * 91.7) * 43758.5; return n - Math.floor(n); };
-  const v = { fx, tx, cy, dir, size, S, color, seed, fade, k, tilt: Math.sin(seed) * 0.3 };
+  const v = { fx, hx: fx + (c.dx || 0), tx, cy, ground, dir, size, S, color, seed, fade, k, h, arm: c.arm, hand: c.hand, up: c.move === 'rise' || c.move === 'drag', tilt: Math.sin(seed) * 0.3 };
   ctx.save();
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   if (c.t > 0) {
-    const pts = (CUTS[e.cat] || CUTS.sword)(ctx, v);
+    const pts = (CUTS[c.cut] || CUTS.crescent)(ctx, v);
     if (BURSTS[e.el]) {
       // 附著在軌跡上的屬性碎片：大招多、普攻點到為止
       const n = e.big ? 7 : 3;
-      for (let i = 0; i < n; i++) {
+      for (let i = 0; i < n && pts.length > 1; i++) {
         const j = Math.round(lerp(0.2, 0.98, (i + h(i + 40)) / n) * (pts.length - 1));
         const [px, py] = pts[j], [bx, by] = pts[Math.max(0, j - 1)];
         ctx.globalAlpha = fade;
