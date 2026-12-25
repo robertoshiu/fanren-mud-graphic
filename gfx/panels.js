@@ -18,7 +18,7 @@ export function installPanels(client) {
           d.canOpenHere
             ? h('div', { class: 'btns' }, btn('於此開闢洞府', 'cave open', { class: 'primary' }))
             : h('p', { class: 'note' }, d.level < d.openLevel ? `你目前 L${d.level}，尚未達築基。` : `此地不能開闢：${d.siteReason || '請到野外尋找靈地'}`),
-          h('div', { class: 'btns' }, btn('三界原著洞府情報', 'cave npcs')));
+          h('div', { class: 'btns' }, btn('三界專屬洞府情報', 'cave npcs'), btn('古修遺跡傳聞', 'cave ruins')));
       }
       const roomName = new Map((d.rooms || []).map((r) => [r.key, r.name]));
       if (!roomName.has(guardRoom)) guardRoom = 'gate';
@@ -34,7 +34,8 @@ export function installPanels(client) {
             btn(`強化禁制（${d.fortifyCost.ward}）`, 'cave fortify ward', { disabled: d.wardLevel >= 10 }),
             btn(`強化大陣（${d.fortifyCost.array}）`, 'cave fortify array', { disabled: d.arrayLevel >= 10 }),
             btn('散修闖洞演練', 'cave raid'),
-            btn('原著洞府情報', 'cave npcs'))),
+            btn('專屬洞府情報', 'cave npcs'),
+            btn('古修遺跡傳聞', 'cave ruins'))),
         sec('洞府倉庫（侵入者戰利品）'),
         h('div', { class: 'card' },
           h('p', { class: 'note' }, vaultEmpty ? '倉庫空空如也；侵入者在洞府內伏誅後，物品與靈石會自動收進這裡。' : `靈石 ${d.vault.gold}｜${d.vault.items.length} 件：${d.vault.items.slice(0, 12).join('、')}${d.vault.items.length > 12 ? '…' : ''}`),
