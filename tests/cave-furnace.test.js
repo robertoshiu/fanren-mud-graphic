@@ -34,7 +34,7 @@ test('定點野外大洞府（引擎）：L230 門檻、仙界三階 10 房、�
   old.cave = { unlocked: true, plane: 'xianjie', tier: 3, reserve: 100, grid: [['array', 'garden'], ['alchemy']] };
   cave.ensureData(old);
   assert.equal(old.gold, 100 + 250 + 150 + 400);
-  assert.equal(old.cave.established, false);
+  assert.equal(old.cave.list.length, 0);
 });
 
 test('天火煉寶爐：異火品階（凡火→太陽精火）、詞綴池依爐火、10 次保底、失敗絕不碎寶', async () => {

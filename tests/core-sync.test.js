@@ -28,11 +28,11 @@ test('定點洞府與煉寶爐寫入存檔；重開後洞府房間重建、秘�
   w.d.move.teleport(p, wild);
   const res = w.d.cave.establish(p, '天尊洞府');
   assert.equal(res.ok, true, res.msg);
-  assert.equal(p.cave.tier, 3, '仙界開闢三階 10 房');
+  assert.equal(w.d.cave.resolveCave(p).tier, 3, '仙界開闢三階 10 房');
   w.d.furnace.open(p);
   const data = JSON.parse(JSON.stringify(p.toJSON()));
   assert.equal(data.schemaVersion, SAVE_SCHEMA);
-  assert.equal(data.cave.established, true);
+  assert.equal(data.cave.list.length, 1);
   const w2 = makeWorld();
   const q = Player.fromJSON(w2, data);
   assert.equal(q.furnace.opened, true);

@@ -56,7 +56,7 @@ test('角色重置：保留帳號，等級、洞府、煉寶爐全部清空，�
   assert.equal(w.d.cave.establish(p).ok, true);
   const gateId = w.d.cave.roomId(p.id, 'gate');
   w.d.furnace.open(p);
-  assert.ok(p.toJSON().cave.established && p.toJSON().furnace.opened, '前提：兩者都已開啟並會存檔');
+  assert.ok(p.toJSON().cave.list?.length > 0 && p.toJSON().furnace.opened, '前提：兩者都已開啟並會存檔');
   await s.input('reset');
   await s.input('reset confirm renjie');
   assert.equal(s.player.id, 'resetme');
@@ -67,7 +67,7 @@ test('角色重置：保留帳號，等級、洞府、煉寶爐全部清空，�
   assert.equal(w.room(gateId), null, '重置一併拆除洞府房間');
   assert.equal(w.extraPanels.furnace(s.player).opened, false);
   const saved = s.player.toJSON();
-  assert.ok(!saved.cave?.established && !saved.furnace?.opened);
+  assert.ok(!(saved.cave?.list?.length) && !saved.furnace?.opened);
 });
 
 test('14 階境界表：與引擎一致、區間連續、邊界等級對應正確', () => {
