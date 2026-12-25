@@ -6,6 +6,9 @@ import { createSettings } from './settings.js';
 import { createStage } from './stage.js';
 import { createFightLog } from './fightlog.js';
 import { installPanels } from './panels.js';
+import { installItems } from './items.js';
+import { createOpening } from './opening.js';
+import { createSound } from './sound.js';
 import { installShowcase } from './showcase.js';
 import { createCeremony } from './ceremony.js';
 import { installMap } from './map-skin.js';
@@ -13,7 +16,8 @@ import { installMap } from './map-skin.js';
 function start(client) {
   const settings = createSettings();
   installIcons();
-  const stage = createStage({ client, settings });
+  const sound = createSound(settings);
+  const stage = createStage({ client, settings, sound });
   const log = createFightLog({ client, settings });
   let failed = false;
   const safe = (fn) => (...a) => {
@@ -31,6 +35,7 @@ function start(client) {
   window.addEventListener('error', (e) => { if (/gfx/.test(`${e.error?.stack || ''}`) && !failed) safe(() => { throw e.error; })(); });
 
   installPanels(client);
+  safe(() => installItems(client))();
   const showcase = installShowcase(client, settings);
   safe(() => installMap(client, settings))();
   const ceremony = createCeremony({ settings, onTrial: (d) => stage.trial(d) });
@@ -42,6 +47,12 @@ function start(client) {
   const open = el('button', { type: 'button', id: 'gfx-settings', title: '畫質、動態與戰鬥文字' }, '畫面設定');
   open.addEventListener('click', () => dialog.showModal());
   more?.insertBefore(open, document.getElementById('save-export'));
+  // 工具列上的聲音開關
+  const mute = el('button', { type: 'button', id: 'gfx-sound' });
+  const paintMute = () => { const on = settings.get('sound'); mute.textContent = on ? '聲音：開' : '聲音：關'; mute.setAttribute('aria-pressed', String(on)); };
+  mute.addEventListener('click', () => settings.set('sound', !settings.get('sound')));
+  settings.onChange(paintMute); paintMute();
+  more?.insertBefore(mute, open);
 
   client.mount(stage.root);
   safe(stage.applyOpen)();
@@ -55,12 +66,16 @@ function start(client) {
     vitals: safe((d) => stage.setVitals(d)),
     combat: safe((d) => { log.combat(d); stage.combat(d); }),
     fightText: (d) => (failed ? client.print(d.text) : log.text(d)),
-    ceremony: safe((d) => ceremony.play(d)),
+    ceremony: safe((d) => { if (d.kind !== 'trial' && d.result !== 'fail') sound.play('rise'); ceremony.play(d); }),
   };
   client.onData((t, d) => { if (d != null) routes[t]?.(d); });
   settings.onChange((k) => { if (k === 'merge' || k === 'quality') log.flush(); });
+  // 開場畫出錯時退回原本的星空，不影響登入
+  let opening = null;
+  const open1 = () => { try { opening = createOpening({ settings }); } catch (e) { console.error('[gfx] 開場畫無法顯示', e); document.querySelector('.gfx-opening')?.remove(); window.FANREN_LOGIN?.sky.start(); } };
+  if (window.FANREN_LOGIN) open1(); else document.addEventListener('DOMContentLoaded', open1, { once: true });
   // 測試與除錯用
-  window.FANREN_GFX = { settings, stage, ceremony, showcase, get failed() { return failed; } };
+  window.FANREN_GFX = { settings, stage, sound, get opening() { return opening; }, ceremony, showcase, get failed() { return failed; } };
 }
 
 // 自動畫質：入場後量一秒的實際耗時，夠快才開華麗；之後連續 3 秒低於 30 格就降檔
@@ -118,15 +133,20 @@ function settingsDialog(settings) {
   const rite = el('select', {}, [['auto', '首次完整，之後短版'], ['full', '每次完整'], ['short', '短版'], ['off', '關閉']].map(([v, t]) => el('option', { value: v }, t)));
   rite.value = settings.get('rite');
   rite.addEventListener('change', () => settings.set('rite', rite.value));
+  const vol = el('input', { type: 'range', min: '0.1', max: '1', step: '0.05', 'aria-label': '音量' });
+  vol.value = settings.get('volume');
+  vol.addEventListener('input', () => settings.set('volume', Number(vol.value)));
   const close = el('button', { type: 'button', class: 'primary' }, '完成');
   const d = el('dialog', { class: 'gfx-dialog', 'aria-labelledby': 'gfx-dlg-title' },
     el('h2', { id: 'gfx-dlg-title' }, '畫面設定'),
     row('畫質', '純文字會完全關閉場景', sel),
     row('顯示場景', '也可以用場景右下角的按鈕收合', check('open')),
     row('合併普通攻擊文字', '每回合收成一行，可點開看細節', check('merge')),
-    row('破境、飛昇與敕封動畫', '隨時可按任意鍵跳過；華麗畫質的破境與飛昇為 3D', rite),
+    row('破境、飛昇、敕封與首領登場', '隨時可按任意鍵跳過；華麗畫質的破境與飛昇為 3D', rite),
     row('震動', '首領大招與渡劫', check('shake')),
     row('閃光', '命中與雷光', check('flash')),
+    row('聲音', '環境聲、琴聲與招式音效；預設關閉', check('sound')),
+    row('音量', '', vol),
     el('p', { class: 'note' }, '這些設定只存在這個瀏覽器，不寫入角色存檔。系統若要求減少動態，會自動關閉震動、閃光與持續飄動的效果。'),
     close);
   close.addEventListener('click', () => d.close());

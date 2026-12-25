@@ -317,7 +317,11 @@ export function paperTile(R) {
 }
 
 // 光暈：燈火、熔岩、裂隙、靈光
+// 畫風景時登記每一團光，供 lights.js 使用
+let sink = null;
+export function collectLights(fn) { const got = []; sink = got; try { fn(); } finally { sink = null; } return got; }
 export function halo(ctx, x, y, r, color, alpha = 0.5, sy = 1) {
+  if (sink) { const m = ctx.getTransform(); sink.push({ x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f, r: r * Math.hypot(m.a, m.b), color, a: alpha }); }
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(1, sy);

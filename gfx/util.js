@@ -30,10 +30,17 @@ export const lerp = (a, b, t) => a + (b - a) * t;
 export const ease = (t) => 1 - (1 - clamp(t, 0, 1)) ** 3;
 
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-// 兩色混合，回傳 '#rrggbb'
+// 兩色混合，回傳 '#rrggbb'。人物每格要混上百次同樣的顏色，記住結果；滿了就清掉重來
+const mixed = new Map();
 export function mix(a, b, t) {
+  const key = a + b + t;
+  let c = mixed.get(key);
+  if (c) return c;
   const [x, y] = [hex(a), hex(b)];
-  return `#${x.map((v, i) => Math.round(lerp(v, y[i], clamp(t, 0, 1))).toString(16).padStart(2, '0')).join('')}`;
+  c = `#${x.map((v, i) => Math.round(lerp(v, y[i], clamp(t, 0, 1))).toString(16).padStart(2, '0')).join('')}`;
+  if (mixed.size > 4000) mixed.clear();
+  mixed.set(key, c);
+  return c;
 }
 export function rgba(h, a) {
   const [r, g, b] = hex(h);

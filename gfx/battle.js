@@ -2,7 +2,7 @@
 //  - 不延後引擎、不擋輸入；落後超過 2 秒直接跳到最新狀態。
 import { clamp, ease, lerp } from './util.js';
 import { ELEMENTS, GOLD } from './palette.js';
-import { POSES, poseMix, HEIGHT, RANK_SCALE } from './figures.js';
+import { heightOf, POSES, poseMix, HEIGHT, RANK_SCALE } from './figures.js';
 import { GUARD, handAt, isHuman, MOVES, moveOf, poseAt, TONE } from './moves.js';
 import { drawCut, drawTrail, sparkOf } from './effects.js';
 import { LOOK_HEIGHT } from './looks.js';
@@ -18,7 +18,7 @@ const TRAIL_MS = 150;
 export function createBattle({ settings, sparks }) {
   const S = {
     on: false, fightId: null, seq: -1, foes: [], units: new Map(),
-    queue: [], lag: 0, now: 0, floats: [], cuts: [], banner: null, shakeT: 0, stop: 0, shapeOf: null, focus: null, ending: 0, onEnd: null, onUpdate: null, onAct: null,
+    queue: [], lag: 0, now: 0, floats: [], cuts: [], banner: null, shakeT: 0, stop: 0, shapeOf: null, focus: null, ending: 0, onEnd: null, onUpdate: null, onAct: null, onSound: null, hold: 0,
   };
   const unit = (ref) => {
     let u = S.units.get(ref);
@@ -54,6 +54,7 @@ export function createBattle({ settings, sparks }) {
       // 前衝到剛好打得到的距離；術法與御劍（reach 為 0）留在原地
       const gap = x(e.to) - x(e.from);
       Object.assign(from, { pose: 'attack', move: m.move, poseT: 0, poseLen: len * 0.8, color, lunge: reach ? Math.sign(gap) * Math.max(0, Math.abs(gap) - (reach / 100) * S.size) : 0 });
+      S.onSound?.('swing', { arm: m.arm, el: e.el, big: e.big, beast: !isHuman(shape), ally: e.ally });
       S.cuts.push({ e, cut: m.cut, move: m.move, arm: m.arm, t: -len * 0.26, len: len * 0.5, color, seed: Math.random() * 6 }); // 純裝飾，不影響遊戲
       if (e.big && e.skill) S.banner = { text: e.skill, t: 0, len: 900, color: ELEMENTS[e.el] || GOLD };
     } else if (e.t === 'guard') {
@@ -65,8 +66,10 @@ export function createBattle({ settings, sparks }) {
       S.floats.push({ ref: e.to, text: e.skill || '失神', t: 0, color: '#ffe08a', size: 15, dy: -0.2 });
     } else if (e.t === 'ability') {
       settle(e);
+      S.onSound?.('beast', { big: true });
       S.banner = { text: e.skill, t: 0, len: 760, color: '#ff9a7a' };
     } else if (e.t === 'down') {
+      S.onSound?.('down', {});
       Object.assign(to, { pose: 'hurt', poseT: 0, poseLen: 500, falling: 0.001, dead: e.dead });
     }
   }
@@ -82,6 +85,7 @@ export function createBattle({ settings, sparks }) {
     const to = unit(e.to);
     const [tx, ty] = [x(e.to), y(e.to)];
     const dir = Math.sign(tx - x(e.from)) || 1;
+    S.onSound?.(e.result === 'hit' ? 'hit' : e.result === 'parry' ? 'parry' : 'dodge', { big: e.big || e.crit, ally: e.ally });
     if (e.result === 'hit') {
       to.hp = e.left;
       Object.assign(to, { pose: 'hurt', poseT: 0, poseLen: 260, flash: settings.flash ? 1 : 0, knock: dir * (e.big ? 16 : 8) });
@@ -106,7 +110,7 @@ export function createBattle({ settings, sparks }) {
     // 收到一則 combat
     push(d) {
       posed = null;
-      if (d.fightId !== S.fightId) { S.fightId = d.fightId; S.units.clear(); S.queue.length = 0; S.floats.length = 0; S.cuts.length = 0; S.seq = -1; S.foes = []; S.lag = 0; S.focus = null; S.stop = 0; }
+      if (d.fightId !== S.fightId) { S.fightId = d.fightId; S.units.clear(); S.queue.length = 0; S.floats.length = 0; S.cuts.length = 0; S.seq = -1; S.foes = []; S.lag = 0; S.focus = null; S.stop = 0; S.hold = 0; }
       if (d.seq <= S.seq) return;
       S.seq = d.seq;
       const known = new Map(S.foes.map((f) => [f.ref, f]));
@@ -127,6 +131,7 @@ export function createBattle({ settings, sparks }) {
       posed = null;
       if (!S.on) return;
       S.size = size;
+      if (S.hold > 0) { S.hold -= dt; return; } // 首領登場中：動作先按住
       const speed = 1 + clamp(S.queue.length / 4, 0, 1.6); // 積壓越多播越快
       const s = dt * speed * (S.stop > 0 && !S.queue.length ? 0.12 : 1);
       S.stop = Math.max(0, S.stop - dt);
@@ -226,6 +231,8 @@ export function createBattle({ settings, sparks }) {
         ctx.globalAlpha = 1;
       }
     },
+    // 正在發光的招式，供人物與地面染色
+    glows(x) { return S.cuts.filter((c) => c.t > c.len * 0.15 && !c.e.ally).slice(-3).map((c) => ({ x: x(c.e.to), color: c.color, k: (c.e.big ? 1 : 0.55) * Math.sin(Math.PI * clamp(c.t / c.len, 0, 1)) })); },
     // 大招時壓暗背景的程度（畫在人物之前，人物與數字維持明亮）
     dim() {
       if (!S.banner) return 0;
@@ -234,10 +241,10 @@ export function createBattle({ settings, sparks }) {
     },
     shake() { return S.shakeT > 0 ? [Math.sin(S.shakeT * 0.09) * 6 * (S.shakeT / 260), Math.cos(S.shakeT * 0.13) * 3 * (S.shakeT / 260)] : [0, 0]; },
     // 分頁回到前景：不補播，只顯示最新狀態
-    skip() { posed = null; for (const e of S.queue.splice(0)) if (e.t === 'end') finish(e); else settle(e); S.cuts.length = 0; S.floats.length = 0; S.banner = null; S.stop = 0; for (const u of S.units.values()) { u.shown = u.hp; u.trail.length = 0; } },
+    skip() { posed = null; S.hold = 0; for (const e of S.queue.splice(0)) if (e.t === 'end') finish(e); else settle(e); S.cuts.length = 0; S.floats.length = 0; S.banner = null; S.stop = 0; for (const u of S.units.values()) { u.shown = u.hp; u.trail.length = 0; } },
   });
 
   function finish() { S.ending = 700; }
 }
 
-export const topOf = (a) => (LOOK_HEIGHT[a?.look] || HEIGHT[a?.shape] || 1) * (RANK_SCALE[a?.rank] || 1);
+export const topOf = (a) => (LOOK_HEIGHT[a?.look] || heightOf(a) || HEIGHT[a?.shape] || 1) * (RANK_SCALE[a?.rank] || 1);

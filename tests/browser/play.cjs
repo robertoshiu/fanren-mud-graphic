@@ -1,4 +1,4 @@
-// 瀏覽器實測（垂直切片）。需要 playwright：node tests/browser/play.cjs [desk|phone|text|title|error|perf|rite|server …]
+// 瀏覽器實測（垂直切片）。需要 playwright：node tests/browser/play.cjs [desk|phone|text|title|stagecraft|error|perf|rite|server …]
 const { chromium, devices } = require('playwright');
 const { spawn } = require('node:child_process');
 const path = require('node:path');
@@ -39,6 +39,40 @@ const colors = (p) => p.evaluate(() => { const c = document.querySelector('.gfx-
 const heights = (p) => p.evaluate(() => ({ stage: document.querySelector('.gfx-stage').clientHeight, out: document.querySelector('#out').clientHeight / innerHeight, over: document.documentElement.scrollWidth > innerWidth }));
 
 const T = {
+  // 開場畫、首領登場、聲音
+  async stagecraft(b) {
+    const p = await open(b, DESK, { create: false });
+    const look = () => p.evaluate(() => { const c = document.querySelector('.gfx-opening'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; const s = new Set(); let sum = 0; for (let i = 0; i < d.length; i += 4004) { s.add((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]); sum += d[i] * 3 + d[i + 2]; } return { n: s.size, sum }; });
+    const a = await look();
+    ok('開場畫有內容，原本的星空已停下', a.n > 100 && await p.evaluate(() => window.FANREN_GFX.opening.on), a.n);
+    ok('第一眼就看得到主要入口', await p.evaluate(() => ['hero-start', 'btn-guest'].every((id) => { const r = document.getElementById(id).getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })));
+    await p.click('#hero-start'); await p.waitForTimeout(900);
+    ok('按「踏上仙途」會捲到選界', await p.evaluate(() => { const r = document.getElementById('realm-cards').getBoundingClientRect(); return r.top < innerHeight * 0.4; }));
+    await p.click('.realm-pick[data-pick="xianjie"]'); await p.waitForTimeout(1300);
+    ok('換一界，開場畫跟著換', Math.abs((await look()).sum - a.sum) > a.sum * 0.02);
+    await p.click('.realm-pick[data-pick="renjie"]');
+    await p.fill('#login-id', 'hanli'); await p.fill('#create-name', '韓立測試'); await p.click('#btn-ascend');
+    await p.waitForFunction(() => document.querySelector('#who-name').textContent.includes('韓立')); await p.waitForTimeout(1200);
+    ok('入界後開場畫停止', !(await p.evaluate(() => window.FANREN_GFX.opening.on)));
+    const boss = (id, name) => p.evaluate(([i, n]) => window.FANREN_GFX.stage.combat({ v: 1, fightId: i, seq: 1, foes: [{ ref: '@9', name: n, title: '冥河神乳守衛', shape: 'human', rank: 'boss', level: 1480, hostile: true, hp: 80 }], events: [{ t: 'start' }, { t: 'attack', from: 'me', to: '@9', cat: 'sword', skill: '試招', result: 'hit', dmg: 9, left: 80 }] }), [id, name]);
+    const st = () => p.evaluate(() => { const s = window.FANREN_GFX.stage; return { intro: s.root.classList.contains('intro'), hold: s.battle.hold > 0, hp: s.battle.unit('@9').hp }; });
+    await boss('t1', '冥河古屍'); await p.waitForTimeout(500);
+    let s = await st();
+    ok('首領登場：演出時按住動畫', s.intro && s.hold, JSON.stringify(s));
+    await p.waitForTimeout(3000); s = await st();
+    ok('登場演完自動接回戰鬥，血量正確', !s.intro && !s.hold && s.hp === 80, JSON.stringify(s));
+    await boss('t2', '冥河古屍'); await p.waitForTimeout(200);
+    ok('同一名首領不重複演', !(await st()).intro);
+    await p.evaluate(() => { window.FANREN_GFX.settings.lite = true; }); // 省電檔也要演
+    await boss('t3', '九元道祖'); await p.waitForTimeout(300); ok('省電檔也會登場', (await st()).intro); await p.keyboard.press('a'); await p.waitForTimeout(100); s = await st();
+    ok('任意鍵可跳過登場', !s.intro && !s.hold, JSON.stringify(s));
+    ok('聲音預設關閉，也不建立音訊', await p.evaluate(() => window.FANREN_GFX.sound.state === 'off'));
+    await p.click('#gfx-sound'); await p.waitForTimeout(500);
+    ok('打開聲音後開始播放', await p.evaluate(() => window.FANREN_GFX.sound.state === 'running') && /開/.test(await p.textContent('#gfx-sound')));
+    await p.click('#gfx-sound'); await p.waitForTimeout(700);
+    ok('關閉後音訊停下', await p.evaluate(() => window.FANREN_GFX.sound.state === 'suspended'));
+    ok('沒有錯誤或外部請求', p.errors.length === 0, p.errors.slice(0, 2).join('｜'));
+  },
   async desk(b) {
     const p = await open(b, DESK);
     ok('桌機：場景 200px 且不是空白', (await heights(p)).stage >= 199 && (await colors(p)) > 60, await colors(p));
@@ -49,6 +83,12 @@ const T = {
     ok('人物觸控範圍不小於 44px', small === 0, small);
     await p.click('.gfx-exit:has-text("東")'); await p.waitForTimeout(700);
     ok('點出口可以移動', /落日峰試煉崖/.test(await p.textContent('.gfx-title')));
+    ok('背包每一列都有圖示、側欄有頭像', await p.evaluate(() => { const r = [...document.querySelectorAll('#tp-inv button.row')]; const f = document.querySelector('.who-face'); return r.length > 0 && r.every((x) => x.querySelectorAll('.item-ico').length === 1) && f.width > 40; }));
+    await p.waitForTimeout(500);
+    await run(p, 'west', 0);
+    ok('走動時鏡頭往該方向平移，不被天象更新打斷', await p.waitForFunction(() => { const V = window.FANREN_GFX.stage.view; return V.slide?.[0] === -1 && V.fade > 0.15; }, null, { timeout: 3000 }).then(() => true, () => false));
+    await p.waitForTimeout(900); await run(p, 'east', 900);
+    ok('平移結束後恢復正常畫面', await p.evaluate(() => { const V = window.FANREN_GFX.stage.view; return !V.slide && !V.old && !document.querySelector('.gfx-stage.walking'); }));
     await fight(p);
     await p.waitForSelector('.gfx-stage.fighting');
     const before = await colors(p);

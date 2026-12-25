@@ -1,7 +1,7 @@
 // 把一間房畫成多層離屏圖：0 天空、1 遠景、2 中景＋地標、3 近景。人物與粒子由 stage.js 疊在中近景之間。
 import { rng, noise1 } from './util.js';
 import { skyPalette } from './palette.js';
-import { ground, luminary, mist, paperTile, ridge, ridgeLine, sky as paintSky } from './ink.js';
+import { collectLights, ground, luminary, mist, paperTile, ridge, ridgeLine, sky as paintSky } from './ink.js';
 import { FAR, FEATURES, FLOOR, foreground, FRONT, painterOf } from './biomes.js';
 
 export const PARALLAX = [0, 0.18, 0.5, 1];
@@ -27,7 +27,8 @@ export function paintLandscape({ w, h, dpr, scene, sky }) {
   const kit = (salt) => { const R = rng(seed + salt); return { P, R, noise: noise1(rng(seed + salt + 1)), gy, glow: P.night ? 1 : 0.18, biome: scene?.biome }; };
   paper ||= paperTile(rng(20261223));
 
-  const layers = [
+  let layers;
+  const raw = collectLights(() => { layers = [
     make((x) => { const k = kit(1); paintSky(x, W, h, P); if (!scene?.indoor) luminary(x, W, h, P, sky?.shichen ?? 6, k.R); }),
     make((x) => {
       const k = kit(2);
@@ -46,7 +47,9 @@ export function paintLandscape({ w, h, dpr, scene, sky }) {
       if (f) f(x, W, h, k, k.R() < 0.5 ? 0.13 : 0.87);
     }),
     make((x) => (FRONT[scene?.biome] || foreground)(x, W, h, kit(4))),
-  ];
+  ]; });
+  // 換成畫面座標
+  const lights = raw.map((l) => ({ ...l, x: l.x / dpr - MARGIN, y: l.y / dpr, r: l.r / dpr }));
   // 宣紙紋理與四邊墨暈直接燒進最前層
   const x = layers[3].getContext('2d');
   x.globalCompositeOperation = 'destination-over';
@@ -58,5 +61,5 @@ export function paintLandscape({ w, h, dpr, scene, sky }) {
   v.addColorStop(0, 'rgba(8,12,22,.34)'); v.addColorStop(0.18, 'rgba(8,12,22,0)'); v.addColorStop(0.86, 'rgba(8,12,22,0)'); v.addColorStop(1, 'rgba(11,15,26,.82)');
   x.fillStyle = v;
   x.fillRect(0, 0, W, h);
-  return { layers, P, W };
+  return { layers, P, W, lights };
 }

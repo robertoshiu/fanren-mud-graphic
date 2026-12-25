@@ -3,6 +3,8 @@
 import { lerp, mix, rgba } from './util.js';
 import { body, REACH, rim, weapon } from './brush.js';
 import { LOOK } from './looks.js';
+import { drawCreature, speciesOf, SPECIES_HEIGHT } from './creatures.js';
+import { dress, drawBack, drawCollar, drawFront, drawHead, outfitOf } from './wardrobe.js';
 
 // 姿態參數：lean 前傾、arm 前手角度（0 垂下、1 平舉向前、2 高舉、負值向後）、step 步幅、crouch 蹲伏、wing 翅／尾、head 頭部俯仰
 //          aim 兵器角度（弧度，0 朝前、負值朝上）、off 後手角度（同 arm；長兵器時 1 為雙手握持）、kick 踢腿、hop 離地（占身高）、turn 轉身（1 為背向、2 轉滿一圈）
@@ -34,7 +36,8 @@ function leg(ctx, C, kick, cr) {
   ctx.fillStyle = C.dark; ctx.beginPath(); ctx.moveTo(fx - nx * 4.4, fy - ny * 4.4); ctx.lineTo(fx + nx * 4.4 - Math.cos(a) * 5, fy + ny * 4.4 - Math.sin(a) * 5); ctx.lineTo(fx + nx * 5 + Math.cos(a) * 5, fy + ny * 5 + Math.sin(a) * 5); ctx.lineTo(fx - nx * 10 + Math.cos(a) * 5, fy - ny * 10 + Math.sin(a) * 5); ctx.closePath(); ctx.fill();
 }
 
-function human(ctx, C, p, o) {
+function human(ctx, base, p, o) {
+  const fit = o.fit, C = fit ? dress(base, fit) : base;
   const cr = p.crouch * 9;
   const st = p.step * 15;
   const female = o.female;
@@ -52,6 +55,7 @@ function human(ctx, C, p, o) {
   };
   ctx.save();
   ctx.transform(1, 0, -p.lean * 0.9, 1, 0, 0); // 前傾以斜切表現，腳底不動
+  if (fit) drawBack(ctx, C, p, fit, cr, o.t || 0);
   // 飄帶
   ctx.strokeStyle = C.wash; ctx.globalAlpha = 0.75; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(-7, -42); ctx.bezierCurveTo(-22, -40 - p.step * 8, -30, -26, -40 - st * 0.6, -30 - p.step * 10); ctx.stroke();
@@ -73,6 +77,7 @@ function human(ctx, C, p, o) {
   ctx.beginPath(); ctx.moveTo(5, -74 + cr); ctx.quadraticCurveTo(1, -60, -4, -46); ctx.stroke();
   ctx.fillStyle = C.wash; ctx.fillRect(-11, -46, 19.5, 3.6);
   ctx.beginPath(); ctx.moveTo(-3, -43); ctx.lineTo(-6 - p.step * 3, -20); ctx.lineTo(-1.5, -21); ctx.closePath(); ctx.fill();
+  if (fit) drawFront(ctx, C, p, fit, cr);
   // 頭、髮髻
   ctx.save();
   ctx.translate(1.5 + p.head * 3, -82 + cr); ctx.rotate(p.head * 0.35);
@@ -81,8 +86,9 @@ function human(ctx, C, p, o) {
   ctx.fillStyle = C.hair;
   ctx.beginPath(); ctx.moveTo(5.8, -6.4); ctx.quadraticCurveTo(3, -12.5, -3, -10.6); ctx.quadraticCurveTo(-9.5, -7, -7.4, 3); ctx.quadraticCurveTo(-6, 6, -3.6, 4); ctx.quadraticCurveTo(-3.4, -4.6, 5.8, -6.4); ctx.fill();
   if (female || o.longHair) { ctx.beginPath(); ctx.moveTo(-6.6, -4); ctx.bezierCurveTo(-15, 6, -11, 20, -14 - p.step * 5, 34); ctx.bezierCurveTo(-6, 24, -3, 14, -2.6, 3); ctx.fill(); }
-  ctx.beginPath(); ctx.ellipse(-2.6, -12.6, 3.6, 3.2, 0, 0, TAU); ctx.fill();
-  ctx.strokeStyle = C.gold; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-7.4, -12.2); ctx.lineTo(2.6, -13.4); ctx.stroke();
+  if (!fit || ['knot', 'crown', 'band', 'none'].includes(fit.hat)) { ctx.beginPath(); ctx.ellipse(-2.6, -12.6, 3.6, 3.2, 0, 0, TAU); ctx.fill(); }
+  if (!fit || fit.hat === 'knot') { ctx.strokeStyle = C.gold; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-7.4, -12.2); ctx.lineTo(2.6, -13.4); ctx.stroke(); }
+  if (fit) drawHead(ctx, C, p, fit, o.t || 0, female);
   ctx.restore();
   // 前臂與寬袖
   if (o.weapon) weapon(ctx, C, o.weapon, hx, hy, p.aim, o.t, o.out);
@@ -91,6 +97,7 @@ function human(ctx, C, p, o) {
     if (p.kick > 0.5) { const [x, y] = foot(p.kick, cr); o.trace(ctx, x * 0.6, y - 2, x + 6, y); } else if (len) o.trace(ctx, hx + Math.cos(p.aim) * len * 0.35, hy + Math.sin(p.aim) * len * 0.35, hx + Math.cos(p.aim) * len, hy + Math.sin(p.aim) * len);
   }
   sleeve(ctx, C, 3, -73 + cr, hx, hy);
+  if (fit) drawCollar(ctx, C, p, fit, cr);
   ctx.fillStyle = C.skin; ctx.beginPath(); ctx.arc(hx, hy, 2.5, 0, TAU); ctx.fill();
   rim(ctx, C, (c) => { c.moveTo(-8.5, -74 + cr); c.bezierCurveTo(-14, -58 + cr, -9, -48, female ? -11 : -13, -36); c.bezierCurveTo(-17 - st * 0.4, -20, -22 - st, -8, -24 - st, 0); });
   ctx.restore();
@@ -210,28 +217,47 @@ function spirit(ctx, C, p, o) {
 const DRAW = { human, beast, bird, serpent, insect, golem, spirit };
 // 各體型的相對高度（人形為 1），用來排版名牌與血條
 export const HEIGHT = Object.freeze({ human: 1, beast: 0.72, bird: 1.02, serpent: 0.62, insect: 0.58, golem: 1.08, spirit: 1.02 });
-export const RANK_SCALE = Object.freeze({ elite: 1.15, boss: 1.4 });
+export const RANK_SCALE = Object.freeze({ elite: 1.15, boss: 1.55 });
 
 // 用色：墨色為底，靠一點淡彩與受光邊緣和背景分開
-export function figureColors(P, wash, { hostile = false, flash = 0 } = {}) {
+// lit：{ color, k } 附近最亮的光，把受光面與輪廓染上顏色
+export function figureColors(P, wash, { hostile = false, flash = 0, lit = null } = {}) {
   const base = P.night ? '#1a2437' : '#18212c';
   const w = (c) => (flash ? mix(c, '#ffffff', flash) : c);
+  const glow = (c, k) => (lit ? mix(c, lit.color, lit.k * k) : c);
   return {
-    fill: w(base), dark: w(mix(base, '#04060b', 0.55)), light: w(mix(base, wash, 0.42)),
-    wash: w(wash), washHex: wash, rim: rgba(w(mix(wash, P.night ? '#bcd0f0' : '#fff3d6', 0.45)), P.night ? 0.95 : 0.7),
-    skin: w(P.night ? '#c9b59c' : '#e2cbaa'), hair: w('#0a0d14'), gold: w('#d9b56d'), steel: w(P.night ? '#c5d6ea' : '#e8eef2'),
+    lit, fill: w(glow(base, 0.22)), dark: w(mix(base, '#04060b', 0.55)), light: w(glow(mix(base, wash, 0.42), 0.6)),
+    wash: w(wash), washHex: wash, rim: rgba(w(glow(mix(wash, P.night ? '#bcd0f0' : '#fff3d6', 0.45), 0.85)), P.night ? 0.95 : 0.7),
+    skin: w(glow(P.night ? '#c9b59c' : '#e2cbaa', 0.22)), hair: w('#0a0d14'), gold: w('#d9b56d'), steel: w(P.night ? '#c5d6ea' : '#e8eef2'),
     eye: hostile ? '#ff7a5c' : '#ffe3a0',
   };
 }
 
+// 物種與體型：名字說得出是哪種生物就照物種畫；歸在走獸裡的鬼物、骨衛、木人樁改用相稱的剪影
+const kinds = new Map();
+function kindOf(a) {
+  const key = `${a.shape}|${a.name}`;
+  let k = kinds.get(key);
+  if (!k) {
+    const odd = a.shape === 'beast' && !/獸/.test(a.name || '') ? (/鬼|魄|叉|魂/.test(a.name) ? spirit : /樁|骨衛|石靈|石魔|鱗衛|仙衛|血衛|芝仙|貓/.test(a.name) ? golem : null) : null;
+    kinds.set(key, (k = { species: odd ? null : speciesOf(a), draw: odd || DRAW[a.shape] || human }));
+  }
+  return k;
+}
+export const heightOf = (a) => { if (!a || a.look) return null; const s = kindOf(a).species; return s ? SPECIES_HEIGHT[s] : a.shape === 'human' && a.name ? HAT_TOP(outfitOf(a)) : null; };
+const HAT_TOP = (f) => (f.role === 'child' ? 0.82 : f.horn || ['crown', 'bamboo', 'helmet', 'official', 'pins'].includes(f.hat) ? 1.1 : 1.02);
+// 平時不把兵器豎在臉前：劍刀垂在身後，長兵器拄地直立
+const REST_AIM = { sword: 2.5, blade: 2.45, staff: -1.5, spear: -1.5 };
+
 // 在 (x, y) 畫一個人物；size 為人形高度（像素），dir 1 朝右、-1 朝左
-export function drawFigure(ctx, a, { x, y, size, dir = 1, pose = POSES.idle, colors, alpha = 1, rot = 0, t = 0, shadow = true, trace = null }) {
+export function drawFigure(ctx, a, { x, y, size, dir = 1, pose = POSES.idle, colors, alpha = 1, rot = 0, t = 0, shadow = true, shade = null, trace = null }) {
   const s = (size / 100) * (RANK_SCALE[a.rank] || 1);
   if (shadow) {
     ctx.save();
     const near = 1 - Math.min(0.6, Math.max(0, pose.hop || 0)); // 跳得越高，影子越小越淡
     ctx.globalAlpha = 0.4 * alpha * near; ctx.fillStyle = '#04060b';
-    ctx.beginPath(); ctx.ellipse(x, y + 1, 30 * s * near * (a.shape === 'beast' ? 1.5 : 1), 5 * s * near, 0, 0, TAU); ctx.fill();
+    const sh = shade || { dx: 0, len: 1 };
+    ctx.beginPath(); ctx.ellipse(x + sh.dx * 16 * s, y + 1, 30 * s * near * sh.len * (a.shape === 'beast' ? 1.5 : 1), 5 * s * near, 0, 0, TAU); ctx.fill();
     ctx.restore();
   }
   ctx.save();
@@ -242,7 +268,12 @@ export function drawFigure(ctx, a, { x, y, size, dir = 1, pose = POSES.idle, col
   ctx.scale(1, 1 + breathe);
   // 要角各有自己的手持物，手臂只在平常的範圍內擺動
   const special = LOOK[a.look];
+  if (pose === POSES.idle && REST_AIM[a.weapon] != null) pose = { ...pose, aim: REST_AIM[a.weapon] };
   const p = special ? { ...pose, arm: Math.max(0, Math.min(1.2, pose.arm)) } : pose;
-  (special || DRAW[a.shape] || human)(ctx, colors, p, { trace, out: a.out, female: a.female, weapon: a.weapon, t: t + (a.phase || 0) * 500 });
+  const kind = special ? null : kindOf(a);
+  const o = { name: a.name, fit: !special && kind.draw === human && a.name ? outfitOf(a) : null, trace, out: a.out, female: a.female, weapon: a.weapon, t: t + (a.phase || 0) * 500 };
+  if (o.fit?.role === 'child') ctx.scale(0.74, 0.74);
+  if (special) special(ctx, colors, p, o);
+  else if (!kind.species || !drawCreature(ctx, colors, p, o, kind.species)) kind.draw(ctx, colors, p, o);
   ctx.restore();
 }

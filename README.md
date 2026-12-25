@@ -100,6 +100,11 @@ dist/                    建置輸出 dist/fanren-three-realms-graphic.html
 - 打法由招名判斷（例如「掌」推出掌印、「符」飛出黃符），看不出來的普攻輪替使用。顏色只代表靈根屬性，沒有屬性時用各類兵器的本色。
 - 戰鬥時舞台加高（桌機約 35%、手機約 26% 視窗高），結束 7 秒後收回；人物分前後兩排，頂端只留主角與目前對手的血條，其他敵人的血量在腳下。
 - 新增招式：在 `gfx/moves.js` 加影格與招名對應，在 `gfx/effects.js` 的 `CUTS` 加軌跡；用 `node tools/effect-sheet.cjs <資料夾>` 產出總表檢查。
+- 新增生物：在 `gfx/creatures.js` 的 `RULES` 加名字規則、`Q`（四足）或 `DRAW` 加畫法；人物服裝在 `gfx/wardrobe.js` 的 `ROLES`；物品圖示在 `gfx/items.js`。用 `node tools/cast-sheet.cjs <資料夾>` 產出生物與服裝總表檢查。
+- 活景（流雲、飛鳥、落花、光束等）在 `gfx/ambience.js`；頭像在 `gfx/portrait.js`。
+- 光源：畫風景時用 `ink.js` 的 `halo()` 畫的光會自動登記，`gfx/lights.js` 讓它們閃動並替附近的人物染色，不必另外標位置。
+- 首領登場在 `gfx/boss.js`（氣焰顏色依名號，見 `AURA`）；登入頁的開場畫在 `gfx/opening.js`。
+- 聲音全部現場合成，在 `gfx/sound.js`，預設關閉；改完跑 `node tools/sound-check.cjs` 確認每個音效有聲、不爆音。
 
 ## 測試
 
