@@ -1,18 +1,38 @@
 // 人物剪影：七種體型，姿態以參數表示，待機、出招、受擊之間可平滑過渡。
 // 座標：原點在腳底、面向右、人形約 100 單位高。呼叫端負責平移、縮放與左右翻轉。
 import { lerp, mix, rgba } from './util.js';
-import { body, rim, weapon } from './brush.js';
+import { body, REACH, rim, weapon } from './brush.js';
 import { LOOK } from './looks.js';
 
-// 姿態參數：lean 前傾、arm 手臂角度（0 垂下、1 平舉向前）、step 步幅、crouch 蹲伏、wing 翅／尾、head 頭部俯仰
+// 姿態參數：lean 前傾、arm 前手角度（0 垂下、1 平舉向前、2 高舉、負值向後）、step 步幅、crouch 蹲伏、wing 翅／尾、head 頭部俯仰
+//          aim 兵器角度（弧度，0 朝前、負值朝上）、off 後手角度（同 arm；長兵器時 1 為雙手握持）、kick 踢腿、hop 離地（占身高）、turn 轉身（1 為背向、2 轉滿一圈）
 export const POSES = Object.freeze({
-  idle: { lean: 0, arm: 0.12, step: 0.1, crouch: 0, wing: 0.3, head: 0 },
-  attack: { lean: 0.24, arm: 1, step: 1, crouch: 0.1, wing: 1, head: 0.35 },
-  hurt: { lean: -0.24, arm: 0.55, step: 0.45, crouch: 0.3, wing: 0.75, head: -0.4 },
+  idle: { lean: 0, arm: 0.12, step: 0.1, crouch: 0, wing: 0.3, head: 0, aim: -1.73, off: 0, kick: 0, hop: 0, turn: 0 },
+  attack: { lean: 0.24, arm: 1, step: 1, crouch: 0.1, wing: 1, head: 0.35, aim: -0.1, off: 0.2, kick: 0, hop: 0, turn: 0 },
+  hurt: { lean: -0.3, arm: 0.35, step: 0.55, crouch: 0.3, wing: 0.75, head: -0.4, aim: 0.9, off: 0.7, kick: 0, hop: 0.05, turn: 0 },
+  parry: { lean: -0.12, arm: 1.1, step: 0.8, crouch: 0.4, wing: 0.6, head: -0.1, aim: -1.35, off: 0.9, kick: 0, hop: 0, turn: 0 },
 });
 export const poseMix = (a, b, t) => Object.fromEntries(Object.keys(a).map((k) => [k, lerp(a[k], b[k], t)]));
 
 const TAU = Math.PI * 2;
+
+// 寬袖：從肩到腕，袖口順著重力垂下
+function sleeve(ctx, C, sx, sy, hx, hy) {
+  const dx = hx - sx, dy = hy - sy, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
+  const side = ux >= 0 ? 1 : -1, nx = -uy * side, ny = ux * side; // 袖幅永遠在手臂下緣
+  body(ctx, C, (c) => {
+    c.moveTo(sx, sy); c.lineTo(hx - nx * 2, hy - ny * 2);
+    c.quadraticCurveTo(hx + nx * 7, hy + ny * 7 + 3, hx - ux * 7 + nx * 11, hy - uy * 7 + ny * 11 + 4);
+    c.quadraticCurveTo(sx + ux * 4 + nx * 9, sy + uy * 4 + 13, sx - 4, sy + 11); c.closePath();
+  });
+}
+// 踢出的腿：褲管與靴
+const foot = (kick, cr) => { const a = lerp(1.35, -0.22, kick); return [2 + Math.cos(a) * 42, -38 + cr + Math.sin(a) * 42]; };
+function leg(ctx, C, kick, cr) {
+  const [fx, fy] = foot(kick, cr), a = Math.atan2(fy + 38 - cr, fx - 2), nx = -Math.sin(a), ny = Math.cos(a);
+  body(ctx, C, (c) => { c.moveTo(2 - nx * 7, -40 + cr - ny * 7); c.lineTo(fx - nx * 3.6, fy - ny * 3.6); c.lineTo(fx + nx * 3.6, fy + ny * 3.6); c.lineTo(2 + nx * 8, -38 + cr + ny * 8); c.closePath(); });
+  ctx.fillStyle = C.dark; ctx.beginPath(); ctx.moveTo(fx - nx * 4.4, fy - ny * 4.4); ctx.lineTo(fx + nx * 4.4 - Math.cos(a) * 5, fy + ny * 4.4 - Math.sin(a) * 5); ctx.lineTo(fx + nx * 5 + Math.cos(a) * 5, fy + ny * 5 + Math.sin(a) * 5); ctx.lineTo(fx - nx * 10 + Math.cos(a) * 5, fy - ny * 10 + Math.sin(a) * 5); ctx.closePath(); ctx.fill();
+}
 
 function human(ctx, C, p, o) {
   const cr = p.crouch * 9;
@@ -37,7 +57,16 @@ function human(ctx, C, p, o) {
   ctx.beginPath(); ctx.moveTo(-7, -42); ctx.bezierCurveTo(-22, -40 - p.step * 8, -30, -26, -40 - st * 0.6, -30 - p.step * 10); ctx.stroke();
   ctx.globalAlpha = 1;
   // 後臂
-  body(ctx, C, (c) => { c.moveTo(-5, -71 + cr); c.quadraticCurveTo(-19, -58, -18 - p.arm * 8, -42 + p.arm * -10); c.quadraticCurveTo(-10, -40, -3, -52); c.closePath(); });
+  // 前手位置先算好：雙手長兵器時後手要握到同一根桿上
+  const a = lerp(1.32, -0.06, p.arm); // 手臂角度（弧度，0 為水平向前）
+  const hx = 5 + Math.cos(a) * 25, hy = -68 + cr + Math.sin(a) * 25;
+  const pole = o.weapon === 'staff' || o.weapon === 'spear';
+  const b = lerp(2.05, -0.06, p.off);
+  const ox = pole ? hx - Math.cos(p.aim) * 19 : -4 + Math.cos(b) * 24, oy = pole ? hy - Math.sin(p.aim) * 19 : -68 + cr + Math.sin(b) * 24;
+  sleeve(ctx, C, -4, -71 + cr, ox, oy);
+  rim(ctx, C, (c) => { c.moveTo(-4, -71 + cr); c.lineTo(ox, oy); }, 0.9);
+  ctx.fillStyle = C.skin; ctx.beginPath(); ctx.arc(ox, oy, 2.4, 0, TAU); ctx.fill();
+  if (p.kick > 0.02) leg(ctx, C, p.kick, cr);
   body(ctx, C, robe);
   // 襟與腰帶
   ctx.strokeStyle = rgba(C.washHex, 0.85); ctx.lineWidth = 1.6;
@@ -56,15 +85,12 @@ function human(ctx, C, p, o) {
   ctx.strokeStyle = C.gold; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-7.4, -12.2); ctx.lineTo(2.6, -13.4); ctx.stroke();
   ctx.restore();
   // 前臂與寬袖
-  const a = lerp(1.32, -0.06, p.arm); // 手臂角度（弧度，0 為水平向前）
-  const hx = 5 + Math.cos(a) * 25, hy = -68 + cr + Math.sin(a) * 25;
-  const nx = -Math.sin(a), ny = Math.cos(a);
-  if (o.weapon) weapon(ctx, C, o.weapon, hx, hy, lerp(-1.95, -0.1, p.arm));
-  body(ctx, C, (c) => {
-    c.moveTo(3, -73 + cr); c.lineTo(hx + nx * -2, hy + ny * -2);
-    c.quadraticCurveTo(hx + nx * 9, hy + ny * 9, hx - Math.cos(a) * 7 + nx * 14, hy - Math.sin(a) * 7 + ny * 14);
-    c.quadraticCurveTo(4 + nx * 8, -60 + cr, -1, -62 + cr); c.closePath();
-  });
+  if (o.weapon) weapon(ctx, C, o.weapon, hx, hy, p.aim, o.t, o.out);
+  if (o.trace) {
+    const len = REACH[o.weapon] || 0;
+    if (p.kick > 0.5) { const [x, y] = foot(p.kick, cr); o.trace(ctx, x * 0.6, y - 2, x + 6, y); } else if (len) o.trace(ctx, hx + Math.cos(p.aim) * len * 0.35, hy + Math.sin(p.aim) * len * 0.35, hx + Math.cos(p.aim) * len, hy + Math.sin(p.aim) * len);
+  }
+  sleeve(ctx, C, 3, -73 + cr, hx, hy);
   ctx.fillStyle = C.skin; ctx.beginPath(); ctx.arc(hx, hy, 2.5, 0, TAU); ctx.fill();
   rim(ctx, C, (c) => { c.moveTo(-8.5, -74 + cr); c.bezierCurveTo(-14, -58 + cr, -9, -48, female ? -11 : -13, -36); c.bezierCurveTo(-17 - st * 0.4, -20, -22 - st, -8, -24 - st, 0); });
   ctx.restore();
@@ -199,19 +225,24 @@ export function figureColors(P, wash, { hostile = false, flash = 0 } = {}) {
 }
 
 // 在 (x, y) 畫一個人物；size 為人形高度（像素），dir 1 朝右、-1 朝左
-export function drawFigure(ctx, a, { x, y, size, dir = 1, pose = POSES.idle, colors, alpha = 1, rot = 0, t = 0, shadow = true }) {
+export function drawFigure(ctx, a, { x, y, size, dir = 1, pose = POSES.idle, colors, alpha = 1, rot = 0, t = 0, shadow = true, trace = null }) {
   const s = (size / 100) * (RANK_SCALE[a.rank] || 1);
   if (shadow) {
     ctx.save();
-    ctx.globalAlpha = 0.4 * alpha; ctx.fillStyle = '#04060b';
-    ctx.beginPath(); ctx.ellipse(x, y + 1, 30 * s * (a.shape === 'beast' ? 1.5 : 1), 5 * s, 0, 0, TAU); ctx.fill();
+    const near = 1 - Math.min(0.6, Math.max(0, pose.hop || 0)); // 跳得越高，影子越小越淡
+    ctx.globalAlpha = 0.4 * alpha * near; ctx.fillStyle = '#04060b';
+    ctx.beginPath(); ctx.ellipse(x, y + 1, 30 * s * near * (a.shape === 'beast' ? 1.5 : 1), 5 * s * near, 0, 0, TAU); ctx.fill();
     ctx.restore();
   }
   ctx.save();
   ctx.globalAlpha *= alpha;
-  ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s * dir, s);
+  const spin = Math.cos((pose.turn || 0) * Math.PI); // 轉身以左右壓扁再翻面表現
+  ctx.translate(x, y - (pose.hop || 0) * size); ctx.rotate(rot); ctx.scale(s * dir * (Math.abs(spin) < 0.18 ? 0.18 * (spin < 0 ? -1 : 1) : spin), s);
   const breathe = Math.sin(t * 0.0021 + (a.phase || 0)) * 0.012;
   ctx.scale(1, 1 + breathe);
-  (LOOK[a.look] || DRAW[a.shape] || human)(ctx, colors, pose, { female: a.female, weapon: a.weapon, t: t + (a.phase || 0) * 500 });
+  // 要角各有自己的手持物，手臂只在平常的範圍內擺動
+  const special = LOOK[a.look];
+  const p = special ? { ...pose, arm: Math.max(0, Math.min(1.2, pose.arm)) } : pose;
+  (special || DRAW[a.shape] || human)(ctx, colors, p, { trace, out: a.out, female: a.female, weapon: a.weapon, t: t + (a.phase || 0) * 500 });
   ctx.restore();
 }

@@ -1,7 +1,7 @@
 {
  "repo": "robertoshiu/fanren-mud",
- "commit": "987526116f8294678fb252387132d4b26dadb408",
- "subject": "feat(ui): 洞府分頁、右側面板操作優化與稱號敕封動畫",
+ "commit": "468651ac7522f4f1d4886ca7d0b23732dfec5e12",
+ "subject": "feat(view): 圖形資料的人形角色帶慣用兵器類別",
  "files": {
   "core/commands/avatar.js": "65ffdc8b9fc9381a",
   "core/commands/body.js": "b635bb883e8587e5",
@@ -129,7 +129,7 @@
   "core/daemons/team.js": "ba4d12fac4422b10",
   "core/daemons/title.js": "fe759ac465b29ca4",
   "core/daemons/ui.js": "9fd19ff709c043d1",
-  "core/daemons/view.js": "6abff120634f7b29",
+  "core/daemons/view.js": "6c9409ea1d221afb",
   "core/daemons/where.js": "df06f5b4aedba247",
   "core/daemons/world-map.js": "1b8f57681e8deaef",
   "core/daemons/wuchang-auction.js": "9fc773df34867fb2",
