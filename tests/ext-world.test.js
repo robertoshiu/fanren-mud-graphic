@@ -5,6 +5,11 @@ import { ALL_REALMS } from '../core/fanren-realms.js';
 import { realmIndexOfLevel, threeRealmByIndex, UNIFIED_THREE_REALMS } from '../ext/realms.js';
 import { createPlayer, enterOriginPrompt, makeWorld } from './_helpers.mjs';
 
+// 找一處可開闢定點洞府的野外格。
+function wildRoomFor(w, p, prefix) {
+  return [...w.rooms.values()].find((r) => r.zone.startsWith(prefix) && w.d.cave.canEstablishHere(p, r).ok);
+}
+
 test('四種出身：等級、位面正確，且都拿得到場景資料與擴充分頁', async () => {
   const w = makeWorld({ seed: 33 });
   const list = [['orga', '1', 'renjie', 1, 0], ['orgb', '2', 'lingjie', 987, 5], ['orgc', '3', 'lingjie', 1, 0], ['orgd', '4', 'xianjie', 2027, 9]];
@@ -15,7 +20,7 @@ test('四種出身：等級、位面正確，且都拿得到場景資料與擴�
     assert.match(player.room().zone, new RegExp(`^w-${plane}-`));
     const scene = w.d.view.scene(player, player.room());
     assert.ok(scene.biome && scene.qi && Array.isArray(scene.actors), id);
-    assert.equal(w.extraPanels.cave(player).unlocked, false);
+    assert.equal(w.extraPanels.cave(player).established, false);
     assert.equal(w.extraPanels.furnace(player).opened, false);
   }
 });
@@ -47,19 +52,22 @@ test('角色重置：保留帳號，等級、洞府、煉寶爐全部清空，�
   const { s, player: p } = await createPlayer(w, { id: 'resetme', name: '南宮婉', origin: '4' });
   p.gold = 1e6; p.neili = 50000;
   p.settings.brief = true;
-  w.d.caveAbode.open(p);
+  w.d.move.teleport(p, wildRoomFor(w, p, 'w-xianjie-'));
+  assert.equal(w.d.cave.establish(p).ok, true);
+  const gateId = w.d.cave.roomId(p.id, 'gate');
   w.d.furnace.open(p);
-  assert.ok(p.toJSON().cave.unlocked && p.toJSON().furnace.opened, '前提：兩者都已開啟並會存檔');
+  assert.ok(p.toJSON().cave.established && p.toJSON().furnace.opened, '前提：兩者都已開啟並會存檔');
   await s.input('reset');
   await s.input('reset confirm renjie');
   assert.equal(s.player.id, 'resetme');
   assert.equal(s.player.name, '南宮婉');
   assert.equal(s.player.settings.brief, true);
   assert.equal(w.d.leveling.levelOf(s.player), 1);
-  assert.equal(w.extraPanels.cave(s.player).unlocked, false);
+  assert.equal(w.extraPanels.cave(s.player).established, false);
+  assert.equal(w.room(gateId), null, '重置一併拆除洞府房間');
   assert.equal(w.extraPanels.furnace(s.player).opened, false);
   const saved = s.player.toJSON();
-  assert.ok(!saved.cave?.unlocked && !saved.furnace?.opened);
+  assert.ok(!saved.cave?.established && !saved.furnace?.opened);
 });
 
 test('14 階境界表：與引擎一致、區間連續、邊界等級對應正確', () => {

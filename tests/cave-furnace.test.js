@@ -1,105 +1,40 @@
-// tests/cave-furnace.test.js — 修仙洞府（16×16 格網／聚靈大陣／靈藥園／護洞／凍結不毀損）與天火煉寶爐（異火詞綴／保底／不碎寶）。
+// tests/cave-furnace.test.js — 定點野外大洞府（引擎 core/daemons/cave-abode.js）在圖形版的整合，與天火煉寶爐（異火詞綴／保底／不碎寶）。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CAVE_FACILITIES, CAVE_TIER_MAX, HERB_STAGES } from '../ext/daemons/cave-abode.js';
 import { FURNACE_FLAMES, FURNACE_PITY, FURNACE_MIN_LEVEL } from '../ext/daemons/furnace.js';
 import { makeWorld, createPlayer } from './_helpers.mjs';
 
-test('洞府：L230 門檻、16×16 格網、開闢／建造／靈藥園種植收成', async () => {
+test('定點野外大洞府（引擎）：L230 門檻、仙界三階 10 房、面板快照、舊 16×16 格網存檔退費', async () => {
   const w = makeWorld({ seed: 41 });
-  const cave = w.d.caveAbode;
-  for (const type of ['path', 'array', 'garden', 'alchemy', 'puppet', 'ward']) {
-    assert.ok(CAVE_FACILITIES[type]?.name, `缺少設施定義 ${type}`);
-  }
-  assert.equal(CAVE_TIER_MAX, 3);
-  assert.equal(HERB_STAGES.length, 3);
+  const cave = w.d.cave;
+  const { player: mortal } = await createPlayer(w, { id: 'cavelow', name: '韓跑跑', origin: '1' });
+  assert.match(cave.establish(mortal).msg, /L230/);
+  assert.equal(w.extraPanels.cave(mortal).established, false);
 
-  // 凡人 L1 不可開闢
-  const { player: mortal } = await createPlayer(w, { id: 'mortall', name: '張鐵', origin: '1' });
-  assert.equal(cave.canOpen(mortal), false);
-  assert.match(cave.open(mortal), /L230/);
-  assert.equal(cave.ensure(mortal).unlocked, false);
-
-  // 仙界真仙（L2027）可開闢高階（第 3 階）洞府
   const { player: p } = await createPlayer(w, { id: 'caveone', name: '韓天尊', origin: '4' });
-  p.gold = 100000; p.neili = 20000;
-  assert.equal(cave.canOpen(p), true);
-  assert.match(cave.open(p), /洞府開闢/);
-  const c = cave.ensure(p);
-  assert.equal(c.unlocked, true);
-  assert.equal(c.plane, 'xianjie');
-  assert.equal(c.tier, 3);
-  assert.equal(c.reserve, 200);
-  assert.equal(c.grid.length, 16);
-  assert.ok(c.grid.every((row) => row.length === 16));
-
-  // 建造：靈藥園、丹房、傀儡室；重複格子不得覆蓋
-  assert.match(cave.build(p, 'garden', 2, 1), /建成靈藥園/);
-  assert.match(cave.build(p, 'alchemy', 3, 1), /建成丹房/);
-  assert.match(cave.build(p, 'puppet', 4, 1), /建成傀儡室/);
-  assert.equal(c.grid[1][2], 'garden');
-  assert.equal(c.grid[1][3], 'alchemy');
-  assert.equal(c.grid[1][4], 'puppet');
-  assert.match(cave.build(p, 'garden', 2, 1), /已建有/);
-  assert.match(cave.build(p, 'nonesuch', 5, 1), /沒有/);
-
-  // 靈石不足 → 建造失敗且格網不變（不毀損既有建築）
-  const snapshotBefore = JSON.stringify(c.grid);
-  p.gold = 0;
-  assert.match(cave.build(p, 'ward', 5, 1), /需 .* 靈石/);
-  assert.equal(JSON.stringify(c.grid), snapshotBefore);
-  assert.equal(c.grid[1][5], null);
-
-  // 靈藥園：種植 → 十五分鐘後百年靈草 → 收成入囊
-  p.gold = 100000;
-  assert.match(cave.plant(p, 2, 1), /種下三界靈草/);
-  assert.equal(cave.harvest(p), '靈藥園裡的靈草尚未成熟（百年需 15 分鐘、千年 1 小時、萬年 3 小時）。\n');
-  w.skip(15);
-  const harvested = cave.harvest(p);
-  assert.match(harvested, /靈藥園收成/);
-  assert.match(harvested, /百年靈草/);
-  const snap = cave.snapshot(p);
-  for (const key of ['unlocked', 'plane', 'tier', 'frozen', 'spiritStoneRate', 'grid', 'facilities', 'gardenPlots']) {
-    assert.ok(key in snap, `cave snapshot 缺少 ${key}`);
+  p.gold = 1e6;
+  const wild = [...w.rooms.values()].find((r) => r.zone.startsWith('w-xianjie-') && cave.canEstablishHere(p, r).ok);
+  w.d.move.teleport(p, wild);
+  assert.equal(w.extraPanels.cave(p).canOpenHere, true);
+  const res = cave.establish(p, '天尊洞府');
+  assert.equal(res.ok, true, res.msg);
+  const snap = w.extraPanels.cave(p);
+  for (const key of ['established', 'tierName', 'roomCount', 'detectLevel', 'wardPower', 'arrayPower', 'guards', 'vault', 'rooms', 'benchPartners', 'deployedPuppets']) {
+    assert.ok(key in snap, `cave 面板缺少 ${key}`);
   }
-  assert.ok(snap.facilities.length >= 3);
-  assert.equal(snap.grid.length, 16);
+  assert.equal(snap.roomCount, 10);
+  assert.equal(snap.rooms.length, 10);
+  assert.equal(snap.guards.length, 1, '預設一尊護府靈傀');
+  assert.equal(wild.exits[res.dir], undefined, '秘徑不進世界地圖出口');
+  assert.deepEqual(w.validate(), []);
 
-  // 儲備不足（無聚靈大陣）→ 陣法休眠凍結，建築完好；補充靈石後立即恢復
-  c.reserve = 0; c.frozen = false;
-  w.skip(20);
-  const settled = cave.settle(p, true);
-  assert.ok(settled && settled.frozen === true, '儲備耗尽應進入凍結');
-  assert.equal(c.frozen, true);
-  assert.equal(c.grid[1][2], 'garden');
-  assert.equal(c.grid[1][3], 'alchemy');
-  assert.equal(c.grid[1][4], 'puppet');
-  assert.equal(cave.spiritRate(p), 0);
-  assert.match(cave.harvest(p), /凍結/);
-  assert.equal(cave.snapshot(p).frozen, true);
-  assert.equal(cave.remove(p, 2, 1).includes('已拆除'), true, '凍結時仍可管理建築，非滅頂');
-  assert.match(cave.build(p, 'garden', 2, 1), /建成靈藥園/);
-
-  // 補充儲備 → 解除凍結
-  const chargeMsg = cave.charge(p, 500);
-  assert.match(chargeMsg, /已存入 500 靈石/);
-  assert.match(chargeMsg, /解除|重新運轉/);
-  assert.equal(c.reserve, 500);
-  assert.equal(c.frozen, false);
-  assert.match(cave.charge(p, 1), /已存入 1 靈石/);
-  assert.equal(c.reserve, 501);
-
-  // 建聚靈大陣後靈石隨時間淨增長
-  assert.match(cave.build(p, 'array', 1, 1), /建成聚靈大陣/);
-  assert.ok(cave.spiritRate(p) > 0);
-  const reserveBefore = c.reserve;
-  w.skip(20);
-  cave.settle(p, true);
-  assert.ok(c.reserve > reserveBefore, `聚靈大陣應使儲備增長（${reserveBefore} → ${c.reserve}）`);
-  assert.equal(c.frozen, false);
-
-  // 最高階洞府不可再升級
-  assert.match(cave.upgrade(p), /最高/);
+  // 舊圖形版 16×16 格網洞府存檔：退回一半設施造價與儲備，改為未開闢的新式洞府。
+  const { player: old } = await createPlayer(w, { id: 'caveold', name: '舊洞主', origin: '4' });
+  old.gold = 0;
+  old.cave = { unlocked: true, plane: 'xianjie', tier: 3, reserve: 100, grid: [['array', 'garden'], ['alchemy']] };
+  cave.ensureData(old);
+  assert.equal(old.gold, 100 + 250 + 150 + 400);
+  assert.equal(old.cave.established, false);
 });
 
 test('天火煉寶爐：異火品階（凡火→太陽精火）、詞綴池依爐火、10 次保底、失敗絕不碎寶', async () => {
