@@ -18,6 +18,8 @@ export function createBossIntro() {
   let cur = null;
   return {
     get on() { return !!cur; },
+    // 完全蓋住舞台的那一段：底下的戰鬥不必畫
+    get covers() { return !!cur && cur.t > 270 && cur.t < INTRO_MS - 330; },
     // 回傳要按住戰鬥多久；0 表示不演
     begin(a, wash) {
       if (seen.has(a.name)) return 0;

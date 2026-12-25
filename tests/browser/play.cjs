@@ -63,7 +63,8 @@ const T = {
     ok('登場演完自動接回戰鬥，血量正確', !s.intro && !s.hold && s.hp === 80, JSON.stringify(s));
     await boss('t2', '冥河古屍'); await p.waitForTimeout(200);
     ok('同一名首領不重複演', !(await st()).intro);
-    await boss('t3', '九元道祖'); await p.waitForTimeout(300); await p.keyboard.press('a'); await p.waitForTimeout(100); s = await st();
+    await p.evaluate(() => { window.FANREN_GFX.settings.lite = true; }); // 省電檔也要演
+    await boss('t3', '九元道祖'); await p.waitForTimeout(300); ok('省電檔也會登場', (await st()).intro); await p.keyboard.press('a'); await p.waitForTimeout(100); s = await st();
     ok('任意鍵可跳過登場', !s.intro && !s.hold, JSON.stringify(s));
     ok('聲音預設關閉，也不建立音訊', await p.evaluate(() => window.FANREN_GFX.sound.state === 'off'));
     await p.click('#gfx-sound'); await p.waitForTimeout(500);

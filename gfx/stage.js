@@ -258,6 +258,7 @@ export function createStage({ client, settings, sound = null }) {
     const { land, w, h, dpr } = V;
     if (!land) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (battle.on && intro.covers) { intro.draw(ctx, w, h, land.P); return; }
     const [sx, sy] = battle.shake();
     // 走動過場：舊景往反方向退出，新景從前方推入
     const walking = V.fade < 1 && V.old && V.slide, e = V.fade * V.fade * (3 - 2 * V.fade);
@@ -449,7 +450,7 @@ export function createStage({ client, settings, sound = null }) {
     const f = foesNow().find((x) => x.rank === 'boss' && x.hostile !== false);
     if (!f || announced === battle.fightId) return;
     announced = battle.fightId;
-    if (settings.get('rite') === 'off' || settings.still || settings.lite || !visible() || V.h < 90 || document.hidden) return;
+    if (settings.get('rite') === 'off' || settings.still || !visible() || V.h < 90 || document.hidden) return;
     const ms = intro.begin(f, hashWash(f));
     if (!ms) return;
     battle.hold = ms;
