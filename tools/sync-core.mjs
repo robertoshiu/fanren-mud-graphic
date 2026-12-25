@@ -14,7 +14,7 @@ const MANIFEST = path.join(ROOT, 'core', 'SOURCE.json');
 const ENTRIES = ['core/fanren-index.js', 'core/storage-memory.js', 'core/save-schema.js'];
 const EXTRA = [
   'web/edition.js', 'web/local-fanren.js', 'web/save-store-fanren.js', 'web/tab-lock-fanren.js', 'web/save-transfer-fanren.js',
-  'web/client.js', 'web/client.css', 'web/fanren.html', 'web/fanren-login.js', 'web/fanren-login.css', 'web/icon.svg', 'tools/pure-text.mjs',
+  'web/client.js', 'web/client.css', 'web/cave-panel.js', 'web/title-rite.js', 'web/fanren.html', 'web/fanren-login.js', 'web/fanren-login.css', 'web/icon.svg', 'tools/pure-text.mjs',
 ];
 
 const read = (root, f) => fs.readFileSync(path.join(root, f), 'utf8').replace(/\r\n/g, '\n');

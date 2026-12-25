@@ -10,6 +10,7 @@
 .tabs .tab-extra, .tabs .tab-status, .tab[hidden] { display: none; }
 .tabs.more-open .tab-extra { display: flex; }
 @media (max-width: 639px), (max-height: 560px) { .tabs .tab-status { display: flex; } }
+.tabs .tab { padding-inline: 2px; }
 .tabs .tab .ico { width: 15px; height: 15px; opacity: 0.85; }
 .stat label .ico { width: 13px; height: 13px; margin-right: 3px; }
 .chips button .ico { width: 15px; height: 15px; margin-right: 4px; }

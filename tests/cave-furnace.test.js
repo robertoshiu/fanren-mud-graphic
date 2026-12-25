@@ -9,16 +9,16 @@ test('定點野外大洞府（引擎）：L230 門檻、仙界三階 10 房、�
   const cave = w.d.cave;
   const { player: mortal } = await createPlayer(w, { id: 'cavelow', name: '韓跑跑', origin: '1' });
   assert.match(cave.establish(mortal).msg, /L230/);
-  assert.equal(w.extraPanels.cave(mortal).established, false);
+  assert.equal(w.d.ui.build(mortal, 'cave').established, false);
 
   const { player: p } = await createPlayer(w, { id: 'caveone', name: '韓天尊', origin: '4' });
   p.gold = 1e6;
   const wild = [...w.rooms.values()].find((r) => r.zone.startsWith('w-xianjie-') && cave.canEstablishHere(p, r).ok);
   w.d.move.teleport(p, wild);
-  assert.equal(w.extraPanels.cave(p).canOpenHere, true);
+  assert.equal(w.d.ui.build(p, 'cave').canOpenHere, true);
   const res = cave.establish(p, '天尊洞府');
   assert.equal(res.ok, true, res.msg);
-  const snap = w.extraPanels.cave(p);
+  const snap = w.d.ui.build(p, 'cave');
   for (const key of ['established', 'tierName', 'roomCount', 'detectLevel', 'wardPower', 'arrayPower', 'guards', 'vault', 'rooms', 'benchPartners', 'deployedPuppets']) {
     assert.ok(key in snap, `cave 面板缺少 ${key}`);
   }

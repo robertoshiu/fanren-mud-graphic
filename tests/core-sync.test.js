@@ -39,7 +39,7 @@ test('定點洞府與煉寶爐寫入存檔；重開後洞府房間重建、秘�
   w2.d.cave.onLogin(q);
   assert.equal(w2.room(wild.id).caveExits[res.dir], res.gateId);
   assert.ok(w2.room(res.gateId));
-  assert.equal(w2.extraPanels.cave(q).roomCount, 10);
+  assert.equal(w2.d.ui.build(q, 'cave').roomCount, 10);
 });
 
 test('文字版存檔匯入：背包、功法、任務、隨身空間完整保留', async () => {

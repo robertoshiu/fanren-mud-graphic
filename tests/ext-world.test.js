@@ -20,7 +20,7 @@ test('四種出身：等級、位面正確，且都拿得到場景資料與擴�
     assert.match(player.room().zone, new RegExp(`^w-${plane}-`));
     const scene = w.d.view.scene(player, player.room());
     assert.ok(scene.biome && scene.qi && Array.isArray(scene.actors), id);
-    assert.equal(w.extraPanels.cave(player).established, false);
+    assert.equal(w.d.ui.build(player, 'cave').established, false);
     assert.equal(w.extraPanels.furnace(player).opened, false);
   }
 });
@@ -63,7 +63,7 @@ test('角色重置：保留帳號，等級、洞府、煉寶爐全部清空，�
   assert.equal(s.player.name, '南宮婉');
   assert.equal(s.player.settings.brief, true);
   assert.equal(w.d.leveling.levelOf(s.player), 1);
-  assert.equal(w.extraPanels.cave(s.player).established, false);
+  assert.equal(w.d.ui.build(s.player, 'cave').established, false);
   assert.equal(w.room(gateId), null, '重置一併拆除洞府房間');
   assert.equal(w.extraPanels.furnace(s.player).opened, false);
   const saved = s.player.toJSON();

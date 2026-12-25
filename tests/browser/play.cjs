@@ -1,4 +1,4 @@
-// 瀏覽器實測（垂直切片）。需要 playwright：node tests/browser/play.cjs [desk|phone|text|error|perf|rite|server …]
+// 瀏覽器實測（垂直切片）。需要 playwright：node tests/browser/play.cjs [desk|phone|text|title|error|perf|rite|server …]
 const { chromium, devices } = require('playwright');
 const { spawn } = require('node:child_process');
 const path = require('node:path');
@@ -116,6 +116,27 @@ const T = {
     await r.waitForTimeout(1200);
     const f1 = await r.evaluate(() => window.FANREN_GFX.stage.view.stats.frames);
     ok('減少動態：靜止時不重畫', f1 - f0 <= 2, f1 - f0);
+  },
+  // 稱號敕封、稱號匣與洞府分頁（文字版共用元件在圖形版的整合）
+  async title(b) {
+    const p = await open(b, DESK);
+    const D = { title: '七玄墨脈劍客', theme: 'sword', lore: '墨痕一筆寒江斷，少年仗劍出七玄。', source: '測試', worn: true };
+    const play = () => p.evaluate((d) => { const m = window.FANREN_TITLE.play(d); return m && { still: m.still }; }, D);
+    await p.focus('#cmd');
+    ok('敕封動畫播放', !!(await play()) && (await p.locator('.title-rite').count()) === 1);
+    await p.waitForTimeout(500); await p.keyboard.type('hp'); await p.waitForTimeout(700);
+    ok('按鍵跳過，並照常輸入', (await p.locator('.title-rite').count()) === 0 && (await p.inputValue('#cmd')) === 'hp');
+    await p.fill('#cmd', '');
+    await p.click('#who-name'); await p.waitForTimeout(400);
+    ok('點名字開稱號匣', /稱號匣/.test(await p.textContent('.title-dialog')));
+    await p.click('.title-dialog .primary');
+    await p.evaluate(() => window.FANREN_GFX.settings.set('rite', 'off'));
+    ok('畫面設定關閉動畫後只顯示一行', (await play()) === null && /得封/.test(await p.textContent('.toast')));
+    await p.click('#tab-more'); await p.click('#tab-cave'); await p.waitForTimeout(300);
+    ok('洞府分頁說明還差的條件', (await p.locator('#tab-cave').count()) === 1 && /還差 \d+ 級/.test(await p.textContent('#tp-cave')));
+    await p.click('#tp-cave button:has-text("三界情報")'); await p.waitForTimeout(400);
+    ok('三界情報列出洞府', (await p.locator('.cave-spot').count()) > 5);
+    ok('沒有錯誤', p.errors.length === 0, p.errors[0]);
   },
   // 曲魂、傀儡、道侶由自己出招；人比站位多時輪番上場
   async ally(b) {
