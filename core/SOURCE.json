@@ -1,11 +1,11 @@
 {
  "repo": "robertoshiu/fanren-mud",
- "commit": "1f3e8e91af3041591de3fc9916fb0e15775cb489",
- "subject": "feat(cave): expand exclusive caves to 47 and add 9 rotating ancient ruins",
+ "commit": "c200cfd336e12a6c1d289d4197d1c3edfa956ef0",
+ "subject": "feat(cave): keep non-unique monster cave owners both home and in the cave",
  "files": {
   "core/commands/avatar.js": "65ffdc8b9fc9381a",
   "core/commands/body.js": "b635bb883e8587e5",
-  "core/commands/cave.js": "57ff126d37a05bdb",
+  "core/commands/cave.js": "585dadc1db6c5ae5",
   "core/commands/fanren.js": "cfc85078fbf136ff",
   "core/commands/leveling.js": "470328f518db6405",
   "core/commands/lingjie.js": "95313b3d0ab78720",
@@ -94,7 +94,7 @@
   "core/content/xianjie-v130.js": "95ade84521e015c3",
   "core/content/xianjie-world.js": "9d88490f5887aadf",
   "core/daemons/body.js": "128170b9cc570c64",
-  "core/daemons/cave-abode.js": "f829368fe59c7919",
+  "core/daemons/cave-abode.js": "8bb5cc2785fb6f13",
   "core/daemons/channel.js": "329980b2bddf5efb",
   "core/daemons/combat.js": "18071aabe140d015",
   "core/daemons/cultivate.js": "93f589563a37c104",
