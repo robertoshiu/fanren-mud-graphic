@@ -4,6 +4,10 @@ import assert from 'node:assert/strict';
 import { SPECIES, SPECIES_HEIGHT, speciesOf } from '../gfx/creatures.js';
 import { outfitOf, tierOf } from '../gfx/wardrobe.js';
 import { ICON_KINDS, iconOf } from '../gfx/items.js';
+import { pickLights } from '../gfx/lights.js';
+import { auraOf } from '../gfx/boss.js';
+import { BEDS, mixOf } from '../gfx/sound.js';
+import { createSettings } from '../gfx/settings.js';
 
 test('名字說得出的生物畫成該物種，人與傀儡不套用', () => {
   for (const [name, shape, want] of [['山道灰毛兔', 'beast', 'rabbit'], ['山道頑劣獼猴', 'beast', 'ape'], ['赤牙虎', 'beast', 'cat'], ['玄甲龜', 'beast', 'turtle'], ['火蛟王', 'serpent', 'dragon'], ['赤練蜈蚣', 'serpent', 'centipede'], ['血翼蝠', 'bird', 'bat'], ['月華霜鶴', 'bird', 'crane'], ['寒驪冰蠍', 'insect', 'scorpion']]) assert.equal(speciesOf({ name, shape }), want, name);
@@ -21,4 +25,18 @@ test('服裝依身分決定，同名永遠同一身；主角依境界換裝', ()
 test('每件物品都有圖示', () => {
   for (const [n, s, c, want] of [['桃木劍', 'weapon', 'weapon', 'sword'], ['粗布麻衣', 'body', 'armor', 'robe'], ['回氣丹', '', 'pill', 'pill'], ['青布頭巾', 'head', 'armor', 'scarf'], ['無名之物', '', '', 'box']]) assert.equal(iconOf(n, s, c), want, n);
   for (const s of ['weapon', 'head', 'body', 'hands', 'feet', 'accessory', 'pill', 'book', 'token', 'mat', 'treasure', 'pet', '']) assert.ok(ICON_KINDS.includes(iconOf('某', s, '')), s);
+});
+test('光源：合併相鄰、只留最亮的幾處、忽略畫面外', () => {
+  const l = (x, r = 40, a = 0.5) => ({ x, y: 80, r, color: '#ffcc88', a });
+  assert.equal(pickLights([l(100), l(104), l(500)], 950, 200).length, 2);
+  assert.equal(pickLights(Array.from({ length: 30 }, (_, i) => l(i * 60)), 1800, 200).length, 7);
+  assert.equal(pickLights([l(-300), l(100, 2)], 950, 200).length, 0);
+});
+test('首領氣焰依名號取色；聲音預設關閉，每種地貌都有環境聲', () => {
+  assert.equal(auraOf({ name: '冥河古屍' }), '#5fe0b0');
+  assert.equal(auraOf({ name: '九元道祖' }), '#ffd27a');
+  assert.match(auraOf({ name: '某' }), /^#/);
+  assert.equal(createSettings({ getItem: () => null, setItem() {} }).get('sound'), false);
+  for (const biome of ['mountain', 'sect', 'town', 'grove', 'water', 'cave', 'demon', 'altar', 'ice', 'steppe', 'void', 'volcano']) { const m = mixOf({ biome }, { weather: 'clear' }); assert.ok(Object.keys(m).length && Object.keys(m).every((k) => BEDS[k]), biome); }
+  assert.ok(mixOf({ biome: 'grove' }, { weather: 'rain' }).rain > 0 && !mixOf({ biome: 'cave', indoor: true }, { weather: 'rain' }).rain);
 });

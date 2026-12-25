@@ -18,6 +18,7 @@ export function createAmbience() {
   let S = null;
   return {
     get on() { return !!S; },
+    get sun() { return S?.sun || null; },
     setup({ w, h, gy, scene, sky, P, scale }) {
       if (!scene || scale <= 0) { S = null; return; }
       const R = rng((scene.seed || 1) * 131 + 7), out = !scene.indoor && !['cave', 'void'].includes(scene.biome), night = !!P.night, calm = !['rain', 'thunder'].includes(sky?.weather);
@@ -33,6 +34,8 @@ export function createAmbience() {
       if (scene.biome === 'demon' || (night && scene.biome === 'altar')) S.wisps = make(6, () => ({ x: R() * w, y: gy - h * R.range(0.06, 0.4), p: R() * 6, s: R.range(3, 6) }));
       if (night && out && ['grove', 'mountain', 'steppe', 'water', 'sect'].includes(scene.biome)) S.fireflies = make(12, () => ({ x: R() * w, y: gy - h * R.range(0, 0.4), p: R() * 6 }));
       if (scene.biome === 'water' || scene.biome === 'cave') S.ripples = make(scene.biome === 'water' ? 20 : 9, () => ({ x: R() * w, y: gy - h * R.range(0.03, 0.2), l: R.range(8, 34), p: R() * 6 }));
+      // 貼地流動的薄霧，走在人物腳前
+      if (night || sky?.weather === 'mist' || ['cave', 'demon', 'grove', 'altar'].includes(scene.biome)) S.fog = { img: S.clouds?.img || cloudSprite(mix(P.low, '#ffffff', 0.2), R), a: sky?.weather === 'mist' ? 0.6 : 0.34 };
       // 光束自日月方向斜射；起點與 ink.js 的 luminary 相同
       if (out && calm && sky?.weather !== 'mist') { const t = night ? (((sky?.shichen ?? 6) + 2) % 12) / 4 : ((sky?.shichen ?? 6) - 3) / 6; const k = Math.max(0, Math.min(1, t)); S.sun = { x: w * (0.86 - 0.72 * k), y: h * (0.46 - sin(k * Math.PI) * 0.28), color: night ? '#b9c8f4' : '#ffe9b8', a: night ? 0.05 : 0.12 }; }
     },
@@ -52,6 +55,7 @@ export function createAmbience() {
       if (!S) return;
       const { w, h } = S, s = t / 1000;
       ctx.save();
+      if (S.fog) { ctx.globalAlpha = S.fog.a; for (const [v, y, k] of [[9, 0.8, 0], [-6, 0.86, 0.5]]) { const W = w * 1.1; let x = (v * s + k * W) % W; if (x > 0) x -= W; for (; x < w; x += W) ctx.drawImage(S.fog.img, x, h * y, W * 1.08, h * 0.2); } }
       if (S.petals) { ctx.fillStyle = S.petals.color; for (const p of S.petals.list) { const x = (p.x + p.v * s + sin(s + p.p) * 10) % (w + 20) - 10, y = (p.y + p.f * s) % (h + 10) - 5; ctx.globalAlpha = 0.85; ctx.save(); ctx.translate(x, y); ctx.rotate(s * 1.3 + p.p); ctx.scale(1, 0.35 + 0.65 * Math.abs(sin(s * 1.7 + p.p))); ctx.beginPath(); ctx.moveTo(-p.s * 1.7, 0); ctx.quadraticCurveTo(0, -p.s * 1.5, p.s * 1.7, 0); ctx.quadraticCurveTo(0, p.s * 1.1, -p.s * 1.7, 0); ctx.fill(); ctx.restore(); } }
       if (S.snow) { ctx.fillStyle = '#ffffff'; for (const p of S.snow) { ctx.globalAlpha = 0.75; ctx.beginPath(); ctx.arc((p.x + sin(s * 0.7 + p.p) * 13 + s * 5) % w, (p.y + p.f * s) % h, p.s, 0, TAU); ctx.fill(); } }
       if (S.ash) for (const p of S.ash) { const y = h - ((p.y + p.f * s) % h); ctx.globalAlpha = Math.max(0, 0.95 * (y / h)); ctx.fillStyle = sin(s * 4 + p.p) > 0 ? '#ffb35c' : '#ff7a3a'; ctx.beginPath(); ctx.arc((p.x + sin(s + p.p) * 12) % w, y, p.s * 0.75, 0, TAU); ctx.fill(); }

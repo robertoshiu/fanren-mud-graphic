@@ -7,6 +7,8 @@ import { createSparks, createWeather } from './particles.js';
 import { createBattle, topOf } from './battle.js';
 import { armOf } from './moves.js';
 import { createAmbience } from './ambience.js';
+import { createLights } from './lights.js';
+import { auraOf, createBossIntro, drawAura } from './boss.js';
 import { paintPortrait } from './portrait.js';
 import { outfitOf, tierOf } from './wardrobe.js';
 import { LOOK_WASH } from './looks.js';
@@ -26,6 +28,7 @@ const PLANES = { renjie: '人界', lingjie: '靈界', xianjie: '仙界' };
 
 const hashWash = (a) => {
   if (LOOK_WASH[a.look]) return LOOK_WASH[a.look];
+  if (a.rank === 'boss') return auraOf(a);
   if (a.hostile) return '#D98A6A';
   if (WASH[a.kind]) return WASH[a.kind];
   const list = Object.values(ELEMENTS);
@@ -34,7 +37,7 @@ const hashWash = (a) => {
   return list[h % list.length];
 };
 
-export function createStage({ client, settings }) {
+export function createStage({ client, settings, sound = null }) {
   const canvas = el('canvas', { class: 'gfx-canvas', 'aria-hidden': 'true' });
   const labels = el('div', { class: 'gfx-labels' });
   const exitsEl = el('div', { class: 'gfx-exits' });
@@ -45,6 +48,8 @@ export function createStage({ client, settings }) {
   const ctx = canvas.getContext('2d');
   const weather = createWeather();
   const ambience = createAmbience();
+  const lights = createLights();
+  const intro = createBossIntro();
   const sparks = createSparks(() => (settings.level === 'rich' ? 600 : settings.lite ? 60 : 120));
   const battle = createBattle({ settings, sparks });
 
@@ -80,6 +85,7 @@ export function createStage({ client, settings }) {
     c.width = canvas.width; c.height = canvas.height;
     c.getContext('2d').drawImage(canvas, 0, 0);
     V.old = c; V.fade = 0; V.slide = walk;
+    if (walk) for (const d of [60, 240, 420]) setTimeout(() => sound?.play('step'), d);
     if (walk) { root.classList.add('walking'); setTimeout(() => root.classList.remove('walking'), WALK_MS * 0.75); }
   }
   function repaint(transition) {
@@ -96,6 +102,8 @@ export function createStage({ client, settings }) {
     }
     weather.setup(V.w, V.h, V.sky, V.scene, settings.still ? 0 : settings.level === 'rich' ? 3 : settings.lite ? 0.5 : 1);
     ambience.setup({ w: V.w, h: V.h, gy: V.h * GROUND, scene: V.scene, sky: V.sky, P: V.land.P, scale: settings.still ? 0 : settings.lite ? 0.5 : 1 });
+    lights.setup({ raw: V.land.lights, w: V.w, h: V.h, night: V.land.P.night, sun: ambience.sun });
+    sound?.scene(V.scene, V.sky);
     layout();
     wake();
   }
@@ -232,6 +240,7 @@ export function createStage({ client, settings }) {
       if (n.pct.textContent !== t) n.pct.textContent = t;
       const label = x.charging ? `${x.name}・蓄勢：${x.charging}` : x.name;
       if (n.name.textContent !== label) n.name.textContent = label;
+      n.root.classList.toggle('boss', x.rank === 'boss'); n.root.classList.toggle('rage', x.rank === 'boss' && hp < 30);
     }
   }
 
@@ -240,7 +249,8 @@ export function createStage({ client, settings }) {
   const carried = (a) => (a.shape === 'human' && !a.look && a.arm && ['guard', 'robber', 'youth', 'daoist', 'demon'].includes(outfitOf(a).role) ? armOf(a.arm) : null);
   function drawActor(a, ref, x, o = {}) {
     const wash = o.wash || hashWash(a);
-    drawFigure(ctx, a, { x, y: battle.on ? battleY(ref) : groundY(), size: figure(), colors: figureColors(V.land.P, wash, { hostile: a.hostile, flash: o.flash }), t: settings.still ? 0 : V.t, ...o });
+    const { lit, shade } = lights.at(x);
+    drawFigure(ctx, a, { x, y: battle.on ? battleY(ref) : groundY(), size: figure(), shade, colors: figureColors(V.land.P, wash, { hostile: a.hostile, flash: o.flash, lit }), t: settings.still ? 0 : V.t, ...o });
   }
   const player = () => ({ shape: 'human', kind: 'player', name: V.me?.name || '你', tier: V.me?.tier || 0, female: V.me?.female, weapon: V.me?.weapon ?? 'sword', phase: 0 });
 
@@ -255,9 +265,11 @@ export function createStage({ client, settings }) {
     const layer = (i) => land.layers[i] && ctx.drawImage(land.layers[i], -MARGIN + V.px * PARALLAX[i] * 12 + sx, sy, land.W, h);
     layer(0); layer(1); layer(2);
     if (!battle.on) ambience.drawBack(ctx, V.t);
+    lights.flashes = battle.on && !settings.lite ? battle.glows(battleX) : [];
     if (V.sky?.weather === 'thunder' && settings.flash && !V.scene.indoor && V.scene.biome !== 'void' && V.t % 9000 < 130) { ctx.fillStyle = 'rgba(214,226,255,.16)'; ctx.fillRect(0, 0, w, h); }
     if (battle.on) {
       ctx.fillStyle = `rgba(8,12,22,${(0.2 + battle.dim()).toFixed(3)})`; ctx.fillRect(0, 0, w, h);
+      if (!settings.lite) lights.draw(ctx, settings.still ? 0 : V.t, groundY());
       if (V.storm > 0) storm(w);
       battle.drawBanner(ctx, w, h);
       // 後排先畫；正在出手的人畫在最上面
@@ -266,6 +278,7 @@ export function createStage({ client, settings }) {
       for (const [, c] of all.map((c) => [layerOf(c), c]).sort((p, q) => p[0] - q[0])) fighter(...c);
       battle.drawTrails(ctx);
     } else {
+      lights.draw(ctx, settings.still ? 0 : V.t, groundY());
       V.actors.slice(0, spots().length).forEach((a, i) => { const x = spotX(i); drawActor({ ...a, phase: i * 1.9, weapon: carried(a) }, a.ref, x, { dir: x > meX() ? -1 : 1 }); });
       if (!V.noMe && !walking) drawActor(player(), 'me', meX(), { wash: WASH.player });
     }
@@ -275,6 +288,7 @@ export function createStage({ client, settings }) {
     if (battle.on) plates();
     if (battle.on) battle.draw(ctx, battleX, battleY, figure(), w, h);
     sparks.draw(ctx);
+    if (battle.on) intro.draw(ctx, w, h, land.P);
     if (walking) {
       ctx.restore();
       const [dx, dy] = V.slide;
@@ -356,6 +370,7 @@ export function createStage({ client, settings }) {
     u.arm ??= a.weapon || a.arm ? armOf(a.weapon || a.arm) : null;
     const size = fitSize(a, ref), who = { ...a, phase: u.phase, weapon: u.arm, out: u.arm === 'whip' && battle.cuts.some((c) => c.e.from === ref && c.t > c.len * 0.2) };
     if (s.dodge > 0) drawActor(who, ref, x, { dir, size, pose: s.pose, alpha: 0.28 * s.dodge, wash, shadow: false });
+    if (a.rank === 'boss' && !settings.lite && !settings.still && !u.falling) drawAura(ctx, x, battleY(ref), size * topOf(a), wash, V.t, u.shown < 30);
     // 身後一團淡光，把人物從背景托出來
     if (!settings.lite) {
       const gr = size * 0.72;
@@ -385,6 +400,7 @@ export function createStage({ client, settings }) {
     if (!settings.still) weather.step(step, V.w, V.h);
     if (battle.on) for (const ref of ['me', ...allies().map((a) => a.ref), ...foesNow().map((f) => f.ref)]) { const u = battle.unit(ref); if (u.spot != null) u.spot = lerp(u.spot, spotOf(ref)[0], 1 - Math.exp(-step / 130)); }
     battle.ceiling = barsBottom() + 14;
+    intro.step(step);
     battle.step(step, battleX, battleY, figure());
     sparks.step(step);
     V.storm = Math.max(0, (V.storm || 0) - step);
@@ -415,6 +431,7 @@ export function createStage({ client, settings }) {
     if (settings.level === 'text' || battle.on) return;
     clearTimeout(regionT);
     regionEl.replaceChildren(el('small', {}, PLANES[/^w-(\w+?)-/.exec(d.area || '')?.[1]] || ''), el('strong', {}, String(d.zone).replace(/^.*?・/, '')), el('span', {}, d.name || ''));
+    sound?.play('region');
     regionEl.classList.remove('on'); void regionEl.offsetWidth; regionEl.classList.add('on');
     regionT = setTimeout(() => regionEl.classList.remove('on'), 3200);
   }
@@ -427,8 +444,24 @@ export function createStage({ client, settings }) {
   // 戰鬥時舞台加高；連續打怪時不要一高一低，結束後過一會兒才收回
   let settle = 0;
   const tall = (on) => { clearTimeout(settle); if (on) root.classList.add('tall'); else settle = setTimeout(() => root.classList.remove('tall'), 7000); };
-  battle.onUpdate = () => { regionEl.classList.remove('on'); newFrame(); root.classList.add('fighting'); tall(true); layout(); wake(); };
-  battle.onEnd = () => { tall(false); order = []; newFrame(); root.classList.remove('fighting'); barEls.forEach((n) => n.root.remove()); barEls.clear(); layout(); wake(); };
+  // 首領登場：每名首領完整演一次。動畫關閉、減少動態或舞台太小時不演
+  function announce() {
+    const f = foesNow().find((x) => x.rank === 'boss' && x.hostile !== false);
+    if (!f || announced === battle.fightId) return;
+    announced = battle.fightId;
+    if (settings.get('rite') === 'off' || settings.still || settings.lite || !visible() || V.h < 90 || document.hidden) return;
+    const ms = intro.begin(f, hashWash(f));
+    if (!ms) return;
+    battle.hold = ms;
+    root.classList.add('intro'); setTimeout(endIntro, ms + 200);
+    sound?.play('boss');
+  }
+  let announced = null;
+  function endIntro() { root.classList.remove('intro'); if (intro.skip()) battle.hold = 0; }
+  for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, () => { if (intro.on) endIntro(); }, { capture: true, passive: true });
+  battle.onSound = (kind, o) => { if (!sound || o.ally) return; if (kind === 'swing') sound.swing(o.arm, o.el, o.big, o.beast); else sound.play(kind, o.big); };
+  battle.onUpdate = () => { sound?.fight(true); regionEl.classList.remove('on'); newFrame(); root.classList.add('fighting'); tall(true); layout(); announce(); wake(); };
+  battle.onEnd = () => { sound?.fight(false); endIntro(); tall(false); order = []; newFrame(); root.classList.remove('fighting'); barEls.forEach((n) => n.root.remove()); barEls.clear(); layout(); wake(); };
 
   // ---------- 輸入 ----------
   fold.addEventListener('click', () => settings.set('open', !settings.get('open')));
@@ -475,7 +508,7 @@ export function createStage({ client, settings }) {
     setVitals(d) { V.me = { ...V.me, name: d.name, hp: d.hp, maxHp: d.maxHp, tier: tierOf(Number(d.power) || 0) }; avatar(); if (battle.on) wake(); },
     setMe(d) { V.me = { ...V.me, ...d }; avatar(); wake(); },
     // 天劫降臨：招式名＋數道落雷，之後就是一場正常的戰鬥
-    trial(d) { battle.banner = { text: d.name || '天劫降臨', t: 0, len: 2200, color: ELEMENTS.thunder }; V.storm = 2400; wake(); },
+    trial(d) { battle.banner = { text: d.name || '天劫降臨', t: 0, len: 2200, color: ELEMENTS.thunder }; V.storm = 2400; sound?.play('thunder', true); wake(); },
     combat(d) {
       if (settings.lite) for (const e of d.events) if (e.swords > 6) e.swords = 6;
       battle.push(d); if (!visible() || document.hidden) battle.skip();

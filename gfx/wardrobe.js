@@ -38,8 +38,8 @@ export const tierOf = (level) => (level >= 2027 ? 4 : level >= 987 ? 3 : level >
 
 // 衣料色套進人物配色；受擊閃白時一併變亮
 export function dress(C, fit) {
-  const c = fit.silk;
-  return { ...C, light: mix(C.light, mix(c, '#ffffff', 0.16), 0.78), fill: mix(C.fill, c, 0.6), dark: mix(C.dark, c, 0.26), wash: mix(C.wash, fit.trim, 0.55), washHex: mix(C.washHex, fit.trim, 0.45), hair: fit.white ? mix(C.steel, '#ffffff', 0.25) : C.hair, skin: fit.role === 'corpse' ? '#9db09a' : fit.role === 'demon' && fit.h % 2 ? mix(C.skin, '#8a9ab0', 0.4) : C.skin };
+  const c = fit.silk, lit = (v, k) => (C.lit ? mix(v, C.lit.color, C.lit.k * k) : v);
+  return { ...C, light: lit(mix(C.light, mix(c, '#ffffff', 0.16), 0.78), 0.58), fill: lit(mix(C.fill, c, 0.6), 0.24), dark: mix(C.dark, c, 0.26), wash: mix(C.wash, fit.trim, 0.55), washHex: mix(C.washHex, fit.trim, 0.45), hair: fit.white ? mix(C.steel, '#ffffff', 0.25) : C.hair, skin: fit.role === 'corpse' ? '#9db09a' : fit.role === 'demon' && fit.h % 2 ? mix(C.skin, '#8a9ab0', 0.4) : C.skin };
 }
 const poly = (ctx, color, pts) => { ctx.fillStyle = color; ctx.beginPath(); pts.forEach((q, i) => (i ? (q.length === 4 ? ctx.quadraticCurveTo(...q) : ctx.lineTo(...q)) : ctx.moveTo(...q))); ctx.closePath(); ctx.fill(); };
 const pen = (ctx, color, w, pts) => { ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); pts.forEach((q, i) => (i ? (q.length === 4 ? ctx.quadraticCurveTo(...q) : ctx.lineTo(...q)) : ctx.moveTo(...q))); ctx.stroke(); };

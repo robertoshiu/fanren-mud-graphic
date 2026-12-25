@@ -217,16 +217,18 @@ function spirit(ctx, C, p, o) {
 const DRAW = { human, beast, bird, serpent, insect, golem, spirit };
 // 各體型的相對高度（人形為 1），用來排版名牌與血條
 export const HEIGHT = Object.freeze({ human: 1, beast: 0.72, bird: 1.02, serpent: 0.62, insect: 0.58, golem: 1.08, spirit: 1.02 });
-export const RANK_SCALE = Object.freeze({ elite: 1.15, boss: 1.4 });
+export const RANK_SCALE = Object.freeze({ elite: 1.15, boss: 1.55 });
 
 // 用色：墨色為底，靠一點淡彩與受光邊緣和背景分開
-export function figureColors(P, wash, { hostile = false, flash = 0 } = {}) {
+// lit：{ color, k } 附近最亮的光，把受光面與輪廓染上顏色
+export function figureColors(P, wash, { hostile = false, flash = 0, lit = null } = {}) {
   const base = P.night ? '#1a2437' : '#18212c';
   const w = (c) => (flash ? mix(c, '#ffffff', flash) : c);
+  const glow = (c, k) => (lit ? mix(c, lit.color, lit.k * k) : c);
   return {
-    fill: w(base), dark: w(mix(base, '#04060b', 0.55)), light: w(mix(base, wash, 0.42)),
-    wash: w(wash), washHex: wash, rim: rgba(w(mix(wash, P.night ? '#bcd0f0' : '#fff3d6', 0.45)), P.night ? 0.95 : 0.7),
-    skin: w(P.night ? '#c9b59c' : '#e2cbaa'), hair: w('#0a0d14'), gold: w('#d9b56d'), steel: w(P.night ? '#c5d6ea' : '#e8eef2'),
+    lit, fill: w(glow(base, 0.22)), dark: w(mix(base, '#04060b', 0.55)), light: w(glow(mix(base, wash, 0.42), 0.6)),
+    wash: w(wash), washHex: wash, rim: rgba(w(glow(mix(wash, P.night ? '#bcd0f0' : '#fff3d6', 0.45), 0.85)), P.night ? 0.95 : 0.7),
+    skin: w(glow(P.night ? '#c9b59c' : '#e2cbaa', 0.22)), hair: w('#0a0d14'), gold: w('#d9b56d'), steel: w(P.night ? '#c5d6ea' : '#e8eef2'),
     eye: hostile ? '#ff7a5c' : '#ffe3a0',
   };
 }
@@ -248,13 +250,14 @@ const HAT_TOP = (f) => (f.role === 'child' ? 0.82 : f.horn || ['crown', 'bamboo'
 const REST_AIM = { sword: 2.5, blade: 2.45, staff: -1.5, spear: -1.5 };
 
 // 在 (x, y) 畫一個人物；size 為人形高度（像素），dir 1 朝右、-1 朝左
-export function drawFigure(ctx, a, { x, y, size, dir = 1, pose = POSES.idle, colors, alpha = 1, rot = 0, t = 0, shadow = true, trace = null }) {
+export function drawFigure(ctx, a, { x, y, size, dir = 1, pose = POSES.idle, colors, alpha = 1, rot = 0, t = 0, shadow = true, shade = null, trace = null }) {
   const s = (size / 100) * (RANK_SCALE[a.rank] || 1);
   if (shadow) {
     ctx.save();
     const near = 1 - Math.min(0.6, Math.max(0, pose.hop || 0)); // 跳得越高，影子越小越淡
     ctx.globalAlpha = 0.4 * alpha * near; ctx.fillStyle = '#04060b';
-    ctx.beginPath(); ctx.ellipse(x, y + 1, 30 * s * near * (a.shape === 'beast' ? 1.5 : 1), 5 * s * near, 0, 0, TAU); ctx.fill();
+    const sh = shade || { dx: 0, len: 1 };
+    ctx.beginPath(); ctx.ellipse(x + sh.dx * 16 * s, y + 1, 30 * s * near * sh.len * (a.shape === 'beast' ? 1.5 : 1), 5 * s * near, 0, 0, TAU); ctx.fill();
     ctx.restore();
   }
   ctx.save();

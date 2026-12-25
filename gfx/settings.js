@@ -1,6 +1,6 @@
-// 畫面偏好：只存在瀏覽器（與角色存檔分開）。quality：auto／text／standard／rich；rite（儀式動畫）：auto 首次完整、之後短版／full／short／off；map 地圖 iso 斜角／flat 平面
+// 畫面偏好：只存在瀏覽器（與角色存檔分開）。quality：auto／text／standard／rich；rite（儀式動畫）：auto 首次完整、之後短版／full／short／off；sound／volume 聲音（預設關閉）；map 地圖 iso 斜角／flat 平面
 const KEY = 'fanren-gfx:gfx';
-const DEFAULTS = { quality: 'auto', open: true, merge: true, shake: true, flash: true, rite: 'auto', map: 'iso' };
+const DEFAULTS = { quality: 'auto', open: true, merge: true, shake: true, flash: true, rite: 'auto', map: 'iso', sound: false, volume: 0.6 };
 
 export function createSettings(store = globalThis.localStorage) {
   let data = { ...DEFAULTS };

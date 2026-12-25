@@ -1018,6 +1018,16 @@ button.who-name:hover { background: rgba(220, 183, 104, 0.12); }
 .side-width-btn { align-self: flex-start; }
 @media (min-width: 640px) { .gfx-exits .ex-l { left: 12px; } .gfx-exits .ex-c { gap: 4px; } .gfx-exits .ex-c .gfx-exit { min-width: 36px; padding-inline: 8px; } }
 
+/* ---------- 開場畫、首領 ---------- */
+.gfx-opening { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; animation: opening 0.9s ease both; }
+@keyframes opening { from { opacity: 0; } }
+.gfx-opening + .stage-scroll .stage-title { color: #fff6de; }
+.gfx-stage.intro > :not(.gfx-canvas) { opacity: 0 !important; pointer-events: none; }
+.gfx-bar.boss .nm, .gfx-bar.boss b { color: #ffd9a0; }
+.gfx-bar.boss::after { content: ""; position: absolute; inset: -4px -6px; border: 1px solid rgba(230, 195, 106, 0.5); border-radius: 8px; pointer-events: none; }
+.gfx-bar.rage::after { border-color: #ff6a4d; box-shadow: 0 0 14px rgba(255, 90, 60, 0.45); }
+@media (prefers-reduced-motion: reduce) { .gfx-opening { animation: none; } }
+
 </style>
 <style>
 /* ============================================================
@@ -1236,60 +1246,63 @@ button.who-name:hover { background: rgba(220, 183, 104, 0.12); }
 }
 .stage .btn-ascend:disabled { color: #06140f; }
 
-/* ---------- 頂部：品牌＋帳號列 ---------- */
-.stage-top {
+/* ---------- 開場：第一眼只有畫、書名與入口 ---------- */
+.hero {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px 24px;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 28px;
+  min-height: calc(100vh - 76px);
+  min-height: calc(100svh - 76px);
+  padding: 6vh 0 7vh;
 }
-
-.stage-brand { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.stage-heading { min-width: 0; text-shadow: 0 2px 14px rgba(4, 7, 12, 0.85); animation: hero-in 1.1s var(--ease-out) both; }
+.hero-entry { animation: hero-in 1.1s 0.22s var(--ease-out) both; }
+@keyframes hero-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 
 .stage .seal {
-  flex: none;
-  display: grid;
+  display: inline-grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
-  border: 1px solid rgba(88, 227, 168, 0.6);
-  border-radius: 8px;
-  background: radial-gradient(circle at 32% 26%, rgba(88, 227, 168, 0.26), rgba(4, 10, 12, 0.94) 70%);
-  color: var(--jade-hi);
+  width: 28px;
+  height: 28px;
+  margin-right: 12px;
+  border-radius: 4px;
+  background: #a83a2c;
+  color: #fbeedd;
   font-family: var(--display);
-  font-size: 28px;
+  font-size: 18px;
   line-height: 1;
-  text-shadow: 0 0 16px rgba(88, 227, 168, 0.75);
-  box-shadow: inset 0 0 0 3px rgba(4, 9, 12, 0.82), inset 0 0 0 4px rgba(88, 227, 168, 0.18),
-    0 0 28px -8px rgba(88, 227, 168, 0.55);
+  letter-spacing: 0;
+  text-shadow: none;
 }
 
-.stage-heading { min-width: 0; }
-
-.stage-kicker {
-  font-size: 11.5px;
-  letter-spacing: 0.3em;
-  color: var(--gold-dim);
-}
+.stage-kicker { display: flex; align-items: center; font-size: 14px; letter-spacing: 0.24em; color: #e8d6ab; }
 
 .stage-title {
-  margin: 2px 0 4px;
+  margin: 14px 0 12px;
   font-family: var(--display);
-  font-size: clamp(26px, 3vw, 40px);
+  font-size: clamp(54px, 9vw, 124px);
   font-weight: 700;
-  line-height: 1.16;
-  letter-spacing: 0.14em;
-  color: var(--gold-hi);
-  text-shadow: 0 0 28px rgba(217, 181, 109, 0.32), 0 2px 0 rgba(0, 0, 0, 0.55);
+  line-height: 1.08;
+  letter-spacing: 0.08em;
+  color: #fbf0d2;
+  text-shadow: 0 0 46px rgba(217, 181, 109, 0.4), 0 4px 18px rgba(4, 7, 12, 0.8);
 }
+.stage-title small { display: block; margin-top: 10px; font-size: 0.3em; font-weight: 500; letter-spacing: 0.56em; color: var(--jade-hi); }
+.sr-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.stage-verse { font-family: var(--display); font-size: clamp(16px, 1.5vw, 20px); letter-spacing: 0.16em; color: #efe6d0; }
 
-.stage-sub {
-  font-size: 12.5px;
-  line-height: 1.6;
-  letter-spacing: 0.04em;
-  color: var(--text-dim);
-}
+.hero .continue-banner { max-width: 760px; margin-bottom: 16px; }
+.hero-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.hero-cta .btn-ascend { min-width: 230px; min-height: 56px; font-size: 20px; }
+.hero-cta .btn-ghost { height: 56px; padding: 0 24px; border-color: rgba(240, 210, 140, 0.55); background: rgba(5, 9, 14, 0.62); color: #f3e7c8; font-size: 15px; }
+.hero-link { min-height: 44px; padding: 0 10px; border: 0; background: none; color: #efe6d0; font: inherit; font-size: 14px; letter-spacing: 0.06em; text-decoration: underline; text-decoration-color: rgba(240, 210, 140, 0.6); text-underline-offset: 5px; text-shadow: 0 1px 6px #04070c; cursor: pointer; }
+.hero-link:hover { color: var(--gold-hi); }
+/* 已有存檔時，接續才是主要動作 */
+.continue-banner:not([hidden]) + .hero-cta .btn-ascend { min-width: 0; min-height: 48px; background: rgba(5, 9, 14, 0.62); color: #f3e7c8; font-size: 15px; font-family: var(--ui); font-weight: 500; letter-spacing: 0.08em; box-shadow: none; }
+.continue-banner:not([hidden]) + .hero-cta .btn-ghost { height: 48px; }
+
+.stage::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: rgba(4, 7, 12, 0.82); opacity: var(--sunk, 0); }
 
 .account-bar {
   display: grid;
@@ -1403,24 +1416,24 @@ button.who-name:hover { background: rgba(220, 183, 104, 0.12); }
   overflow-wrap: anywhere;
 }
 
-/* ---------- 狀態列 ---------- */
-.stage-status { min-height: 24px; font-size: 13.5px; line-height: 1.6; letter-spacing: 0.04em; color: var(--text-dim); }
+/* ---------- 狀態列：固定在畫面下緣，捲到哪裡都看得到 ---------- */
+.stage-status { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); z-index: 3; max-width: min(680px, calc(100vw - 24px)); transform: translateX(-50%); pointer-events: none; font-size: 13.5px; line-height: 1.6; letter-spacing: 0.04em; color: var(--text-dim); }
 .stage-status.is-on {
-  padding: 6px 12px;
-  border-left: 2px solid var(--jade);
-  border-radius: 0 6px 6px 0;
-  background: rgba(8, 20, 17, 0.66);
+  padding: 10px 18px;
+  border: 1px solid var(--jade);
+  border-radius: 8px;
+  background: rgba(8, 20, 17, 0.95);
   color: var(--jade-hi);
   animation: status-in 0.24s var(--ease-out) both;
 }
 .stage-status.is-on[data-tone="gold"] {
-  border-left-color: var(--gold);
-  background: rgba(28, 22, 11, 0.66);
+  border-color: var(--gold);
+  background: rgba(28, 22, 11, 0.95);
   color: var(--gold-hi);
 }
 .stage-status.is-on[data-tone="error"] {
-  border-left-color: var(--danger);
-  background: rgba(46, 16, 14, 0.68);
+  border-color: var(--danger);
+  background: rgba(46, 16, 14, 0.96);
   color: #ffd0c6;
 }
 
@@ -1436,6 +1449,7 @@ button.who-name:hover { background: rgba(220, 183, 104, 0.12); }
   color: var(--gold-hi);
 }
 .cards-intro p { font-size: 12.5px; line-height: 1.55; color: var(--text-dim); }
+.cards-intro .stage-sub { flex-basis: 100%; }
 .cards-intro .hint-key { color: var(--text-mute); }
 
 .realm-cards {
@@ -1740,6 +1754,14 @@ fieldset.field-group { margin: 0; padding: 0; border: 0; }
 .identity-cta { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; }
 .identity-hint { font-size: 11.5px; line-height: 1.55; color: var(--text-mute); }
 
+/* 開局細節收合，想看再展開 */
+.realm-more { margin: 0 16px 14px; font-size: 13px; }
+.realm-more summary { min-height: 32px; display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text-dim); letter-spacing: 0.06em; list-style: none; }
+.realm-more summary::-webkit-details-marker { display: none; }
+.realm-more summary::before { content: "＋"; color: var(--tone); } .realm-more[open] summary::before { content: "－"; }
+.realm-more summary:hover { color: var(--text); }
+.realm-more .realm-block { padding-inline: 0; }
+
 /* ---------- 頁尾 ---------- */
 .stage-foot {
   display: flex;
@@ -1763,8 +1785,8 @@ fieldset.field-group { margin: 0; padding: 0; border: 0; }
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes status-in {
-  from { opacity: 0; transform: translateX(-6px); }
-  to { opacity: 1; transform: translateX(0); }
+  from { opacity: 0; transform: translate(-50%, 8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
 }
 
 /* ---------- 響應式 ---------- */
@@ -1784,16 +1806,15 @@ fieldset.field-group { margin: 0; padding: 0; border: 0; }
 @media (max-width: 960px) {
   .realm-cards { grid-template-columns: 1fr; }
   .realm-head h3 { font-size: 23px; }
-  .stage-title { letter-spacing: 0.12em; }
-  .stage-top { align-items: stretch; }
   .account-bar { width: 100%; }
 }
 
 @media (max-width: 720px) {
   .stage-inner { gap: 16px; padding: 16px 12px 32px; padding-top: max(16px, env(safe-area-inset-top)); }
-  .stage-brand { align-items: flex-start; gap: 12px; }
-  .stage .seal { width: 44px; height: 44px; font-size: 24px; }
-  .stage-sub { font-size: 12.5px; }
+  .hero { justify-content: space-between; min-height: calc(100vh - 34px); min-height: calc(100svh - 34px); padding: 3vh 4px 2vh; }
+  .stage-kicker { font-size: 12.5px; letter-spacing: 0.16em; }
+  .stage-title { margin: 12px 0 8px; font-size: min(20vw, 84px); letter-spacing: 0.04em; }
+  .hero-cta { gap: 10px; } .hero-cta .btn { flex: 1 1 100%; width: 100%; } .hero-link { width: 100%; }
   .account-bar { grid-template-columns: 1fr; padding: 12px; }
   .acct-actions .btn { flex: 1 1 auto; }
   .cards-intro p .hint-key { display: none; }
@@ -1842,46 +1863,35 @@ fieldset.field-group { margin: 0; padding: 0; border: 0; }
   <div class="stage-scroll" id="stage-scroll">
     <div class="stage-inner">
 
-      <header class="stage-top">
-        <div class="stage-brand">
-          <span class="seal" aria-hidden="true">凡</span>
-          <div class="stage-heading">
-            <p class="stage-kicker">凡人修仙傳・獨立單機版</p>
-            <h1 class="stage-title">凡人修仙・三界星圖</h1>
-            <p class="stage-sub">三界 43 區・1,115 房：人界 13 區 287 房／靈界 14 區 369 房／仙界 16 區 459 房</p>
+      <header class="hero" id="stage-hero">
+        <div class="stage-heading">
+          <p class="stage-kicker"><span class="seal" aria-hidden="true">凡</span>凡人修仙傳・獨立單機版</p>
+          <h1 class="stage-title"><span class="sr-title">凡人修仙・三界星圖</span><span aria-hidden="true">凡人修仙<small>三界星圖</small></span></h1>
+          <p class="stage-verse">一介凡人，一只小瓶，問道三界。</p>
+        </div>
+        <div class="hero-entry">
+          <section class="continue-banner" id="save-continue-banner" hidden aria-labelledby="continue-title">
+            <div class="continue-head">
+              <h2 id="continue-title">續行仙途</h2>
+              <p>從上次離開的地方繼續。</p>
+            </div>
+            <div class="continue-list" id="continue-list"></div>
+          </section>
+          <div class="hero-cta">
+            <button type="button" class="btn btn-ascend" id="hero-start">踏上仙途</button>
+            <button type="button" class="btn btn-ghost" id="btn-guest">一鍵遊客試玩</button>
+            <button type="button" class="hero-link" id="hero-account">輸入道號或匯入存檔</button>
           </div>
         </div>
-        <form class="account-bar" id="login-form" novalidate autocomplete="off" aria-label="帳號列">
-          <div class="acct-field">
-            <label for="login-id">道號（3–12 位小寫英文字母）</label>
-            <input class="field" id="login-id" name="login-id" type="text" inputmode="latin" maxlength="12" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="例：hanli" aria-describedby="acct-hint">
-          </div>
-          <div class="acct-actions">
-            <button type="submit" class="btn btn-gold" id="btn-login">登入</button>
-            <button type="button" class="btn btn-jade" id="btn-register">註冊新角色</button>
-            <button type="button" class="btn btn-ghost" id="btn-guest">一鍵遊客試玩</button>
-            <button type="button" class="btn btn-ghost" id="btn-import-save">匯入存檔</button>
-            <button type="button" class="btn btn-ghost" id="btn-restore-backup">還原備份</button>
-          </div>
-          <p class="acct-hint" id="acct-hint">單機存檔只存在此瀏覽器、免密碼；既有道號按「登入」，新角色填好下方玉牌按「踏入仙途」。</p>
-        </form>
       </header>
 
-      <section class="continue-banner" id="save-continue-banner" hidden aria-labelledby="continue-title">
-        <div class="continue-head">
-          <h2 id="continue-title">續行仙途</h2>
-          <p>偵測到本瀏覽器已有存檔，一鍵接回上次的位面、境界與隨行雙修道侶。</p>
-        </div>
-        <div class="continue-list" id="continue-list"></div>
-      </section>
-
       <p class="stage-status" id="login-status" role="status" aria-live="polite" data-tone="info"></p>
-      <div class="save-recovery" id="save-recovery" hidden></div>
 
       <main class="stage-main">
         <div class="cards-intro">
           <h2 id="realm-cards-title">三界開局星圖</h2>
-          <p>擇一界踏入仙途：每張卡片即該界初始境界、起點、核心配置與專屬亮點；選定後在下方玉牌落印中文道號。<span class="hint-key">（← → 可切換三界）</span></p>
+          <p>選一界作為起點，之後三界都能走遍。<span class="hint-key">（← → 可切換三界）</span></p>
+          <p class="stage-sub">三界 43 區・1,115 房：人界 13 區 287 房／靈界 14 區 369 房／仙界 16 區 459 房</p>
         </div>
 
         <div class="realm-cards" id="realm-cards" role="group" aria-labelledby="realm-cards-title" data-active="renjie">
@@ -1901,18 +1911,21 @@ fieldset.field-group { margin: 0; padding: 0; border: 0; }
               <div><dt>初始境界</dt><dd>凡人／練氣一層（L1）</dd></div>
               <div><dt>起點</dt><dd>天南越國・七玄門外院</dd></div>
             </dl>
-            <div class="realm-block">
-              <h4>初始核心配置</h4>
-              <ul>
-                <li>掌天瓶（綠液態）、乾糧水袋、神手谷即得跟班曲魂、可拜入 <b data-stat="rj_sects">34</b> 宗門</li>
-              </ul>
-            </div>
-            <div class="realm-block is-highlight">
-              <h4>專屬開局體驗亮點</h4>
-              <ul>
-                <li>完整歷練血色禁地、虛天殿奪鼎、女修《顛鳳培元功》雙修、大晉昆吾山鎮元剎，一路飛昇靈界與仙界</li>
-              </ul>
-            </div>
+            <details class="realm-more">
+              <summary>開局配置與亮點</summary>
+              <div class="realm-block">
+                <h4>初始核心配置</h4>
+                <ul>
+                  <li>掌天瓶（綠液態）、乾糧水袋、神手谷即得跟班曲魂、可拜入 <b data-stat="rj_sects">34</b> 宗門</li>
+                </ul>
+              </div>
+              <div class="realm-block is-highlight">
+                <h4>專屬開局體驗亮點</h4>
+                <ul>
+                  <li>完整歷練血色禁地、虛天殿奪鼎、女修《顛鳳培元功》雙修、大晉昆吾山鎮元剎，一路飛昇靈界與仙界</li>
+                </ul>
+              </div>
+            </details>
           </article>
 
           <article class="realm-card" data-realm="lingjie" data-tone="ling">
@@ -1948,18 +1961,21 @@ fieldset.field-group { margin: 0; padding: 0; border: 0; }
               </div>
               <div><dt>起點</dt><dd>風元大陸・天淵城外城</dd></div>
             </dl>
-            <div class="realm-block">
-              <h4>初始核心配置</h4>
-              <ul>
-                <li>掌天瓶（靈液態）、辟邪神雷引子、<b data-stat="lj_sects">38</b> 宗門可選（含大晉 4 人族門派）</li>
-              </ul>
-            </div>
-            <div class="realm-block is-highlight">
-              <h4>專屬開局體驗亮點</h4>
-              <ul>
-                <li>直接體驗地淵四大妖王、《驚蟄十二變》、廣寒界蟹道人覺醒、冥河苦靈島、銀月／冰魄雙修與魔劫大戰，渡劫飛昇仙界</li>
-              </ul>
-            </div>
+            <details class="realm-more">
+              <summary>開局配置與亮點</summary>
+              <div class="realm-block">
+                <h4>初始核心配置</h4>
+                <ul>
+                  <li>掌天瓶（靈液態）、辟邪神雷引子、<b data-stat="lj_sects">38</b> 宗門可選（含大晉 4 人族門派）</li>
+                </ul>
+              </div>
+              <div class="realm-block is-highlight">
+                <h4>專屬開局體驗亮點</h4>
+                <ul>
+                  <li>直接體驗地淵四大妖王、《驚蟄十二變》、廣寒界蟹道人覺醒、冥河苦靈島、銀月／冰魄雙修與魔劫大戰，渡劫飛昇仙界</li>
+                </ul>
+              </div>
+            </details>
           </article>
 
           <article class="realm-card" data-realm="xianjie" data-tone="xian">
@@ -1977,26 +1993,44 @@ fieldset.field-group { margin: 0; padding: 0; border: 0; }
               <div><dt>初始境界</dt><dd>真仙初期（L2027）</dd></div>
               <div><dt>起點</dt><dd>靈寰界・落魄山谷</dd></div>
             </dl>
-            <div class="realm-block">
-              <h4>初始核心配置</h4>
-              <ul>
-                <li>掌天瓶（解封態）、青竹蜂雲劍、300 仙元石、無常盟面具線索</li>
-              </ul>
-            </div>
-            <div class="realm-block is-highlight">
-              <h4>專屬開局體驗亮點</h4>
-              <ul>
-                <li>直接體驗無常盟面具全仙域拍賣與以物易物、黑風海域與冥寒仙府、修羅城雙道祖圍殺、太歲府與大羅道祖終局；可隨時逆向回溯靈／人界（修為自動壓制）</li>
-              </ul>
-            </div>
+            <details class="realm-more">
+              <summary>開局配置與亮點</summary>
+              <div class="realm-block">
+                <h4>初始核心配置</h4>
+                <ul>
+                  <li>掌天瓶（解封態）、青竹蜂雲劍、300 仙元石、無常盟面具線索</li>
+                </ul>
+              </div>
+              <div class="realm-block is-highlight">
+                <h4>專屬開局體驗亮點</h4>
+                <ul>
+                  <li>直接體驗無常盟面具全仙域拍賣與以物易物、黑風海域與冥寒仙府、修羅城雙道祖圍殺、太歲府與大羅道祖終局；可隨時逆向回溯靈／人界（修為自動壓制）</li>
+                </ul>
+              </div>
+            </details>
           </article>
 
         </div>
 
+        <form class="account-bar" id="login-form" novalidate autocomplete="off" aria-label="帳號列">
+          <div class="acct-field">
+            <label for="login-id">道號（3–12 位小寫英文字母）</label>
+            <input class="field" id="login-id" name="login-id" type="text" inputmode="latin" maxlength="12" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="例：hanli" aria-describedby="acct-hint">
+          </div>
+          <div class="acct-actions">
+            <button type="submit" class="btn btn-gold" id="btn-login">登入</button>
+            <button type="button" class="btn btn-jade" id="btn-register">註冊新角色</button>
+            <button type="button" class="btn btn-ghost" id="btn-import-save">匯入存檔</button>
+            <button type="button" class="btn btn-ghost" id="btn-restore-backup">還原備份</button>
+          </div>
+          <p class="acct-hint" id="acct-hint">新角色：自取一個英文道號，再填下方玉牌。已有角色：輸入道號按「登入」。存檔只在這個瀏覽器，免密碼。</p>
+        </form>
+        <div class="save-recovery" id="save-recovery" hidden></div>
+
         <section class="identity" id="identity-panel" aria-labelledby="identity-title">
           <div class="identity-head">
             <h2 id="identity-title">身分玉牌・新角色</h2>
-            <p>英文道號在上方帳號列輸入；此處落印中文道號、性別與天賦，選定星圖卡片後按「踏入仙途」。</p>
+            <p>填好中文道號、性別與天賦，就能踏入仙途。</p>
           </div>
           <div class="identity-row">
             <div class="field-group">
@@ -62357,6 +62391,7 @@ __exports.default = {
       ref: this.refOf(l, p), name: l.name, shape, female: l.gender === 'female',
       ...(shape === 'human' ? { arm: this.world.d.skills.attackCat(l) } : {}), // 慣用的武功類別，畫面據此決定手持兵器與架式
       ...(look ? { look } : {}),
+      ...(l.rank && l.title ? { title: String(l.title).slice(0, 24) } : {}), // 首領與菁英的頭銜，登場時使用
       rank: l.rank || null, level: l.level || null, kind: l.isPlayer ? 'player' : l.isPuppet ? 'puppet' : l.isPartner ? 'partner' : l.sim ? 'sim' : 'npc',
       hostile: !!(l.targets?.includes(p) || l.has?.('aggressive')), cmd: `look @${l.uid}`,
     };
@@ -93627,6 +93662,8 @@ const { createStage } = __require("gfx/stage.js");
 const { createFightLog } = __require("gfx/fightlog.js");
 const { installPanels } = __require("gfx/panels.js");
 const { installItems } = __require("gfx/items.js");
+const { createOpening } = __require("gfx/opening.js");
+const { createSound } = __require("gfx/sound.js");
 const { installShowcase } = __require("gfx/showcase.js");
 const { createCeremony } = __require("gfx/ceremony.js");
 const { installMap } = __require("gfx/map-skin.js");
@@ -93634,7 +93671,8 @@ const { installMap } = __require("gfx/map-skin.js");
 function start(client) {
   const settings = createSettings();
   installIcons();
-  const stage = createStage({ client, settings });
+  const sound = createSound(settings);
+  const stage = createStage({ client, settings, sound });
   const log = createFightLog({ client, settings });
   let failed = false;
   const safe = (fn) => (...a) => {
@@ -93664,6 +93702,12 @@ function start(client) {
   const open = el('button', { type: 'button', id: 'gfx-settings', title: '畫質、動態與戰鬥文字' }, '畫面設定');
   open.addEventListener('click', () => dialog.showModal());
   more?.insertBefore(open, document.getElementById('save-export'));
+  // 工具列上的聲音開關
+  const mute = el('button', { type: 'button', id: 'gfx-sound' });
+  const paintMute = () => { const on = settings.get('sound'); mute.textContent = on ? '聲音：開' : '聲音：關'; mute.setAttribute('aria-pressed', String(on)); };
+  mute.addEventListener('click', () => settings.set('sound', !settings.get('sound')));
+  settings.onChange(paintMute); paintMute();
+  more?.insertBefore(mute, open);
 
   client.mount(stage.root);
   safe(stage.applyOpen)();
@@ -93677,12 +93721,16 @@ function start(client) {
     vitals: safe((d) => stage.setVitals(d)),
     combat: safe((d) => { log.combat(d); stage.combat(d); }),
     fightText: (d) => (failed ? client.print(d.text) : log.text(d)),
-    ceremony: safe((d) => ceremony.play(d)),
+    ceremony: safe((d) => { if (d.kind !== 'trial' && d.result !== 'fail') sound.play('rise'); ceremony.play(d); }),
   };
   client.onData((t, d) => { if (d != null) routes[t]?.(d); });
   settings.onChange((k) => { if (k === 'merge' || k === 'quality') log.flush(); });
+  // 開場畫出錯時退回原本的星空，不影響登入
+  let opening = null;
+  const open1 = () => { try { opening = createOpening({ settings }); } catch (e) { console.error('[gfx] 開場畫無法顯示', e); document.querySelector('.gfx-opening')?.remove(); window.FANREN_LOGIN?.sky.start(); } };
+  if (window.FANREN_LOGIN) open1(); else document.addEventListener('DOMContentLoaded', open1, { once: true });
   // 測試與除錯用
-  window.FANREN_GFX = { settings, stage, ceremony, showcase, get failed() { return failed; } };
+  window.FANREN_GFX = { settings, stage, sound, get opening() { return opening; }, ceremony, showcase, get failed() { return failed; } };
 }
 
 // 自動畫質：入場後量一秒的實際耗時，夠快才開華麗；之後連續 3 秒低於 30 格就降檔
@@ -93740,15 +93788,20 @@ function settingsDialog(settings) {
   const rite = el('select', {}, [['auto', '首次完整，之後短版'], ['full', '每次完整'], ['short', '短版'], ['off', '關閉']].map(([v, t]) => el('option', { value: v }, t)));
   rite.value = settings.get('rite');
   rite.addEventListener('change', () => settings.set('rite', rite.value));
+  const vol = el('input', { type: 'range', min: '0.1', max: '1', step: '0.05', 'aria-label': '音量' });
+  vol.value = settings.get('volume');
+  vol.addEventListener('input', () => settings.set('volume', Number(vol.value)));
   const close = el('button', { type: 'button', class: 'primary' }, '完成');
   const d = el('dialog', { class: 'gfx-dialog', 'aria-labelledby': 'gfx-dlg-title' },
     el('h2', { id: 'gfx-dlg-title' }, '畫面設定'),
     row('畫質', '純文字會完全關閉場景', sel),
     row('顯示場景', '也可以用場景右下角的按鈕收合', check('open')),
     row('合併普通攻擊文字', '每回合收成一行，可點開看細節', check('merge')),
-    row('破境、飛昇與敕封動畫', '隨時可按任意鍵跳過；華麗畫質的破境與飛昇為 3D', rite),
+    row('破境、飛昇、敕封與首領登場', '隨時可按任意鍵跳過；華麗畫質的破境與飛昇為 3D', rite),
     row('震動', '首領大招與渡劫', check('shake')),
     row('閃光', '命中與雷光', check('flash')),
+    row('聲音', '環境聲、琴聲與招式音效；預設關閉', check('sound')),
+    row('音量', '', vol),
     el('p', { class: 'note' }, '這些設定只存在這個瀏覽器，不寫入角色存檔。系統若要求減少動態，會自動關閉震動、閃光與持續飄動的效果。'),
     close);
   close.addEventListener('click', () => d.close());
@@ -93903,9 +93956,9 @@ Object.defineProperty(__exports, "icon", { enumerable: true, get: () => icon });
 Object.defineProperty(__exports, "iconPath", { enumerable: true, get: () => iconPath });
 };
 __defs["gfx/settings.js"] = function (__exports, __require) {
-// 畫面偏好：只存在瀏覽器（與角色存檔分開）。quality：auto／text／standard／rich；rite（儀式動畫）：auto 首次完整、之後短版／full／short／off；map 地圖 iso 斜角／flat 平面
+// 畫面偏好：只存在瀏覽器（與角色存檔分開）。quality：auto／text／standard／rich；rite（儀式動畫）：auto 首次完整、之後短版／full／short／off；sound／volume 聲音（預設關閉）；map 地圖 iso 斜角／flat 平面
 const KEY = 'fanren-gfx:gfx';
-const DEFAULTS = { quality: 'auto', open: true, merge: true, shake: true, flash: true, rite: 'auto', map: 'iso' };
+const DEFAULTS = { quality: 'auto', open: true, merge: true, shake: true, flash: true, rite: 'auto', map: 'iso', sound: false, volume: 0.6 };
 
 function createSettings(store = globalThis.localStorage) {
   let data = { ...DEFAULTS };
@@ -93944,6 +93997,8 @@ const { createSparks, createWeather } = __require("gfx/particles.js");
 const { createBattle, topOf } = __require("gfx/battle.js");
 const { armOf } = __require("gfx/moves.js");
 const { createAmbience } = __require("gfx/ambience.js");
+const { createLights } = __require("gfx/lights.js");
+const { auraOf, createBossIntro, drawAura } = __require("gfx/boss.js");
 const { paintPortrait } = __require("gfx/portrait.js");
 const { outfitOf, tierOf } = __require("gfx/wardrobe.js");
 const { LOOK_WASH } = __require("gfx/looks.js");
@@ -93963,6 +94018,7 @@ const PLANES = { renjie: '人界', lingjie: '靈界', xianjie: '仙界' };
 
 const hashWash = (a) => {
   if (LOOK_WASH[a.look]) return LOOK_WASH[a.look];
+  if (a.rank === 'boss') return auraOf(a);
   if (a.hostile) return '#D98A6A';
   if (WASH[a.kind]) return WASH[a.kind];
   const list = Object.values(ELEMENTS);
@@ -93971,7 +94027,7 @@ const hashWash = (a) => {
   return list[h % list.length];
 };
 
-function createStage({ client, settings }) {
+function createStage({ client, settings, sound = null }) {
   const canvas = el('canvas', { class: 'gfx-canvas', 'aria-hidden': 'true' });
   const labels = el('div', { class: 'gfx-labels' });
   const exitsEl = el('div', { class: 'gfx-exits' });
@@ -93982,6 +94038,8 @@ function createStage({ client, settings }) {
   const ctx = canvas.getContext('2d');
   const weather = createWeather();
   const ambience = createAmbience();
+  const lights = createLights();
+  const intro = createBossIntro();
   const sparks = createSparks(() => (settings.level === 'rich' ? 600 : settings.lite ? 60 : 120));
   const battle = createBattle({ settings, sparks });
 
@@ -94017,6 +94075,7 @@ function createStage({ client, settings }) {
     c.width = canvas.width; c.height = canvas.height;
     c.getContext('2d').drawImage(canvas, 0, 0);
     V.old = c; V.fade = 0; V.slide = walk;
+    if (walk) for (const d of [60, 240, 420]) setTimeout(() => sound?.play('step'), d);
     if (walk) { root.classList.add('walking'); setTimeout(() => root.classList.remove('walking'), WALK_MS * 0.75); }
   }
   function repaint(transition) {
@@ -94033,6 +94092,8 @@ function createStage({ client, settings }) {
     }
     weather.setup(V.w, V.h, V.sky, V.scene, settings.still ? 0 : settings.level === 'rich' ? 3 : settings.lite ? 0.5 : 1);
     ambience.setup({ w: V.w, h: V.h, gy: V.h * GROUND, scene: V.scene, sky: V.sky, P: V.land.P, scale: settings.still ? 0 : settings.lite ? 0.5 : 1 });
+    lights.setup({ raw: V.land.lights, w: V.w, h: V.h, night: V.land.P.night, sun: ambience.sun });
+    sound?.scene(V.scene, V.sky);
     layout();
     wake();
   }
@@ -94169,6 +94230,7 @@ function createStage({ client, settings }) {
       if (n.pct.textContent !== t) n.pct.textContent = t;
       const label = x.charging ? `${x.name}・蓄勢：${x.charging}` : x.name;
       if (n.name.textContent !== label) n.name.textContent = label;
+      n.root.classList.toggle('boss', x.rank === 'boss'); n.root.classList.toggle('rage', x.rank === 'boss' && hp < 30);
     }
   }
 
@@ -94177,7 +94239,8 @@ function createStage({ client, settings }) {
   const carried = (a) => (a.shape === 'human' && !a.look && a.arm && ['guard', 'robber', 'youth', 'daoist', 'demon'].includes(outfitOf(a).role) ? armOf(a.arm) : null);
   function drawActor(a, ref, x, o = {}) {
     const wash = o.wash || hashWash(a);
-    drawFigure(ctx, a, { x, y: battle.on ? battleY(ref) : groundY(), size: figure(), colors: figureColors(V.land.P, wash, { hostile: a.hostile, flash: o.flash }), t: settings.still ? 0 : V.t, ...o });
+    const { lit, shade } = lights.at(x);
+    drawFigure(ctx, a, { x, y: battle.on ? battleY(ref) : groundY(), size: figure(), shade, colors: figureColors(V.land.P, wash, { hostile: a.hostile, flash: o.flash, lit }), t: settings.still ? 0 : V.t, ...o });
   }
   const player = () => ({ shape: 'human', kind: 'player', name: V.me?.name || '你', tier: V.me?.tier || 0, female: V.me?.female, weapon: V.me?.weapon ?? 'sword', phase: 0 });
 
@@ -94192,9 +94255,11 @@ function createStage({ client, settings }) {
     const layer = (i) => land.layers[i] && ctx.drawImage(land.layers[i], -MARGIN + V.px * PARALLAX[i] * 12 + sx, sy, land.W, h);
     layer(0); layer(1); layer(2);
     if (!battle.on) ambience.drawBack(ctx, V.t);
+    lights.flashes = battle.on && !settings.lite ? battle.glows(battleX) : [];
     if (V.sky?.weather === 'thunder' && settings.flash && !V.scene.indoor && V.scene.biome !== 'void' && V.t % 9000 < 130) { ctx.fillStyle = 'rgba(214,226,255,.16)'; ctx.fillRect(0, 0, w, h); }
     if (battle.on) {
       ctx.fillStyle = `rgba(8,12,22,${(0.2 + battle.dim()).toFixed(3)})`; ctx.fillRect(0, 0, w, h);
+      if (!settings.lite) lights.draw(ctx, settings.still ? 0 : V.t, groundY());
       if (V.storm > 0) storm(w);
       battle.drawBanner(ctx, w, h);
       // 後排先畫；正在出手的人畫在最上面
@@ -94203,6 +94268,7 @@ function createStage({ client, settings }) {
       for (const [, c] of all.map((c) => [layerOf(c), c]).sort((p, q) => p[0] - q[0])) fighter(...c);
       battle.drawTrails(ctx);
     } else {
+      lights.draw(ctx, settings.still ? 0 : V.t, groundY());
       V.actors.slice(0, spots().length).forEach((a, i) => { const x = spotX(i); drawActor({ ...a, phase: i * 1.9, weapon: carried(a) }, a.ref, x, { dir: x > meX() ? -1 : 1 }); });
       if (!V.noMe && !walking) drawActor(player(), 'me', meX(), { wash: WASH.player });
     }
@@ -94212,6 +94278,7 @@ function createStage({ client, settings }) {
     if (battle.on) plates();
     if (battle.on) battle.draw(ctx, battleX, battleY, figure(), w, h);
     sparks.draw(ctx);
+    if (battle.on) intro.draw(ctx, w, h, land.P);
     if (walking) {
       ctx.restore();
       const [dx, dy] = V.slide;
@@ -94293,6 +94360,7 @@ function createStage({ client, settings }) {
     u.arm ??= a.weapon || a.arm ? armOf(a.weapon || a.arm) : null;
     const size = fitSize(a, ref), who = { ...a, phase: u.phase, weapon: u.arm, out: u.arm === 'whip' && battle.cuts.some((c) => c.e.from === ref && c.t > c.len * 0.2) };
     if (s.dodge > 0) drawActor(who, ref, x, { dir, size, pose: s.pose, alpha: 0.28 * s.dodge, wash, shadow: false });
+    if (a.rank === 'boss' && !settings.lite && !settings.still && !u.falling) drawAura(ctx, x, battleY(ref), size * topOf(a), wash, V.t, u.shown < 30);
     // 身後一團淡光，把人物從背景托出來
     if (!settings.lite) {
       const gr = size * 0.72;
@@ -94322,6 +94390,7 @@ function createStage({ client, settings }) {
     if (!settings.still) weather.step(step, V.w, V.h);
     if (battle.on) for (const ref of ['me', ...allies().map((a) => a.ref), ...foesNow().map((f) => f.ref)]) { const u = battle.unit(ref); if (u.spot != null) u.spot = lerp(u.spot, spotOf(ref)[0], 1 - Math.exp(-step / 130)); }
     battle.ceiling = barsBottom() + 14;
+    intro.step(step);
     battle.step(step, battleX, battleY, figure());
     sparks.step(step);
     V.storm = Math.max(0, (V.storm || 0) - step);
@@ -94352,6 +94421,7 @@ function createStage({ client, settings }) {
     if (settings.level === 'text' || battle.on) return;
     clearTimeout(regionT);
     regionEl.replaceChildren(el('small', {}, PLANES[/^w-(\w+?)-/.exec(d.area || '')?.[1]] || ''), el('strong', {}, String(d.zone).replace(/^.*?・/, '')), el('span', {}, d.name || ''));
+    sound?.play('region');
     regionEl.classList.remove('on'); void regionEl.offsetWidth; regionEl.classList.add('on');
     regionT = setTimeout(() => regionEl.classList.remove('on'), 3200);
   }
@@ -94364,8 +94434,24 @@ function createStage({ client, settings }) {
   // 戰鬥時舞台加高；連續打怪時不要一高一低，結束後過一會兒才收回
   let settle = 0;
   const tall = (on) => { clearTimeout(settle); if (on) root.classList.add('tall'); else settle = setTimeout(() => root.classList.remove('tall'), 7000); };
-  battle.onUpdate = () => { regionEl.classList.remove('on'); newFrame(); root.classList.add('fighting'); tall(true); layout(); wake(); };
-  battle.onEnd = () => { tall(false); order = []; newFrame(); root.classList.remove('fighting'); barEls.forEach((n) => n.root.remove()); barEls.clear(); layout(); wake(); };
+  // 首領登場：每名首領完整演一次。動畫關閉、減少動態或舞台太小時不演
+  function announce() {
+    const f = foesNow().find((x) => x.rank === 'boss' && x.hostile !== false);
+    if (!f || announced === battle.fightId) return;
+    announced = battle.fightId;
+    if (settings.get('rite') === 'off' || settings.still || settings.lite || !visible() || V.h < 90 || document.hidden) return;
+    const ms = intro.begin(f, hashWash(f));
+    if (!ms) return;
+    battle.hold = ms;
+    root.classList.add('intro'); setTimeout(endIntro, ms + 200);
+    sound?.play('boss');
+  }
+  let announced = null;
+  function endIntro() { root.classList.remove('intro'); if (intro.skip()) battle.hold = 0; }
+  for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, () => { if (intro.on) endIntro(); }, { capture: true, passive: true });
+  battle.onSound = (kind, o) => { if (!sound || o.ally) return; if (kind === 'swing') sound.swing(o.arm, o.el, o.big, o.beast); else sound.play(kind, o.big); };
+  battle.onUpdate = () => { sound?.fight(true); regionEl.classList.remove('on'); newFrame(); root.classList.add('fighting'); tall(true); layout(); announce(); wake(); };
+  battle.onEnd = () => { sound?.fight(false); endIntro(); tall(false); order = []; newFrame(); root.classList.remove('fighting'); barEls.forEach((n) => n.root.remove()); barEls.clear(); layout(); wake(); };
 
   // ---------- 輸入 ----------
   fold.addEventListener('click', () => settings.set('open', !settings.get('open')));
@@ -94412,7 +94498,7 @@ function createStage({ client, settings }) {
     setVitals(d) { V.me = { ...V.me, name: d.name, hp: d.hp, maxHp: d.maxHp, tier: tierOf(Number(d.power) || 0) }; avatar(); if (battle.on) wake(); },
     setMe(d) { V.me = { ...V.me, ...d }; avatar(); wake(); },
     // 天劫降臨：招式名＋數道落雷，之後就是一場正常的戰鬥
-    trial(d) { battle.banner = { text: d.name || '天劫降臨', t: 0, len: 2200, color: ELEMENTS.thunder }; V.storm = 2400; wake(); },
+    trial(d) { battle.banner = { text: d.name || '天劫降臨', t: 0, len: 2200, color: ELEMENTS.thunder }; V.storm = 2400; sound?.play('thunder', true); wake(); },
     combat(d) {
       if (settings.lite) for (const e of d.events) if (e.swords > 6) e.swords = 6;
       battle.push(d); if (!visible() || document.hidden) battle.skip();
@@ -94693,16 +94779,18 @@ function spirit(ctx, C, p, o) {
 const DRAW = { human, beast, bird, serpent, insect, golem, spirit };
 // 各體型的相對高度（人形為 1），用來排版名牌與血條
 const HEIGHT = Object.freeze({ human: 1, beast: 0.72, bird: 1.02, serpent: 0.62, insect: 0.58, golem: 1.08, spirit: 1.02 });
-const RANK_SCALE = Object.freeze({ elite: 1.15, boss: 1.4 });
+const RANK_SCALE = Object.freeze({ elite: 1.15, boss: 1.55 });
 
 // 用色：墨色為底，靠一點淡彩與受光邊緣和背景分開
-function figureColors(P, wash, { hostile = false, flash = 0 } = {}) {
+// lit：{ color, k } 附近最亮的光，把受光面與輪廓染上顏色
+function figureColors(P, wash, { hostile = false, flash = 0, lit = null } = {}) {
   const base = P.night ? '#1a2437' : '#18212c';
   const w = (c) => (flash ? mix(c, '#ffffff', flash) : c);
+  const glow = (c, k) => (lit ? mix(c, lit.color, lit.k * k) : c);
   return {
-    fill: w(base), dark: w(mix(base, '#04060b', 0.55)), light: w(mix(base, wash, 0.42)),
-    wash: w(wash), washHex: wash, rim: rgba(w(mix(wash, P.night ? '#bcd0f0' : '#fff3d6', 0.45)), P.night ? 0.95 : 0.7),
-    skin: w(P.night ? '#c9b59c' : '#e2cbaa'), hair: w('#0a0d14'), gold: w('#d9b56d'), steel: w(P.night ? '#c5d6ea' : '#e8eef2'),
+    lit, fill: w(glow(base, 0.22)), dark: w(mix(base, '#04060b', 0.55)), light: w(glow(mix(base, wash, 0.42), 0.6)),
+    wash: w(wash), washHex: wash, rim: rgba(w(glow(mix(wash, P.night ? '#bcd0f0' : '#fff3d6', 0.45), 0.85)), P.night ? 0.95 : 0.7),
+    skin: w(glow(P.night ? '#c9b59c' : '#e2cbaa', 0.22)), hair: w('#0a0d14'), gold: w('#d9b56d'), steel: w(P.night ? '#c5d6ea' : '#e8eef2'),
     eye: hostile ? '#ff7a5c' : '#ffe3a0',
   };
 }
@@ -94724,13 +94812,14 @@ const HAT_TOP = (f) => (f.role === 'child' ? 0.82 : f.horn || ['crown', 'bamboo'
 const REST_AIM = { sword: 2.5, blade: 2.45, staff: -1.5, spear: -1.5 };
 
 // 在 (x, y) 畫一個人物；size 為人形高度（像素），dir 1 朝右、-1 朝左
-function drawFigure(ctx, a, { x, y, size, dir = 1, pose = POSES.idle, colors, alpha = 1, rot = 0, t = 0, shadow = true, trace = null }) {
+function drawFigure(ctx, a, { x, y, size, dir = 1, pose = POSES.idle, colors, alpha = 1, rot = 0, t = 0, shadow = true, shade = null, trace = null }) {
   const s = (size / 100) * (RANK_SCALE[a.rank] || 1);
   if (shadow) {
     ctx.save();
     const near = 1 - Math.min(0.6, Math.max(0, pose.hop || 0)); // 跳得越高，影子越小越淡
     ctx.globalAlpha = 0.4 * alpha * near; ctx.fillStyle = '#04060b';
-    ctx.beginPath(); ctx.ellipse(x, y + 1, 30 * s * near * (a.shape === 'beast' ? 1.5 : 1), 5 * s * near, 0, 0, TAU); ctx.fill();
+    const sh = shade || { dx: 0, len: 1 };
+    ctx.beginPath(); ctx.ellipse(x + sh.dx * 16 * s, y + 1, 30 * s * near * sh.len * (a.shape === 'beast' ? 1.5 : 1), 5 * s * near, 0, 0, TAU); ctx.fill();
     ctx.restore();
   }
   ctx.save();
@@ -95470,7 +95559,8 @@ const coatOf = (name, species) => { const own = NATURAL[species] || '#6e7178', d
 // 站立時的相對高度（人形為 1），排名牌用
 const SPECIES_HEIGHT = { rabbit: 0.42, ape: 0.82, cat: 0.72, bear: 0.86, fox: 0.7, boar: 0.62, ox: 0.86, elephant: 1.12, rodent: 0.38, lizard: 0.44, turtle: 0.54, toad: 0.5, kirin: 0.98, whale: 0.98, fish: 0.74, squid: 0.88, clam: 0.46, bat: 0.96, crane: 0.98, phoenix: 1.05, raptor: 0.98, crow: 0.72, centipede: 0.74, dragon: 1.02, spider: 0.6, scorpion: 0.68, crab: 0.5, moth: 0.88, beetle: 0.5, wolf: 0.74 };
 
-const coat = (C, c) => ({ ...C, light: mix(c, '#ffffff', 0.12), fill: mix(C.fill, c, 0.68), dark: mix(C.dark, c, 0.3) });
+const lit = (C, v, k) => (C.lit ? mix(v, C.lit.color, C.lit.k * k) : v);
+const coat = (C, c) => ({ ...C, light: lit(C, mix(c, '#ffffff', 0.12), 0.58), fill: lit(C, mix(C.fill, c, 0.68), 0.24), dark: mix(C.dark, c, 0.3) });
 const dim = (C) => ({ ...C, light: C.dark, fill: C.dark });
 const eye = (ctx, C, x, y, r = 1.8) => { ctx.fillStyle = C.eye; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.72, 0.2, 0, TAU); ctx.fill(); };
 const blob = (ctx, C, x, y, rx, ry, rot = 0, h = 70) => body(ctx, C, (c) => c.ellipse(x, y, rx, ry, rot, 0, TAU), h);
@@ -95770,8 +95860,8 @@ const tierOf = (level) => (level >= 2027 ? 4 : level >= 987 ? 3 : level >= 666 ?
 
 // 衣料色套進人物配色；受擊閃白時一併變亮
 function dress(C, fit) {
-  const c = fit.silk;
-  return { ...C, light: mix(C.light, mix(c, '#ffffff', 0.16), 0.78), fill: mix(C.fill, c, 0.6), dark: mix(C.dark, c, 0.26), wash: mix(C.wash, fit.trim, 0.55), washHex: mix(C.washHex, fit.trim, 0.45), hair: fit.white ? mix(C.steel, '#ffffff', 0.25) : C.hair, skin: fit.role === 'corpse' ? '#9db09a' : fit.role === 'demon' && fit.h % 2 ? mix(C.skin, '#8a9ab0', 0.4) : C.skin };
+  const c = fit.silk, lit = (v, k) => (C.lit ? mix(v, C.lit.color, C.lit.k * k) : v);
+  return { ...C, light: lit(mix(C.light, mix(c, '#ffffff', 0.16), 0.78), 0.58), fill: lit(mix(C.fill, c, 0.6), 0.24), dark: mix(C.dark, c, 0.26), wash: mix(C.wash, fit.trim, 0.55), washHex: mix(C.washHex, fit.trim, 0.45), hair: fit.white ? mix(C.steel, '#ffffff', 0.25) : C.hair, skin: fit.role === 'corpse' ? '#9db09a' : fit.role === 'demon' && fit.h % 2 ? mix(C.skin, '#8a9ab0', 0.4) : C.skin };
 }
 const poly = (ctx, color, pts) => { ctx.fillStyle = color; ctx.beginPath(); pts.forEach((q, i) => (i ? (q.length === 4 ? ctx.quadraticCurveTo(...q) : ctx.lineTo(...q)) : ctx.moveTo(...q))); ctx.closePath(); ctx.fill(); };
 const pen = (ctx, color, w, pts) => { ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); pts.forEach((q, i) => (i ? (q.length === 4 ? ctx.quadraticCurveTo(...q) : ctx.lineTo(...q)) : ctx.moveTo(...q))); ctx.stroke(); };
@@ -95850,7 +95940,7 @@ __defs["gfx/landscape.js"] = function (__exports, __require) {
 // 把一間房畫成多層離屏圖：0 天空、1 遠景、2 中景＋地標、3 近景。人物與粒子由 stage.js 疊在中近景之間。
 const { rng, noise1 } = __require("gfx/util.js");
 const { skyPalette } = __require("gfx/palette.js");
-const { ground, luminary, mist, paperTile, ridge, ridgeLine, sky: paintSky } = __require("gfx/ink.js");
+const { collectLights, ground, luminary, mist, paperTile, ridge, ridgeLine, sky: paintSky } = __require("gfx/ink.js");
 const { FAR, FEATURES, FLOOR, foreground, FRONT, painterOf } = __require("gfx/biomes.js");
 
 const PARALLAX = [0, 0.18, 0.5, 1];
@@ -95876,7 +95966,8 @@ function paintLandscape({ w, h, dpr, scene, sky }) {
   const kit = (salt) => { const R = rng(seed + salt); return { P, R, noise: noise1(rng(seed + salt + 1)), gy, glow: P.night ? 1 : 0.18, biome: scene?.biome }; };
   paper ||= paperTile(rng(20261223));
 
-  const layers = [
+  let layers;
+  const raw = collectLights(() => { layers = [
     make((x) => { const k = kit(1); paintSky(x, W, h, P); if (!scene?.indoor) luminary(x, W, h, P, sky?.shichen ?? 6, k.R); }),
     make((x) => {
       const k = kit(2);
@@ -95895,7 +95986,9 @@ function paintLandscape({ w, h, dpr, scene, sky }) {
       if (f) f(x, W, h, k, k.R() < 0.5 ? 0.13 : 0.87);
     }),
     make((x) => (FRONT[scene?.biome] || foreground)(x, W, h, kit(4))),
-  ];
+  ]; });
+  // 換成畫面座標
+  const lights = raw.map((l) => ({ ...l, x: l.x / dpr - MARGIN, y: l.y / dpr, r: l.r / dpr }));
   // 宣紙紋理與四邊墨暈直接燒進最前層
   const x = layers[3].getContext('2d');
   x.globalCompositeOperation = 'destination-over';
@@ -95907,7 +96000,7 @@ function paintLandscape({ w, h, dpr, scene, sky }) {
   v.addColorStop(0, 'rgba(8,12,22,.34)'); v.addColorStop(0.18, 'rgba(8,12,22,0)'); v.addColorStop(0.86, 'rgba(8,12,22,0)'); v.addColorStop(1, 'rgba(11,15,26,.82)');
   x.fillStyle = v;
   x.fillRect(0, 0, W, h);
-  return { layers, P, W };
+  return { layers, P, W, lights };
 }
 
 Object.defineProperty(__exports, "PARALLAX", { enumerable: true, get: () => PARALLAX });
@@ -96235,7 +96328,11 @@ function paperTile(R) {
 }
 
 // 光暈：燈火、熔岩、裂隙、靈光
+// 畫風景時登記每一團光，供 lights.js 使用
+let sink = null;
+function collectLights(fn) { const got = []; sink = got; try { fn(); } finally { sink = null; } return got; }
 function halo(ctx, x, y, r, color, alpha = 0.5, sy = 1) {
+  if (sink) { const m = ctx.getTransform(); sink.push({ x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f, r: r * Math.hypot(m.a, m.b), color, a: alpha }); }
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(1, sy);
@@ -96347,6 +96444,7 @@ Object.defineProperty(__exports, "roof", { enumerable: true, get: () => roof });
 Object.defineProperty(__exports, "hall", { enumerable: true, get: () => hall });
 Object.defineProperty(__exports, "paifang", { enumerable: true, get: () => paifang });
 Object.defineProperty(__exports, "paperTile", { enumerable: true, get: () => paperTile });
+Object.defineProperty(__exports, "collectLights", { enumerable: true, get: () => collectLights });
 Object.defineProperty(__exports, "halo", { enumerable: true, get: () => halo });
 Object.defineProperty(__exports, "shape", { enumerable: true, get: () => shape });
 Object.defineProperty(__exports, "fade", { enumerable: true, get: () => fade });
@@ -98795,7 +98893,7 @@ const TRAIL_MS = 150;
 function createBattle({ settings, sparks }) {
   const S = {
     on: false, fightId: null, seq: -1, foes: [], units: new Map(),
-    queue: [], lag: 0, now: 0, floats: [], cuts: [], banner: null, shakeT: 0, stop: 0, shapeOf: null, focus: null, ending: 0, onEnd: null, onUpdate: null, onAct: null,
+    queue: [], lag: 0, now: 0, floats: [], cuts: [], banner: null, shakeT: 0, stop: 0, shapeOf: null, focus: null, ending: 0, onEnd: null, onUpdate: null, onAct: null, onSound: null, hold: 0,
   };
   const unit = (ref) => {
     let u = S.units.get(ref);
@@ -98831,6 +98929,7 @@ function createBattle({ settings, sparks }) {
       // 前衝到剛好打得到的距離；術法與御劍（reach 為 0）留在原地
       const gap = x(e.to) - x(e.from);
       Object.assign(from, { pose: 'attack', move: m.move, poseT: 0, poseLen: len * 0.8, color, lunge: reach ? Math.sign(gap) * Math.max(0, Math.abs(gap) - (reach / 100) * S.size) : 0 });
+      S.onSound?.('swing', { arm: m.arm, el: e.el, big: e.big, beast: !isHuman(shape), ally: e.ally });
       S.cuts.push({ e, cut: m.cut, move: m.move, arm: m.arm, t: -len * 0.26, len: len * 0.5, color, seed: Math.random() * 6 }); // 純裝飾，不影響遊戲
       if (e.big && e.skill) S.banner = { text: e.skill, t: 0, len: 900, color: ELEMENTS[e.el] || GOLD };
     } else if (e.t === 'guard') {
@@ -98842,8 +98941,10 @@ function createBattle({ settings, sparks }) {
       S.floats.push({ ref: e.to, text: e.skill || '失神', t: 0, color: '#ffe08a', size: 15, dy: -0.2 });
     } else if (e.t === 'ability') {
       settle(e);
+      S.onSound?.('beast', { big: true });
       S.banner = { text: e.skill, t: 0, len: 760, color: '#ff9a7a' };
     } else if (e.t === 'down') {
+      S.onSound?.('down', {});
       Object.assign(to, { pose: 'hurt', poseT: 0, poseLen: 500, falling: 0.001, dead: e.dead });
     }
   }
@@ -98859,6 +98960,7 @@ function createBattle({ settings, sparks }) {
     const to = unit(e.to);
     const [tx, ty] = [x(e.to), y(e.to)];
     const dir = Math.sign(tx - x(e.from)) || 1;
+    S.onSound?.(e.result === 'hit' ? 'hit' : e.result === 'parry' ? 'parry' : 'dodge', { big: e.big || e.crit, ally: e.ally });
     if (e.result === 'hit') {
       to.hp = e.left;
       Object.assign(to, { pose: 'hurt', poseT: 0, poseLen: 260, flash: settings.flash ? 1 : 0, knock: dir * (e.big ? 16 : 8) });
@@ -98883,7 +98985,7 @@ function createBattle({ settings, sparks }) {
     // 收到一則 combat
     push(d) {
       posed = null;
-      if (d.fightId !== S.fightId) { S.fightId = d.fightId; S.units.clear(); S.queue.length = 0; S.floats.length = 0; S.cuts.length = 0; S.seq = -1; S.foes = []; S.lag = 0; S.focus = null; S.stop = 0; }
+      if (d.fightId !== S.fightId) { S.fightId = d.fightId; S.units.clear(); S.queue.length = 0; S.floats.length = 0; S.cuts.length = 0; S.seq = -1; S.foes = []; S.lag = 0; S.focus = null; S.stop = 0; S.hold = 0; }
       if (d.seq <= S.seq) return;
       S.seq = d.seq;
       const known = new Map(S.foes.map((f) => [f.ref, f]));
@@ -98904,6 +99006,7 @@ function createBattle({ settings, sparks }) {
       posed = null;
       if (!S.on) return;
       S.size = size;
+      if (S.hold > 0) { S.hold -= dt; return; } // 首領登場中：動作先按住
       const speed = 1 + clamp(S.queue.length / 4, 0, 1.6); // 積壓越多播越快
       const s = dt * speed * (S.stop > 0 && !S.queue.length ? 0.12 : 1);
       S.stop = Math.max(0, S.stop - dt);
@@ -99003,6 +99106,8 @@ function createBattle({ settings, sparks }) {
         ctx.globalAlpha = 1;
       }
     },
+    // 正在發光的招式，供人物與地面染色
+    glows(x) { return S.cuts.filter((c) => c.t > c.len * 0.15 && !c.e.ally).slice(-3).map((c) => ({ x: x(c.e.to), color: c.color, k: (c.e.big ? 1 : 0.55) * Math.sin(Math.PI * clamp(c.t / c.len, 0, 1)) })); },
     // 大招時壓暗背景的程度（畫在人物之前，人物與數字維持明亮）
     dim() {
       if (!S.banner) return 0;
@@ -99011,7 +99116,7 @@ function createBattle({ settings, sparks }) {
     },
     shake() { return S.shakeT > 0 ? [Math.sin(S.shakeT * 0.09) * 6 * (S.shakeT / 260), Math.cos(S.shakeT * 0.13) * 3 * (S.shakeT / 260)] : [0, 0]; },
     // 分頁回到前景：不補播，只顯示最新狀態
-    skip() { posed = null; for (const e of S.queue.splice(0)) if (e.t === 'end') finish(e); else settle(e); S.cuts.length = 0; S.floats.length = 0; S.banner = null; S.stop = 0; for (const u of S.units.values()) { u.shown = u.hp; u.trail.length = 0; } },
+    skip() { posed = null; S.hold = 0; for (const e of S.queue.splice(0)) if (e.t === 'end') finish(e); else settle(e); S.cuts.length = 0; S.floats.length = 0; S.banner = null; S.stop = 0; for (const u of S.units.values()) { u.shown = u.hp; u.trail.length = 0; } },
   });
 
   function finish() { S.ending = 700; }
@@ -99205,6 +99310,7 @@ function createAmbience() {
   let S = null;
   return {
     get on() { return !!S; },
+    get sun() { return S?.sun || null; },
     setup({ w, h, gy, scene, sky, P, scale }) {
       if (!scene || scale <= 0) { S = null; return; }
       const R = rng((scene.seed || 1) * 131 + 7), out = !scene.indoor && !['cave', 'void'].includes(scene.biome), night = !!P.night, calm = !['rain', 'thunder'].includes(sky?.weather);
@@ -99220,6 +99326,8 @@ function createAmbience() {
       if (scene.biome === 'demon' || (night && scene.biome === 'altar')) S.wisps = make(6, () => ({ x: R() * w, y: gy - h * R.range(0.06, 0.4), p: R() * 6, s: R.range(3, 6) }));
       if (night && out && ['grove', 'mountain', 'steppe', 'water', 'sect'].includes(scene.biome)) S.fireflies = make(12, () => ({ x: R() * w, y: gy - h * R.range(0, 0.4), p: R() * 6 }));
       if (scene.biome === 'water' || scene.biome === 'cave') S.ripples = make(scene.biome === 'water' ? 20 : 9, () => ({ x: R() * w, y: gy - h * R.range(0.03, 0.2), l: R.range(8, 34), p: R() * 6 }));
+      // 貼地流動的薄霧，走在人物腳前
+      if (night || sky?.weather === 'mist' || ['cave', 'demon', 'grove', 'altar'].includes(scene.biome)) S.fog = { img: S.clouds?.img || cloudSprite(mix(P.low, '#ffffff', 0.2), R), a: sky?.weather === 'mist' ? 0.6 : 0.34 };
       // 光束自日月方向斜射；起點與 ink.js 的 luminary 相同
       if (out && calm && sky?.weather !== 'mist') { const t = night ? (((sky?.shichen ?? 6) + 2) % 12) / 4 : ((sky?.shichen ?? 6) - 3) / 6; const k = Math.max(0, Math.min(1, t)); S.sun = { x: w * (0.86 - 0.72 * k), y: h * (0.46 - sin(k * Math.PI) * 0.28), color: night ? '#b9c8f4' : '#ffe9b8', a: night ? 0.05 : 0.12 }; }
     },
@@ -99239,6 +99347,7 @@ function createAmbience() {
       if (!S) return;
       const { w, h } = S, s = t / 1000;
       ctx.save();
+      if (S.fog) { ctx.globalAlpha = S.fog.a; for (const [v, y, k] of [[9, 0.8, 0], [-6, 0.86, 0.5]]) { const W = w * 1.1; let x = (v * s + k * W) % W; if (x > 0) x -= W; for (; x < w; x += W) ctx.drawImage(S.fog.img, x, h * y, W * 1.08, h * 0.2); } }
       if (S.petals) { ctx.fillStyle = S.petals.color; for (const p of S.petals.list) { const x = (p.x + p.v * s + sin(s + p.p) * 10) % (w + 20) - 10, y = (p.y + p.f * s) % (h + 10) - 5; ctx.globalAlpha = 0.85; ctx.save(); ctx.translate(x, y); ctx.rotate(s * 1.3 + p.p); ctx.scale(1, 0.35 + 0.65 * Math.abs(sin(s * 1.7 + p.p))); ctx.beginPath(); ctx.moveTo(-p.s * 1.7, 0); ctx.quadraticCurveTo(0, -p.s * 1.5, p.s * 1.7, 0); ctx.quadraticCurveTo(0, p.s * 1.1, -p.s * 1.7, 0); ctx.fill(); ctx.restore(); } }
       if (S.snow) { ctx.fillStyle = '#ffffff'; for (const p of S.snow) { ctx.globalAlpha = 0.75; ctx.beginPath(); ctx.arc((p.x + sin(s * 0.7 + p.p) * 13 + s * 5) % w, (p.y + p.f * s) % h, p.s, 0, TAU); ctx.fill(); } }
       if (S.ash) for (const p of S.ash) { const y = h - ((p.y + p.f * s) % h); ctx.globalAlpha = Math.max(0, 0.95 * (y / h)); ctx.fillStyle = sin(s * 4 + p.p) > 0 ? '#ffb35c' : '#ff7a3a'; ctx.beginPath(); ctx.arc((p.x + sin(s + p.p) * 12) % w, y, p.s * 0.75, 0, TAU); ctx.fill(); }
@@ -99250,6 +99359,170 @@ function createAmbience() {
 }
 
 Object.defineProperty(__exports, "createAmbience", { enumerable: true, get: () => createAmbience });
+};
+__defs["gfx/lights.js"] = function (__exports, __require) {
+// 場景光源：畫風景時 ink.js 的 halo() 會把每一團光記下來（燈籠、篝火、岩漿、水晶、陣法…），
+// 這裡挑出最亮的幾處，讓它們閃動，並告訴人物「這裡被什麼顏色照著」。
+const { rgba } = __require("gfx/util.js");
+
+const MAX = 7;
+const sprites = new Map();
+// 一團柔光，每種顏色畫一次重複用
+function glowSprite(color) {
+  let c = sprites.get(color);
+  if (c) return c;
+  c = document.createElement('canvas'); c.width = c.height = 96;
+  const x = c.getContext('2d'), g = x.createRadialGradient(48, 48, 0, 48, 48, 48);
+  g.addColorStop(0, rgba(color, 0.9)); g.addColorStop(0.35, rgba(color, 0.32)); g.addColorStop(1, rgba(color, 0));
+  x.fillStyle = g; x.fillRect(0, 0, 96, 96);
+  if (sprites.size > 40) sprites.clear();
+  sprites.set(color, c);
+  return c;
+}
+
+// raw：[{ x, y, r, color, a }]（畫面座標）。合併靠在一起的，留最亮的幾處
+function pickLights(raw, w, h) {
+  const out = [];
+  for (const l of raw.filter((q) => q.r > h * 0.05 && q.a > 0.1 && q.x > -q.r && q.x < w + q.r).sort((p, q) => q.r * q.a - p.r * p.a)) {
+    const near = out.find((o) => Math.abs(o.x - l.x) < w * 0.05 && Math.abs(o.y - l.y) < h * 0.3);
+    if (near) near.a = Math.min(0.9, near.a + l.a * 0.15);
+    else if (out.length < MAX) out.push({ ...l });
+  }
+  return out;
+}
+
+function createLights() {
+  let list = [], W = 1, H = 1, night = false, sun = null, flashes = [];
+  return {
+    setup(o) { W = o.w; H = o.h; night = o.night; sun = o.sun; list = pickLights(o.raw, W, H).map((l, i) => ({ ...l, p: i * 2.4 })); },
+    get list() { return list; },
+    // 出招的光：每格由舞台填入 [{ x, y, color, k }]
+    set flashes(v) { flashes = v; },
+    // 閃動的光暈（疊加在背景上）
+    draw(ctx, t, ground) {
+      if (!list.length && !flashes.length) return;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for (const l of list) {
+        const f = 0.55 + 0.25 * Math.sin(t * 0.0021 + l.p) + 0.2 * Math.sin(t * 0.0083 + l.p * 3) * Math.sin(t * 0.0031 + l.p);
+        const r = Math.min(l.r, H * 0.5) * (0.92 + 0.1 * f);
+        ctx.globalAlpha = l.a * f * (night ? 0.5 : 0.26);
+        ctx.drawImage(glowSprite(l.color), l.x - r, l.y - r, r * 2, r * 2);
+      }
+      for (const q of flashes) { // 地上的一灘光
+        const r = H * 0.62; ctx.globalAlpha = q.k * 0.5;
+        ctx.drawImage(glowSprite(q.color), q.x - r, ground - r * 0.2, r * 2, r * 0.4);
+      }
+      ctx.restore();
+    },
+    // 站在 x 的人被照成什麼樣：lit 最強的一盞、shade 影子往哪邊拉多長
+    at(x) {
+      let best = null, k = 0;
+      for (const q of flashes) { const v = q.k * Math.max(0, 1 - Math.abs(q.x - x) / (W * 0.34)); if (v > k) { k = v; best = q; } }
+      for (const l of list) { const v = Math.min(1, l.a * 2.6) * (night ? 1 : 0.5) * Math.max(0, 1 - Math.abs(l.x - x) / Math.max(H * 0.9, l.r * 1.4)); if (v > k) { k = v; best = l; } }
+      const src = k > 0.25 ? best.x : sun ? sun.x : x;
+      const dx = Math.max(-1, Math.min(1, (x - src) / (W * 0.4)));
+      // 強度分六級：同一級用同一組顏色，不必每格重算
+      const q = Math.round(Math.min(1, k) * 6) / 6;
+      return { lit: q > 0 ? { color: best.color, k: q } : null, shade: { dx, len: 1 + Math.abs(dx) * 0.7 } };
+    },
+  };
+}
+
+Object.defineProperty(__exports, "glowSprite", { enumerable: true, get: () => glowSprite });
+Object.defineProperty(__exports, "pickLights", { enumerable: true, get: () => pickLights });
+Object.defineProperty(__exports, "createLights", { enumerable: true, get: () => createLights });
+};
+__defs["gfx/boss.js"] = function (__exports, __require) {
+// 首領登場：舞台轉暗，巨大的身影逼近，題上頭銜與名號，然後切回戰鬥。
+// 演出期間只是把動畫佇列按住，引擎照跑；任意鍵或點擊立即結束。同一名首領這次開頁只完整演一次。
+const { clamp, ease, mix, rgba } = __require("gfx/util.js");
+const { drawFigure, figureColors, POSES } = __require("gfx/figures.js");
+const { isHuman } = __require("gfx/moves.js");
+const { topOf } = __require("gfx/battle.js");
+const { glowSprite } = __require("gfx/lights.js");
+
+const INTRO_MS = 2400;
+const FONT = '"Noto Serif TC","Songti TC","PMingLiU",serif';
+
+// 首領的氣焰顏色：看名號與頭銜，看不出來就用深紫
+const AURA = [[/血|赤|燃|紅|炎|火/, '#ff5a48'], [/冰|寒|雪|晶|霜/, '#8fdcff'], [/雷|電/, '#b79cf2'], [/冥|屍|鬼|煞|陰|泉|影|蠱|毒/, '#5fe0b0'], [/道祖|天尊|天庭|聖|仙|靈王|盟主|掌門/, '#ffd27a'], [/蛟|海|水|龍/, '#5fb4ff'], [/魔|妖|獸/, '#d06bff']];
+const auraOf = (a) => AURA.find(([re]) => re.test(a.name || ''))?.[1] || AURA.find(([re]) => re.test(a.title || ''))?.[1] || '#b47bff';
+
+function createBossIntro() {
+  const seen = new Set();
+  let cur = null;
+  return {
+    get on() { return !!cur; },
+    // 回傳要按住戰鬥多久；0 表示不演
+    begin(a, wash) {
+      if (seen.has(a.name)) return 0;
+      seen.add(a.name);
+      cur = { a, wash, t: 0 };
+      return INTRO_MS - 200;
+    },
+    skip() { const was = !!cur; cur = null; return was; },
+    step(dt) { if (cur && (cur.t += dt) > INTRO_MS) cur = null; },
+    draw(ctx, w, h, P) {
+      if (!cur) return;
+      const { a, wash, t } = cur, slim = w < 560;
+      const show = clamp(t / 260, 0, 1), out = clamp((t - INTRO_MS + 320) / 320, 0, 1), reveal = ease(clamp((t - 620) / 420, 0, 1));
+      ctx.save();
+      ctx.globalAlpha = show * (1 - out);
+      ctx.fillStyle = '#05070c'; ctx.fillRect(0, 0, w, h);
+      // 身後的光：先是一線，名號落下時綻開
+      const cx = w * (slim ? 0.76 : 0.71), gr = h * (0.7 + 0.75 * reveal);
+      ctx.globalAlpha *= 0.3 + 0.55 * reveal; ctx.drawImage(glowSprite(wash), cx - gr, h * 0.5 - gr, gr * 2, gr * 2);
+      ctx.globalAlpha = show * (1 - out);
+      // 斜掃的墨痕
+      ctx.fillStyle = rgba(mix(wash, '#05070c', 0.55), 0.5);
+      for (let i = 0; i < 9; i++) { const y = ((i * 0.137 + 0.06) % 1) * h, x = w * (1.15 - ease(clamp((t - i * 26) / 900, 0, 1)) * (0.7 + (i % 4) * 0.2)), L = w * (0.16 + (i % 3) * 0.12); ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + L * 0.4, y - h * 0.014, x + L, y - h * 0.03); ctx.quadraticCurveTo(x + L * 0.4, y + h * 0.012, x, y); ctx.fill(); }
+      // 身影：由右側逼近，慢慢放大；人形取半身，妖獸取全身
+      const human = isHuman(a.shape) || a.look, tall = topOf({ ...a, rank: null }), push = 1 + t / INTRO_MS * 0.07;
+      const size = (human ? h * 1.5 : Math.min(h * 0.98 / Math.max(0.62, tall), w * (slim ? 0.42 : 0.3))) * push, x = cx + (1 - ease(clamp(t / 700, 0, 1))) * w * 0.16;
+      const y = human ? h * 0.2 + size * 0.86 * topOf({ ...a, rank: null }) : h * 0.55 + size * tall * 0.5;
+      drawFigure(ctx, { ...a, rank: null, weapon: null }, { x, y, size, dir: -1, shadow: false, t, pose: human ? { ...POSES.idle, lean: 0.06 } : { ...POSES.idle, arm: 0.2 + 0.7 * reveal, lean: 0.12 * reveal }, colors: figureColors({ ...P, night: true }, wash, { hostile: true, lit: { color: wash, k: 0.5 } }), alpha: show * (1 - out) });
+      // 名號出現前只看得到輪廓
+      if (reveal < 1) { ctx.fillStyle = rgba('#05070c', 0.72 * (1 - reveal)); ctx.fillRect(w * 0.42, 0, w * 0.58, h); }
+      // 題字：頭銜、名號（自左向右寫出）、等級
+      const name = String(a.name || ''), left = w * (slim ? 0.05 : 0.09), room = w * (slim ? 0.56 : 0.44);
+      const fs = Math.min(h * 0.29, room / Math.max(2, name.length) / 1.08), base = h * 0.6;
+      const g = ctx.createLinearGradient(0, 0, w * 0.62, 0); g.addColorStop(0, 'rgba(5,7,12,.8)'); g.addColorStop(1, 'rgba(5,7,12,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, w * 0.62, h);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      const title = String(a.title || '').replace(/（.*?）/g, '');
+      ctx.globalAlpha = show * (1 - out) * clamp((t - 380) / 260, 0, 1);
+      ctx.font = `500 ${Math.max(12, Math.min(h * 0.082, room / Math.max(6, title.length) / 1.1))}px ${FONT}`; ctx.fillStyle = mix(wash, '#fff3d6', 0.45);
+      if (title) ctx.fillText(title, left, base - fs * 1.12);
+      ctx.globalAlpha = show * (1 - out);
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, left + (name.length * fs * 1.1 + 30) * ease(clamp((t - 560) / 460, 0, 1)), h); ctx.clip();
+      ctx.font = `700 ${fs}px ${FONT}`; ctx.lineJoin = 'round'; ctx.lineWidth = fs * 0.1; ctx.strokeStyle = 'rgba(5,7,12,.9)';
+      ctx.shadowColor = rgba(wash, 0.9); ctx.shadowBlur = fs * 0.3; ctx.strokeText(name, left, base); ctx.fillStyle = '#fff4dc'; ctx.fillText(name, left, base);
+      ctx.restore();
+      ctx.globalAlpha = show * (1 - out) * clamp((t - 960) / 240, 0, 1);
+      ctx.fillStyle = wash; ctx.fillRect(left, base + h * 0.075, Math.min(room, name.length * fs) * ease(clamp((t - 960) / 420, 0, 1)), 2);
+      ctx.font = `500 ${Math.max(12, h * 0.07)}px ${FONT}`; ctx.fillStyle = '#d8d2c2'; if (a.level) ctx.fillText(`Lv ${a.level}`, left, base + h * 0.185);
+      // 上下黑邊
+      ctx.globalAlpha = 1 - out; ctx.fillStyle = '#000'; const bar = h * 0.07 * ease(show); ctx.fillRect(0, 0, w, bar); ctx.fillRect(0, h - bar, w, bar);
+      ctx.restore();
+    },
+  };
+}
+
+// 戰鬥中首領身後升騰的氣焰；血量低於三成時更盛
+function drawAura(ctx, x, y, size, wash, t, rage) {
+  const n = rage ? 9 : 6, img = glowSprite(wash);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < n; i++) {
+    const k = (t * (rage ? 0.00062 : 0.00042) + i / n) % 1, s = size * (0.42 - 0.24 * k), px = x + Math.sin(i * 2.4 + t * 0.0011) * size * 0.3 * (1 - k * 0.4), py = y - size * (0.06 + k * 1.05);
+    ctx.globalAlpha = (rage ? 0.34 : 0.2) * Math.sin(k * Math.PI);
+    ctx.drawImage(img, px - s * 0.6, py - s, s * 1.2, s * 2);
+  }
+  ctx.restore();
+}
+
+Object.defineProperty(__exports, "INTRO_MS", { enumerable: true, get: () => INTRO_MS });
+Object.defineProperty(__exports, "auraOf", { enumerable: true, get: () => auraOf });
+Object.defineProperty(__exports, "createBossIntro", { enumerable: true, get: () => createBossIntro });
+Object.defineProperty(__exports, "drawAura", { enumerable: true, get: () => drawAura });
 };
 __defs["gfx/portrait.js"] = function (__exports, __require) {
 // 頭像：把同一個人物的繪圖放大到胸像，圓框襯底。側欄與戰鬥血條共用，外觀永遠與場景一致。
@@ -99457,6 +99730,273 @@ Object.defineProperty(__exports, "iconOf", { enumerable: true, get: () => iconOf
 Object.defineProperty(__exports, "ICON_KINDS", { enumerable: true, get: () => ICON_KINDS });
 Object.defineProperty(__exports, "paintItem", { enumerable: true, get: () => paintItem });
 Object.defineProperty(__exports, "installItems", { enumerable: true, get: () => installItems });
+};
+__defs["gfx/opening.js"] = function (__exports, __require) {
+// 登入頁的開場畫：主角立於山前，劍修掠空，鶴群與流雲。選哪一界，畫就換成哪一界。
+const { clamp, ease, el } = __require("gfx/util.js");
+const { GROUND, paintLandscape, MARGIN } = __require("gfx/landscape.js");
+const { createAmbience } = __require("gfx/ambience.js");
+const { createLights } = __require("gfx/lights.js");
+const { drawFigure, figureColors, POSES } = __require("gfx/figures.js");
+
+const SETS = {
+  renjie: { scene: { biome: 'mountain', feature: null, seed: 12, qi: 'thin' }, sky: { shichen: 3, night: false, weather: 'clear' }, tier: 0, wash: '#e2b072' },
+  lingjie: { scene: { biome: 'altar', feature: null, seed: 5, qi: 'rich' }, sky: { shichen: 10, night: true, weather: 'clear' }, tier: 1, wash: '#63d7c4' },
+  xianjie: { scene: { biome: 'sect', feature: null, seed: 21, qi: 'xian' }, sky: { shichen: 9, night: false, weather: 'clear' }, tier: 4, wash: '#e7d18f' },
+};
+const FADE = 900;
+
+function createOpening({ settings }) {
+  const login = window.FANREN_LOGIN;
+  if (!login?.stage || settings.level === 'text' || login.stage.classList.contains('is-entered')) return null;
+  const { stage, sky } = login;
+  const canvas = el('canvas', { class: 'gfx-opening', 'aria-hidden': 'true' });
+  const ctx = canvas.getContext('2d');
+  const ambience = createAmbience(), lights = createLights();
+  let w = 0, h = 0, dpr = 1, land = null, old = null, fade = 1, raf = 0, last = 0, t = 0, acc = 0, realm = null, dead = false;
+
+  function snapshot() { const c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height; c.getContext('2d').drawImage(canvas, 0, 0); return c; }
+  function paint(swap) {
+    const set = SETS[realm] || SETS.renjie;
+    if (swap && land && !settings.still) { old = snapshot(); fade = 0; }
+    land = paintLandscape({ w, h, dpr, scene: set.scene, sky: set.sky });
+    const [base, ...rest] = land.layers.splice(0, 3);
+    const x = base.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); for (const c of rest) x.drawImage(c, 0, 0);
+    land.layers.unshift(base);
+    ambience.setup({ w, h, gy: h * GROUND, scene: set.scene, sky: set.sky, P: land.P, scale: settings.still ? 0 : 1 });
+    lights.setup({ raw: land.lights, w, h, night: land.P.night, sun: ambience.sun });
+    draw();
+  }
+  function size() {
+    const nw = stage.clientWidth, nh = stage.clientHeight;
+    if (!nw || !nh || (nw === w && nh === h)) return;
+    w = nw; h = nh; dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    paint(false);
+  }
+  function draw() {
+    if (!land) return;
+    const set = SETS[realm] || SETS.renjie, P = land.P, slim = w < 720, s = t / 1000;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.drawImage(land.layers[0], -MARGIN, 0, land.W, h);
+    ambience.drawBack(ctx, t); lights.draw(ctx, t, h * 0.9);
+    // 遠處御劍而過的人：每十四秒一趟
+    const colors = (x) => figureColors(P, set.wash, lights.at(x));
+    const k = ((s + 5) % 14) / 6;
+    if (!settings.still && k < 1) {
+      const fx = w * (1.08 - k * 1.2), fy = h * (0.3 + Math.sin(k * 3) * 0.05), fs = Math.min(h * 0.075, 64);
+      ctx.save(); ctx.strokeStyle = '#eaf6ff'; ctx.lineCap = 'round';
+      const g = ctx.createLinearGradient(fx, 0, fx + w * 0.16, 0); g.addColorStop(0, 'rgba(214,240,255,.85)'); g.addColorStop(1, 'rgba(214,240,255,0)'); ctx.strokeStyle = g; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(fx - fs * 0.55, fy + 2); ctx.quadraticCurveTo(fx + w * 0.05, fy + 1, fx + w * 0.16, fy + Math.cos(k * 3) * 16); ctx.stroke(); ctx.restore();
+      drawFigure(ctx, { shape: 'human', name: '御劍人', phase: 1 }, { x: fx, y: fy, size: fs, dir: -1, t, shadow: false, pose: { ...POSES.idle, lean: 0.28, step: 0.4 }, colors: colors(fx) });
+    }
+    // 鶴群
+    if (!settings.still && realm !== 'lingjie') for (let i = 0; i < 3; i++) { const cx = ((s * 17 + i * 74 + w * 0.3) % (w * 1.4)) - w * 0.2, cy = h * (0.2 + i * 0.045) + Math.sin(s * 0.5 + i) * 8, cs = Math.min(h * 0.06, 46); drawFigure(ctx, { shape: 'bird', name: '白鶴', phase: i }, { x: cx, y: cy + cs, size: cs, dir: 1, t, shadow: false, pose: { ...POSES.idle, wing: 0.55 + 0.42 * Math.sin(s * 3.2 + i * 1.7), lean: 0.1 }, colors: colors(cx) }); }
+    // 主角：立於右側，衣袂隨風；身旁一柄長劍
+    const mx = w * (slim ? 0.7 : 0.73), ms = slim ? Math.min(h * 0.25, w * 0.5) : h * 0.36;
+    const L = lights.at(mx), my = h * (slim ? 0.635 : GROUND + 0.085);
+    // 直式畫面：按鈕占了下緣，讓主角站在一塊伸出來的崖石上
+    if (slim) { const r = ctx.createLinearGradient(0, my - 8, 0, my + h * 0.2); r.addColorStop(0, P.depth(0.12)); r.addColorStop(1, P.ink); ctx.fillStyle = r; ctx.beginPath(); ctx.moveTo(w + 4, my - 6); ctx.lineTo(w * 0.86, my - 1); ctx.lineTo(w * 0.5, my + 1); ctx.lineTo(w * 0.42, my + 9); ctx.lineTo(w * 0.55, my + h * 0.035); ctx.lineTo(w * 0.62, my + h * 0.09); ctx.lineTo(w * 0.8, my + h * 0.13); ctx.lineTo(w + 4, my + h * 0.26); ctx.closePath(); ctx.fill(); }
+    drawFigure(ctx, { shape: 'human', kind: 'player', name: '主角', tier: set.tier, weapon: 'sword' }, { x: mx, y: my, size: ms, dir: -1, t, pose: POSES.idle, colors: figureColors(P, '#6FB4E8', L), shade: L.shade });
+    ambience.drawFront(ctx, t);
+    ctx.drawImage(land.layers[1], -MARGIN, 0, land.W, h);
+    // 左側與下緣壓暗，書名與按鈕才清楚
+    const g = ctx.createLinearGradient(0, 0, w * (slim ? 1.6 : 0.62), 0); g.addColorStop(0, 'rgba(5,9,16,.66)'); g.addColorStop(1, 'rgba(5,9,16,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    const b = ctx.createLinearGradient(0, h * 0.55, 0, h); b.addColorStop(0, 'rgba(5,9,16,0)'); b.addColorStop(1, 'rgba(5,9,16,.8)'); ctx.fillStyle = b; ctx.fillRect(0, h * 0.55, w, h * 0.45);
+    if (old && fade < 1) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1 - ease(fade); ctx.drawImage(old, 0, 0); ctx.restore(); }
+  }
+  function frame(ts) {
+    raf = 0;
+    if (dead) return;
+    if (stage.classList.contains('is-entered') || settings.level === 'text') { end(); return; }
+    raf = requestAnimationFrame(frame);
+    if (document.hidden) { last = 0; return; }
+    const dt = clamp(ts - (last || ts - 16), 0, 100); last = ts; acc += dt;
+    if (acc < 32) return; // 每秒 30 格就夠
+    t += acc; if (fade < 1) { fade = Math.min(1, fade + acc / FADE); if (fade >= 1) old = null; } acc = 0;
+    draw();
+  }
+  function end() {
+    if (dead) return;
+    dead = true; cancelAnimationFrame(raf); watch.disconnect(); ro.disconnect();
+    if (!stage.classList.contains('is-entered')) { canvas.remove(); sky.start(); }
+    land = old = null;
+  }
+  const watch = new MutationObserver(() => { const r = stage.dataset.realm; if (r !== realm) { realm = r; paint(true); if (settings.still) draw(); } });
+  const ro = new ResizeObserver(size);
+  realm = stage.dataset.realm || 'renjie';
+  sky.stop();
+  document.getElementById('sky-canvas').after(canvas);
+  size();
+  watch.observe(stage, { attributes: true, attributeFilter: ['data-realm'] });
+  ro.observe(stage);
+  if (!settings.still) raf = requestAnimationFrame(frame);
+  return { end, get on() { return !dead; } };
+}
+
+Object.defineProperty(__exports, "createOpening", { enumerable: true, get: () => createOpening });
+};
+__defs["gfx/sound.js"] = function (__exports, __require) {
+// 聲音：全部現場合成，不載入任何檔案。預設關閉；開啟後才建立 AudioContext（瀏覽器也要求先有一次點擊）。
+//  VOICES 是單次音效；BEDS 是持續的環境聲；琴聲依五聲音階零星撥奏。
+const rand = (a, b) => a + Math.random() * (b - a); // 純裝飾，不影響遊戲
+const cache = new WeakMap();
+const store = (ac) => { let s = cache.get(ac); if (!s) cache.set(ac, (s = new Map())); return s; };
+
+function noise(ac, brown = false) {
+  const s = store(ac), key = brown ? 'brown' : 'white';
+  if (s.has(key)) return s.get(key);
+  const n = ac.sampleRate * 3, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+  let v = 0;
+  for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; if (brown) { v = (v + 0.02 * w) / 1.02; d[i] = v * 3.2; } else d[i] = w; }
+  // 頭尾相接處交疊，循環時不會喀一聲
+  const f = Math.round(ac.sampleRate * 0.05); for (let i = 0; i < f; i++) { const k = i / f; d[n - f + i] = d[n - f + i] * (1 - k) + d[i] * k; }
+  s.set(key, b);
+  return b;
+}
+// 撥弦（Karplus–Strong）：每個音高算一次
+function string(ac, hz, len = 2.6, damp = 0.4965) {
+  const s = store(ac), key = `s${hz.toFixed(1)}|${damp}`;
+  if (s.has(key)) return s.get(key);
+  const sr = ac.sampleRate, n = Math.round(sr * len), p = Math.max(2, Math.round(sr / hz)), b = ac.createBuffer(1, n, sr), d = b.getChannelData(0), ring = new Float32Array(p);
+  let prev = 0; for (let i = 0; i < p; i++) { prev = prev * 0.55 + (Math.random() * 2 - 1) * 0.45; ring[i] = prev; }
+  for (let i = 0; i < n; i++) { const j = i % p, v = ring[j]; d[i] = v * Math.min(1, (n - i) / (sr * 0.4)); ring[j] = (v + ring[(j + 1) % p]) * damp; }
+  s.set(key, b);
+  return b;
+}
+const env = (ac, t, peak, attack, decay) => { const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay); return g; };
+const chain = (...n) => { for (let i = 1; i < n.length; i++) n[i - 1].connect(n[i]); return n[0]; };
+function tone(ac, out, t, { type = 'sine', from, to = from, peak = 0.2, attack = 0.004, decay = 0.3 }) {
+  const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(from, t); if (to !== from) o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + attack + decay);
+  chain(o, env(ac, t, peak, attack, decay), out); o.start(t); o.stop(t + attack + decay + 0.05);
+}
+function hiss(ac, out, t, { filter = 'bandpass', from, to = from, q = 1, peak = 0.2, attack = 0.01, decay = 0.2, brown = false }) {
+  const n = ac.createBufferSource(); n.buffer = noise(ac, brown); const f = ac.createBiquadFilter(); f.type = filter; f.Q.value = q; f.frequency.setValueAtTime(from, t); if (to !== from) f.frequency.exponentialRampToValueAtTime(to, t + attack + decay);
+  chain(n, f, env(ac, t, peak, attack, decay), out); n.start(t, rand(0, 2)); n.stop(t + attack + decay + 0.05);
+}
+// 金屬聲：一組不成比例的泛音
+const metal = (ac, out, t, base, peak, decay) => [1, 2.32, 3.87, 5.43, 7.18].forEach((k, i) => tone(ac, out, t, { from: base * k, peak: peak / (1 + i * 0.7), attack: 0.002, decay: decay / (1 + i * 0.45) }));
+const pluck = (ac, out, t, hz, peak, damp) => { const s = ac.createBufferSource(); s.buffer = string(ac, hz, 2.6, damp); const g = ac.createGain(); g.gain.value = peak; chain(s, g, out); s.start(t); };
+
+const VOICES = {
+  sword(ac, o, t, b) { hiss(ac, o, t, { from: 2200, to: 6200, q: 1.6, peak: b ? 0.3 : 0.18, attack: 0.05, decay: 0.16 }); metal(ac, o, t + 0.05, 1450, b ? 0.045 : 0.022, 0.5); },
+  blade(ac, o, t, b) { hiss(ac, o, t, { from: 900, to: 2600, q: 1.1, peak: b ? 0.38 : 0.24, attack: 0.06, decay: 0.2 }); metal(ac, o, t + 0.07, 720, b ? 0.045 : 0.022, 0.4); },
+  whip(ac, o, t, b) { hiss(ac, o, t, { from: 500, to: 3400, q: 2, peak: 0.16, attack: 0.14, decay: 0.06 }); hiss(ac, o, t + 0.17, { filter: 'highpass', from: 2400, peak: b ? 0.5 : 0.34, attack: 0.001, decay: 0.05 }); },
+  staff(ac, o, t, b) { hiss(ac, o, t, { from: 260, to: 720, q: 1.4, peak: b ? 0.55 : 0.36, attack: 0.09, decay: 0.2 }); },
+  fist(ac, o, t, b) { hiss(ac, o, t, { from: 420, to: 1100, q: 1, peak: b ? 0.32 : 0.2, attack: 0.03, decay: 0.09 }); },
+  spells(ac, o, t, b) { [523, 784, 1175].forEach((f, i) => tone(ac, o, t + i * 0.045, { from: f, to: f * 1.5, peak: b ? 0.075 : 0.045, attack: 0.05, decay: 0.42 })); hiss(ac, o, t, { from: 1200, to: 4200, q: 3, peak: 0.08, attack: 0.12, decay: 0.3 }); },
+  beast(ac, o, t, b) { tone(ac, o, t, { type: 'sawtooth', from: b ? 120 : 165, to: b ? 52 : 78, peak: b ? 0.16 : 0.09, attack: 0.04, decay: b ? 0.55 : 0.28 }); hiss(ac, o, t, { from: 480, to: 240, q: 1.2, peak: b ? 0.28 : 0.15, attack: 0.03, decay: 0.3, brown: true }); },
+  hit(ac, o, t, b) { tone(ac, o, t, { from: b ? 150 : 190, to: 48, peak: b ? 0.55 : 0.28, attack: 0.002, decay: b ? 0.34 : 0.14 }); hiss(ac, o, t, { filter: 'lowpass', from: b ? 2400 : 1500, to: 240, q: 0.7, peak: b ? 0.4 : 0.22, attack: 0.001, decay: b ? 0.24 : 0.09 }); },
+  parry(ac, o, t) { metal(ac, o, t, 1180, 0.1, 0.62); hiss(ac, o, t, { filter: 'highpass', from: 3600, peak: 0.12, attack: 0.001, decay: 0.04 }); },
+  dodge(ac, o, t) { hiss(ac, o, t, { from: 700, to: 1900, q: 0.8, peak: 0.12, attack: 0.05, decay: 0.12 }); },
+  fire(ac, o, t) { hiss(ac, o, t, { filter: 'lowpass', from: 420, to: 1900, q: 0.8, peak: 0.42, attack: 0.09, decay: 0.42, brown: true }); },
+  ice(ac, o, t) { [2093, 2637, 3520, 4186].forEach((f, i) => tone(ac, o, t + i * 0.035, { from: f, peak: 0.045, attack: 0.002, decay: 0.34 })); },
+  thunder(ac, o, t, b) { hiss(ac, o, t, { filter: 'highpass', from: 1400, peak: 0.36, attack: 0.001, decay: 0.08 }); hiss(ac, o, t + 0.03, { filter: 'lowpass', from: 520, to: 70, q: 0.6, peak: b ? 0.9 : 0.6, attack: 0.02, decay: b ? 1.6 : 0.8, brown: true }); },
+  water(ac, o, t) { hiss(ac, o, t, { from: 380, to: 1500, q: 1.1, peak: 0.3, attack: 0.08, decay: 0.34 }); tone(ac, o, t + 0.1, { from: 420, to: 860, peak: 0.05, attack: 0.02, decay: 0.1 }); },
+  down(ac, o, t) { tone(ac, o, t, { from: 96, to: 34, peak: 0.5, attack: 0.004, decay: 0.5 }); hiss(ac, o, t, { filter: 'lowpass', from: 700, to: 120, q: 0.6, peak: 0.3, attack: 0.004, decay: 0.32 }); },
+  boss(ac, o, t) { tone(ac, o, t, { from: 62, to: 40, peak: 0.6, attack: 0.02, decay: 1.9 }); metal(ac, o, t + 0.56, 98, 0.24, 2.4); hiss(ac, o, t + 0.56, { filter: 'lowpass', from: 1200, to: 90, q: 0.6, peak: 0.4, attack: 0.003, decay: 1.1, brown: true }); },
+  drum(ac, o, t, b) { tone(ac, o, t, { from: b ? 118 : 96, to: 46, peak: b ? 0.4 : 0.24, attack: 0.003, decay: 0.3 }); hiss(ac, o, t, { filter: 'lowpass', from: 900, to: 200, q: 0.5, peak: 0.07, attack: 0.001, decay: 0.05 }); },
+  step(ac, o, t) { hiss(ac, o, t, { filter: 'lowpass', from: 900, to: 260, q: 0.6, peak: 0.13, attack: 0.004, decay: 0.07 }); },
+  region(ac, o, t) { metal(ac, o, t, 196, 0.13, 3.2); [0, 0.34, 0.68].forEach((d, i) => pluck(ac, o, t + 0.3 + d, [196, 293.7, 440][i], 0.34)); },
+  rise(ac, o, t) { [261.6, 293.7, 329.6, 392, 440, 523.3].forEach((f, i) => pluck(ac, o, t + i * 0.11, f, 0.34)); metal(ac, o, t + 0.7, 523, 0.07, 2.4); },
+  bird(ac, o, t) { const f = rand(2300, 3300); for (let i = 0; i < 3; i++) tone(ac, o, t + i * 0.13, { from: f, to: f * rand(1.12, 1.4), peak: 0.03, attack: 0.02, decay: 0.07 }); },
+  cricket(ac, o, t) { for (let i = 0; i < 6; i++) tone(ac, o, t + i * 0.052, { from: 4300, peak: 0.016, attack: 0.006, decay: 0.026 }); },
+  drip(ac, o, t) { tone(ac, o, t, { from: rand(900, 1300), to: 1900, peak: 0.09, attack: 0.002, decay: 0.07 }); tone(ac, o, t + 0.24, { from: 1100, to: 1700, peak: 0.028, attack: 0.002, decay: 0.07 }); },
+  crackle(ac, o, t) { for (let i = 0; i < 4; i++) hiss(ac, o, t + rand(0, 0.4), { from: rand(1500, 4200), q: 5, peak: rand(0.06, 0.2), attack: 0.001, decay: 0.02 }); },
+  qin(ac, o, t, hz) { pluck(ac, o, t, hz || 220, 0.36); pluck(ac, o, t + 0.006, (hz || 220) / 2, 0.12); },
+};
+// 環境聲：[雜訊種類, 濾波, 頻率, Q, 起伏幅度, 起伏週期]
+const BEDS = { wind: [false, 'bandpass', 420, 0.7, 0.5, 9], water: [true, 'lowpass', 760, 0.5, 0.35, 6], rain: [false, 'highpass', 1900, 0.4, 0.08, 4], fire: [true, 'lowpass', 320, 0.6, 0.3, 2.3], cave: [true, 'lowpass', 150, 1.2, 0.3, 13] };
+function startBed(ac, out, name) {
+  const [brown, type, hz, q, sway, period] = BEDS[name], n = ac.createBufferSource(), f = ac.createBiquadFilter(), a = ac.createGain(), g = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain();
+  n.buffer = noise(ac, brown); n.loop = true; f.type = type; f.frequency.value = hz; f.Q.value = q; a.gain.value = 1 - sway * 0.5; g.gain.value = 0;
+  lfo.frequency.value = 1 / period; lg.gain.value = sway * 0.5; lfo.connect(lg); lg.connect(a.gain); chain(n, f, a, g, out); n.start(); lfo.start();
+  return g.gain;
+}
+// 每種地貌的環境聲比例
+const MIX = { mountain: { wind: 0.12 }, sect: { wind: 0.07 }, town: { wind: 0.05 }, grove: { wind: 0.09 }, water: { water: 0.3, wind: 0.06 }, cave: { cave: 0.4 }, demon: { cave: 0.4, wind: 0.1 }, altar: { wind: 0.06, cave: 0.15 }, ice: { wind: 0.2 }, steppe: { wind: 0.16 }, void: { cave: 0.42 }, volcano: { fire: 0.5, wind: 0.05 } };
+function mixOf(scene, sky) {
+  const m = { ...(MIX[scene?.biome] || MIX.mountain) };
+  if (scene?.indoor) for (const k of Object.keys(m)) if (k === 'wind') m[k] *= 0.3;
+  if (!scene?.indoor && ['rain', 'thunder'].includes(sky?.weather)) m.rain = 0.11;
+  return m;
+}
+// 琴曲音階：平地明亮，魔域低沉
+const SCALE = { bright: [196, 220, 261.6, 293.7, 329.6, 392, 440], dark: [130.8, 146.8, 174.6, 196, 233.1, 261.6] };
+const SPELL = { fire: 'fire', ice: 'ice', thunder: 'thunder', water: 'water' };
+
+function createSound(settings) {
+  let ac = null, master = null, beds = null, where = {}, fighting = false, timer = 0, nextNote = 0, beat = 0, nextBeat = 0, busy = 0;
+  const wanted = () => settings.get('sound') && !document.hidden;
+  function boot() {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (ac || !Ctx) return;
+    ac = new Ctx();
+    master = ac.createGain(); master.gain.value = 0;
+    const lim = ac.createDynamicsCompressor(); lim.threshold.value = -14; lim.ratio.value = 6; chain(master, lim, ac.destination);
+    beds = Object.fromEntries(Object.keys(BEDS).map((k) => [k, startBed(ac, master, k)]));
+    nextNote = ac.currentTime + 1.5;
+  }
+  function blend() {
+    if (!ac) return;
+    const m = mixOf(where.scene, where.sky);
+    for (const k of Object.keys(beds)) beds[k].setTargetAtTime((m[k] || 0) * (fighting ? 0.45 : 1), ac.currentTime, 0.8);
+  }
+  function sync() {
+    if (wanted()) {
+      boot(); if (!ac) return;
+      if (ac.state === 'suspended') ac.resume().catch(() => {});
+      master.gain.setTargetAtTime(settings.get('volume'), ac.currentTime, 0.12); blend();
+      timer ||= setInterval(tick, 250);
+    } else if (ac) { clearInterval(timer); timer = 0; master.gain.setTargetAtTime(0, ac.currentTime, 0.05); setTimeout(() => { if (!wanted()) ac.suspend().catch(() => {}); }, 300); }
+  }
+  function play(name, arg) {
+    if (!ac || !timer || ac.state !== 'running' || !VOICES[name]) return;
+    const now = ac.currentTime; busy = busy > now ? busy : now;
+    if (busy - now > 0.09) return; // 同一瞬間太多聲音就略過
+    busy += 0.012;
+    VOICES[name](ac, master, now + 0.005, arg);
+  }
+  // 琴聲、鼓點與蟲鳥，由計時器零星觸發
+  function tick() {
+    if (!ac || ac.state !== 'running') return;
+    const now = ac.currentTime, { scene, sky } = where, out = !scene?.indoor, wet = ['rain', 'thunder'].includes(sky?.weather);
+    if (fighting) {
+      while (nextBeat < now + 0.3) { nextBeat = Math.max(nextBeat, now); const b = beat++ % 8; if ([0, 3, 4, 6].includes(b)) VOICES.drum(ac, master, nextBeat, b === 0); nextBeat += 0.27; }
+      nextNote = Math.max(nextNote, now + 3);
+      return;
+    }
+    if (nextNote < now + 0.3) {
+      const s = ['demon', 'void', 'cave', 'volcano'].includes(scene?.biome) ? SCALE.dark : SCALE.bright, n = 1 + Math.floor(rand(0, 4)); let i = Math.floor(rand(0, s.length)), t = now + 0.1;
+      for (let k = 0; k < n; k++) { VOICES.qin(ac, master, t, s[i]); i = Math.max(0, Math.min(s.length - 1, i + Math.floor(rand(-2, 3)))); t += rand(0.32, 0.95); }
+      nextNote = t + rand(4, 10);
+    }
+    const lively = ['mountain', 'grove', 'sect', 'water', 'steppe', 'town'].includes(scene?.biome);
+    if (out && lively && !wet && Math.random() < (sky?.night ? 0.1 : 0.05)) VOICES[sky?.night ? 'cricket' : 'bird'](ac, master, now + 0.05);
+    if (scene?.biome === 'cave' && Math.random() < 0.06) VOICES.drip(ac, master, now + 0.05);
+    if (scene?.biome === 'volcano' && Math.random() < 0.3) VOICES.crackle(ac, master, now);
+    if (sky?.weather === 'thunder' && Math.random() < 0.02) VOICES.thunder(ac, master, now, true);
+  }
+  // 記著要開聲音的人：等第一次點擊或按鍵再啟動（瀏覽器規定）
+  const wake = () => { if (settings.get('sound')) sync(); };
+  for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, wake, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', () => { if (ac) sync(); });
+  settings.onChange((k) => { if (k === 'sound' || k === 'volume') sync(); });
+
+  return {
+    play,
+    scene(scene, sky) { where = { scene, sky }; blend(); },
+    fight(on) { if (fighting === on) return; fighting = on; beat = 0; if (ac) nextBeat = ac.currentTime + 0.1; blend(); },
+    // 出招與命中
+    swing(arm, el, big, beast) { play(beast ? 'beast' : { sword: 'sword', blade: 'blade', whip: 'whip', staff: 'staff', spear: 'staff', spells: 'spells' }[arm] || 'fist', big); if (SPELL[el] && (big || arm === 'spells')) play(SPELL[el], big); },
+    get state() { return ac ? ac.state : 'off'; },
+  };
+}
+
+Object.defineProperty(__exports, "VOICES", { enumerable: true, get: () => VOICES });
+Object.defineProperty(__exports, "BEDS", { enumerable: true, get: () => BEDS });
+Object.defineProperty(__exports, "startBed", { enumerable: true, get: () => startBed });
+Object.defineProperty(__exports, "mixOf", { enumerable: true, get: () => mixOf });
+Object.defineProperty(__exports, "createSound", { enumerable: true, get: () => createSound });
 };
 __defs["gfx/showcase.js"] = function (__exports, __require) {
 // 法寶閣與三界星圖：兩個分頁加上各自的檢視視窗。WebGL 只在視窗開著時存在，關閉即釋放。
@@ -101028,6 +101568,7 @@ const __entry = __require("gfx/index.js");
     }
     if (box.children.length === 1) box.append(el('p', '', '找不到可用的備份；可下載原始資料，或從先前匯出的檔案「匯入存檔」。'));
     box.hidden = false;
+    box.scrollIntoView({ block: 'nearest' });
   }
 
   function loadSave(id) {
@@ -101123,6 +101664,7 @@ const __entry = __require("gfx/index.js");
   }
 
   function roomLabel(id) {
+    if (String(id).startsWith('w-cave-abode/')) return '自己的洞府';
     if (!id) return '未知之地';
     try {
       if (api && typeof api.roomName === 'function') {
@@ -101338,7 +101880,7 @@ const __entry = __require("gfx/index.js");
     if (els.idInput) els.idInput.value = id;
     if (!ID_RE.test(id)) {
       markInvalid(els.idInput, true);
-      setStatus('請先在帳號列填入道號：3–12 位小寫英文字母（例：hanli）。', 'error');
+      setStatus('請先填入英文道號：3–12 位小寫英文字母（例：hanli）。', 'error');
       if (els.idInput) els.idInput.focus();
       return;
     }
@@ -101359,7 +101901,7 @@ const __entry = __require("gfx/index.js");
     if (els.nameInput) els.nameInput.value = name;
     if (!NAME_RE.test(name)) {
       markInvalid(els.nameInput, true);
-      setStatus('請在下方身分玉牌填入中文道號：2–6 個漢字。', 'error');
+      setStatus('請在身分玉牌填入中文道號：2–6 個漢字。', 'error');
       if (els.nameInput) els.nameInput.focus();
       return;
     }
@@ -101524,6 +102066,23 @@ const __entry = __require("gfx/index.js");
     }
     if (els.registerBtn) els.registerBtn.addEventListener('click', startCreate);
     if (els.guestBtn) els.guestBtn.addEventListener('click', playAsGuest);
+    document.getElementById('hero-start')?.addEventListener('click', () => {
+      reveal(els.cardsWrap);
+      els.cards.find((c) => c.dataset.realm === activeRealm)?.querySelector('.realm-pick')?.focus({ preventScroll: true });
+    });
+    document.getElementById('hero-account')?.addEventListener('click', () => { reveal(els.form); els.idInput?.focus({ preventScroll: true }); });
+    // 往下捲時把開場畫壓暗，表單才好讀
+    const scroller = document.getElementById('stage-scroll');
+    const dim = () => stage.style.setProperty('--sunk', Math.min(1, scroller.scrollTop / Math.max(1, scroller.clientHeight * 0.6)).toFixed(3));
+    scroller?.addEventListener('scroll', dim, { passive: true });
+  }
+
+  // 平順捲到指定區塊（系統要求減少動態時直接跳到）
+  function reveal(node) {
+    const box = document.getElementById('stage-scroll');
+    if (!node || !box) return;
+    const top = node.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - (node === els.cardsWrap ? 64 : 24);
+    box.scrollTo({ top, behavior: reduceMQ?.matches ? 'auto' : 'smooth' });
   }
 
   function bindCards() {
@@ -101533,6 +102092,7 @@ const __entry = __require("gfx/index.js");
       if (!card) return;
       if (e.target.closest('.opt, .realm-root')) return;
       selectRealm(card.dataset.realm);
+      if (e.target.closest('.realm-more')) return; // 展開細節時焦點留在原處
       const pick = $('.realm-pick', card);
       if (pick && document.activeElement !== pick) pick.focus({ preventScroll: true });
     });
@@ -102595,12 +103155,13 @@ const __entry = __require("gfx/index.js");
     paintGift(false);
     sky.resize();
     sky.start();
+    window.FANREN_LOGIN = { sky, stage }; // 圖形版用自己的開場畫取代這塊畫布
     requestAnimationFrame(() => {
       try {
         const first = els.banner && !els.banner.hidden && els.continueList
           ? els.continueList.querySelector('.continue-go')
           : null;
-        const target = first || els.idInput;
+        const target = first || document.getElementById('hero-start');
         if (target) target.focus({ preventScroll: true });
       } catch { /* 舊瀏覽器不支援 preventScroll */ }
     });

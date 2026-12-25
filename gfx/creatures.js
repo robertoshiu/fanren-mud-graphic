@@ -31,7 +31,8 @@ export const coatOf = (name, species) => { const own = NATURAL[species] || '#6e7
 // 站立時的相對高度（人形為 1），排名牌用
 export const SPECIES_HEIGHT = { rabbit: 0.42, ape: 0.82, cat: 0.72, bear: 0.86, fox: 0.7, boar: 0.62, ox: 0.86, elephant: 1.12, rodent: 0.38, lizard: 0.44, turtle: 0.54, toad: 0.5, kirin: 0.98, whale: 0.98, fish: 0.74, squid: 0.88, clam: 0.46, bat: 0.96, crane: 0.98, phoenix: 1.05, raptor: 0.98, crow: 0.72, centipede: 0.74, dragon: 1.02, spider: 0.6, scorpion: 0.68, crab: 0.5, moth: 0.88, beetle: 0.5, wolf: 0.74 };
 
-const coat = (C, c) => ({ ...C, light: mix(c, '#ffffff', 0.12), fill: mix(C.fill, c, 0.68), dark: mix(C.dark, c, 0.3) });
+const lit = (C, v, k) => (C.lit ? mix(v, C.lit.color, C.lit.k * k) : v);
+const coat = (C, c) => ({ ...C, light: lit(C, mix(c, '#ffffff', 0.12), 0.58), fill: lit(C, mix(C.fill, c, 0.68), 0.24), dark: mix(C.dark, c, 0.3) });
 const dim = (C) => ({ ...C, light: C.dark, fill: C.dark });
 const eye = (ctx, C, x, y, r = 1.8) => { ctx.fillStyle = C.eye; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.72, 0.2, 0, TAU); ctx.fill(); };
 const blob = (ctx, C, x, y, rx, ry, rot = 0, h = 70) => body(ctx, C, (c) => c.ellipse(x, y, rx, ry, rot, 0, TAU), h);
