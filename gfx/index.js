@@ -6,6 +6,7 @@ import { createSettings } from './settings.js';
 import { createStage } from './stage.js';
 import { createFightLog } from './fightlog.js';
 import { installPanels } from './panels.js';
+import { installItems } from './items.js';
 import { installShowcase } from './showcase.js';
 import { createCeremony } from './ceremony.js';
 import { installMap } from './map-skin.js';
@@ -31,6 +32,7 @@ function start(client) {
   window.addEventListener('error', (e) => { if (/gfx/.test(`${e.error?.stack || ''}`) && !failed) safe(() => { throw e.error; })(); });
 
   installPanels(client);
+  safe(() => installItems(client))();
   const showcase = installShowcase(client, settings);
   safe(() => installMap(client, settings))();
   const ceremony = createCeremony({ settings, onTrial: (d) => stage.trial(d) });

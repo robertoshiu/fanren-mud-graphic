@@ -6,6 +6,9 @@ import { GROUND, MARGIN, paintLandscape, PARALLAX } from './landscape.js';
 import { createSparks, createWeather } from './particles.js';
 import { createBattle, topOf } from './battle.js';
 import { armOf } from './moves.js';
+import { createAmbience } from './ambience.js';
+import { paintPortrait } from './portrait.js';
+import { outfitOf, tierOf } from './wardrobe.js';
 import { LOOK_WASH } from './looks.js';
 
 const DIR_CN = { north: '北', south: '南', east: '東', west: '西', northeast: '東北', northwest: '西北', southeast: '東南', southwest: '西南', up: '上', down: '下', enter: '進', out: '出' };
@@ -17,6 +20,9 @@ const NARROW_EXITS = [0.45, 0.62]; // 右上角有兩個以上的出口按鈕時
 const TINY = [0.47, 0.68]; // 寬度不足 360 或只剩窄帶
 const WASH = { player: '#6FB4E8', puppet: '#A98BB8', partner: '#F2A3B5', sim: '#8FD9C8' };
 const FADE_MS = 480;
+const WALK_MS = 640; // 往東西南北走時，鏡頭跟著平移的時間
+const STEP = { east: [1, 0], west: [-1, 0], north: [0, -1], south: [0, 1], northeast: [1, 0], southeast: [1, 0], northwest: [-1, 0], southwest: [-1, 0], up: [0, -1], down: [0, 1] };
+const PLANES = { renjie: '人界', lingjie: '靈界', xianjie: '仙界' };
 
 const hashWash = (a) => {
   if (LOOK_WASH[a.look]) return LOOK_WASH[a.look];
@@ -38,6 +44,7 @@ export function createStage({ client, settings }) {
   const root = el('section', { class: 'gfx-stage', 'aria-label': '場景' }, canvas, title, exitsEl, labels, bars, fold);
   const ctx = canvas.getContext('2d');
   const weather = createWeather();
+  const ambience = createAmbience();
   const sparks = createSparks(() => (settings.level === 'rich' ? 600 : settings.lite ? 60 : 120));
   const battle = createBattle({ settings, sparks });
 
@@ -64,14 +71,20 @@ export function createStage({ client, settings }) {
   const narrow = () => V.w < 560;
 
   // ---------- 場景 ----------
+  // 把目前畫面留成一張底，換景時用來過場。walk 時主角不拍進去，另外畫成一路走著
+  function snapshot(walk) {
+    V.slide = null;
+    if (!V.land || settings.still || !visible()) return;
+    if (walk) { V.noMe = true; draw(); V.noMe = false; }
+    const c = document.createElement('canvas');
+    c.width = canvas.width; c.height = canvas.height;
+    c.getContext('2d').drawImage(canvas, 0, 0);
+    V.old = c; V.fade = 0; V.slide = walk;
+    if (walk) { root.classList.add('walking'); setTimeout(() => root.classList.remove('walking'), WALK_MS * 0.75); }
+  }
   function repaint(transition) {
     if (!visible() || !V.scene) return;
-    if (transition && V.land && !settings.still) {
-      const c = document.createElement('canvas');
-      c.width = canvas.width; c.height = canvas.height;
-      c.getContext('2d').drawImage(canvas, 0, 0);
-      V.old = c; V.fade = 0;
-    }
+    if (transition === true) snapshot(null);
     V.land = paintLandscape({ w: V.w, h: V.h, dpr: V.dpr, scene: V.scene, sky: V.sky });
     // 只有華麗畫質有視差；其餘把三層背景合成一張，每格少畫兩張全幅圖
     if (settings.level !== 'rich') {
@@ -82,6 +95,7 @@ export function createStage({ client, settings }) {
       V.land.layers.unshift(base, null, null);
     }
     weather.setup(V.w, V.h, V.sky, V.scene, settings.still ? 0 : settings.level === 'rich' ? 3 : settings.lite ? 0.5 : 1);
+    ambience.setup({ w: V.w, h: V.h, gy: V.h * GROUND, scene: V.scene, sky: V.sky, P: V.land.P, scale: settings.still ? 0 : settings.lite ? 0.5 : 1 });
     layout();
     wake();
   }
@@ -192,7 +206,7 @@ export function createStage({ client, settings }) {
   }
   function meTag(size) {
     const n = el('span', { class: 'gfx-me' }, '你');
-    n.style.left = `${meX()}px`; n.style.top = `${groundY() - size - 24}px`;
+    n.style.left = `${meX()}px`; n.style.top = `${groundY() - size * topOf(player()) - 20}px`;
     return n;
   }
   const barEls = new Map();
@@ -207,10 +221,11 @@ export function createStage({ client, settings }) {
       if (!n) {
         n = { fill: el('i'), pct: el('b') };
         n.name = el('span', { class: 'bn' }, x.name);
-        n.root = el('div', { class: `gfx-bar ${x.side}${x.rank ? ` ${x.rank}` : ''}` }, n.name, el('span', { class: 'bt' }, n.fill), n.pct);
+        n.root = el('div', { class: `gfx-bar ${x.side}${x.rank ? ` ${x.rank}` : ''}` }, n.name, el('span', { class: 'bt' }, n.fill), n.pct, n.face = el('canvas', { class: 'face' }));
         cols[x.side].append(n.root);
         barEls.set(x.ref, n);
       }
+      if (x.ref === 'me') paintPortrait(n.face, player(), WASH.player, narrow() ? 30 : 44); else paintPortrait(n.face, x, hashWash(x), narrow() ? 30 : 44);
       const hp = x.ref === 'me' && V.me ? Math.min(100, Math.round((V.me.hp / Math.max(1, V.me.maxHp)) * 100)) : battle.unit(x.ref).shown;
       n.fill.style.transform = `scaleX(${clamp(hp / 100, 0, 1).toFixed(3)})`;
       const t = `${Math.round(hp)}%`;
@@ -221,19 +236,25 @@ export function createStage({ client, settings }) {
   }
 
   // ---------- 逐格 ----------
+  // 平時就帶著兵器的人：守衛、劫修、修士與魔修；掌櫃、書吏、老者不帶
+  const carried = (a) => (a.shape === 'human' && !a.look && a.arm && ['guard', 'robber', 'youth', 'daoist', 'demon'].includes(outfitOf(a).role) ? armOf(a.arm) : null);
   function drawActor(a, ref, x, o = {}) {
     const wash = o.wash || hashWash(a);
     drawFigure(ctx, a, { x, y: battle.on ? battleY(ref) : groundY(), size: figure(), colors: figureColors(V.land.P, wash, { hostile: a.hostile, flash: o.flash }), t: settings.still ? 0 : V.t, ...o });
   }
-  const player = () => ({ shape: 'human', kind: 'player', female: V.me?.female, weapon: V.me?.weapon ?? 'sword', phase: 0 });
+  const player = () => ({ shape: 'human', kind: 'player', name: V.me?.name || '你', tier: V.me?.tier || 0, female: V.me?.female, weapon: V.me?.weapon ?? 'sword', phase: 0 });
 
   function draw() {
     const { land, w, h, dpr } = V;
     if (!land) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const [sx, sy] = battle.shake();
+    // 走動過場：舊景往反方向退出，新景從前方推入
+    const walking = V.fade < 1 && V.old && V.slide, e = V.fade * V.fade * (3 - 2 * V.fade);
+    if (walking) { ctx.save(); ctx.translate(V.slide[0] * (1 - e) * w, V.slide[1] * (1 - e) * h); }
     const layer = (i) => land.layers[i] && ctx.drawImage(land.layers[i], -MARGIN + V.px * PARALLAX[i] * 12 + sx, sy, land.W, h);
     layer(0); layer(1); layer(2);
+    if (!battle.on) ambience.drawBack(ctx, V.t);
     if (V.sky?.weather === 'thunder' && settings.flash && !V.scene.indoor && V.scene.biome !== 'void' && V.t % 9000 < 130) { ctx.fillStyle = 'rgba(214,226,255,.16)'; ctx.fillRect(0, 0, w, h); }
     if (battle.on) {
       ctx.fillStyle = `rgba(8,12,22,${(0.2 + battle.dim()).toFixed(3)})`; ctx.fillRect(0, 0, w, h);
@@ -245,15 +266,27 @@ export function createStage({ client, settings }) {
       for (const [, c] of all.map((c) => [layerOf(c), c]).sort((p, q) => p[0] - q[0])) fighter(...c);
       battle.drawTrails(ctx);
     } else {
-      V.actors.slice(0, spots().length).forEach((a, i) => { const x = spotX(i); drawActor({ ...a, phase: i * 1.9 }, a.ref, x, { dir: x > meX() ? -1 : 1 }); });
-      drawActor(player(), 'me', meX(), { wash: WASH.player });
+      V.actors.slice(0, spots().length).forEach((a, i) => { const x = spotX(i); drawActor({ ...a, phase: i * 1.9, weapon: carried(a) }, a.ref, x, { dir: x > meX() ? -1 : 1 }); });
+      if (!V.noMe && !walking) drawActor(player(), 'me', meX(), { wash: WASH.player });
     }
     weather.draw(ctx, land.P, V.scene);
+    if (!battle.on || !narrow()) ambience.drawFront(ctx, V.t);
     layer(3);
     if (battle.on) plates();
     if (battle.on) battle.draw(ctx, battleX, battleY, figure(), w, h);
     sparks.draw(ctx);
-    if (V.fade < 1 && V.old) {
+    if (walking) {
+      ctx.restore();
+      const [dx, dy] = V.slide;
+      ctx.drawImage(V.old, -dx * e * w, -dy * e * h, w, h);
+      // 兩景相接處抹一道霧
+      const at = dx ? (dx > 0 ? w * (1 - e) : w * e) : dy > 0 ? h * (1 - e) : h * e, r = dx ? w * 0.16 : h * 0.3;
+      const g = dx ? ctx.createLinearGradient(at - r, 0, at + r, 0) : ctx.createLinearGradient(0, at - r, 0, at + r);
+      g.addColorStop(0, rgba(land.P.low, 0)); g.addColorStop(0.5, rgba(land.P.low, dx ? 0.75 : 0.95)); g.addColorStop(1, rgba(land.P.low, 0));
+      ctx.fillStyle = g; if (dx) ctx.fillRect(at - r, 0, r * 2, h); else ctx.fillRect(0, at - r, w, r * 2);
+      const s = Math.sin(V.t * 0.016);
+      drawActor(player(), 'me', meX(), { wash: WASH.player, dir: dx < 0 ? -1 : 1, pose: { ...POSES.idle, step: 0.25 + 0.75 * Math.abs(s), lean: 0.14, arm: 0.12 + s * 0.16, off: 0.1 - s * 0.2, hop: Math.abs(s) * 0.02 } });
+    } else if (V.fade < 1 && V.old) {
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalAlpha = 1 - ease(V.fade);
       ctx.drawImage(V.old, 0, 0);
@@ -347,7 +380,7 @@ export function createStage({ client, settings }) {
     newFrame();
     const t0 = performance.now();
     V.t += step;
-    if (V.fade < 1 && (V.fade = Math.min(1, V.fade + step / FADE_MS)) >= 1) V.old = null;
+    if (V.fade < 1 && (V.fade = Math.min(1, V.fade + step / (V.slide ? WALK_MS : FADE_MS))) >= 1) V.old = V.slide = null;
     V.px = lerp(V.px, V.tx, 1 - Math.exp(-step / 120));
     if (!settings.still) weather.step(step, V.w, V.h);
     if (battle.on) for (const ref of ['me', ...allies().map((a) => a.ref), ...foesNow().map((f) => f.ref)]) { const u = battle.unit(ref); if (u.spot != null) u.spot = lerp(u.spot, spotOf(ref)[0], 1 - Math.exp(-step / 130)); }
@@ -364,12 +397,27 @@ export function createStage({ client, settings }) {
     if (moving() && !V.raf) V.raf = requestAnimationFrame(frame); // onFrame 裡切換畫質時可能已經排好下一格
   }
   // 沒有任何東西在動就停止重畫
-  const moving = () => battle.on || V.storm > 0 || sparks.active || V.fade < 1 || Math.abs(V.px - V.tx) >= 0.004 || V.dirty || (!settings.still && (weather.count() > 0 || settings.level === 'rich'));
+  const moving = () => battle.on || V.storm > 0 || sparks.active || V.fade < 1 || Math.abs(V.px - V.tx) >= 0.004 || V.dirty || (!settings.still && (weather.count() > 0 || ambience.on || settings.level === 'rich'));
   function wake() {
     V.dirty = true;
     if (!V.raf && visible() && !document.hidden) { V.last = 0; V.raf = requestAnimationFrame(frame); }
   }
 
+  // 側欄名字前的頭像，與場景裡的主角同一身打扮
+  const face = el('canvas', { class: 'who-face', 'aria-hidden': 'true' });
+  document.querySelector('.panel.who')?.prepend(face);
+  function avatar() { if (V.me?.name) paintPortrait(face, player(), WASH.player, 46); }
+  // 進入新地區：題上地名
+  const regionEl = el('div', { class: 'gfx-region', 'aria-hidden': 'true' });
+  root.append(regionEl);
+  let regionT = 0;
+  function region(d) {
+    if (settings.level === 'text' || battle.on) return;
+    clearTimeout(regionT);
+    regionEl.replaceChildren(el('small', {}, PLANES[/^w-(\w+?)-/.exec(d.area || '')?.[1]] || ''), el('strong', {}, String(d.zone).replace(/^.*?・/, '')), el('span', {}, d.name || ''));
+    regionEl.classList.remove('on'); void regionEl.offsetWidth; regionEl.classList.add('on');
+    regionT = setTimeout(() => regionEl.classList.remove('on'), 3200);
+  }
   battle.onAct = callUp;
   V.line = () => allies().map((x) => x.ref);
   battle.guards = (by) => { const a = companions().find((x) => x.ref === by) || allies().find((x) => (by === 'quhun' ? /曲魂/.test(x.name) : x.kind === 'puppet')); return a?.ref; };
@@ -379,7 +427,7 @@ export function createStage({ client, settings }) {
   // 戰鬥時舞台加高；連續打怪時不要一高一低，結束後過一會兒才收回
   let settle = 0;
   const tall = (on) => { clearTimeout(settle); if (on) root.classList.add('tall'); else settle = setTimeout(() => root.classList.remove('tall'), 7000); };
-  battle.onUpdate = () => { newFrame(); root.classList.add('fighting'); tall(true); layout(); wake(); };
+  battle.onUpdate = () => { regionEl.classList.remove('on'); newFrame(); root.classList.add('fighting'); tall(true); layout(); wake(); };
   battle.onEnd = () => { tall(false); order = []; newFrame(); root.classList.remove('fighting'); barEls.forEach((n) => n.root.remove()); barEls.clear(); layout(); wake(); };
 
   // ---------- 輸入 ----------
@@ -414,14 +462,18 @@ export function createStage({ client, settings }) {
     applyOpen,
     setRoom(d) {
       const moved = d.scene && d.scene.seed !== V.scene?.seed;
+      const from = V.room, dir = d.num ? Object.entries(from?.exitMap || {}).find(([, n]) => n === d.num)?.[0] : null;
+      if (moved && !battle.on) snapshot(STEP[dir] || null);
+      if (d.zone && d.zone !== from?.zone) region(d);
       V.room = d;
       if (d.scene) { V.scene = d.scene; V.actors = d.scene.actors || []; }
-      if (moved) { if (battle.on) { battle.on = false; battle.fightId = null; battle.onEnd(); } sparks.clear(); repaint(true); } else { layout(); wake(); }
+      if (moved) { if (battle.on) { battle.on = false; battle.fightId = null; battle.onEnd(); } sparks.clear(); repaint('kept'); } else { layout(); wake(); }
     },
     setActors(d) { if (d.seed === V.scene?.seed) { V.actors = d.actors; layout(); wake(); } },
-    setSky(d) { V.sky = d; repaint(true); },
-    setVitals(d) { V.me = { ...V.me, name: d.name, hp: d.hp, maxHp: d.maxHp }; if (battle.on) wake(); },
-    setMe(d) { V.me = { ...V.me, ...d }; wake(); },
+    // 換房後緊接著會送來天象：平移過場進行中就沿用已拍好的底，不要重拍而打斷鏡頭
+    setSky(d) { V.sky = d; repaint(V.slide && V.fade < 1 ? 'kept' : true); },
+    setVitals(d) { V.me = { ...V.me, name: d.name, hp: d.hp, maxHp: d.maxHp, tier: tierOf(Number(d.power) || 0) }; avatar(); if (battle.on) wake(); },
+    setMe(d) { V.me = { ...V.me, ...d }; avatar(); wake(); },
     // 天劫降臨：招式名＋數道落雷，之後就是一場正常的戰鬥
     trial(d) { battle.banner = { text: d.name || '天劫降臨', t: 0, len: 2200, color: ELEMENTS.thunder }; V.storm = 2400; wake(); },
     combat(d) {

@@ -2,7 +2,7 @@
 //  - 不延後引擎、不擋輸入；落後超過 2 秒直接跳到最新狀態。
 import { clamp, ease, lerp } from './util.js';
 import { ELEMENTS, GOLD } from './palette.js';
-import { POSES, poseMix, HEIGHT, RANK_SCALE } from './figures.js';
+import { heightOf, POSES, poseMix, HEIGHT, RANK_SCALE } from './figures.js';
 import { GUARD, handAt, isHuman, MOVES, moveOf, poseAt, TONE } from './moves.js';
 import { drawCut, drawTrail, sparkOf } from './effects.js';
 import { LOOK_HEIGHT } from './looks.js';
@@ -240,4 +240,4 @@ export function createBattle({ settings, sparks }) {
   function finish() { S.ending = 700; }
 }
 
-export const topOf = (a) => (LOOK_HEIGHT[a?.look] || HEIGHT[a?.shape] || 1) * (RANK_SCALE[a?.rank] || 1);
+export const topOf = (a) => (LOOK_HEIGHT[a?.look] || heightOf(a) || HEIGHT[a?.shape] || 1) * (RANK_SCALE[a?.rank] || 1);

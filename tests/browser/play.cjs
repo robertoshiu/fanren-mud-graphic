@@ -49,6 +49,12 @@ const T = {
     ok('人物觸控範圍不小於 44px', small === 0, small);
     await p.click('.gfx-exit:has-text("東")'); await p.waitForTimeout(700);
     ok('點出口可以移動', /落日峰試煉崖/.test(await p.textContent('.gfx-title')));
+    ok('背包每一列都有圖示、側欄有頭像', await p.evaluate(() => { const r = [...document.querySelectorAll('#tp-inv button.row')]; const f = document.querySelector('.who-face'); return r.length > 0 && r.every((x) => x.querySelectorAll('.item-ico').length === 1) && f.width > 40; }));
+    await p.waitForTimeout(500);
+    await run(p, 'west', 0);
+    ok('走動時鏡頭往該方向平移，不被天象更新打斷', await p.waitForFunction(() => { const V = window.FANREN_GFX.stage.view; return V.slide?.[0] === -1 && V.fade > 0.15; }, null, { timeout: 3000 }).then(() => true, () => false));
+    await p.waitForTimeout(900); await run(p, 'east', 900);
+    ok('平移結束後恢復正常畫面', await p.evaluate(() => { const V = window.FANREN_GFX.stage.view; return !V.slide && !V.old && !document.querySelector('.gfx-stage.walking'); }));
     await fight(p);
     await p.waitForSelector('.gfx-stage.fighting');
     const before = await colors(p);
