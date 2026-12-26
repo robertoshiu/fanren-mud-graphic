@@ -19,7 +19,7 @@ test('定點野外大洞府（引擎）：L230 門檻、仙界三階 10 房、�
   const res = cave.establish(p, '天尊洞府');
   assert.equal(res.ok, true, res.msg);
   const snap = w.d.ui.build(p, 'cave');
-  for (const key of ['established', 'tierName', 'roomCount', 'detectLevel', 'wardPower', 'arrayPower', 'guards', 'vault', 'rooms', 'benchPartners', 'deployedPuppets']) {
+  for (const key of ['established', 'tierName', 'roomCount', 'detectLevel', 'wardPower', 'arrayPower', 'guards', 'vault', 'rooms', 'benchPartners', 'guardChoices']) {
     assert.ok(key in snap, `cave 面板缺少 ${key}`);
   }
   assert.equal(snap.roomCount, 10);
