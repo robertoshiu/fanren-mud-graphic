@@ -1,11 +1,11 @@
 {
  "repo": "robertoshiu/fanren-mud",
- "commit": "313e7069dbf953db5d584e5b923b765525717e1e",
- "subject": "feat: exclusive cave guards, wandering cave raids and full loot forfeiture",
+ "commit": "2c2105e6de80ba48e1846243492437f644d7c960",
+ "subject": "tweak: canon characters stay home 80% of the time, 10% own cave, 10% raiding",
  "files": {
   "core/commands/avatar.js": "631cf60c994a2009",
   "core/commands/body.js": "b635bb883e8587e5",
-  "core/commands/cave.js": "51e6922a7ee87b07",
+  "core/commands/cave.js": "c2c4346a38516d18",
   "core/commands/fanren.js": "cfc85078fbf136ff",
   "core/commands/leveling.js": "470328f518db6405",
   "core/commands/lingjie.js": "95313b3d0ab78720",
@@ -95,7 +95,7 @@
   "core/content/xianjie-v130.js": "95ade84521e015c3",
   "core/content/xianjie-world.js": "bfd9f2d2ca4dc56c",
   "core/daemons/body.js": "128170b9cc570c64",
-  "core/daemons/cave-abode.js": "0650a135fe27f1b2",
+  "core/daemons/cave-abode.js": "8d0aba2668f7c2eb",
   "core/daemons/channel.js": "329980b2bddf5efb",
   "core/daemons/combat.js": "4826adc557913df7",
   "core/daemons/cultivate.js": "a9d4b9bc0c58e5a7",
