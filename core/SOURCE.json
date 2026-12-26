@@ -1,7 +1,7 @@
 {
  "repo": "robertoshiu/fanren-mud",
- "commit": "d0a1e393311040bd50b5c00dfb51323689de68cd",
- "subject": "tweak: wandering sims force a player cave 15% of the time",
+ "commit": "260ff233523c50e0f2efb6fb50d53089a568ebe0",
+ "subject": "fix: cave guards grow with the owner's level",
  "files": {
   "core/commands/avatar.js": "631cf60c994a2009",
   "core/commands/body.js": "b635bb883e8587e5",
@@ -95,7 +95,7 @@
   "core/content/xianjie-v130.js": "95ade84521e015c3",
   "core/content/xianjie-world.js": "bfd9f2d2ca4dc56c",
   "core/daemons/body.js": "128170b9cc570c64",
-  "core/daemons/cave-abode.js": "8d0aba2668f7c2eb",
+  "core/daemons/cave-abode.js": "5fd192b28f9eabcc",
   "core/daemons/channel.js": "329980b2bddf5efb",
   "core/daemons/combat.js": "4826adc557913df7",
   "core/daemons/cultivate.js": "a9d4b9bc0c58e5a7",
@@ -150,7 +150,7 @@
   "core/stats.js": "2274d1328751e525",
   "core/storage-memory.js": "3f0d4ddd85fd2c9b",
   "core/text.js": "d237294c0da19c27",
-  "core/world.js": "834c442dab720a01",
+  "core/world.js": "08e62fa36c2f8995",
   "tools/pure-text.mjs": "4bc8a93372f7161a",
   "web/cave-panel.js": "b32b8397fe4bdb49",
   "web/client.css": "3e6b7ce597bde25f",
