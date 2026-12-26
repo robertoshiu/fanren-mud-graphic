@@ -1,7 +1,7 @@
 {
  "repo": "robertoshiu/fanren-mud",
- "commit": "36719b3fda2ee1e403fc7055d3d6df84b88db1fe",
- "subject": "fix: treat 靈礦石傀 and 五行試煉靈 as ordinary beasts",
+ "commit": "d6d8f38f082f92095864e9e5ffc180e817f074f2",
+ "subject": "fix: story characters are singular and tasks ask to defeat them once",
  "files": {
   "core/commands/avatar.js": "254f3b95e6d59015",
   "core/commands/body.js": "b635bb883e8587e5",
@@ -115,7 +115,7 @@
   "core/daemons/partner.js": "3450f398aa59f0a4",
   "core/daemons/pet.js": "f30568e84a8b275e",
   "core/daemons/pocket.js": "9b3463fd5d3d2baf",
-  "core/daemons/quest.js": "3665a23bd96c1cd2",
+  "core/daemons/quest.js": "53fbc58e26f26861",
   "core/daemons/rank.js": "5aaf23aee3318ec3",
   "core/daemons/renjie.js": "13e0ac3113ff41ce",
   "core/daemons/require.js": "374b8f0c693cb212",
@@ -150,7 +150,7 @@
   "core/stats.js": "2274d1328751e525",
   "core/storage-memory.js": "3f0d4ddd85fd2c9b",
   "core/text.js": "d237294c0da19c27",
-  "core/world.js": "c82e20a56edad811",
+  "core/world.js": "34832d9a1f0eff62",
   "tools/pure-text.mjs": "4bc8a93372f7161a",
   "web/cave-panel.js": "f9b23cf3ac4fbbf6",
   "web/client.css": "3e6b7ce597bde25f",
