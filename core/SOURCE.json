@@ -1,7 +1,7 @@
 {
  "repo": "robertoshiu/fanren-mud",
- "commit": "2c2105e6de80ba48e1846243492437f644d7c960",
- "subject": "tweak: canon characters stay home 80% of the time, 10% own cave, 10% raiding",
+ "commit": "d0a1e393311040bd50b5c00dfb51323689de68cd",
+ "subject": "tweak: wandering sims force a player cave 15% of the time",
  "files": {
   "core/commands/avatar.js": "631cf60c994a2009",
   "core/commands/body.js": "b635bb883e8587e5",
@@ -122,7 +122,7 @@
   "core/daemons/sanjie-errands.js": "e2a6662674876393",
   "core/daemons/sect.js": "afe73b773ae7b0ff",
   "core/daemons/service.js": "70a41756b7dda06d",
-  "core/daemons/sim.js": "860e73cad4164b57",
+  "core/daemons/sim.js": "77a98dcb1c9162ed",
   "core/daemons/skills.js": "f36f48df898fdc7c",
   "core/daemons/social.js": "348f32f1fa3fed97",
   "core/daemons/story.js": "7521698569c0759e",
