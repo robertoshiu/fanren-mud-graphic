@@ -63,7 +63,7 @@ export function createOpening({ settings }) {
     const L = lights.at(mx), my = h * (slim ? 0.65 : 0.965);
     // 直式畫面：按鈕占了下緣，讓主角站在一塊伸出來的崖石上
     if (slim) { const r = ctx.createLinearGradient(0, my - 8, 0, my + h * 0.2); r.addColorStop(0, P.depth(0.12)); r.addColorStop(1, P.ink); ctx.fillStyle = r; ctx.beginPath(); ctx.moveTo(w + 4, my - 6); ctx.lineTo(w * 0.86, my - 1); ctx.lineTo(w * 0.5, my + 1); ctx.lineTo(w * 0.42, my + 9); ctx.lineTo(w * 0.55, my + h * 0.035); ctx.lineTo(w * 0.62, my + h * 0.09); ctx.lineTo(w * 0.8, my + h * 0.13); ctx.lineTo(w + 4, my + h * 0.26); ctx.closePath(); ctx.fill(); }
-    drawFigure(ctx, { shape: 'human', kind: 'player', name: '主角', tier: set.tier, weapon: 'sword' }, { x: mx, y: my, size: ms, dir: -1, t, pose: POSES.idle, colors: figureColors(P, '#6FB4E8', L), shade: L.shade });
+    drawFigure(ctx, { shape: 'human', kind: 'player', name: '主角', tier: set.tier, weapon: 'sword' }, { x: mx, y: my, size: ms, dir: -1, t, max: 10, pose: POSES.idle, colors: figureColors(P, '#6FB4E8', L), shade: L.shade });
     ambience.drawFront(ctx, t);
     ctx.drawImage(land.layers[1], -MARGIN, 0, land.W, h);
     // 左側與下緣壓暗，書名與按鈕才清楚

@@ -12,6 +12,11 @@ export const ARM = { x: 6.5, y: -77, len: 30 }; // 前手的肩與臂長（moves
 const HB = { x: -72, y: -152, w: 144, h: 276 }; // 面容圖的範圍（面容座標）
 const heads = new Map();
 
+// 整顆頭（面容座標）。大圖直接描，小圖才先存成圖
+function paintHead(x, A, blink) {
+  drawFace(x, A, blink); if (!A.hat || A.hat === 'scarf') drawHairFront(x, A); else if (A.hat !== 'helmet') drawHairFront(x, { ...A, wild: false });
+  drawCrown(x, A); if (A.hat) hat(x, A);
+}
 function headSprite(A, u, blink) {
   const q = max(1, Math.ceil(u * 2) / 2), key = `${A.id}|${q}|${blink}`;
   let c = heads.get(key);
@@ -19,8 +24,7 @@ function headSprite(A, u, blink) {
   const s = q * HEAD * (q < 3 ? 1.6 : 1);
   c = newCanvas(Math.ceil(HB.w * s), Math.ceil(HB.h * s));
   const x = c.getContext('2d'); x.scale(s, s); x.translate(-HB.x, -HB.y); x.lineJoin = 'round';
-  drawFace(x, A, blink); if (!A.hat || A.hat === 'scarf') drawHairFront(x, A); else if (A.hat !== 'helmet') drawHairFront(x, { ...A, wild: false });
-  drawCrown(x, A); if (A.hat) hat(x, A);
+  paintHead(x, A, blink);
   if (heads.size > 160) heads.clear();
   heads.set(key, c);
   return c;
@@ -161,8 +165,8 @@ export function drawXian(ctx, A, p, o) {
   if (A.shoulder) { pauldron(ctx, A, sx - 2.6, top + 2.4, 0.66 * B * (F ? 0.8 : 1), 1); pauldron(ctx, A, -sx + 2.6, top + 2.6, 0.76 * B * (F ? 0.8 : 1), -1); }
   if (A.collar) for (const s of [-1, 1]) cloth(ctx, curve([s * 3, top + 1.4, s * 5, top - 3, s * 8, top - 7, s * 9.6, top - 11.6], 6), curve([s * 8.6, top + 3, s * 10, top - 1, s * 11, top - 5, s * 9.8, top - 11.4], 6), tone(A.collar), { trim: { color: m.fill, w: 0.6, sides: 'R' }, hq });
   // 頭
-  const beat = (((t - 900) % 3200) + 3200) % 3200, blink = beat > 2500 && beat < 2760 ? (beat < 2570 || beat > 2690 ? 0.55 : 1) : 0, spr = headSprite(A, u, o.still ? 0 : blink); // 頭只轉動、不受身體的斜切影響：先找出頸在畫面上的位置，再回到沒有變形的座標作畫
-  { const M = ctx.getTransform(), I = base0.inverse(), q = I.multiply(M), nx = hx0 - 0.6, ny = hy0 + 7.6, X = q.a * nx + q.c * ny + q.e, Y = q.b * nx + q.d * ny + q.f; ctx.save(); ctx.setTransform(base0); ctx.translate(X, Y); ctx.rotate(hang + bend * 0.6 + p.lean * 0.35); ctx.translate(0.6, -7.6); const k = HEAD * (A.headScale || 1); ctx.drawImage(spr, HB.x * k, HB.y * k, HB.w * k, HB.h * k); if (A.crest) A.crest(ctx, { t, A, hx0: 0, hy0: 0 }); ctx.restore(); }
+  const beat = (((t - 900) % 3200) + 3200) % 3200, blink = beat > 2500 && beat < 2760 ? (beat < 2570 || beat > 2690 ? 0.55 : 1) : 0, spr = u > 3 ? null : headSprite(A, u, o.still ? 0 : blink); // 頭只轉動、不受身體的斜切影響：先找出頸在畫面上的位置，再回到沒有變形的座標作畫
+  { const M = ctx.getTransform(), I = base0.inverse(), q = I.multiply(M), nx = hx0 - 0.6, ny = hy0 + 7.6, X = q.a * nx + q.c * ny + q.e, Y = q.b * nx + q.d * ny + q.f; ctx.save(); ctx.setTransform(base0); ctx.translate(X, Y); ctx.rotate(hang + bend * 0.6 + p.lean * 0.35); ctx.translate(0.6, -7.6); const k = HEAD * (A.headScale || 1); if (spr) ctx.drawImage(spr, HB.x * k, HB.y * k, HB.w * k, HB.h * k); else { ctx.save(); ctx.scale(k, k); ctx.lineJoin = 'round'; paintHead(ctx, A, blink); ctx.restore(); } if (A.crest) A.crest(ctx, { t, A, hx0: 0, hy0: 0 }); ctx.restore(); }
   if (A.front) A.front(ctx, { t, p, u, cr, wy, A, top, hx, hy, hx0, hy0 });
   ctx.restore(); ctx.restore();
 }

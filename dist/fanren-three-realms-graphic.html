@@ -96416,7 +96416,7 @@ function painter({ a, C, pose, o }) {
   return (x, t) => { if (!kind.species || !drawCreature(x, C, pose, { ...o, t }, kind.species)) kind.draw(x, C, pose, { ...o, t }); };
 }
 // 在 (x, y) 畫一個人物；size 為人形高度（像素），dir 1 朝右、-1 朝左
-function drawFigure(ctx, a, { x, y, size, dir = 1, pose = POSES.idle, colors, alpha = 1, rot = 0, t = 0, shadow = true, shade = null, max = 0, trace = null, loop = true, sync = false, gesture = null }) {
+function drawFigure(ctx, a, { x, y, size, dir = 1, pose = POSES.idle, colors, alpha = 1, rot = 0, t = 0, shadow = true, shade = null, max = 0, trace = null, loop = true, sync = false, gesture = null, view = null }) {
   const s = (size / 100) * (RANK_SCALE[a.rank] || 1);
   if (shadow) {
     ctx.save();
@@ -96443,7 +96443,7 @@ function drawFigure(ctx, a, { x, y, size, dir = 1, pose = POSES.idle, colors, al
   // 姿態裡的離地與轉身由外層處理，不必分開存
   const { hop, turn, go, fade, ...body } = pose;
   const job = { a: { shape: a.shape, name: a.name, look: a.look, female: a.female, tier: a.tier, kind: a.kind, rank: a.rank }, C: human ? null : { ...colors, lit: null, light2: null }, pose, o };
-  show(ctx, L, { id: `${human ? A.id : `${a.shape}|${a.name}|${colors.washHex}`}|${a.weapon || ''}|${a.out ? 1 : 0}|${a.female ? 1 : 0}|${stance}`, who: human ? A.id : `${a.shape}|${a.name}`, ref: a.ref || a.name, max, pose: body, t: T, loop, sync, dir: face, box: boxOf(pose), hq, job }, painter(job));
+  show(ctx, L, { id: `${human ? A.id : `${a.shape}|${a.name}|${colors.washHex}`}|${a.weapon || ''}|${a.out ? 1 : 0}|${a.female ? 1 : 0}|${stance}`, who: human ? A.id : `${a.shape}|${a.name}`, ref: a.ref || a.name, max, pose: body, t: T, loop, sync, dir: face, box: view || boxOf(pose), hq, job }, painter(job));
   ctx.restore();
 }
 
@@ -96547,6 +96547,11 @@ const ARM = { x: 6.5, y: -77, len: 30 }; // 前手的肩與臂長（moves.js 的
 const HB = { x: -72, y: -152, w: 144, h: 276 }; // 面容圖的範圍（面容座標）
 const heads = new Map();
 
+// 整顆頭（面容座標）。大圖直接描，小圖才先存成圖
+function paintHead(x, A, blink) {
+  drawFace(x, A, blink); if (!A.hat || A.hat === 'scarf') drawHairFront(x, A); else if (A.hat !== 'helmet') drawHairFront(x, { ...A, wild: false });
+  drawCrown(x, A); if (A.hat) hat(x, A);
+}
 function headSprite(A, u, blink) {
   const q = max(1, Math.ceil(u * 2) / 2), key = `${A.id}|${q}|${blink}`;
   let c = heads.get(key);
@@ -96554,8 +96559,7 @@ function headSprite(A, u, blink) {
   const s = q * HEAD * (q < 3 ? 1.6 : 1);
   c = newCanvas(Math.ceil(HB.w * s), Math.ceil(HB.h * s));
   const x = c.getContext('2d'); x.scale(s, s); x.translate(-HB.x, -HB.y); x.lineJoin = 'round';
-  drawFace(x, A, blink); if (!A.hat || A.hat === 'scarf') drawHairFront(x, A); else if (A.hat !== 'helmet') drawHairFront(x, { ...A, wild: false });
-  drawCrown(x, A); if (A.hat) hat(x, A);
+  paintHead(x, A, blink);
   if (heads.size > 160) heads.clear();
   heads.set(key, c);
   return c;
@@ -96696,8 +96700,8 @@ function drawXian(ctx, A, p, o) {
   if (A.shoulder) { pauldron(ctx, A, sx - 2.6, top + 2.4, 0.66 * B * (F ? 0.8 : 1), 1); pauldron(ctx, A, -sx + 2.6, top + 2.6, 0.76 * B * (F ? 0.8 : 1), -1); }
   if (A.collar) for (const s of [-1, 1]) cloth(ctx, curve([s * 3, top + 1.4, s * 5, top - 3, s * 8, top - 7, s * 9.6, top - 11.6], 6), curve([s * 8.6, top + 3, s * 10, top - 1, s * 11, top - 5, s * 9.8, top - 11.4], 6), tone(A.collar), { trim: { color: m.fill, w: 0.6, sides: 'R' }, hq });
   // 頭
-  const beat = (((t - 900) % 3200) + 3200) % 3200, blink = beat > 2500 && beat < 2760 ? (beat < 2570 || beat > 2690 ? 0.55 : 1) : 0, spr = headSprite(A, u, o.still ? 0 : blink); // 頭只轉動、不受身體的斜切影響：先找出頸在畫面上的位置，再回到沒有變形的座標作畫
-  { const M = ctx.getTransform(), I = base0.inverse(), q = I.multiply(M), nx = hx0 - 0.6, ny = hy0 + 7.6, X = q.a * nx + q.c * ny + q.e, Y = q.b * nx + q.d * ny + q.f; ctx.save(); ctx.setTransform(base0); ctx.translate(X, Y); ctx.rotate(hang + bend * 0.6 + p.lean * 0.35); ctx.translate(0.6, -7.6); const k = HEAD * (A.headScale || 1); ctx.drawImage(spr, HB.x * k, HB.y * k, HB.w * k, HB.h * k); if (A.crest) A.crest(ctx, { t, A, hx0: 0, hy0: 0 }); ctx.restore(); }
+  const beat = (((t - 900) % 3200) + 3200) % 3200, blink = beat > 2500 && beat < 2760 ? (beat < 2570 || beat > 2690 ? 0.55 : 1) : 0, spr = u > 3 ? null : headSprite(A, u, o.still ? 0 : blink); // 頭只轉動、不受身體的斜切影響：先找出頸在畫面上的位置，再回到沒有變形的座標作畫
+  { const M = ctx.getTransform(), I = base0.inverse(), q = I.multiply(M), nx = hx0 - 0.6, ny = hy0 + 7.6, X = q.a * nx + q.c * ny + q.e, Y = q.b * nx + q.d * ny + q.f; ctx.save(); ctx.setTransform(base0); ctx.translate(X, Y); ctx.rotate(hang + bend * 0.6 + p.lean * 0.35); ctx.translate(0.6, -7.6); const k = HEAD * (A.headScale || 1); if (spr) ctx.drawImage(spr, HB.x * k, HB.y * k, HB.w * k, HB.h * k); else { ctx.save(); ctx.scale(k, k); ctx.lineJoin = 'round'; paintHead(ctx, A, blink); ctx.restore(); } if (A.crest) A.crest(ctx, { t, A, hx0: 0, hy0: 0 }); ctx.restore(); }
   if (A.front) A.front(ctx, { t, p, u, cr, wy, A, top, hx, hy, hx0, hy0 });
   ctx.restore(); ctx.restore();
 }
@@ -97165,9 +97169,11 @@ function newBudget(small) { spent = 0; owed = Math.max(0, owed - 1); limit = sma
 let owed = 0;
 
 const pool = []; // 淘汰下來的畫布，尺寸相同就回收
+// 還有人拿它頂著用的影格，淘汰時不能銷毀或回收
+const held = (c) => { for (const v of last.values()) if (v[0] === c) return true; return false; };
 function keep(key, c) {
   store.set(key, c); pixels += c.width * c.height;
-  while (pixels > limit && store.size > 12) { const [k, o] = store.entries().next().value; store.delete(k); pixels -= o.width * o.height; if (o.close) o.close(); else if (pool.length < 12) pool.push(o); }
+  while (pixels > limit && store.size > 12) { const [k, o] = store.entries().next().value; store.delete(k); pixels -= o.width * o.height; if (!held(o)) { if (o.close) o.close(); else if (pool.length < 12) pool.push(o); } }
 }
 const touch = (key) => { const c = store.get(key); if (c) { store.delete(key); store.set(key, c); } return c; };
 
@@ -97221,7 +97227,7 @@ function show(ctx, L, o, paint) {
     const t0 = performance.now(); c = render(L, box, k, side, hq, (x) => paint(x, at)); { const d = performance.now() - t0; spent += d; cost += d; made++; if (d > 4) owed = Math.min(4, Math.round(d / 5)); }
     keep(key, c); return c;
   };
-  const put = (c, b) => ctx.drawImage(c, b.x, b.y, b.w, b.h);
+  const put = (c, b) => { if (c.width) ctx.drawImage(c, b.x, b.y, b.w, b.h); };
   // 大圖連續作畫：畫好一張換一張，永遠是真的在動
   if (atelier && o.loop && k > 3.2) {
     const old = last.get(o.ref), key = `~${base}`;
@@ -101257,7 +101263,7 @@ function createBossIntro() {
       const human = isHuman(a.shape) || a.look, tall = topOf({ ...a, rank: null }), push = 1 + t / INTRO_MS * 0.07;
       const size = (human ? h * 2 : Math.min(h * 0.98 / Math.max(0.62, tall), w * (slim ? 0.42 : 0.3))) * push, x = cx + (1 - ease(clamp(t / 700, 0, 1))) * w * 0.16;
       const y = human ? h * 0.42 + size * 0.88 : h * 0.55 + size * tall * 0.5;
-      drawFigure(ctx, { ...a, rank: null, weapon: null }, { x, y, size, dir: -1, shadow: false, t, gesture: human ? attireOf(a).gesture : null, pose: human ? POSES.idle : { ...POSES.idle, arm: 0.2 + 0.7 * reveal, lean: 0.12 * reveal }, colors: figureColors({ ...P, night: true }, wash, { hostile: true, lit: { color: wash, k: 0.5 } }), alpha: show * (1 - out) });
+      drawFigure(ctx, { ...a, rank: null, weapon: null }, { x, y, size, dir: -1, shadow: false, t, max: 14, view: human ? { x: -46, y: -126, w: 92, h: 84 } : null, gesture: human ? attireOf(a).gesture : null, pose: human ? POSES.idle : { ...POSES.idle, arm: 0.2 + 0.7 * reveal, lean: 0.12 * reveal }, colors: figureColors({ ...P, night: true }, wash, { hostile: true, lit: { color: wash, k: 0.5 } }), alpha: show * (1 - out) });
       // 名號出現前只看得到輪廓
       if (reveal < 1) { ctx.fillStyle = rgba('#05070c', 0.72 * (1 - reveal)); ctx.fillRect(w * 0.42, 0, w * 0.58, h); }
       // 題字：頭銜、名號（自左向右寫出）、等級
@@ -101327,7 +101333,7 @@ function paintCard(ctx, w, h, a, { t = 0, wash = '#7fc4ff', back = null } = {}) 
   ctx.globalCompositeOperation = 'source-over';
   // 立繪取到腰下，把手勢、神情都放進畫面；鏡頭隨呼吸微微推移
   const tall = topOf({ ...a, rank: null }), push = 1 + Math.sin(t * 0.0006) * 0.012, size = (human ? h * 1.1 : Math.min(h * 0.62 / Math.max(0.6, tall), w * 0.84)) * push, y = human ? h * 1.268 : h * 0.62 + size * tall * 0.5;
-  drawFigure(ctx, { ...a, rank: null, weapon: human ? a.weapon || null : null, ref: `card:${a.name}` }, { x: w * (human ? 0.47 : 0.47), y, size, t, shadow: false, pose: human ? POSES.idle : { ...POSES.idle, step: 0.35 }, gesture: human ? A.gesture : null, colors: figureColors({ ...P, night: false, low: P.low }, wash, { hostile: a.hostile, lit: { color: glow, k: 0.34 } }) });
+  drawFigure(ctx, { ...a, rank: null, weapon: human ? a.weapon || null : null, ref: `card:${a.name}` }, { x: w * (human ? 0.47 : 0.47), y, size, t, shadow: false, max: 20, view: human ? { x: -36, y: -128, w: 76, h: 112 } : null, pose: human ? POSES.idle : { ...POSES.idle, step: 0.35 }, gesture: human ? A.gesture : null, colors: figureColors({ ...P, night: false, low: P.low }, wash, { hostile: a.hostile, lit: { color: glow, k: 0.34 } }) });
   const R = rng(9); for (let i = 0; i < 46; i++) { const s = t * 0.00002 * (6 + (i % 5) * 3), x = (R() + Math.sin(t * 0.0004 + i) * 0.02) * w, yy = ((R() - s) % 1 + 1) % 1 * h; ctx.globalAlpha = 0.25 + 0.6 * Math.abs(Math.sin(t * 0.0012 + i)); ctx.fillStyle = i % 3 ? '#ffe2a0' : glow; ctx.beginPath(); ctx.arc(x, yy, 0.6 + (i % 4) * 0.5, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
   let g = ctx.createLinearGradient(0, h * 0.66, 0, h); g.addColorStop(0, 'rgba(6,12,30,0)'); g.addColorStop(1, 'rgba(6,12,30,.92)'); ctx.fillStyle = g; ctx.fillRect(0, h * 0.6, w, h * 0.4);
   ctx.restore();
@@ -101634,7 +101640,7 @@ function createOpening({ settings }) {
     const L = lights.at(mx), my = h * (slim ? 0.65 : 0.965);
     // 直式畫面：按鈕占了下緣，讓主角站在一塊伸出來的崖石上
     if (slim) { const r = ctx.createLinearGradient(0, my - 8, 0, my + h * 0.2); r.addColorStop(0, P.depth(0.12)); r.addColorStop(1, P.ink); ctx.fillStyle = r; ctx.beginPath(); ctx.moveTo(w + 4, my - 6); ctx.lineTo(w * 0.86, my - 1); ctx.lineTo(w * 0.5, my + 1); ctx.lineTo(w * 0.42, my + 9); ctx.lineTo(w * 0.55, my + h * 0.035); ctx.lineTo(w * 0.62, my + h * 0.09); ctx.lineTo(w * 0.8, my + h * 0.13); ctx.lineTo(w + 4, my + h * 0.26); ctx.closePath(); ctx.fill(); }
-    drawFigure(ctx, { shape: 'human', kind: 'player', name: '主角', tier: set.tier, weapon: 'sword' }, { x: mx, y: my, size: ms, dir: -1, t, pose: POSES.idle, colors: figureColors(P, '#6FB4E8', L), shade: L.shade });
+    drawFigure(ctx, { shape: 'human', kind: 'player', name: '主角', tier: set.tier, weapon: 'sword' }, { x: mx, y: my, size: ms, dir: -1, t, max: 10, pose: POSES.idle, colors: figureColors(P, '#6FB4E8', L), shade: L.shade });
     ambience.drawFront(ctx, t);
     ctx.drawImage(land.layers[1], -MARGIN, 0, land.W, h);
     // 左側與下緣壓暗，書名與按鈕才清楚

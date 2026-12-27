@@ -20,9 +20,11 @@ export function newBudget(small) { spent = 0; owed = Math.max(0, owed - 1); limi
 let owed = 0;
 
 const pool = []; // 淘汰下來的畫布，尺寸相同就回收
+// 還有人拿它頂著用的影格，淘汰時不能銷毀或回收
+const held = (c) => { for (const v of last.values()) if (v[0] === c) return true; return false; };
 function keep(key, c) {
   store.set(key, c); pixels += c.width * c.height;
-  while (pixels > limit && store.size > 12) { const [k, o] = store.entries().next().value; store.delete(k); pixels -= o.width * o.height; if (o.close) o.close(); else if (pool.length < 12) pool.push(o); }
+  while (pixels > limit && store.size > 12) { const [k, o] = store.entries().next().value; store.delete(k); pixels -= o.width * o.height; if (!held(o)) { if (o.close) o.close(); else if (pool.length < 12) pool.push(o); } }
 }
 const touch = (key) => { const c = store.get(key); if (c) { store.delete(key); store.set(key, c); } return c; };
 
@@ -76,7 +78,7 @@ export function show(ctx, L, o, paint) {
     const t0 = performance.now(); c = render(L, box, k, side, hq, (x) => paint(x, at)); { const d = performance.now() - t0; spent += d; cost += d; made++; if (d > 4) owed = Math.min(4, Math.round(d / 5)); }
     keep(key, c); return c;
   };
-  const put = (c, b) => ctx.drawImage(c, b.x, b.y, b.w, b.h);
+  const put = (c, b) => { if (c.width) ctx.drawImage(c, b.x, b.y, b.w, b.h); };
   // 大圖連續作畫：畫好一張換一張，永遠是真的在動
   if (atelier && o.loop && k > 3.2) {
     const old = last.get(o.ref), key = `~${base}`;

@@ -50,3 +50,21 @@ test('每個人都有自己的神情與站姿，同行不會全部一樣', () =>
   for (const look of ['hanli', 'nangongwan', 'quhun', 'yuancha', 'baohua']) { const A = attireOf({ name: look, look }); assert.ok(MOODS[A.mood] && GESTURES[A.gesture], look); }
   for (const tier of [0, 1, 2, 3, 4]) assert.ok(GESTURES[attireOf({ name: '主角', kind: 'player', tier }).gesture]);
 });
+
+test('影格庫滿了淘汰舊影格時，不銷毀還有人在用的那一張', async () => {
+  // 假畫布：畫到已銷毀的圖就丟錯，與瀏覽器相同
+  const ctxOf = () => new Proxy({ drawImage: (c) => { if (!c.width) throw new Error('image source is detached'); }, getTransform: () => ({ a: 5, b: 0, c: 0, d: 5 }), createLinearGradient: () => ({ addColorStop() {} }) }, { get: (o, k) => (k in o ? o[k] : () => {}), set: () => true });
+  const canvas = (w, h) => ({ width: w, height: h, getContext: ctxOf }), had = globalThis.document;
+  globalThis.document = { createElement: () => canvas(1, 1) };
+  try {
+    const { show, useAtelier, newBudget, boxOf } = await import('../gfx/finish.js');
+    const jobs = [], worker = { postMessage: (m) => jobs.push(m), terminate() {} }, ctx = ctxOf(), L = { amb: '#fff', ambA: 0, side: 1 };
+    const deliver = () => { for (const m of jobs.splice(0)) { const b = { width: Math.ceil(m.box.w * m.k), height: Math.ceil(m.box.h * m.k), close() { this.width = this.height = 0; } }; worker.onmessage({ data: { key: m.key, b } }); } };
+    const draw = (who, n) => { newBudget(false); const pose = { step: 0, lean: 0, hop: 0, head: n }; show(ctx, L, { ref: who, who, id: who, dir: 1, box: boxOf(pose), pose, t: 0, loop: false, hq: true, job: {} }, () => {}); };
+    useAtelier(worker);
+    for (const n of [0, 1, 1]) { draw('舊識', n); deliver(); } // 最後一次用的是背景畫好的圖
+    for (let n = 0; n < 90; n++) { draw('別人', n); deliver(); } // 塞滿影格庫
+    draw('舊識', 2); // 回來時新姿態還沒畫好，先用舊的頂著
+    assert.equal(jobs.length, 1);
+  } finally { globalThis.document = had; }
+});

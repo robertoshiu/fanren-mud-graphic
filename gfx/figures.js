@@ -183,7 +183,7 @@ export function painter({ a, C, pose, o }) {
   return (x, t) => { if (!kind.species || !drawCreature(x, C, pose, { ...o, t }, kind.species)) kind.draw(x, C, pose, { ...o, t }); };
 }
 // 在 (x, y) 畫一個人物；size 為人形高度（像素），dir 1 朝右、-1 朝左
-export function drawFigure(ctx, a, { x, y, size, dir = 1, pose = POSES.idle, colors, alpha = 1, rot = 0, t = 0, shadow = true, shade = null, max = 0, trace = null, loop = true, sync = false, gesture = null }) {
+export function drawFigure(ctx, a, { x, y, size, dir = 1, pose = POSES.idle, colors, alpha = 1, rot = 0, t = 0, shadow = true, shade = null, max = 0, trace = null, loop = true, sync = false, gesture = null, view = null }) {
   const s = (size / 100) * (RANK_SCALE[a.rank] || 1);
   if (shadow) {
     ctx.save();
@@ -210,6 +210,6 @@ export function drawFigure(ctx, a, { x, y, size, dir = 1, pose = POSES.idle, col
   // 姿態裡的離地與轉身由外層處理，不必分開存
   const { hop, turn, go, fade, ...body } = pose;
   const job = { a: { shape: a.shape, name: a.name, look: a.look, female: a.female, tier: a.tier, kind: a.kind, rank: a.rank }, C: human ? null : { ...colors, lit: null, light2: null }, pose, o };
-  show(ctx, L, { id: `${human ? A.id : `${a.shape}|${a.name}|${colors.washHex}`}|${a.weapon || ''}|${a.out ? 1 : 0}|${a.female ? 1 : 0}|${stance}`, who: human ? A.id : `${a.shape}|${a.name}`, ref: a.ref || a.name, max, pose: body, t: T, loop, sync, dir: face, box: boxOf(pose), hq, job }, painter(job));
+  show(ctx, L, { id: `${human ? A.id : `${a.shape}|${a.name}|${colors.washHex}`}|${a.weapon || ''}|${a.out ? 1 : 0}|${a.female ? 1 : 0}|${stance}`, who: human ? A.id : `${a.shape}|${a.name}`, ref: a.ref || a.name, max, pose: body, t: T, loop, sync, dir: face, box: view || boxOf(pose), hq, job }, painter(job));
   ctx.restore();
 }
