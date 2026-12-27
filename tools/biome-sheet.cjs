@@ -29,8 +29,8 @@ function cell(scene, sky, figures = true) {
   const y = H * (GROUND + 0.085);
   const before = x.getImageData(0, 0, W, H).data;
   if (figures) {
-    drawFigure(x, { shape: 'human', weapon: 'sword' }, { x: W * 0.36, y, size: 96, colors: figureColors(land.P, '#6FB4E8') });
-    drawFigure(x, { shape: 'beast' }, { x: W * 0.66, y, size: 96, dir: -1, colors: figureColors(land.P, '#D98A6A', { hostile: true }) });
+    drawFigure(x, { shape: 'human', weapon: 'sword' }, { sync: true, loop: false, x: W * 0.36, y, size: 96, colors: figureColors(land.P, '#6FB4E8') });
+    drawFigure(x, { shape: 'beast' }, { sync: true, loop: false, x: W * 0.66, y, size: 96, dir: -1, colors: figureColors(land.P, '#D98A6A', { hostile: true }) });
   }
   // 剪影覆蓋處與原背景的平均明暗差
   const after = x.getImageData(0, 0, W, H).data;

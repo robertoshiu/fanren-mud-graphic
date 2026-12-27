@@ -25,6 +25,8 @@ export function noise1(R, n = 64) {
   };
 }
 
+// 離屏畫布：頁面裡用一般畫布，背景執行緒裡用 OffscreenCanvas
+export function newCanvas(w, h) { if (typeof document === 'undefined') return new OffscreenCanvas(w, h); const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const ease = (t) => 1 - (1 - clamp(t, 0, 1)) ** 3;

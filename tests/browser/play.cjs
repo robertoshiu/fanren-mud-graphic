@@ -53,6 +53,11 @@ const T = {
     await p.click('.realm-pick[data-pick="renjie"]');
     await p.fill('#login-id', 'hanli'); await p.fill('#create-name', '韓立測試'); await p.click('#btn-ascend');
     await p.waitForFunction(() => document.querySelector('#who-name').textContent.includes('韓立')); await p.waitForTimeout(1200);
+    ok('人物在背景執行緒作畫，影格會存起來', await p.evaluate(() => { const s = window.FANREN_GFX.sprites(); return s.atelier && s.count > 5; }));
+    await p.click('.who-btn'); await p.waitForTimeout(900);
+    ok('點頭像看立繪', await p.evaluate(() => { const c = document.querySelector('.gfx-card[open] .card-canvas'); if (!c) return false; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; const s = new Set(); for (let i = 0; i < d.length; i += 2004) s.add((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]); return s.size > 200; }));
+    await p.keyboard.press('Escape'); await p.waitForTimeout(150);
+    ok('按 Esc 關閉立繪', !(await p.isVisible('.gfx-card')));
     ok('入界後開場畫停止', !(await p.evaluate(() => window.FANREN_GFX.opening.on)));
     const boss = (id, name) => p.evaluate(([i, n]) => window.FANREN_GFX.stage.combat({ v: 1, fightId: i, seq: 1, foes: [{ ref: '@9', name: n, title: '冥河神乳守衛', shape: 'human', rank: 'boss', level: 1480, hostile: true, hp: 80 }], events: [{ t: 'start' }, { t: 'attack', from: 'me', to: '@9', cat: 'sword', skill: '試招', result: 'hit', dmg: 9, left: 80 }] }), [id, name]);
     const st = () => p.evaluate(() => { const s = window.FANREN_GFX.stage; return { intro: s.root.classList.contains('intro'), hold: s.battle.hold > 0, hp: s.battle.unit('@9').hp }; });
@@ -199,6 +204,7 @@ const T = {
         const refs = ['@11', '@12', '@13', '@14', '@15', '@16'];
         stage.setActors({ seed: stage.view.scene.seed, actors: refs.map((ref, i) => ({ ref, name: ref, shape: i % 2 ? 'human' : 'golem', kind: i % 2 ? 'partner' : 'puppet', hostile: false, cmd: '' })) });
         stage.combat({ v: 1, fightId: 'ally', seq: 0, foes: [{ ref: '@1', name: '木樁', shape: 'beast', hostile: true, hp: 80 }], events: refs.map((from) => ({ t: 'attack', from, to: '@1', cat: 'sword', el: 'fire', skill: '試招', result: 'hit', dmg: 5, ally: true, left: 80 })) });
+        stage.combat = () => {}; // 之後 3 秒只看這一場布置的協戰，不混入仍在進行的真實戰鬥
         const acted = new Set(); let most = 0;
         const until = performance.now() + 3200;
         while (performance.now() < until) {

@@ -30,7 +30,7 @@ function strip(ev, { night = false, limit = 120, dt = 10 } = {}) {
     for (let i = 0; i < 3; i++) x.drawImage(land.layers[i], -MARGIN, 0, land.W, H);
     x.fillStyle = 'rgba(8,12,22,' + (0.2 + b.dim()) + ')'; x.fillRect(0, 0, W, H); // 與 stage.js 相同
     b.drawBanner(x, W, H); // 與 stage.js 相同：招名在人物後面
-    for (const [ref, a, d] of [['me', { shape: 'human', weapon: b.unit('me').arm || 'sword' }, 1], ['@1', { shape: 'beast', hostile: true }, -1]]) { const s = b.stance(ref); drawFigure(x, a, { x: X(ref) + s.dx, y: Y(), size: SIZE, dir: d, pose: s.pose, colors: figureColors(land.P, d > 0 ? '#6FB4E8' : '#D98A6A', { hostile: a.hostile }) }); }
+    for (const [ref, a, d] of [['me', { shape: 'human', weapon: b.unit('me').arm || 'sword' }, 1], ['@1', { shape: 'beast', hostile: true }, -1]]) { const s = b.stance(ref); drawFigure(x, a, { sync: true, loop: false, x: X(ref) + s.dx, y: Y(), size: SIZE, dir: d, pose: s.pose, colors: figureColors(land.P, d > 0 ? '#6FB4E8' : '#D98A6A', { hostile: a.hostile }) }); }
     const t0 = performance.now(); b.draw(x, X, Y, SIZE, W, H); sparks.draw(x); costs.push(performance.now() - t0);
     x0.clearRect(0, 0, W, H); const banner = b.banner, floats = b.floats.splice(0); b.banner = null; b.draw(x0, X, Y, SIZE, W, H); sparks.draw(x0); b.banner = banner; b.floats.push(...floats);
     const d = x0.getImageData(0, 0, W, H).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 40) n++; ink = Math.max(ink, n); if (at === AT[1]) fan = n; // 飛劍在身後展開的那一格

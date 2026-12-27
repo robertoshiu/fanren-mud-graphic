@@ -5,9 +5,11 @@ import { icon, iconPath, installIcons } from './icons.js';
 import { createSettings } from './settings.js';
 import { createStage } from './stage.js';
 import { createFightLog } from './fightlog.js';
+import { spriteStats } from './finish.js';
 import { installPanels } from './panels.js';
 import { installItems } from './items.js';
 import { createOpening } from './opening.js';
+import { openAtelier, serve } from './atelier.js';
 import { createSound } from './sound.js';
 import { installShowcase } from './showcase.js';
 import { createCeremony } from './ceremony.js';
@@ -75,7 +77,7 @@ function start(client) {
   const open1 = () => { try { opening = createOpening({ settings }); } catch (e) { console.error('[gfx] 開場畫無法顯示', e); document.querySelector('.gfx-opening')?.remove(); window.FANREN_LOGIN?.sky.start(); } };
   if (window.FANREN_LOGIN) open1(); else document.addEventListener('DOMContentLoaded', open1, { once: true });
   // 測試與除錯用
-  window.FANREN_GFX = { settings, stage, sound, get opening() { return opening; }, ceremony, showcase, get failed() { return failed; } };
+  window.FANREN_GFX = { sprites: spriteStats, settings, stage, sound, get opening() { return opening; }, ceremony, showcase, get failed() { return failed; } };
 }
 
 // 自動畫質：入場後量一秒的實際耗時，夠快才開華麗；之後連續 3 秒低於 30 格就降檔
@@ -155,4 +157,5 @@ function settingsDialog(settings) {
   return d;
 }
 
-if (window.FANREN_CLIENT) start(window.FANREN_CLIENT);
+if (window.FANREN_ATELIER) serve();
+else if (window.FANREN_CLIENT) { openAtelier(document.currentScript?.textContent); start(window.FANREN_CLIENT); }

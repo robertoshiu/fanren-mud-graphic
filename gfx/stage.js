@@ -9,6 +9,8 @@ import { armOf } from './moves.js';
 import { createAmbience } from './ambience.js';
 import { createLights } from './lights.js';
 import { auraOf, createBossIntro, drawAura } from './boss.js';
+import { createCards } from './card.js';
+import { newBudget, spritesReady } from './finish.js';
 import { paintPortrait } from './portrait.js';
 import { outfitOf, tierOf } from './wardrobe.js';
 import { LOOK_WASH } from './looks.js';
@@ -72,7 +74,7 @@ export function createStage({ client, settings, sound = null }) {
     repaint(false);
   }
   const groundY = () => V.h * (GROUND + 0.085);
-  const figure = () => (battle.on ? clamp(V.h * (narrow() ? 0.44 : 0.47), 34, 150) : clamp(V.h * 0.5, 34, 104));
+  const figure = () => (battle.on ? clamp(V.h * (narrow() ? 0.5 : 0.52), 34, 250) : clamp(V.h * (narrow() ? 0.52 : 0.56), 34, 230));
   const narrow = () => V.w < 560;
 
   // ---------- 場景 ----------
@@ -197,6 +199,7 @@ export function createStage({ client, settings, sound = null }) {
       const shown = V.actors.slice(0, max);
       labels.replaceChildren(...shown.map((a, i) => {
         const b = link(a, `gfx-actor${a.hostile ? ' foe' : ''}`, el('span', { class: 'nm' }, a.name), a.level ? el('span', { class: 'lv' }, `Lv${a.level}`) : '');
+        b.dataset.ref = a.ref;
         const H = size * topOf(a) + 26;
         b.style.left = `${spotX(i)}px`; b.style.top = `${groundY() - size * topOf(a) - 24}px`; b.style.height = `${Math.max(44, H)}px`;
         b.setAttribute('aria-label', `${a.name}${a.level ? `，${a.level} 級` : ''}${a.hostile ? '，敵對' : ''}`);
@@ -249,8 +252,8 @@ export function createStage({ client, settings, sound = null }) {
   const carried = (a) => (a.shape === 'human' && !a.look && a.arm && ['guard', 'robber', 'youth', 'daoist', 'demon'].includes(outfitOf(a).role) ? armOf(a.arm) : null);
   function drawActor(a, ref, x, o = {}) {
     const wash = o.wash || hashWash(a);
-    const { lit, shade } = lights.at(x);
-    drawFigure(ctx, a, { x, y: battle.on ? battleY(ref) : groundY(), size: figure(), shade, colors: figureColors(V.land.P, wash, { hostile: a.hostile, flash: o.flash, lit }), t: settings.still ? 0 : V.t, ...o });
+    const { lit, shade, spark } = lights.at(battle.on ? battleX(ref) : x);
+    drawFigure(ctx, a, { x, y: battle.on ? battleY(ref) : groundY(), size: figure(), shade, colors: figureColors(V.land.P, wash, { hostile: a.hostile, flash: o.flash, lit, spark }), max: battle.on ? (narrow() ? 1.4 : settings.level === 'rich' ? 3 : 2.3) : settings.level === 'rich' ? 4 : 3, t: settings.still ? 0 : V.t, ...o });
   }
   const player = () => ({ shape: 'human', kind: 'player', name: V.me?.name || '你', tier: V.me?.tier || 0, female: V.me?.female, weapon: V.me?.weapon ?? 'sword', phase: 0 });
 
@@ -299,8 +302,8 @@ export function createStage({ client, settings, sound = null }) {
       const g = dx ? ctx.createLinearGradient(at - r, 0, at + r, 0) : ctx.createLinearGradient(0, at - r, 0, at + r);
       g.addColorStop(0, rgba(land.P.low, 0)); g.addColorStop(0.5, rgba(land.P.low, dx ? 0.75 : 0.95)); g.addColorStop(1, rgba(land.P.low, 0));
       ctx.fillStyle = g; if (dx) ctx.fillRect(at - r, 0, r * 2, h); else ctx.fillRect(0, at - r, w, r * 2);
-      const s = Math.sin(V.t * 0.016);
-      drawActor(player(), 'me', meX(), { wash: WASH.player, dir: dx < 0 ? -1 : 1, pose: { ...POSES.idle, step: 0.25 + 0.75 * Math.abs(s), lean: 0.14, arm: 0.12 + s * 0.16, off: 0.1 - s * 0.2, hop: Math.abs(s) * 0.02 } });
+      const s = Math.sin(V.t * 0.016), q = Math.round(s * 5) / 5;
+      drawActor(player(), 'me', meX(), { wash: WASH.player, dir: dx < 0 ? -1 : 1, loop: false, pose: { ...POSES.idle, step: 0.25 + 0.75 * Math.abs(q), lean: 0.14, arm: 0.12 + q * 0.16, off: 0.1 - q * 0.2, hop: Math.abs(s) * 0.02 } });
     } else if (V.fade < 1 && V.old) {
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalAlpha = 1 - ease(V.fade);
@@ -370,7 +373,7 @@ export function createStage({ client, settings, sound = null }) {
     // 手上的兵器跟著這一招走；還沒出過手時用場景資料裡的兵器
     u.arm ??= a.weapon || a.arm ? armOf(a.weapon || a.arm) : null;
     const size = fitSize(a, ref), who = { ...a, phase: u.phase, weapon: u.arm, out: u.arm === 'whip' && battle.cuts.some((c) => c.e.from === ref && c.t > c.len * 0.2) };
-    if (s.dodge > 0) drawActor(who, ref, x, { dir, size, pose: s.pose, alpha: 0.28 * s.dodge, wash, shadow: false });
+    if (s.dodge > 0) drawActor(who, ref, x, { dir, size, pose: s.pose, loop: false, alpha: 0.28 * s.dodge, wash, shadow: false });
     if (a.rank === 'boss' && !settings.lite && !settings.still && !u.falling) drawAura(ctx, x, battleY(ref), size * topOf(a), wash, V.t, u.shown < 30);
     // 身後一團淡光，把人物從背景托出來
     if (!settings.lite) {
@@ -379,7 +382,7 @@ export function createStage({ client, settings, sound = null }) {
     }
     // 記下兵器尖端走過的路，畫成殘影
     const trace = s.striking && !settings.still ? (c, x0, y0, x1, y1) => { const m = c.getTransform(), at = (px, py) => [(m.a * px + m.c * py + m.e) / V.dpr, (m.b * px + m.d * py + m.f) / V.dpr]; const [p0, p1] = [at(x0, y0), at(x1, y1)]; u.trail.push({ t: 0, x0: p0[0], y0: p0[1], x1: p1[0], y1: p1[1] }); } : null;
-    drawActor(who, ref, x - dir * s.dodge * size * 0.3 - dir * (1 - s.enter) * 40, { dir, size, pose: s.pose, alpha: alpha * (1 - s.fade), rot: -dir * s.fall * 1.2, flash: s.flash * 0.5, wash, trace });
+    drawActor(who, ref, x - dir * s.dodge * size * 0.3 - dir * (1 - s.enter) * 40, { dir, size, pose: s.pose, loop: s.steady, alpha: alpha * (1 - s.fade), rot: -dir * s.fall * 1.2, flash: s.flash * 0.5, wash, trace });
   }
 
   function frame(ts) {
@@ -393,7 +396,7 @@ export function createStage({ client, settings, sound = null }) {
     if (calm && settings.level !== 'rich' && V.acc < 32 && !V.dirty) { V.raf = requestAnimationFrame(frame); return; }
     const step = V.acc;
     V.acc = 0;
-    newFrame();
+    newFrame(); newBudget(narrow());
     const t0 = performance.now();
     V.t += step;
     if (V.fade < 1 && (V.fade = Math.min(1, V.fade + step / (V.slide ? WALK_MS : FADE_MS))) >= 1) V.old = V.slide = null;
@@ -413,6 +416,7 @@ export function createStage({ client, settings, sound = null }) {
     V.onFrame?.(step, ms);
     if (moving() && !V.raf) V.raf = requestAnimationFrame(frame); // onFrame 裡切換畫質時可能已經排好下一格
   }
+  spritesReady(() => { if (!moving()) wake(); }); // 畫面靜止時，背景畫好也要換上
   // 沒有任何東西在動就停止重畫
   const moving = () => battle.on || V.storm > 0 || sparks.active || V.fade < 1 || Math.abs(V.px - V.tx) >= 0.004 || V.dirty || (!settings.still && (weather.count() > 0 || ambience.on || settings.level === 'rich'));
   function wake() {
@@ -422,8 +426,15 @@ export function createStage({ client, settings, sound = null }) {
 
   // 側欄名字前的頭像，與場景裡的主角同一身打扮
   const face = el('canvas', { class: 'who-face', 'aria-hidden': 'true' });
-  document.querySelector('.panel.who')?.prepend(face);
-  function avatar() { if (V.me?.name) paintPortrait(face, player(), WASH.player, 46); }
+    function avatar() { if (V.me?.name) paintPortrait(face, player(), WASH.player, 58); }
+  // 立繪：點自己的頭像，或場景人物選單裡的「立繪」
+  const cards = createCards({ settings });
+  const faceBtn = el('button', { type: 'button', class: 'who-btn', 'aria-label': '看自己的立繪', title: '立繪' }, face);
+  document.querySelector('.panel.who')?.prepend(faceBtn);
+  faceBtn.addEventListener('click', () => cards.open({ ...player(), realm: document.querySelector('.panel.who')?.innerText.match(/(練氣|築基|結丹|元嬰|化神|煉虛|合體|大乘|真仙|金仙|太乙|大羅|道祖)[^\s・]*/)?.[0] }, WASH.player));
+  const pop = document.getElementById('pop'); let picked = null;
+  labels.addEventListener('click', (e) => { const ref = e.target.closest('.gfx-actor')?.dataset.ref; picked = ref ? V.actors.find((x) => x.ref === ref) : null; }, true);
+  if (pop) new MutationObserver(() => { const a = picked; if (!a || pop.querySelector('.card-open') || !pop.querySelector('button')) return; const b = el('button', { type: 'button', class: 'card-open' }, '立繪'); b.addEventListener('click', () => { pop.hidden = true; cards.open({ ...a, weapon: carried(a) }, hashWash(a)); }); picked = null; (pop.querySelector('.btns') || pop).append(b); }).observe(pop, { childList: true, subtree: true });
   // 進入新地區：題上地名
   const regionEl = el('div', { class: 'gfx-region', 'aria-hidden': 'true' });
   root.append(regionEl);

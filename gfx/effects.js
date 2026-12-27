@@ -1,7 +1,11 @@
 // 招式特效：兵器軌跡、九靈根火花、飛劍齊出。只負責畫，時間與血量由 battle.js 管。
 // 隨機感一律由 c.seed 與粒子的 p.a 推導，同一招重畫時形狀固定、不閃爍。
-import { GOLD, INK } from './palette.js';
-import { clamp, ease, lerp } from './util.js';
+import { GOLD } from './palette.js';
+import { clamp, ease, lerp, mix } from './util.js';
+import { gem, metal, plate, taper } from './cloth.js';
+
+const INK = '#0c1c44'; // 靈光的暗部用深青，不用純黑
+const hot = (c) => (/^#[0-9a-f]{6}$/i.test(c) ? mix(c, '#ffffff', 0.62) : '#ffffff');
 
 const TAU = Math.PI * 2;
 const HIT = 0.45; // 與 battle.js 的結算時點相同
@@ -11,17 +15,19 @@ function line(ctx, pts) {
   ctx.beginPath();
   pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
 }
-// 先描墨邊再填色：淡色屬性在白天背景上仍看得出輪廓
-function inked(ctx, edge = INK) {
-  const style = ctx.strokeStyle, a = ctx.globalAlpha;
-  ctx.strokeStyle = edge; ctx.globalAlpha = a * 0.7; ctx.lineWidth = 1.8; ctx.stroke();
-  ctx.strokeStyle = style; ctx.globalAlpha = a; ctx.fill();
+// 靈力凝成的形體：外圍兩層光暈、半透的身、發亮的邊
+function inked(ctx) {
+  const c = ctx.fillStyle, style = ctx.strokeStyle, a = ctx.globalAlpha;
+  ctx.strokeStyle = c; if (!slim) { ctx.globalAlpha = a * 0.16; ctx.lineWidth = 8; ctx.stroke(); } ctx.globalAlpha = a * 0.34; ctx.lineWidth = 3.6; ctx.stroke();
+  ctx.globalAlpha = a * 0.72; ctx.fill();
+  ctx.strokeStyle = hot(c); ctx.globalAlpha = a * 0.95; ctx.lineWidth = 0.9; ctx.stroke();
+  ctx.strokeStyle = style; ctx.globalAlpha = a;
 }
-// 線狀火花：墨線墊底、屬性色在上
+// 線狀火花：光暈墊底、白熱芯在上
 function twoTone(ctx, w) {
-  const style = ctx.strokeStyle;
-  ctx.strokeStyle = INK; ctx.lineWidth = w + 1.8; ctx.stroke();
-  ctx.strokeStyle = style; ctx.lineWidth = w; ctx.stroke();
+  const style = ctx.strokeStyle, a = ctx.globalAlpha;
+  ctx.globalAlpha = a * 0.2; ctx.lineWidth = w + 7; ctx.stroke(); ctx.globalAlpha = a * 0.5; ctx.lineWidth = w + 2.4; ctx.stroke();
+  ctx.globalAlpha = a; ctx.strokeStyle = hot(style); ctx.lineWidth = w * 0.8; ctx.stroke(); ctx.strokeStyle = style;
 }
 function at(ctx, x, y, angle, paint) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(angle); paint(); ctx.restore();
@@ -193,24 +199,24 @@ function ribbon(ctx, pts, width) {
   });
   line(ctx, left.concat(right)); ctx.closePath(); ctx.fill();
 }
-// 墨邊、屬性色、亮芯三層；dry 是飛白的條數
+// 一道劍氣：由外而內是散光、流光、白熱的芯；dry 是伴隨的光絲條數
+let slim = false; // 手機尺寸：光層與光點減量
 function stroke(ctx, pts, width, color, alpha, dry = 0) {
-  ctx.globalAlpha = alpha * 0.55; ctx.fillStyle = INK; ribbon(ctx, pts, (u) => width(u) * 1.2 + 1.3);
-  ctx.globalAlpha = alpha; ctx.fillStyle = color; ribbon(ctx, pts, width);
-  ctx.fillStyle = '#ffffff'; ctx.globalAlpha = alpha * 0.9; ribbon(ctx, pts, (u) => width(u) * 0.24);
-  ctx.strokeStyle = color; ctx.globalAlpha = alpha * 0.85;
-  for (let i = 1; i <= dry; i++) {
-    ctx.lineWidth = 1.8 - i * 0.2; ctx.setLineDash([9 + i * 4, 3 + i * 2, 3, 4]);
-    line(ctx, pts.slice(0, Math.ceil(pts.length * (0.95 - i * 0.12))).map(([x, y]) => [x + i * 2.6, y + i * 4])); ctx.stroke();
-  }
-  ctx.setLineDash([]);
-  ctx.globalAlpha = alpha;
+  if (slim) { ctx.fillStyle = color; ctx.globalAlpha = alpha * 0.28; ribbon(ctx, pts, (u) => width(u) * 2.2 + 1); ctx.globalAlpha = alpha * 0.85; ribbon(ctx, pts, width); ctx.fillStyle = '#ffffff'; ctx.globalAlpha = alpha; ribbon(ctx, pts, (u) => width(u) * 0.36); ctx.strokeStyle = ctx.fillStyle = color; return; }
+  ctx.fillStyle = color; ctx.globalAlpha = alpha * 0.13; ribbon(ctx, pts, (u) => width(u) * 3.1 + 2); ctx.globalAlpha = alpha * 0.26; ribbon(ctx, pts, (u) => width(u) * 1.8 + 1);
+  ctx.globalAlpha = alpha * 0.8; ribbon(ctx, pts, width);
+  ctx.fillStyle = hot(color); ctx.globalAlpha = alpha * 0.85; ribbon(ctx, pts, (u) => width(u) * 0.55);
+  ctx.fillStyle = '#ffffff'; ctx.globalAlpha = alpha; ribbon(ctx, pts, (u) => width(u) * 0.24);
+  for (let i = 1; i <= dry + 1; i++) taper(ctx, pts.slice(0, Math.ceil(pts.length * (0.97 - i * 0.1))).map(([x, y], n) => [x + i * 3.4 + Math.sin(n * 0.7 + i) * 2, y + i * 4.6]), 2.2 - i * 0.3, i % 2 ? hot(color) : color, alpha * 0.8);
+  // 沿途灑落的光點
+  ctx.fillStyle = '#ffffff'; for (let i = 1; i < pts.length; i += 2) { const [x, y] = pts[i], q = Math.sin(i * 12.9 + pts[0][0]) * 0.5 + 0.5, w = width(i / (pts.length - 1)); ctx.globalAlpha = alpha * (0.3 + q * 0.6); ctx.beginPath(); ctx.arc(x + (q - 0.5) * w * 5, y + Math.cos(i * 7.3) * w * 2.4, 0.5 + q * 1.1, 0, TAU); ctx.fill(); }
+  ctx.strokeStyle = ctx.fillStyle = color; ctx.globalAlpha = alpha;
 }
 // 帶墨邊的屬性色線條
 function mark(ctx, pts, w, color, alpha) {
   ctx.globalAlpha = alpha;
-  ctx.strokeStyle = INK; ctx.lineWidth = w + 2.2; line(ctx, pts); ctx.stroke();
-  ctx.strokeStyle = color; ctx.lineWidth = w; line(ctx, pts); ctx.stroke();
+  line(ctx, pts); ctx.strokeStyle = color; ctx.globalAlpha = alpha * 0.2; ctx.lineWidth = w * 2.6 + 5; ctx.stroke(); ctx.globalAlpha = alpha * 0.55; ctx.lineWidth = w + 1.6; ctx.stroke();
+  ctx.strokeStyle = hot(color); ctx.globalAlpha = alpha; ctx.lineWidth = w * 0.7; ctx.stroke(); ctx.strokeStyle = color;
 }
 const sample = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
 const belly = (w) => (u) => w * Math.max(0.03, Math.sin(Math.PI * u ** 0.85)) ** 0.8;
@@ -384,8 +390,8 @@ const CUTS = {
     ctx.save(); ctx.translate(x, cy); ctx.scale(dir * s, s);
     // 掌心在前：四指朝上、拇指在旁，略扁成透視
     const hand = () => { ctx.beginPath(); ctx.ellipse(0, 0.24, 0.42, 0.5, 0, 0, TAU); for (const [fx, fy, r, q] of [[-0.33, -0.44, 0.11, -0.16], [-0.1, -0.6, 0.12, -0.05], [0.13, -0.58, 0.12, 0.07], [0.35, -0.42, 0.1, 0.18], [-0.5, 0.06, 0.12, -0.8]]) { ctx.moveTo(fx + r, fy); ctx.ellipse(fx, fy, r, 0.36, q, 0, TAU); } };
-    ctx.globalAlpha = v.fade * 0.75; ctx.fillStyle = INK; ctx.save(); ctx.scale(1.1, 1.1); hand(); ctx.fill(); ctx.restore();
-    ctx.globalAlpha = v.fade * 0.92; ctx.fillStyle = color; hand(); ctx.fill();
+    ctx.fillStyle = color; for (const [q, al] of [[1.5, 0.12], [1.28, 0.2], [1.12, 0.32]]) { ctx.globalAlpha = v.fade * al; ctx.save(); ctx.scale(q, q); hand(); ctx.fill(); ctx.restore(); }
+    { const g2 = ctx.createRadialGradient(0, 0.1, 0.05, 0, 0.05, 1); g2.addColorStop(0, '#ffffff'); g2.addColorStop(0.35, hot(color)); g2.addColorStop(1, color); ctx.globalAlpha = v.fade * 0.86; ctx.fillStyle = g2; hand(); ctx.fill(); }
     ctx.globalAlpha = v.fade * 0.8; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.035; ctx.beginPath(); ctx.moveTo(-0.3, 0.08); ctx.quadraticCurveTo(0, 0.22, 0.32, 0.02); ctx.moveTo(-0.26, 0.24); ctx.quadraticCurveTo(-0.02, 0.36, 0.06, 0.66); ctx.stroke();
     ctx.restore();
     for (let i = 1; i <= 3 && g <= 0; i++) mark(ctx, [[x - dir * s * (0.6 + i * 0.35), cy + (i - 2) * s * 0.5], [x - dir * s * (1.2 + i * 0.4), cy + (i - 2) * s * 0.5]], 1.6, color, v.fade * 0.7);
@@ -428,7 +434,7 @@ const CUTS = {
       const a = v.fade * (k < HIT ? 1 : 1 - (k - HIT) * 4), r = S * 0.1;
       stroke(ctx, pts, (u) => S * 0.075 * u + 0.3, v.color, a);
       const disc = (R, fill, alpha) => { ctx.globalAlpha = alpha; ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(ox, oy, R, 0, TAU); ctx.fill(); };
-      disc(r + 2, INK, a * 0.6); disc(r, v.color, a); disc(r * 0.45, '#ffffff', a);
+      disc(r * 2.6, v.color, a * 0.14); disc(r * 1.7, v.color, a * 0.28); disc(r, v.color, a); disc(r * 0.72, hot(v.color), a); disc(r * 0.45, '#ffffff', a);
       ctx.strokeStyle = v.color; ctx.lineWidth = 1.6;
       for (const s of [0, Math.PI]) { ctx.beginPath(); ctx.arc(ox, oy, r * 1.75, s + k * 14, s + k * 14 + 1.8); ctx.stroke(); }
     }
@@ -451,7 +457,7 @@ const CUTS = {
       P.push([x, y]);
       at(ctx, x, y, s < 1 ? Math.sin(v.k * 26 + i * 2) * 0.35 + dir * 0.3 : (i - 1) * 0.16, () => {
         const w = S * 0.085, H = S * 0.2;
-        ctx.globalAlpha = v.fade; ctx.fillStyle = INK; ctx.fillRect(-w - 1.4, -H - 1.4, w * 2 + 2.8, H * 2 + 2.8); ctx.fillStyle = '#f2dd9a'; ctx.fillRect(-w, -H, w * 2, H * 2);
+        ctx.fillStyle = color; for (const [q, al] of [[7, 0.14], [3.4, 0.3]]) { ctx.globalAlpha = v.fade * al; ctx.fillRect(-w - q, -H - q, (w + q) * 2, (H + q) * 2); } ctx.globalAlpha = v.fade; { const g2 = ctx.createLinearGradient(0, -H, 0, H); g2.addColorStop(0, '#fff3c0'); g2.addColorStop(1, '#d9a848'); ctx.fillStyle = g2; } ctx.fillRect(-w, -H, w * 2, H * 2); ctx.strokeStyle = '#fff8dc'; ctx.lineWidth = 0.8; ctx.strokeRect(-w + 1.4, -H + 1.4, w * 2 - 2.8, H * 2 - 2.8);
         ctx.strokeStyle = '#c23a2c'; ctx.lineWidth = 1.7; line(ctx, [[0, -H * 0.8], [0, H * 0.75]]); ctx.stroke(); line(ctx, [[-w * 0.6, -H * 0.5], [w * 0.6, -H * 0.4], [-w * 0.6, -H * 0.05], [w * 0.6, H * 0.1], [-w * 0.5, H * 0.45], [w * 0.5, H * 0.5]]); ctx.stroke();
       });
       if (g > 0) { const r = S * (0.08 + g * 0.26); mark(ctx, sample(16, (u) => [ex + Math.cos(u * TAU) * r, ey + Math.sin(u * TAU) * r]), 2.6 * (1 - g) + 0.5, color, v.fade * (1 - g * 0.4)); }
@@ -463,18 +469,19 @@ const CUTS = {
     const { tx, S, color, ground, cy } = v, p = clamp(v.k / HIT, 0, 1) ** 2.4, g = after(v), w = S * 0.31;
     const y = lerp(cy - S * 1.05, ground - w * 1.02, p), a = v.fade * clamp(v.k * 9, 0, 1);
     ctx.globalAlpha = a * 0.22; ctx.fillStyle = color; line(ctx, [[tx - w, y - w * 1.1], [tx + w, y - w * 1.1], [tx + w * 1.15, ground], [tx - w * 1.15, ground]]); ctx.closePath(); ctx.fill(); // 落印的光柱
-    ctx.globalAlpha = a; ctx.fillStyle = INK; ctx.fillRect(tx - w - 2.5, y - w - 2.5, w * 2 + 5, w * 1.5 + 5);
-    ctx.fillStyle = color; ctx.fillRect(tx - w, y - w, w * 2, w * 1.5);
-    ctx.fillStyle = INK; ctx.globalAlpha = a * 0.35; ctx.fillRect(tx - w, y + w * 0.22, w * 2, w * 0.28); ctx.globalAlpha = a;
-    ctx.fillStyle = color; ctx.strokeStyle = INK; ctx.beginPath(); ctx.ellipse(tx, y - w * 1.18, w * 0.5, w * 0.3, 0, 0, TAU); inked(ctx); // 印鈕
-    ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.6, w * 0.08); line(ctx, [[tx - w * 0.62, y - w * 0.72], [tx + w * 0.62, y - w * 0.72], [tx + w * 0.62, y - w * 0.3], [tx - w * 0.62, y - w * 0.3], [tx - w * 0.62, y + w * 0.08], [tx + w * 0.62, y + w * 0.08]]); ctx.stroke();
+    ctx.fillStyle = color; for (const [q, al] of [[12, 0.12], [6, 0.24]]) { ctx.globalAlpha = a * al; ctx.fillRect(tx - w - q, y - w - q, (w + q) * 2, w * 1.5 + q * 2); }
+    ctx.globalAlpha = a; const m = metal('#d9b25c'), jade = { hi: '#ffffff', light: hot(color), fill: color, dark: mix(color, '#0a1638', 0.62) };
+    plate(ctx, (c) => c.roundRect(tx - w, y - w, w * 2, w * 1.5, w * 0.08), jade, tx - w, y - w, tx + w, y + w * 0.5, 1); // 玉身
+    for (const q of [-1, 0.36]) plate(ctx, (c) => c.roundRect(tx - w * 1.05, y + w * q, w * 2.1, w * 0.16, 2), m, tx - w, 0, tx + w, 0, 0.6); // 金箍
+    plate(ctx, (c) => { c.moveTo(tx - w * 0.66, y - w); c.bezierCurveTo(tx - w * 0.8, y - w * 1.5, tx - w * 0.2, y - w * 1.3, tx - w * 0.24, y - w * 1.7); c.quadraticCurveTo(tx, y - w * 1.95, tx + w * 0.24, y - w * 1.7); c.bezierCurveTo(tx + w * 0.2, y - w * 1.3, tx + w * 0.8, y - w * 1.5, tx + w * 0.66, y - w); c.closePath(); }, m, tx - w * 0.6, y - w * 1.8, tx + w * 0.6, y - w, 0.8); gem(ctx, tx, y - w * 1.38, w * 0.13, color); // 獸鈕
+    ctx.strokeStyle = '#fff3c4'; ctx.lineWidth = Math.max(1.4, w * 0.06); line(ctx, [[tx - w * 0.62, y - w * 0.66], [tx + w * 0.62, y - w * 0.66], [tx + w * 0.62, y - w * 0.3], [tx - w * 0.62, y - w * 0.3], [tx - w * 0.62, y + w * 0.12], [tx + w * 0.62, y + w * 0.12]]); ctx.stroke();
     crack(ctx, v, 0.75);
     return [[tx - w, y], [tx, y], [tx + w, y]];
   },
   // 音：古鐘虛影震響，音波一圈圈盪向對手
   chime(ctx, v) {
     const { tx, cy, dir, S, color } = v, [hx, hy0] = handOf(v), hy = hy0 - v.size * 0.36, bw = v.size * 0.17, sw = Math.sin(v.k * 22) * 0.2 * (1 - v.k);
-    at(ctx, hx + dir * v.size * 0.06, hy, sw, () => { ctx.globalAlpha = v.fade; ctx.fillStyle = GOLD; ctx.strokeStyle = INK; ctx.beginPath(); ctx.moveTo(-bw, bw); ctx.quadraticCurveTo(-bw * 0.75, bw * 0.3, -bw * 0.66, -bw * 0.6); ctx.quadraticCurveTo(0, -bw * 1.6, bw * 0.66, -bw * 0.6); ctx.quadraticCurveTo(bw * 0.75, bw * 0.3, bw, bw); ctx.closePath(); inked(ctx); ctx.lineWidth = 1.2; line(ctx, [[-bw * 0.74, 0], [bw * 0.74, 0]]); ctx.stroke(); ctx.beginPath(); ctx.arc(0, bw * 1.12, bw * 0.2, 0, TAU); ctx.stroke(); });
+    at(ctx, hx + dir * v.size * 0.06, hy, sw, () => { ctx.globalAlpha = v.fade; ctx.fillStyle = GOLD; ctx.strokeStyle = INK; ctx.beginPath(); ctx.moveTo(-bw, bw); ctx.quadraticCurveTo(-bw * 0.75, bw * 0.3, -bw * 0.66, -bw * 0.6); ctx.quadraticCurveTo(0, -bw * 1.6, bw * 0.66, -bw * 0.6); ctx.quadraticCurveTo(bw * 0.75, bw * 0.3, bw, bw); ctx.closePath(); inked(ctx); { const g2 = ctx.createLinearGradient(-bw, 0, bw, 0), m = metal('#d9b25c'); [[0, m.dark], [0.25, m.fill], [0.42, m.hi], [0.6, m.fill], [1, m.dark]].forEach(([q, c]) => g2.addColorStop(q, c)); ctx.fillStyle = g2; ctx.fill(); } ctx.strokeStyle = '#fff0c0'; ctx.lineWidth = 1.2; line(ctx, [[-bw * 0.74, 0], [bw * 0.74, 0]]); ctx.stroke(); ctx.beginPath(); ctx.arc(0, bw * 1.12, bw * 0.2, 0, TAU); ctx.stroke(); });
     const pts = [];
     for (let i = 0; i < 4; i++) {
       const s = clamp((v.k - i * 0.09) / HIT, 0, 1.25), x = lerp(hx, tx, s), r = S * (0.16 + s * 0.26);
@@ -540,13 +547,11 @@ export const CUT_NAMES = Object.freeze(Object.keys(CUTS));
 export function drawTrail(ctx, trail, color, life = 150) {
   if (trail.length < 2) return;
   ctx.save();
-  for (let i = 1; i < trail.length; i++) {
-    const a = trail[i - 1], b = trail[i], k = 1 - b.t / life;
-    if (k <= 0) continue;
-    ctx.globalAlpha = 0.55 * k * k; ctx.fillStyle = color;
-    ctx.beginPath(); ctx.moveTo(a.x1, a.y1); ctx.lineTo(b.x1, b.y1); ctx.lineTo(b.x0, b.y0); ctx.lineTo(a.x0, a.y0); ctx.closePath(); ctx.fill();
-    ctx.globalAlpha = 0.9 * k; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(a.x1, a.y1); ctx.lineTo(b.x1, b.y1); ctx.stroke();
-  }
+  // 把每格的兵器位置平滑成一片光幕：外緣最亮，往握柄處散去
+  const fine = (kx, ky) => { const p = trail.map((q) => [q[kx], q[ky]]), out = []; for (let i = 0; i < p.length - 1; i++) { const [a, b, c, d] = [p[Math.max(0, i - 1)], p[i], p[i + 1], p[Math.min(p.length - 1, i + 2)]]; for (let k = 0; k < 6; k++) { const t = k / 6, t2 = t * t, t3 = t2 * t; out.push([0, 1].map((n) => 0.5 * (2 * b[n] + (c[n] - a[n]) * t + (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n]) * t2 + (3 * b[n] - a[n] - 3 * c[n] + d[n]) * t3))); } } out.push(p[p.length - 1]); return out; };
+  const tip = fine('x1', 'y1'), root = fine('x0', 'y0'), n = tip.length - 1, age = Math.max(0, 1 - trail[trail.length - 1].t / life);
+  for (const [f, al] of [[0.1, 0.16], [0.45, 0.24], [0.74, 0.4]]) { ctx.globalAlpha = al * age; ctx.fillStyle = f > 0.7 ? hot(color) : color; ctx.beginPath(); tip.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); for (let i = n; i >= 0; i--) { const k = f * (i / n) + (1 - i / n), q = Math.min(1, k); ctx.lineTo(root[i][0] + (tip[i][0] - root[i][0]) * (1 - (1 - q) * (i / n)), root[i][1] + (tip[i][1] - root[i][1]) * (1 - (1 - q) * (i / n))); } ctx.closePath(); ctx.fill(); }
+  taper(ctx, tip, 7, color, 0.4 * age); taper(ctx, tip, 2.6, '#ffffff', 0.95 * age);
   ctx.restore();
 }
 
@@ -670,12 +675,10 @@ const BURSTS = {
 // ── 飛劍齊出 ──
 function flyingSword(ctx, x, y, angle, len, color, alpha) {
   at(ctx, x, y, angle, () => {
-    const w = len * 0.105;
-    ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
-    line(ctx, [[len * 0.55, 0], [len * 0.34, -w], [-len * 0.2, -w * 0.8], [-len * 0.2, w * 0.8], [len * 0.34, w]]); ctx.closePath(); ctx.stroke(); ctx.fill();
-    ctx.fillStyle = GOLD; ctx.fillRect(-len * 0.26, -w * 1.9, len * 0.07, w * 3.8);
-    ctx.fillStyle = INK; ctx.fillRect(-len * 0.45, -w * 0.45, len * 0.19, w * 0.9);
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.9; line(ctx, [[-len * 0.17, 0], [len * 0.45, 0]]); ctx.stroke();
+    const w = len * 0.06, L = len * 1.15;
+    ctx.fillStyle = color; for (const [q, al] of [[4.4, 0.14], [2.5, 0.28]]) { ctx.globalAlpha = alpha * al; ctx.beginPath(); ctx.ellipse(L * 0.1, 0, L * 0.6, w * q, 0, 0, TAU); ctx.fill(); }
+    ctx.globalAlpha = alpha; plate(ctx, (c) => { c.moveTo(L * 0.62, 0); c.lineTo(L * 0.44, -w); c.lineTo(-L * 0.2, -w * 0.8); c.lineTo(-L * 0.2, w * 0.8); c.lineTo(L * 0.44, w); c.closePath(); }, { hi: '#ffffff', light: '#ffffff', fill: hot(color), dark: color }, 0, -w, 0, w, 0.5);
+    plate(ctx, (c) => { c.moveTo(-L * 0.18, -w * 0.8); c.quadraticCurveTo(-L * 0.2, -w * 3, -L * 0.13, -w * 3.4); c.quadraticCurveTo(-L * 0.16, -w, -L * 0.1, 0); c.quadraticCurveTo(-L * 0.16, w, -L * 0.13, w * 3.4); c.quadraticCurveTo(-L * 0.2, w * 3, -L * 0.18, w * 0.8); c.lineTo(-L * 0.4, w * 0.5); c.lineTo(-L * 0.42, 0); c.lineTo(-L * 0.4, -w * 0.5); c.closePath(); }, metal(GOLD), -L * 0.2, -w * 3, -L * 0.2, w * 3, 0.4);
   });
 }
 // v.k：-0.26..1。自身後升起成扇形 → 依序射出（最後一口在結算時抵達）→ 撞開翻落
@@ -722,6 +725,7 @@ export function drawCut(ctx, c, x, y, size) {
   const dir = Math.sign(tx - fx) || 1;
   const ground = y(e.to), cy = ground - size * 0.55;
   const S = size * (e.big ? 1.3 : 0.85);
+  slim = size < 110;
   const fade = k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4;
   const h = (i) => { const n = Math.sin(seed * 37.1 + i * 91.7) * 43758.5; return n - Math.floor(n); };
   const v = { fx, hx: fx + (c.dx || 0), tx, cy, ground, dir, size, S, color, seed, fade, k, h, arm: c.arm, hand: c.hand, up: c.move === 'rise' || c.move === 'drag', tilt: Math.sin(seed) * 0.3 };
@@ -731,7 +735,7 @@ export function drawCut(ctx, c, x, y, size) {
     const pts = (CUTS[c.cut] || CUTS.crescent)(ctx, v);
     if (BURSTS[e.el]) {
       // 附著在軌跡上的屬性碎片：大招多、普攻點到為止
-      const n = e.big ? 7 : 3;
+      const n = slim ? (e.big ? 4 : 2) : e.big ? 7 : 3;
       for (let i = 0; i < n && pts.length > 1; i++) {
         const j = Math.round(lerp(0.2, 0.98, (i + h(i + 40)) / n) * (pts.length - 1));
         const [px, py] = pts[j], [bx, by] = pts[Math.max(0, j - 1)];

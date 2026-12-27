@@ -14,6 +14,7 @@ const ALLY_MS = 230;
 // 動作本身比節拍長：下一招可以在收勢時接上，節奏不變而看得清楚蓄勢與出手
 const SHOW = { hit: 600, big: 980, ally: 660 };
 const TRAIL_MS = 150;
+const STEPS = 16; // 一招分成幾格身形
 
 export function createBattle({ settings, sparks }) {
   const S = {
@@ -44,7 +45,7 @@ export function createBattle({ settings, sparks }) {
       const reach = MOVES[m.move].reach;
       const color = ELEMENTS[e.el] || (S.foes.some((f) => f.ref === e.from && f.hostile !== false) ? '#ffa184' : TONE[m.arm] || '#eef4f7');
       if (e.from === 'me' && e.to !== 'me') S.focus = e.to;
-      from.base = S.stance(e.from).pose; // 從目前的姿態接招
+      from.base = from.poseT < from.poseLen ? S.stance(e.from).pose : null; // 還沒收勢就接招：從目前的姿態接過去
       if (m.arm) from.arm = m.arm;
       from.trail.length = 0;
       if (e.ally) {
@@ -90,8 +91,8 @@ export function createBattle({ settings, sparks }) {
       to.hp = e.left;
       Object.assign(to, { pose: 'hurt', poseT: 0, poseLen: 260, flash: settings.flash ? 1 : 0, knock: dir * (e.big ? 16 : 8) });
       S.floats.push({ ref: e.to, text: `${e.n > 1 ? `×${e.n} ` : ''}${e.dmg}`, t: 0, color: e.to === 'me' ? '#ff8a78' : e.big || e.crit ? GOLD : '#f4f1e6', size: e.big || e.crit ? 23 : 16, ...(e.ally ? spread() : { dy: 0 }) });
-      // 墨點先畫，屬性火花疊在上面才看得清形狀
-      if (e.to !== 'me' || e.big) sparks.burst(tx, ty - size * 0.5, '#0b0f18', e.big ? 14 : 5, { dir, shape: 'ink', speed: 90 });
+      // 金屑先灑，屬性火花疊在上面
+      if (e.to !== 'me' || e.big) sparks.burst(tx, ty - size * 0.5, '#ffe9b8', e.big ? 16 : 6, { dir, shape: 'dot', speed: 150 });
       // 屬性火花圖形較大：少放幾枚、少往前衝，免得糊成一團或蓋住傷害數字
       const shaped = e.el && sparkOf(e.el) !== 'dot';
       sparks.burst(tx - (shaped ? dir * size * 0.12 : 0), ty - size * 0.55, c.color, e.big ? (shaped ? 24 : 34) : shaped ? 9 : 12, { dir: shaped ? dir * 0.2 : dir, shape: sparkOf(e.el), speed: e.big ? 220 : 130 });
@@ -110,7 +111,7 @@ export function createBattle({ settings, sparks }) {
     // 收到一則 combat
     push(d) {
       posed = null;
-      if (d.fightId !== S.fightId) { S.fightId = d.fightId; S.units.clear(); S.queue.length = 0; S.floats.length = 0; S.cuts.length = 0; S.seq = -1; S.foes = []; S.lag = 0; S.focus = null; S.stop = 0; S.hold = 0; }
+      if (d.fightId !== S.fightId) { S.fightId = d.fightId; S.units.clear(); S.queue.length = 0; S.floats.length = 0; S.cuts.length = 0; S.seq = -1; S.foes = []; S.lag = 0; S.focus = null; S.stop = 0; S.hold = 0; S.banner = null; }
       if (d.seq <= S.seq) return;
       S.seq = d.seq;
       const known = new Map(S.foes.map((f) => [f.ref, f]));
@@ -181,14 +182,16 @@ export function createBattle({ settings, sparks }) {
       const rest = isHuman(S.shapeOf?.(ref) || 'human') ? GUARD[u.arm] || POSES.idle : POSES.idle;
       let pose, lunge = 0;
       if (u.pose === 'attack' && k < 1) {
-        pose = poseAt(u.move, k, rest, u.base || rest);
+        // 身形按固定格數取樣，同一招的影格才能重複使用；位移、騰空、轉身仍逐格平滑
+        const raw = poseAt(u.move, k, rest, u.base || rest);
+        pose = { ...poseAt(u.move, Math.round(k * STEPS) / STEPS, rest, u.base || rest), hop: raw.hop, turn: raw.turn, go: raw.go, fade: raw.fade };
         lunge = (u.lunge || 0) * pose.go;
       } else {
         const w = k < 0.3 ? ease(k / 0.3) : k < 0.6 ? 1 : 1 - ease((k - 0.6) / 0.4);
-        pose = poseMix(rest, POSES[u.pose] || rest, u.pose === 'attack' ? 0 : w);
+        pose = poseMix(rest, POSES[u.pose] || rest, u.pose === 'attack' ? 0 : Math.round(w * 5) / 5);
         if (u.pose === 'parry') lunge = (u.lunge || 0) * w;
       }
-      return { pose, fade: pose.fade || 0, dx: lunge + (u.knock || 0), dodge: u.dodge || 0, flash: u.flash || 0, fall: u.falling || 0, gone: u.dead && u.falling >= 1, enter: ease(u.enter), striking: u.pose === 'attack' && k > 0.3 && k < 0.74 };
+      return { pose, steady: k >= 1, fade: pose.fade || 0, dx: lunge + (u.knock || 0), dodge: u.dodge || 0, flash: u.flash || 0, fall: u.falling || 0, gone: u.dead && u.falling >= 1, enter: ease(u.enter), striking: u.pose === 'attack' && k > 0.3 && k < 0.74 };
     },
     // 兵器揮過的殘影（畫在人物之後、刀光之前）
     drawTrails(ctx) { for (const u of S.units.values()) if (u.trail.length > 1) drawTrail(ctx, u.trail, u.color || '#eef4f7', TRAIL_MS); },
