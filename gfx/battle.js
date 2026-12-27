@@ -19,7 +19,7 @@ const STEPS = 16; // 一招分成幾格身形
 export function createBattle({ settings, sparks }) {
   const S = {
     on: false, fightId: null, seq: -1, foes: [], units: new Map(),
-    queue: [], lag: 0, now: 0, floats: [], cuts: [], banner: null, shakeT: 0, stop: 0, shapeOf: null, focus: null, ending: 0, onEnd: null, onUpdate: null, onAct: null, onSound: null, cutSkin: null, onLand: null, fallMs: 620, endMs: 700, hold: 0,
+    queue: [], lag: 0, now: 0, floats: [], cuts: [], banner: null, shakeT: 0, stop: 0, shapeOf: null, focus: null, ending: 0, onEnd: null, onUpdate: null, onAct: null, onSound: null, cutSkin: null, onLand: null, fallMs: 620, endMs: 700, overhead: false, hold: 0,
   };
   const unit = (ref) => {
     let u = S.units.get(ref);
@@ -208,7 +208,7 @@ export function createBattle({ settings, sparks }) {
       for (const f of S.floats) {
         const k = f.t / 900;
         // 招名浮在頭上，傷害從肩旁往上飄；都不進入上方血條區
-        const px0 = x(f.ref) + (f.centre ? 0 : size * (0.4 + (f.dx || 0)) * (f.ref === 'me' ? -1 : 1)), top = Math.max(S.ceiling || 0, y(f.ref) - size * (f.centre ? S.headOf?.(f.ref) || 1 : 0.74 + (f.dy || 0)) - ease(k) * (f.centre ? 8 : 26));
+        const px0 = x(f.ref) + (f.centre ? 0 : size * ((S.overhead ? 0.05 : 0.4) + (f.dx || 0)) * (f.ref === 'me' ? -1 : 1)), top = Math.max(S.ceiling || 0, y(f.ref) - size * (f.centre ? S.headOf?.(f.ref) || 1 : (S.overhead ? Math.min(1, S.headOf?.(f.ref) || 1) : 0.74) + (f.dy || 0)) - ease(k) * (f.centre ? 8 : 26));
         ctx.globalAlpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
         ctx.font = `700 ${Math.round(f.size * (k < 0.12 ? 1.35 - k * 2.9 : 1))}px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`;
         ctx.textAlign = 'center'; ctx.lineJoin = 'round';

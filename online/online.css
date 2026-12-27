@@ -3,7 +3,7 @@
 .paint-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
 .paint-canvas[hidden] { display: none; }
 .console > :not(.paint-canvas) { position: relative; z-index: 1; }
-body.gfx-painted { --gfx-h: clamp(220px, 45vh, 560px); --gfx-fight: clamp(260px, 56vh, 680px); }
+body.gfx-painted { --gfx-h: clamp(220px, 43vh, 560px); --gfx-fight: clamp(260px, 54vh, 680px); }
 body.gfx-painted .gfx-stage { background: none; border-bottom: 0; box-shadow: none; }
 body.gfx-painted .out { background: rgba(9, 13, 16, .88); padding-top: 22px; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 20px); mask-image: linear-gradient(180deg, transparent 0, #000 20px); }
 body.gfx-painted .prompt, body.gfx-painted .chips { background: rgba(9, 13, 16, .92); }

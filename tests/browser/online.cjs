@@ -31,8 +31,10 @@ const T = {
     await p.click('.gfx-exit:has-text("東")'); await p.waitForFunction(() => /試煉崖/.test(document.querySelector('.gfx-title').textContent)); await p.waitForTimeout(1800);
     ok('走到試煉崖仍是原畫', await on(p)); await shot(p, 'cliff');
     await run(p, 'kill 青竹野犬', 0); await p.waitForFunction(() => window.FANREN_GFX.stage.battle.on); ok('戰鬥照常開始', true);
-    const seen = new Set(); let slash = false; for (let i = 0; i < 24; i++) { const s = await p.evaluate(() => { const g = window.FANREN_GFX.stage, u = g.battle.unit('me'); return { pose: u.pose, up: window.FANREN_ART.painter.stat.uploads || 0, on: g.battle.on }; }); seen.add(s.pose); if (s.up > 0 && !slash) { slash = true; await shot(p, 'fight'); } if (!s.on) break; await p.waitForTimeout(260); }
-    ok('主角有出招動作、特效有播放', seen.has('attack') && slash, [...seen].join('、'));
+    // 在頁面裡逐格記錄，慢電腦也不會漏看
+    const seen = await p.evaluate(() => new Promise((done) => { const g = window.FANREN_GFX.stage, all = new Set(), t0 = performance.now(), look = () => { const u = g.battle.unit('me'); if (u.poseT < u.poseLen) all.add(u.pose); const fx = window.FANREN_ART.painter.stat.uploads > 0; if (fx) all.add('特效'); if ((all.has('attack') && fx) || performance.now() - t0 > 15000) done([...all]); else setTimeout(look, 16); }; look(); }));
+    await shot(p, 'fight');
+    ok('主角有出招動作、特效有播放', seen.includes('attack') && seen.includes('特效'), seen.join('、'));
     const f = await heights(p); ok('戰鬥時文字區不低於 28%', f.out >= 0.28, `${Math.round(f.out * 100)}%`);
     await p.click('.gfx-fold').catch(() => {}); await p.waitForTimeout(300); ok('可以收合場景', (await heights(p)).stage === 0);
     await p.click('.who-btn'); await p.waitForTimeout(300); ok('點頭像看原畫立繪', await p.isVisible('.paint-card canvas')); await shot(p, 'card'); await p.keyboard.press('Escape');

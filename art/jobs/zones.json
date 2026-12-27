@@ -583,8 +583,8 @@
   "id": "i_snake_down",
   "w": 768,
   "h": 448,
-  "seed": 352,
-  "prompt": "The same creature lies defeated on the ground on its side, limp, eyes closed. Seen from the side at ground level. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
+  "seed": 551,
+  "prompt": "The same green snake lies dead and limp on the ground, one long smooth legless scaly tube body stretched in a loose wavy line from left to right, head resting flat on the ground, mouth closed. No legs, no feet, no arms. Seen from the side at ground level. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
   "ref": [
    "../../.work/paint/i_snake_idle.png"
   ],
@@ -627,8 +627,8 @@
   "id": "i_lizard_down",
   "w": 768,
   "h": 448,
-  "seed": 356,
-  "prompt": "The same creature lies defeated on the ground on its side, limp, eyes closed. Seen from the side at ground level. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
+  "seed": 553,
+  "prompt": "The same grey stone-armoured lizard lies collapsed flat on its belly on the ground, legs splayed out sideways, tail limp, eyes closed. Dark grey-brown stone colour exactly like the reference, not orange, not red. Seen from the side at ground level. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
   "ref": [
    "../../.work/paint/i_lizard_idle.png"
   ],
@@ -671,8 +671,8 @@
   "id": "i_bat_down",
   "w": 768,
   "h": 448,
-  "seed": 360,
-  "prompt": "The same creature lies defeated on the ground on its side, limp, eyes closed. Seen from the side at ground level. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
+  "seed": 552,
+  "prompt": "The same bat lies defeated on the ground, both large leathery wings spread out flat and crumpled on either side of its small furry body, head down, eyes closed. The wings are clearly visible and wide. Seen from the side at ground level. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
   "ref": [
    "../../.work/paint/i_bat_idle.png"
   ],
@@ -700,8 +700,8 @@
   "id": "i_hawk_down",
   "w": 768,
   "h": 448,
-  "seed": 443,
-  "prompt": "The same creature lies defeated on the ground on its side, limp, eyes closed. Seen from the side at ground level. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
+  "seed": 561,
+  "prompt": "The same hawk bird lies defeated on its back and side on the ground, both feathered wings spread open and limp on the ground, hooked beak and feathered head resting on the ground, eyes closed, two yellow bird talons curled up. It is a bird with feathers, two legs only, no paws, no ears, no fur. Seen from the side at ground level. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
   "ref": [
    "../../.work/paint/i_hawk_idle.png"
   ],

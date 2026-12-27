@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image
 SRC, OUT, SEG, DEP = sys.argv[1:5]; ONLY = set(sys.argv[5:]); HERE = os.path.dirname(os.path.abspath(__file__)); os.makedirs(OUT, exist_ok=True)
 book = os.path.join(OUT, 'cast.json'); data = json.load(open(book)) if os.path.exists(book) else {}
-FLIP = {'hero_hurt', 'elder_hurt', 'daoist_hurt', 'child_hurt', 'lady_hurt', 'demon_hurt', 'hera_hurt', 'youth_hurt', 'maid_hurt'}       # 原畫方向畫反的，鏡射成朝右受擊
+FLIP = {'hero_hurt', 'elder_hurt', 'daoist_hurt', 'child_hurt', 'lady_hurt', 'demon_hurt', 'lizard_down', 'hera_hurt', 'youth_hurt', 'maid_hurt'}       # 原畫方向畫反的，鏡射成朝右受擊
 SKIP = {'wang_ready', 'youth_ready', 'maid_ready'}  # 多畫了一把劍，改以格擋姿勢起手
 for f in sorted(os.listdir(SRC)):
     if not (f.startswith('i_') and f.endswith('.png')): continue
@@ -34,7 +34,9 @@ for f in sorted(os.listdir(SRC)):
     print(who, pose, (W, H), data[who][pose], flush=True)
 for who, ps in data.items():
     for p, q in ps.items():
-        if p != 'face' and 'area' in q and 'area' in ps.get('idle', {}): q['h'] = round((ps['idle']['area'] / q['area']) ** .5, 3)
+        if p != 'face' and 'area' in q and 'area' in ps.get('idle', {}):
+            q['h'] = round((ps['idle']['area'] / q['area']) ** .5, 3)
+            if p == 'down': q['h'] = round(min(q['h'], 1.25 * max(1, ps['idle']['wide']) / q['wide']), 3)      # 躺平後的長度有上限
 if os.path.exists(os.path.join(OUT, '.flip.png')): os.remove(os.path.join(OUT, '.flip.png'))
 json.dump(data, open(book, 'w'), indent=1, ensure_ascii=False)
 js = ',\n'.join('  %s: { face: %s, poses: { %s } }' % (w, json.dumps(ps.get('face')), ', '.join('%s: [%s, %s, %s]' % (p, q.get('h', 1), q['foot'], q['span']) for p, q in ps.items() if p != 'face')) for w, ps in sorted(data.items()))

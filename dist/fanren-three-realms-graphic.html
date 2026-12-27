@@ -97749,7 +97749,7 @@ function createStage({ client, settings, sound = null }) {
 
   function snapshot(walk) {
     V.slide = null;
-    if (V.art?.on) { V.art.leave(walk); if (walk) for (const d of [60, 240, 420]) setTimeout(() => sound?.play('step'), d); return; } // 原畫場景自己平移或溶接
+    if (V.art?.on) { if (walk) V.art.leave(walk); if (walk) for (const d of [60, 240, 420]) setTimeout(() => sound?.play('step'), d); return; } // 原畫場景自己平移或溶接
     if (!V.land || settings.still || !visible()) return;
     if (walk) { V.noMe = true; draw(); V.noMe = false; }
     const c = document.createElement('canvas');
@@ -97928,7 +97928,7 @@ function createStage({ client, settings, sound = null }) {
     const a = V.art; if (!a) return;
     let on = false;
     try { on = settings.level !== 'text' && a.sync(V.room, V.scene, V.actors); } catch (e) { console.error('[gfx] 原畫層停用', e); V.art = null; battle.cutSkin = null; a.off?.(); }
-    battle.fallMs = on ? a.fallMs : 620; battle.endMs = on ? a.fallMs * 0.9 : 700;
+    battle.fallMs = on ? a.fallMs : 620; battle.endMs = on ? a.fallMs * 0.9 : 700; battle.overhead = on; // 傷害浮在本人頭上
     if (a.on !== on) { a.on = on; root.classList.toggle('painted', on); document.body.classList.toggle('gfx-painted', on); V.old = V.slide = null; V.fade = 1; measure(); layout(); }
   }
   let cels = []; // 本格要交給原畫層的人物
@@ -102590,7 +102590,7 @@ const STEPS = 16; // 一招分成幾格身形
 function createBattle({ settings, sparks }) {
   const S = {
     on: false, fightId: null, seq: -1, foes: [], units: new Map(),
-    queue: [], lag: 0, now: 0, floats: [], cuts: [], banner: null, shakeT: 0, stop: 0, shapeOf: null, focus: null, ending: 0, onEnd: null, onUpdate: null, onAct: null, onSound: null, cutSkin: null, onLand: null, fallMs: 620, endMs: 700, hold: 0,
+    queue: [], lag: 0, now: 0, floats: [], cuts: [], banner: null, shakeT: 0, stop: 0, shapeOf: null, focus: null, ending: 0, onEnd: null, onUpdate: null, onAct: null, onSound: null, cutSkin: null, onLand: null, fallMs: 620, endMs: 700, overhead: false, hold: 0,
   };
   const unit = (ref) => {
     let u = S.units.get(ref);
@@ -102765,7 +102765,7 @@ function createBattle({ settings, sparks }) {
       } // 飛劍在出手前就要升起
       for (const f of S.floats) {
         const k = f.t / 900;
-        const px0 = x(f.ref) + (f.centre ? 0 : size * (0.4 + (f.dx || 0)) * (f.ref === 'me' ? -1 : 1)), top = Math.max(S.ceiling || 0, y(f.ref) - size * (f.centre ? S.headOf?.(f.ref) || 1 : 0.74 + (f.dy || 0)) - ease(k) * (f.centre ? 8 : 26));
+        const px0 = x(f.ref) + (f.centre ? 0 : size * ((S.overhead ? 0.05 : 0.4) + (f.dx || 0)) * (f.ref === 'me' ? -1 : 1)), top = Math.max(S.ceiling || 0, y(f.ref) - size * (f.centre ? S.headOf?.(f.ref) || 1 : (S.overhead ? Math.min(1, S.headOf?.(f.ref) || 1) : 0.74) + (f.dy || 0)) - ease(k) * (f.centre ? 8 : 26));
         ctx.globalAlpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
         ctx.font = `700 ${Math.round(f.size * (k < 0.12 ? 1.35 - k * 2.9 : 1))}px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`;
         ctx.textAlign = 'center'; ctx.lineJoin = 'round';

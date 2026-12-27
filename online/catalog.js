@@ -7,7 +7,7 @@ const ROOMS = { 'w-renjie-jingzhou/qixuan-outer-court': { art: 'yard', focus: 0.
 // tint 為整體染色：還沒有專屬原畫的地貌，先用相近場景加上該地的色調
 const BIOME = {
   sect: { art: 'yard' }, mountain: { art: 'cliff' }, town: { art: 'town' }, grove: { art: 'grove' }, cave: { art: 'cave' }, steppe: { art: 'steppe' }, water: { art: 'water' }, altar: { art: 'altar' },
-  ice: { art: 'cliff', tint: [0.86, 1.02, 1.22] }, volcano: { art: 'cave', tint: [1.42, 0.80, 0.56] }, demon: { art: 'altar', tint: [1.16, 0.74, 0.76] }, void: { art: 'altar', tint: [0.72, 0.74, 1.16] },
+  ice: { art: 'cliff', tint: [0.86, 1.02, 1.22] }, volcano: { art: 'cave', tint: [1.42, 0.80, 0.56] }, demon: { art: 'altar', tint: [0.74, 0.40, 0.42] }, void: { art: 'altar', tint: [0.42, 0.45, 0.80] },
 };
 const TONE = { blood: [1.18, 0.78, 0.78], ice: [0.86, 1.02, 1.22], fire: [1.26, 0.90, 0.70] };
 const HALL = /府|閣|軒|苑|齋|館|祠|殿|堂|院|樓/;

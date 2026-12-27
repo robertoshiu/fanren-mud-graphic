@@ -81,7 +81,7 @@ export function createStage({ client, settings, sound = null }) {
   // 把目前畫面留成一張底，換景時用來過場。walk 時主角不拍進去，另外畫成一路走著
   function snapshot(walk) {
     V.slide = null;
-    if (V.art?.on) { V.art.leave(walk); if (walk) for (const d of [60, 240, 420]) setTimeout(() => sound?.play('step'), d); return; } // 原畫場景自己平移或溶接
+    if (V.art?.on) { if (walk) V.art.leave(walk); if (walk) for (const d of [60, 240, 420]) setTimeout(() => sound?.play('step'), d); return; } // 原畫場景自己平移或溶接
     if (!V.land || settings.still || !visible()) return;
     if (walk) { V.noMe = true; draw(); V.noMe = false; }
     const c = document.createElement('canvas');
@@ -273,7 +273,7 @@ export function createStage({ client, settings, sound = null }) {
     const a = V.art; if (!a) return;
     let on = false;
     try { on = settings.level !== 'text' && a.sync(V.room, V.scene, V.actors); } catch (e) { console.error('[gfx] 原畫層停用', e); V.art = null; battle.cutSkin = null; a.off?.(); }
-    battle.fallMs = on ? a.fallMs : 620; battle.endMs = on ? a.fallMs * 0.9 : 700;
+    battle.fallMs = on ? a.fallMs : 620; battle.endMs = on ? a.fallMs * 0.9 : 700; battle.overhead = on; // 傷害浮在本人頭上
     if (a.on !== on) { a.on = on; root.classList.toggle('painted', on); document.body.classList.toggle('gfx-painted', on); V.old = V.slide = null; V.fade = 1; measure(); layout(); }
   }
   let cels = []; // 本格要交給原畫層的人物

@@ -50,7 +50,7 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
     used.set(group(key), performance.now());
     if (ready.has(key)) return ready.get(key);
     ready.set(key, null);
-    Promise.all(list.map(([f, s]) => get(f, s))).then((t) => { ready.set(key, t); api.onReady?.(key); }, () => { setTimeout(() => ready.delete(key), 4000); api.onFail?.(key); });
+    Promise.all(list.map(([f, s]) => get(f, s))).then((t) => { ready.set(key, t); api.onReady?.(key); if (key.endsWith('.idle')) setTimeout(() => api.warm(key.slice(2, -5)), 200); }, () => { setTimeout(() => ready.delete(key), 4000); api.onFail?.(key); });
     return null;
   };
   // 只留最近用到的 3 張場景、9 套人物在顯示卡上，其餘釋放；再遇到時從瀏覽器快取取回
@@ -77,7 +77,7 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
 
   // 場景有兩張可交替，換房時溶接
   const makeGround = (order) => {
-    const T = { c: texture(blank), n: texture(blank), d: texture(blank) }, o = num(0), flip = num(1);
+    const T = { c: texture(blank), n: texture(blank), d: texture(blank) }, o = num(0), flip = num(1), seam = num(0), side = num(1); // seam：走路過場時，接合的那一側化開
     const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
     m.colorNode = Fn(() => {
       const q = vec2(uv().x.sub(0.5).mul(flip).add(0.5), uv().y);
@@ -88,10 +88,10 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
       const far = smoothstep(0.62, 0.04, z), low = smoothstep(0.62, 0.22, uv().y);
       const mist = saturate(far.mul(U.haze).mul(mix(float(0.55), float(1.25), drift)).mul(mix(float(0.30), float(1.5), low)).mul(float(1).sub(U.indoor)));
       const tint = mix(U.fog, U.top, smoothstep(0.45, 1.0, uv().y)), kept = paint.mul(mix(U.amb.add(U.sun.mul(0.5)), tint, 0.45));
-      return vec4(mix(mix(c, kept, float(1).sub(g.g)), mix(U.fog, kept, 0.42), mist).mul(float(1).sub(U.dim)).mul(U.tint), o);
+      return vec4(mix(mix(c, kept, float(1).sub(g.g)), mix(U.fog, kept, 0.42), mist).mul(float(1).sub(U.dim)).mul(U.tint), o.mul(mix(float(1), smoothstep(0.0, 0.15, mix(uv().x.oneMinus(), uv().x, side)), seam)));
     })();
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(ART, 1), m); mesh.renderOrder = order; scene.add(mesh);
-    return { mesh, T, o, flip, id: null };
+    return { mesh, T, o, flip, seam, side, id: null };
   };
   const grounds = [makeGround(0), makeGround(1)]; let front = 0;
 
@@ -170,7 +170,8 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
     image: (id) => ready.get(`c:${id}.idle`)?.[0].image || null,
     sceneImage: (id) => ready.get(`s:${id}`)?.[0].image || null,
     paused: false, // 測試截圖用
-    warm: (id) => { for (const p of Object.keys(catalog.cast[id]?.poses || {})) poseSet(id, p); },
+    // 先抓站姿讓人快點出現，其餘動作排在後面
+    warm: (id) => { if (!catalog.cast[id] || !poseSet(id, 'idle')) return; for (const p of Object.keys(catalog.cast[id].poses)) poseSet(id, p); },
     size: fit,
     // figures：[{ id, pose, x, y, size, dir, alpha, rot, flash, phase, lean, hop, ghost, order }]，單位為舞台像素
     render({ id, mirror, shichen, weather, indoor, look = 0, dim = 0, still = false, figures, now, slide = null, tint = null }) {
@@ -182,7 +183,8 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
       }
       const g = grounds[front]; g.o.value = Math.min(1, g.o.value + dt / 520); if (slide) g.o.value = 1;                              // 走路過場：兩張景並排平移
       grounds[front ^ 1].mesh.visible = slide ? !!grounds[front ^ 1].id : g.o.value < 1; g.mesh.visible = true;
-      g.mesh.position.x = slide ? slide.dx * ART * (1 - slide.e) : 0; g.mesh.position.y = 0; grounds[front ^ 1].mesh.position.x = slide ? -slide.dx * ART * slide.e : 0;
+      const run = slide ? slide.dx * ART * 0.85 : 0; g.mesh.position.x = slide ? run * (1 - slide.e) : 0; g.mesh.position.y = 0; grounds[front ^ 1].mesh.position.x = slide ? -run * slide.e : 0;
+      g.seam.value = slide ? Math.min(1, (1 - slide.e) * 6) : 0; g.side.value = slide && slide.dx < 0 ? 0 : 1; grounds[front ^ 1].seam.value = 0;
       const L = lightAt(shichen), [bright, thick] = WEATHER[weather] || WEATHER.clear;
       for (const k of ['sun', 'amb', 'fog', 'top']) U[k].value.set(...L[k].map((v) => v * (k === 'sun' ? bright * bright : bright))); U.dir.value.set(...L.dir).normalize(); U.haze.value = Math.min(1, L.haze * thick); U.indoor.value = indoor ? 1 : 0; U.dim.value = dim; U.tint.value.set(...(tint || [1, 1, 1])); U.look.value.set(look, 0);
       const day = L.fog[1] * bright; U.ink.value = Math.min(1, Math.max(0, (day - 0.30) / 0.30));              // 天色越亮，劍光越像墨
