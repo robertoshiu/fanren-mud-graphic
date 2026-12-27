@@ -1,3 +1,4 @@
+import { mix } from './util.js';
 // 人物剪影共用筆法：漸層身體、受光邊、兵器。figures.js 與 looks.js 都用這裡。
 export function body(ctx, C, path, h = 100) {
   const g = ctx.createLinearGradient(-20, -h, 14, 0);
@@ -39,33 +40,30 @@ export function weapon(ctx, C, kind, x, y, ang, t = 0, out = false) {
     const q = (px, py) => [9 + px * cx - py * sx, px * sx + py * cx];
     const rope = [q(0, 0), [...q(12, 8), ...q(5 + w, 22), ...q(14 + w, 29)], [...q(24, 36), ...q(29, 24 + w), ...q(20, 22)], [...q(11, 20), ...q(14, 38), ...q(36 + w, 37)]];
     stroke(C.dark, 3.6, rope); stroke(C.steel, 2, rope);
-  } else if (kind === 'staff') {
-    stroke(C.dark, 5, [[-36, 0], [60, 0]]); stroke('#8d6a42', 3.4, [[-36, 0], [60, 0]]);
-    for (const [a, b] of [[-37, -27], [51, 62]]) stroke(C.gold, 4.8, [[a, 0], [b, 0]]);
-    for (const a of [-23, 47]) stroke(C.gold, 4.2, [[a, 0], [a + 1, 0]]);
-  } else if (kind === 'spear') {
-    stroke(C.dark, 4.2, [[-40, 0], [56, 0]]); stroke('#8d6a42', 2.8, [[-40, 0], [56, 0]]);
-    shape(C.wash, [[54, -1.6], [50, -8, 45, 5], [49, 4, 50, 9], [55, 5, 57, 1.6]]);
-    shape(C.gold, [[55, -2.6], [59, -2.6], [59, 2.6], [55, 2.6]]);
-    shape(C.steel, [[59, -1.8], [64, -5, 76, 0], [64, 5, 59, 1.8]]);
-    stroke(C.dark, 0.8, [[60, 0], [73, 0]]);
-  } else if (kind === 'blade') {
-    // 寬背大刀：環首、紅綢、厚背、弧刃
-    ctx.strokeStyle = C.gold; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(-13, 0, 3.4, 0, Math.PI * 2); ctx.stroke();
-    shape(C.wash, [[-15, 1], [-24, 4, -25, 14], [-19, 11, -13, 3]]);
-    stroke(C.dark, 4, [[-9, 0], [1, 0]]);
-    shape(C.gold, [[1, -6.5], [4, -6.5], [4, 5], [1, 5]]);
-    shape(C.steel, [[4, -3.6], [30, -5.4, 45, -7.2], [51, -13], [61, -8, 60, -2], [52, 8.4, 30, 7.6], [14, 7, 4, 3.4]]);
-    stroke(C.dark, 1.2, [[7, -1.2], [44, -3]]);
-    for (const a of [30, 38]) { ctx.strokeStyle = C.gold; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.arc(a, -6.8, 2.2, 0, Math.PI * 2); ctx.stroke(); }
   } else {
-    // 長劍：細身雙刃、劍格、劍穗
-    const w = Math.sin(t * 0.003) * 2;
-    stroke(C.wash, 1.6, [[-11, 0], [-17, 5, -16 + w, 11, -21 + w, 17]]);
-    stroke(C.dark, 3.2, [[-10, 0], [0, 0]]); stroke(C.gold, 3, [[-11, 0], [-10, 0]]);
-    shape(C.gold, [[0, -5.4], [4, -2.6], [4, 2.6], [0, 5.4], [1.4, 0]]);
-    shape(C.steel, [[4, -2.7], [56, -1.9], [65, 0], [56, 1.9], [4, 2.7]]);
-    stroke(C.dark, 0.7, [[6, 0], [55, 0]]);
+    const M = (hex, y0, y1) => { const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, mix(hex, '#ffffff', 0.7)); g.addColorStop(0.35, hex); g.addColorStop(0.75, mix(hex, '#140c06', 0.6)); g.addColorStop(1, mix(hex, '#ffffff', 0.15)); return g; };
+    const steel = (y0, y1) => { const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, '#ffffff'); g.addColorStop(0.42, '#c9d8e8'); g.addColorStop(0.5, '#6f86a4'); g.addColorStop(0.56, '#eaf4ff'); g.addColorStop(1, '#8fa8c6'); return g; };
+    // 刃上靈光：兵器外圍一層薄光
+    const glow = (x0, x1, r, a = 0.5) => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= a; const g = ctx.createLinearGradient(0, -r, 0, r); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.5, C.wash); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse((x0 + x1) / 2, 0, (x1 - x0) / 2, r, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); };
+    const w = Math.sin(t * 0.003) * 2, gold = M(C.gold, -4, 4);
+    const tassel = (x, k = 1) => { for (const [d, l] of [[-1.4, 11], [-0.5, 14], [0.4, 15], [1.3, 12]]) stroke(C.wash, 0.8, [[x, 0], [x - 3 * k, 3, x - 5 * k + w + d, 7, x - 6 * k + w * 1.4 + d * 2, l]]); shape(gold, [[x - 1, -1], [x + 1, -1], [x + 0.6, 2.4], [x - 1.6, 2.4]]); };
+    if (kind === 'staff' || kind === 'spear') {
+      const wood = M(C.wood || '#5a3a26', -2, 2), a = kind === 'staff' ? -36 : -40, b = kind === 'staff' ? 60 : 56;
+      shape(wood, [[a, -1.5], [b, -1.5], [b, 1.5], [a, 1.5]]);
+      for (const x of [-26, -10, 12, 30]) shape(gold, [[x, -1.9], [x + 1.4, -1.9], [x + 1.4, 1.9], [x, 1.9]]);
+      if (kind === 'staff') { for (const [p, q, d] of [[-38, -28, -1], [50, 62, 1]]) { glow(p - 6, q + 6, 8, 0.4); shape(gold, [[p, -2.6], [q, -2.6], [q + d, 0], [q, 2.6], [p, 2.6], [p - d, 0]]); stroke(mix(C.gold, '#ffffff', 0.6), 0.4, [[p + 2, 0], [(p + q) / 2, -2.4, q - 2, 0]]); } } else { glow(50, 80, 9); shape(C.wash, [[54, -1.6], [48, -9, 43, 6], [48, 4, 48, 10], [54, 6, 57, 1.6]]); shape(gold, [[53, -2.6], [59, -3.4], [61, 0], [59, 3.4], [53, 2.6]]); shape(steel(-5, 5), [[59, -1.6], [64, -6.4, 78, 0], [64, 6.4, 59, 1.6]]); shape(gold, [[56, -2], [59, -7, 65, -7.4], [61, -4, 60, -1.4]]); shape(gold, [[56, 2], [59, 7, 65, 7.4], [61, 4, 60, 1.4]]); }
+    } else if (kind === 'blade') {
+      glow(6, 66, 11, 0.3); tassel(-14);
+      shape(M('#2a2030', -2, 2), [[-12, -1.7], [2, -1.7], [2, 1.7], [-12, 1.7]]); for (const x of [-10, -7, -4, -1]) stroke(C.gold, 0.5, [[x, -1.6], [x + 1.4, 1.6]]);
+      shape(steel(-9, 8), [[4, -2.6], [26, -4.4, 42, -5.4], [50, -7, 58, -13], [60, -4, 55, 2], [48, 7.6, 30, 6.4], [14, 5.4, 4, 3]]);
+      shape(mix(C.wash, '#101826', 0.45), [[5, -2.4], [26, -4.2, 42, -5.2], [48, -6.4, 54, -10], [48, -3, 40, -2.2], [22, -1, 5, -0.6]]); stroke(mix(C.gold, '#ffffff', 0.3), 0.6, [[6, -0.4], [24, -0.8, 41, -2.2], [48, -3.4, 54, -8.6]]);
+      shape(gold, [[1, -1], [0, -7, 5.4, -7.4], [4.4, -4, 6, -2.4], [7.4, 0, 6, 2.6], [4.4, 4, 5.4, 6.6], [0, 6.4, 1, 1]]);
+    } else {
+      glow(2, 74, 5, 0.34); tassel(-12);
+      shape(M('#26202e', -1.5, 1.5), [[-10.4, -1.3], [0, -1.3], [0, 1.3], [-10.4, 1.3]]); for (const x of [-8.6, -6.4, -4.2, -2]) stroke(C.gold, 0.45, [[x, -1.2], [x + 1, 1.2]]); shape(gold, [[-12.4, -1.7], [-10.2, -1.5], [-10.2, 1.5], [-12.4, 1.7], [-13.4, 0, -12.4, -1.7]]);
+      shape(steel(-1.9, 1.9), [[3.4, -1.9], [56, -1.25], [66, 0], [56, 1.25], [3.4, 1.9]]); stroke(mix(C.wash, '#ffffff', 0.4), 0.5, [[7, 0], [50, 0]]);
+      shape(gold, [[-0.6, -1.2], [-1.6, -5, 3, -6.6], [2.4, -3.6, 6.4, -1.6], [8.4, 0, 6.4, 1.6], [2.4, 3.6, 3, 6.6], [-1.6, 5, -0.6, 1.2]]); ctx.fillStyle = C.wash; ctx.beginPath(); ctx.arc(1.8, 0, 1, 0, Math.PI * 2); ctx.fill();
+    }
   }
   ctx.restore();
 }

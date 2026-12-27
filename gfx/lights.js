@@ -53,14 +53,14 @@ export function createLights() {
     },
     // 站在 x 的人被照成什麼樣：lit 最強的一盞、shade 影子往哪邊拉多長
     at(x) {
-      let best = null, k = 0;
-      for (const q of flashes) { const v = q.k * Math.max(0, 1 - Math.abs(q.x - x) / (W * 0.34)); if (v > k) { k = v; best = q; } }
+      let best = null, k = 0, spark = 0;
+      for (const q of flashes) spark = Math.max(spark, q.k * Math.max(0, 1 - Math.abs(q.x - x) / (W * 0.34)));
       for (const l of list) { const v = Math.min(1, l.a * 2.6) * (night ? 1 : 0.5) * Math.max(0, 1 - Math.abs(l.x - x) / Math.max(H * 0.9, l.r * 1.4)); if (v > k) { k = v; best = l; } }
       const src = k > 0.25 ? best.x : sun ? sun.x : x;
       const dx = Math.max(-1, Math.min(1, (x - src) / (W * 0.4)));
       // 強度分六級：同一級用同一組顏色，不必每格重算
       const q = Math.round(Math.min(1, k) * 6) / 6;
-      return { lit: q > 0 ? { color: best.color, k: q } : null, shade: { dx, len: 1 + Math.abs(dx) * 0.7 } };
+      return { lit: q > 0 ? { color: best.color, k: q } : null, spark, shade: { dx, len: 1 + Math.abs(dx) * 0.7 } };
     },
   };
 }

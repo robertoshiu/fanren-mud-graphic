@@ -62,7 +62,8 @@ export function transform(src, file, resolve) {
   return { code: `${code}\n${getters}`, deps };
 }
 
-export async function bundle(entry, { expose = null } = {}) {
+// lean：去掉整行註解（原始碼仍保留），成品只帶程式
+export async function bundle(entry, { expose = null, lean = false } = {}) {
   const mods = new Map();
   async function visit(abs) {
     const key = rel(abs);
@@ -74,7 +75,7 @@ export async function bundle(entry, { expose = null } = {}) {
       return rel(path.resolve(path.dirname(abs), spec));
     };
     const { code, deps } = transform(src, key, resolve);
-    mods.set(key, code);
+    mods.set(key, lean ? code.replace(/^[ \t]*\/\/.*\n/gm, '') : code);
     for (const d of deps) await visit(path.join(ROOT, d));
     return key;
   }
@@ -96,7 +97,7 @@ export async function build({ local = true } = {}) {
   const read = async (f) => (await fs.readFile(path.join(ROOT, f), 'utf8')).replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
   const [html, css, theme, loginCss, client, loginJs, caveJs, titleJs, iconSvg, gfx, engine] = await Promise.all([
     read('web/fanren.html'), read('web/client.css'), read('gfx/theme.css'), read('web/fanren-login.css'), read('web/client.js'), read('web/fanren-login.js'), read('web/cave-panel.js'), read('web/title-rite.js'), read('web/icon.svg'),
-    bundle('gfx/index.js'), local ? bundle('web/local-graphic.js') : '',
+    bundle('gfx/index.js', { lean: true }), local ? bundle('web/local-graphic.js') : '',
   ]);
   const size = Buffer.byteLength(gfx) + Buffer.byteLength(theme);
   if (size > GFX_BUDGET) throw new Error(`圖形層 ${(size / 1024).toFixed(0)} KB，超過上限 ${GFX_BUDGET / 1024} KB`);

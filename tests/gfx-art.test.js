@@ -7,6 +7,10 @@ import { ICON_KINDS, iconOf } from '../gfx/items.js';
 import { pickLights } from '../gfx/lights.js';
 import { auraOf } from '../gfx/boss.js';
 import { BEDS, mixOf } from '../gfx/sound.js';
+import { attireOf } from '../gfx/attire.js';
+import { GESTURES } from '../gfx/figures-xian.js';
+import { MOODS } from '../gfx/face.js';
+import { VISAGES } from '../gfx/visage.js';
 import { createSettings } from '../gfx/settings.js';
 
 test('名字說得出的生物畫成該物種，人與傀儡不套用', () => {
@@ -39,4 +43,40 @@ test('首領氣焰依名號取色；聲音預設關閉，每種地貌都有環�
   assert.equal(createSettings({ getItem: () => null, setItem() {} }).get('sound'), false);
   for (const biome of ['mountain', 'sect', 'town', 'grove', 'water', 'cave', 'demon', 'altar', 'ice', 'steppe', 'void', 'volcano']) { const m = mixOf({ biome }, { weather: 'clear' }); assert.ok(Object.keys(m).length && Object.keys(m).every((k) => BEDS[k]), biome); }
   assert.ok(mixOf({ biome: 'grove' }, { weather: 'rain' }).rain > 0 && !mixOf({ biome: 'cave', indoor: true }, { weather: 'rain' }).rain);
+});
+test('每個人都有自己的神情與站姿，同行不會全部一樣', () => {
+  const seen = new Set();
+  for (const name of ['散修茶寮掌櫃', '越國驛卒', '大禪寺老僧', '碧眼老祖', '太靈藥童', '古渡水匪', '黑風島船夫', '萬魔宗魔修', '玄黑甲屍', '接引執事', '丹爐匠', '玄冥子', '雪蓮仙子', '張鐵', '李白遠', '沈丹青', '王青石', '趙無極']) { const A = attireOf({ name, shape: 'human' }); assert.ok(MOODS[A.mood] && GESTURES[A.gesture], name); seen.add(`${A.mood}|${A.gesture}`); }
+  assert.ok(seen.size >= 10, `只有 ${seen.size} 種組合`);
+  for (const look of ['hanli', 'nangongwan', 'quhun', 'yuancha', 'baohua']) { const A = attireOf({ name: look, look }); assert.ok(MOODS[A.mood] && GESTURES[A.gesture], look); }
+  for (const tier of [0, 1, 2, 3, 4]) assert.ok(GESTURES[attireOf({ name: '主角', kind: 'player', tier }).gesture]);
+});
+
+test('影格庫滿了淘汰舊影格時，不銷毀還有人在用的那一張', async () => {
+  // 假畫布：畫到已銷毀的圖就丟錯，與瀏覽器相同
+  const ctxOf = () => new Proxy({ drawImage: (c) => { if (!c.width) throw new Error('image source is detached'); }, getTransform: () => ({ a: 5, b: 0, c: 0, d: 5 }), createLinearGradient: () => ({ addColorStop() {} }) }, { get: (o, k) => (k in o ? o[k] : () => {}), set: () => true });
+  const canvas = (w, h) => ({ width: w, height: h, getContext: ctxOf }), had = globalThis.document;
+  globalThis.document = { createElement: () => canvas(1, 1) };
+  try {
+    const { show, useAtelier, newBudget, boxOf } = await import('../gfx/finish.js');
+    const jobs = [], worker = { postMessage: (m) => jobs.push(m), terminate() {} }, ctx = ctxOf(), L = { amb: '#fff', ambA: 0, side: 1 };
+    const deliver = () => { for (const m of jobs.splice(0)) { const b = { width: Math.ceil(m.box.w * m.k), height: Math.ceil(m.box.h * m.k), close() { this.width = this.height = 0; } }; worker.onmessage({ data: { key: m.key, b } }); } };
+    const draw = (who, n) => { newBudget(false); const pose = { step: 0, lean: 0, hop: 0, head: n }; show(ctx, L, { ref: who, who, id: who, dir: 1, box: boxOf(pose), pose, t: 0, loop: false, hq: true, job: {} }, () => {}); };
+    useAtelier(worker);
+    for (const n of [0, 1, 1]) { draw('舊識', n); deliver(); } // 最後一次用的是背景畫好的圖
+    for (let n = 0; n < 90; n++) { draw('別人', n); deliver(); } // 塞滿影格庫
+    draw('舊識', 2); // 回來時新姿態還沒畫好，先用舊的頂著
+    assert.equal(jobs.length, 1);
+  } finally { globalThis.document = had; }
+});
+
+test('臉有辨識度：要角一人一張臉，魔、鬼、屍不套人臉，同行不撞臉', () => {
+  const face = (a) => attireOf({ shape: 'human', ...a }).vis;
+  const looks = ['hanli', 'nangongwan', 'mojuren', 'quhun', 'lihuayuan', 'xiangzhili', 'yuancha', 'yinyue', 'ziling', 'dayan', 'baohua', 'maliang'];
+  for (const look of looks) { assert.ok(VISAGES[look], look); assert.equal(face({ name: look, look }).key, look); }
+  for (const [name, kinds] of [['血骨魔君', ['demon', 'void']], ['血影魔尊', ['demon', 'void']], ['夜叉鬼將', ['demon']], ['陰冥渡口鬼卒', ['void']], ['玄黑甲屍', ['void']], ['官道運糧屍傀', ['dead']], ['妖林遊屍', ['dead']]]) assert.ok(kinds.includes(face({ name }).kind), `${name} ${face({ name }).kind}`);
+  for (const name of ['衛青羽', '玄冥子', '善屍', '王青石', '鬼靈門死士']) assert.ok(['human', 'slit'].includes(face({ name }).kind), name);
+  // 兩百個普通名字：五官組合幾乎不重複，同一個名字每次都一樣
+  const sign = (v) => [v.key, v.fringe, v.nk, v.bk, v.whisk, v.hairdo, v.tone, Math.round(v.eh), Math.round(v.jaw / 3)].join();
+  for (const female of [false, true]) { const seen = new Set(); for (let i = 0; i < 200; i++) seen.add(sign(face({ name: `${'趙錢孫李周吳鄭王馮陳'[i % 10]}${'青明玉遠山'[(i / 10 | 0) % 5]}${'石月川松'[i / 50 | 0]}`, female }))); assert.ok(seen.size >= 190, `${female ? '女' : '男'} ${seen.size}`); }
 });

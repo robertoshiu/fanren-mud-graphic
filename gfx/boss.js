@@ -2,6 +2,7 @@
 // 演出期間只是把動畫佇列按住，引擎照跑；任意鍵或點擊立即結束。同一名首領這次開頁只完整演一次。
 import { clamp, ease, mix, rgba } from './util.js';
 import { drawFigure, figureColors, POSES } from './figures.js';
+import { attireOf } from './attire.js';
 import { isHuman } from './moves.js';
 import { topOf } from './battle.js';
 import { glowSprite } from './lights.js';
@@ -45,9 +46,9 @@ export function createBossIntro() {
       for (let i = 0; i < 9; i++) { const y = ((i * 0.137 + 0.06) % 1) * h, x = w * (1.15 - ease(clamp((t - i * 26) / 900, 0, 1)) * (0.7 + (i % 4) * 0.2)), L = w * (0.16 + (i % 3) * 0.12); ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + L * 0.4, y - h * 0.014, x + L, y - h * 0.03); ctx.quadraticCurveTo(x + L * 0.4, y + h * 0.012, x, y); ctx.fill(); }
       // 身影：由右側逼近，慢慢放大；人形取半身，妖獸取全身
       const human = isHuman(a.shape) || a.look, tall = topOf({ ...a, rank: null }), push = 1 + t / INTRO_MS * 0.07;
-      const size = (human ? h * 1.5 : Math.min(h * 0.98 / Math.max(0.62, tall), w * (slim ? 0.42 : 0.3))) * push, x = cx + (1 - ease(clamp(t / 700, 0, 1))) * w * 0.16;
-      const y = human ? h * 0.2 + size * 0.86 * topOf({ ...a, rank: null }) : h * 0.55 + size * tall * 0.5;
-      drawFigure(ctx, { ...a, rank: null, weapon: null }, { x, y, size, dir: -1, shadow: false, t, pose: human ? { ...POSES.idle, lean: 0.06 } : { ...POSES.idle, arm: 0.2 + 0.7 * reveal, lean: 0.12 * reveal }, colors: figureColors({ ...P, night: true }, wash, { hostile: true, lit: { color: wash, k: 0.5 } }), alpha: show * (1 - out) });
+      const size = (human ? h * 2 : Math.min(h * 0.98 / Math.max(0.62, tall), w * (slim ? 0.42 : 0.3))) * push, x = cx + (1 - ease(clamp(t / 700, 0, 1))) * w * 0.16;
+      const y = human ? h * 0.42 + size * 0.88 : h * 0.55 + size * tall * 0.5;
+      drawFigure(ctx, { ...a, rank: null, weapon: null }, { x, y, size, dir: -1, shadow: false, t, max: 14, view: human ? { x: -46, y: -126, w: 92, h: 84 } : null, gesture: human ? attireOf(a).gesture : null, pose: human ? POSES.idle : { ...POSES.idle, arm: 0.2 + 0.7 * reveal, lean: 0.12 * reveal }, colors: figureColors({ ...P, night: true }, wash, { hostile: true, lit: { color: wash, k: 0.5 } }), alpha: show * (1 - out) });
       // 名號出現前只看得到輪廓
       if (reveal < 1) { ctx.fillStyle = rgba('#05070c', 0.72 * (1 - reveal)); ctx.fillRect(w * 0.42, 0, w * 0.58, h); }
       // 題字：頭銜、名號（自左向右寫出）、等級
@@ -62,7 +63,7 @@ export function createBossIntro() {
       ctx.globalAlpha = show * (1 - out);
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, left + (name.length * fs * 1.1 + 30) * ease(clamp((t - 560) / 460, 0, 1)), h); ctx.clip();
       ctx.font = `700 ${fs}px ${FONT}`; ctx.lineJoin = 'round'; ctx.lineWidth = fs * 0.1; ctx.strokeStyle = 'rgba(5,7,12,.9)';
-      ctx.shadowColor = rgba(wash, 0.9); ctx.shadowBlur = fs * 0.3; ctx.strokeText(name, left, base); ctx.fillStyle = '#fff4dc'; ctx.fillText(name, left, base);
+      ctx.shadowColor = rgba(wash, 0.9); ctx.shadowBlur = fs * 0.3; ctx.strokeText(name, left, base); { const q = ctx.createLinearGradient(0, base - fs, 0, base + fs * 0.1); q.addColorStop(0, '#fffdf0'); q.addColorStop(0.45, '#ffe3a0'); q.addColorStop(0.62, '#c98f3a'); q.addColorStop(1, '#fff2c8'); ctx.fillStyle = q; } ctx.fillText(name, left, base);
       ctx.restore();
       ctx.globalAlpha = show * (1 - out) * clamp((t - 960) / 240, 0, 1);
       ctx.fillStyle = wash; ctx.fillRect(left, base + h * 0.075, Math.min(room, name.length * fs) * ease(clamp((t - 960) / 420, 0, 1)), 2);

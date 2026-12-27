@@ -1,10 +1,14 @@
 // 人物剪影：七種體型，姿態以參數表示，待機、出招、受擊之間可平滑過渡。
 // 座標：原點在腳底、面向右、人形約 100 單位高。呼叫端負責平移、縮放與左右翻轉。
 import { lerp, mix, rgba } from './util.js';
-import { body, REACH, rim, weapon } from './brush.js';
-import { LOOK } from './looks.js';
+import { body, rim } from './brush.js';
+import { drawXian, GESTURES } from './figures-xian.js';
+import { attireOf } from './attire.js';
+import { atelierOn, boxOf, show } from './finish.js';
+import { REACH } from './brush.js';
+import { ARM } from './figures-xian.js';
 import { drawCreature, speciesOf, SPECIES_HEIGHT } from './creatures.js';
-import { dress, drawBack, drawCollar, drawFront, drawHead, outfitOf } from './wardrobe.js';
+import { outfitOf } from './wardrobe.js';
 
 // 姿態參數：lean 前傾、arm 前手角度（0 垂下、1 平舉向前、2 高舉、負值向後）、step 步幅、crouch 蹲伏、wing 翅／尾、head 頭部俯仰
 //          aim 兵器角度（弧度，0 朝前、負值朝上）、off 後手角度（同 arm；長兵器時 1 為雙手握持）、kick 踢腿、hop 離地（占身高）、turn 轉身（1 為背向、2 轉滿一圈）
@@ -17,91 +21,6 @@ export const POSES = Object.freeze({
 export const poseMix = (a, b, t) => Object.fromEntries(Object.keys(a).map((k) => [k, lerp(a[k], b[k], t)]));
 
 const TAU = Math.PI * 2;
-
-// 寬袖：從肩到腕，袖口順著重力垂下
-function sleeve(ctx, C, sx, sy, hx, hy) {
-  const dx = hx - sx, dy = hy - sy, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
-  const side = ux >= 0 ? 1 : -1, nx = -uy * side, ny = ux * side; // 袖幅永遠在手臂下緣
-  body(ctx, C, (c) => {
-    c.moveTo(sx, sy); c.lineTo(hx - nx * 2, hy - ny * 2);
-    c.quadraticCurveTo(hx + nx * 7, hy + ny * 7 + 3, hx - ux * 7 + nx * 11, hy - uy * 7 + ny * 11 + 4);
-    c.quadraticCurveTo(sx + ux * 4 + nx * 9, sy + uy * 4 + 13, sx - 4, sy + 11); c.closePath();
-  });
-}
-// 踢出的腿：褲管與靴
-const foot = (kick, cr) => { const a = lerp(1.35, -0.22, kick); return [2 + Math.cos(a) * 42, -38 + cr + Math.sin(a) * 42]; };
-function leg(ctx, C, kick, cr) {
-  const [fx, fy] = foot(kick, cr), a = Math.atan2(fy + 38 - cr, fx - 2), nx = -Math.sin(a), ny = Math.cos(a);
-  body(ctx, C, (c) => { c.moveTo(2 - nx * 7, -40 + cr - ny * 7); c.lineTo(fx - nx * 3.6, fy - ny * 3.6); c.lineTo(fx + nx * 3.6, fy + ny * 3.6); c.lineTo(2 + nx * 8, -38 + cr + ny * 8); c.closePath(); });
-  ctx.fillStyle = C.dark; ctx.beginPath(); ctx.moveTo(fx - nx * 4.4, fy - ny * 4.4); ctx.lineTo(fx + nx * 4.4 - Math.cos(a) * 5, fy + ny * 4.4 - Math.sin(a) * 5); ctx.lineTo(fx + nx * 5 + Math.cos(a) * 5, fy + ny * 5 + Math.sin(a) * 5); ctx.lineTo(fx - nx * 10 + Math.cos(a) * 5, fy - ny * 10 + Math.sin(a) * 5); ctx.closePath(); ctx.fill();
-}
-
-function human(ctx, base, p, o) {
-  const fit = o.fit, C = fit ? dress(base, fit) : base;
-  const cr = p.crouch * 9;
-  const st = p.step * 15;
-  const female = o.female;
-  // 袍：後襬拖曳、前襬隨步開合
-  const robe = (c) => {
-    c.moveTo(-8.5, -74 + cr);
-    c.bezierCurveTo(-14, -58 + cr, -9, -48, female ? -11 : -13, -36);
-    c.bezierCurveTo(-17 - st * 0.4, -20, -22 - st, -8, -24 - st, 0);
-    c.quadraticCurveTo(-12, 2.5, 0, 0.5);
-    c.quadraticCurveTo(9, 2.5, 17 + st, 0);
-    c.bezierCurveTo(13 + st * 0.6, -14, 8, -30, 8.5, -42);
-    c.bezierCurveTo(10, -54, 12, -64 + cr, 8.5, -74 + cr);
-    c.quadraticCurveTo(0, -78 + cr, -8.5, -74 + cr);
-    c.closePath();
-  };
-  ctx.save();
-  ctx.transform(1, 0, -p.lean * 0.9, 1, 0, 0); // 前傾以斜切表現，腳底不動
-  if (fit) drawBack(ctx, C, p, fit, cr, o.t || 0);
-  // 飄帶
-  ctx.strokeStyle = C.wash; ctx.globalAlpha = 0.75; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(-7, -42); ctx.bezierCurveTo(-22, -40 - p.step * 8, -30, -26, -40 - st * 0.6, -30 - p.step * 10); ctx.stroke();
-  ctx.globalAlpha = 1;
-  // 後臂
-  // 前手位置先算好：雙手長兵器時後手要握到同一根桿上
-  const a = lerp(1.32, -0.06, p.arm); // 手臂角度（弧度，0 為水平向前）
-  const hx = 5 + Math.cos(a) * 25, hy = -68 + cr + Math.sin(a) * 25;
-  const pole = o.weapon === 'staff' || o.weapon === 'spear';
-  const b = lerp(2.05, -0.06, p.off);
-  const ox = pole ? hx - Math.cos(p.aim) * 19 : -4 + Math.cos(b) * 24, oy = pole ? hy - Math.sin(p.aim) * 19 : -68 + cr + Math.sin(b) * 24;
-  sleeve(ctx, C, -4, -71 + cr, ox, oy);
-  rim(ctx, C, (c) => { c.moveTo(-4, -71 + cr); c.lineTo(ox, oy); }, 0.9);
-  ctx.fillStyle = C.skin; ctx.beginPath(); ctx.arc(ox, oy, 2.4, 0, TAU); ctx.fill();
-  if (p.kick > 0.02) leg(ctx, C, p.kick, cr);
-  body(ctx, C, robe);
-  // 襟與腰帶
-  ctx.strokeStyle = rgba(C.washHex, 0.85); ctx.lineWidth = 1.6;
-  ctx.beginPath(); ctx.moveTo(5, -74 + cr); ctx.quadraticCurveTo(1, -60, -4, -46); ctx.stroke();
-  ctx.fillStyle = C.wash; ctx.fillRect(-11, -46, 19.5, 3.6);
-  ctx.beginPath(); ctx.moveTo(-3, -43); ctx.lineTo(-6 - p.step * 3, -20); ctx.lineTo(-1.5, -21); ctx.closePath(); ctx.fill();
-  if (fit) drawFront(ctx, C, p, fit, cr);
-  // 頭、髮髻
-  ctx.save();
-  ctx.translate(1.5 + p.head * 3, -82 + cr); ctx.rotate(p.head * 0.35);
-  ctx.fillStyle = C.fill; ctx.fillRect(-2.6, 2, 5, 7);
-  ctx.fillStyle = C.skin; ctx.beginPath(); ctx.ellipse(1.2, -2, 6, 7.4, 0, 0, TAU); ctx.fill();
-  ctx.fillStyle = C.hair;
-  ctx.beginPath(); ctx.moveTo(5.8, -6.4); ctx.quadraticCurveTo(3, -12.5, -3, -10.6); ctx.quadraticCurveTo(-9.5, -7, -7.4, 3); ctx.quadraticCurveTo(-6, 6, -3.6, 4); ctx.quadraticCurveTo(-3.4, -4.6, 5.8, -6.4); ctx.fill();
-  if (female || o.longHair) { ctx.beginPath(); ctx.moveTo(-6.6, -4); ctx.bezierCurveTo(-15, 6, -11, 20, -14 - p.step * 5, 34); ctx.bezierCurveTo(-6, 24, -3, 14, -2.6, 3); ctx.fill(); }
-  if (!fit || ['knot', 'crown', 'band', 'none'].includes(fit.hat)) { ctx.beginPath(); ctx.ellipse(-2.6, -12.6, 3.6, 3.2, 0, 0, TAU); ctx.fill(); }
-  if (!fit || fit.hat === 'knot') { ctx.strokeStyle = C.gold; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-7.4, -12.2); ctx.lineTo(2.6, -13.4); ctx.stroke(); }
-  if (fit) drawHead(ctx, C, p, fit, o.t || 0, female);
-  ctx.restore();
-  // 前臂與寬袖
-  if (o.weapon) weapon(ctx, C, o.weapon, hx, hy, p.aim, o.t, o.out);
-  if (o.trace) {
-    const len = REACH[o.weapon] || 0;
-    if (p.kick > 0.5) { const [x, y] = foot(p.kick, cr); o.trace(ctx, x * 0.6, y - 2, x + 6, y); } else if (len) o.trace(ctx, hx + Math.cos(p.aim) * len * 0.35, hy + Math.sin(p.aim) * len * 0.35, hx + Math.cos(p.aim) * len, hy + Math.sin(p.aim) * len);
-  }
-  sleeve(ctx, C, 3, -73 + cr, hx, hy);
-  if (fit) drawCollar(ctx, C, p, fit, cr);
-  ctx.fillStyle = C.skin; ctx.beginPath(); ctx.arc(hx, hy, 2.5, 0, TAU); ctx.fill();
-  rim(ctx, C, (c) => { c.moveTo(-8.5, -74 + cr); c.bezierCurveTo(-14, -58 + cr, -9, -48, female ? -11 : -13, -36); c.bezierCurveTo(-17 - st * 0.4, -20, -22 - st, -8, -24 - st, 0); });
-  ctx.restore();
-}
 
 function beast(ctx, C, p, o) {
   const st = p.step * 13, up = p.lean * 26, cr = p.crouch * 10;
@@ -214,6 +133,7 @@ function spirit(ctx, C, p, o) {
   ctx.restore();
 }
 
+const human = null; // 人形由 figures-xian.js 畫
 const DRAW = { human, beast, bird, serpent, insect, golem, spirit };
 // 各體型的相對高度（人形為 1），用來排版名牌與血條
 export const HEIGHT = Object.freeze({ human: 1, beast: 0.72, bird: 1.02, serpent: 0.62, insect: 0.58, golem: 1.08, spirit: 1.02 });
@@ -221,12 +141,12 @@ export const RANK_SCALE = Object.freeze({ elite: 1.15, boss: 1.55 });
 
 // 用色：墨色為底，靠一點淡彩與受光邊緣和背景分開
 // lit：{ color, k } 附近最亮的光，把受光面與輪廓染上顏色
-export function figureColors(P, wash, { hostile = false, flash = 0, lit = null } = {}) {
+export function figureColors(P, wash, { hostile = false, flash = 0, lit = null, spark = 0 } = {}) {
   const base = P.night ? '#1a2437' : '#18212c';
   const w = (c) => (flash ? mix(c, '#ffffff', flash) : c);
   const glow = (c, k) => (lit ? mix(c, lit.color, lit.k * k) : c);
   return {
-    lit, fill: w(glow(base, 0.22)), dark: w(mix(base, '#04060b', 0.55)), light: w(glow(mix(base, wash, 0.42), 0.6)),
+    lit, light2: { amb: P.night ? '#16264e' : (P.low || '#dfe6e6'), ambA: P.night ? 0.13 : 0.03, foot: P.night ? 0.5 : 0.36, lit, flash, spark, rim: lit && lit.k > 0.3 ? mix(lit.color, '#ffffff', 0.35) : P.night ? '#a8c8ff' : '#fff2cf', rimA: P.night ? 0.8 : 0.7 }, fill: w(glow(base, 0.22)), dark: w(mix(base, '#04060b', 0.55)), light: w(glow(mix(base, wash, 0.42), 0.6)),
     wash: w(wash), washHex: wash, rim: rgba(w(glow(mix(wash, P.night ? '#bcd0f0' : '#fff3d6', 0.45), 0.85)), P.night ? 0.95 : 0.7),
     skin: w(glow(P.night ? '#c9b59c' : '#e2cbaa', 0.22)), hair: w('#0a0d14'), gold: w('#d9b56d'), steel: w(P.night ? '#c5d6ea' : '#e8eef2'),
     eye: hostile ? '#ff7a5c' : '#ffe3a0',
@@ -240,17 +160,30 @@ function kindOf(a) {
   let k = kinds.get(key);
   if (!k) {
     const odd = a.shape === 'beast' && !/獸/.test(a.name || '') ? (/鬼|魄|叉|魂/.test(a.name) ? spirit : /樁|骨衛|石靈|石魔|鱗衛|仙衛|血衛|芝仙|貓/.test(a.name) ? golem : null) : null;
-    kinds.set(key, (k = { species: odd ? null : speciesOf(a), draw: odd || DRAW[a.shape] || human }));
+    kinds.set(key, (k = { species: odd ? null : speciesOf(a), human: !odd && !DRAW[a.shape], draw: odd || DRAW[a.shape] }));
   }
   return k;
 }
-export const heightOf = (a) => { if (!a || a.look) return null; const s = kindOf(a).species; return s ? SPECIES_HEIGHT[s] : a.shape === 'human' && a.name ? HAT_TOP(outfitOf(a)) : null; };
-const HAT_TOP = (f) => (f.role === 'child' ? 0.82 : f.horn || ['crown', 'bamboo', 'helmet', 'official', 'pins'].includes(f.hat) ? 1.1 : 1.02);
+export const heightOf = (a) => { if (!a || a.look) return null; const k = kindOf(a); return k.species ? SPECIES_HEIGHT[k.species] : k.human && a.name ? HAT_TOP(outfitOf(a)) : null; };
+const HAT_TOP = (f) => (f.role === 'child' ? 0.86 : f.role === 'demon' || ['crown', 'bamboo', 'helmet', 'official', 'pins'].includes(f.hat) ? 1.1 : 1.04);
 // 平時不把兵器豎在臉前：劍刀垂在身後，長兵器拄地直立
 const REST_AIM = { sword: 2.5, blade: 2.45, staff: -1.5, spear: -1.5 };
 
+// 兵器尖端（或踢出的腳）這一刻的位置，交給殘影
+function trail(ctx, p, weapon, trace) {
+  ctx.save(); ctx.transform(1, 0, -p.lean * 0.9, 1, 0, 0);
+  const len = REACH[weapon] || 0, cr = p.crouch * 9, a = lerp(1.32, -0.06, p.arm), hx = ARM.x + Math.cos(a) * ARM.len, hy = ARM.y + cr + Math.sin(a) * ARM.len, cx = Math.cos(p.aim), sy = Math.sin(p.aim);
+  if (p.kick > 0.5) { const b = lerp(1.35, -0.22, p.kick), x = 2 + Math.cos(b) * 46, y = -46 + cr + Math.sin(b) * 46; trace(ctx, x * 0.6, y - 2, x + 6, y); } else if (len) trace(ctx, hx + cx * len * 0.35, hy + sy * len * 0.35, hx + cx * len, hy + sy * len);
+  ctx.restore();
+}
+// 由一份可傳遞的描述得到畫法；主畫面與背景執行緒共用
+export function painter({ a, C, pose, o }) {
+  const kind = kindOf(a);
+  if (kind.human || a.look) { const A = attireOf(a); return (x, t) => drawXian(x, A, pose, { ...o, t }); }
+  return (x, t) => { if (!kind.species || !drawCreature(x, C, pose, { ...o, t }, kind.species)) kind.draw(x, C, pose, { ...o, t }); };
+}
 // 在 (x, y) 畫一個人物；size 為人形高度（像素），dir 1 朝右、-1 朝左
-export function drawFigure(ctx, a, { x, y, size, dir = 1, pose = POSES.idle, colors, alpha = 1, rot = 0, t = 0, shadow = true, shade = null, trace = null }) {
+export function drawFigure(ctx, a, { x, y, size, dir = 1, pose = POSES.idle, colors, alpha = 1, rot = 0, t = 0, shadow = true, shade = null, max = 0, trace = null, loop = true, sync = false, gesture = null, view = null }) {
   const s = (size / 100) * (RANK_SCALE[a.rank] || 1);
   if (shadow) {
     ctx.save();
@@ -264,16 +197,19 @@ export function drawFigure(ctx, a, { x, y, size, dir = 1, pose = POSES.idle, col
   ctx.globalAlpha *= alpha;
   const spin = Math.cos((pose.turn || 0) * Math.PI); // 轉身以左右壓扁再翻面表現
   ctx.translate(x, y - (pose.hop || 0) * size); ctx.rotate(rot); ctx.scale(s * dir * (Math.abs(spin) < 0.18 ? 0.18 * (spin < 0 ? -1 : 1) : spin), s);
-  const breathe = Math.sin(t * 0.0021 + (a.phase || 0)) * 0.012;
-  ctx.scale(1, 1 + breathe);
-  // 要角各有自己的手持物，手臂只在平常的範圍內擺動
-  const special = LOOK[a.look];
+  const standing = pose === POSES.idle; // 平時站著：用各人自己的站姿
   if (pose === POSES.idle && REST_AIM[a.weapon] != null) pose = { ...pose, aim: REST_AIM[a.weapon] };
-  const p = special ? { ...pose, arm: Math.max(0, Math.min(1.2, pose.arm)) } : pose;
-  const kind = special ? null : kindOf(a);
-  const o = { name: a.name, fit: !special && kind.draw === human && a.name ? outfitOf(a) : null, trace, out: a.out, female: a.female, weapon: a.weapon, t: t + (a.phase || 0) * 500 };
-  if (o.fit?.role === 'child') ctx.scale(0.74, 0.74);
-  if (special) special(ctx, colors, p, o);
-  else if (!kind.species || !drawCreature(ctx, colors, p, o, kind.species)) kind.draw(ctx, colors, p, o);
+  const T = t + (a.phase || 0) * 500, kind = kindOf(a), human = kind.human || !!a.look, face = dir * (spin < 0 ? -1 : 1);
+  const L = { ...colors.light2, side: shade && shade.dx > 0 ? -1 : 1 }, m = ctx.getTransform(), px = Math.hypot(m.c, m.d), hq = px >= 1.1;
+  const A = human ? attireOf(a) : null, o = { name: a.name, out: a.out, female: a.female, weapon: a.weapon, u: px, hostile: a.hostile };
+  const stance = !A || !(standing || gesture) ? '' : gesture || (['staff', 'spear'].includes(a.weapon) && !A.prop ? 'staff' : A.gesture || 'aloof');
+  if (stance) o.gesture = GESTURES[stance];
+  if (A && A.headScale > 1.1) ctx.scale(0.74, 0.74);
+  if (trace && human) trail(ctx, pose, a.weapon, trace);
+  if (!human) ctx.scale(1, 1 + Math.sin(T * 0.0019635) * 0.014); // 走獸的呼吸；人物的呼吸畫在胸口
+  // 姿態裡的離地與轉身由外層處理，不必分開存
+  const { hop, turn, go, fade, ...body } = pose;
+  const job = { a: { shape: a.shape, name: a.name, look: a.look, female: a.female, tier: a.tier, kind: a.kind, rank: a.rank }, C: human ? null : { ...colors, lit: null, light2: null }, pose, o };
+  show(ctx, L, { id: `${human ? A.id : `${a.shape}|${a.name}|${colors.washHex}`}|${a.weapon || ''}|${a.out ? 1 : 0}|${a.female ? 1 : 0}|${stance}`, who: human ? A.id : `${a.shape}|${a.name}`, ref: a.ref || a.name, max, pose: body, t: T, loop, sync, dir: face, box: view || boxOf(pose), hq, job }, painter(job));
   ctx.restore();
 }

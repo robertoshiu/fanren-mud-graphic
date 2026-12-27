@@ -1,13 +1,14 @@
 // 登入頁的開場畫：主角立於山前，劍修掠空，鶴群與流雲。選哪一界，畫就換成哪一界。
 import { clamp, ease, el } from './util.js';
+import { newBudget } from './finish.js';
 import { GROUND, paintLandscape, MARGIN } from './landscape.js';
 import { createAmbience } from './ambience.js';
 import { createLights } from './lights.js';
 import { drawFigure, figureColors, POSES } from './figures.js';
 
 const SETS = {
-  renjie: { scene: { biome: 'mountain', feature: null, seed: 12, qi: 'thin' }, sky: { shichen: 3, night: false, weather: 'clear' }, tier: 0, wash: '#e2b072' },
-  lingjie: { scene: { biome: 'altar', feature: null, seed: 5, qi: 'rich' }, sky: { shichen: 10, night: true, weather: 'clear' }, tier: 1, wash: '#63d7c4' },
+  renjie: { scene: { biome: 'mountain', feature: null, seed: 12, qi: 'thin' }, sky: { shichen: 3, night: false, weather: 'clear' }, tier: 2, wash: '#e2b072' },
+  lingjie: { scene: { biome: 'altar', feature: null, seed: 5, qi: 'rich' }, sky: { shichen: 10, night: true, weather: 'clear' }, tier: 3, wash: '#b79cff' },
   xianjie: { scene: { biome: 'sect', feature: null, seed: 21, qi: 'xian' }, sky: { shichen: 9, night: false, weather: 'clear' }, tier: 4, wash: '#e7d18f' },
 };
 const FADE = 900;
@@ -58,11 +59,11 @@ export function createOpening({ settings }) {
     // 鶴群
     if (!settings.still && realm !== 'lingjie') for (let i = 0; i < 3; i++) { const cx = ((s * 17 + i * 74 + w * 0.3) % (w * 1.4)) - w * 0.2, cy = h * (0.2 + i * 0.045) + Math.sin(s * 0.5 + i) * 8, cs = Math.min(h * 0.06, 46); drawFigure(ctx, { shape: 'bird', name: '白鶴', phase: i }, { x: cx, y: cy + cs, size: cs, dir: 1, t, shadow: false, pose: { ...POSES.idle, wing: 0.55 + 0.42 * Math.sin(s * 3.2 + i * 1.7), lean: 0.1 }, colors: colors(cx) }); }
     // 主角：立於右側，衣袂隨風；身旁一柄長劍
-    const mx = w * (slim ? 0.7 : 0.73), ms = slim ? Math.min(h * 0.25, w * 0.5) : h * 0.36;
-    const L = lights.at(mx), my = h * (slim ? 0.635 : GROUND + 0.085);
+    const mx = w * (slim ? 0.66 : 0.72), ms = slim ? Math.min(h * 0.36, w * 0.8) : h * 0.72;
+    const L = lights.at(mx), my = h * (slim ? 0.65 : 0.965);
     // 直式畫面：按鈕占了下緣，讓主角站在一塊伸出來的崖石上
     if (slim) { const r = ctx.createLinearGradient(0, my - 8, 0, my + h * 0.2); r.addColorStop(0, P.depth(0.12)); r.addColorStop(1, P.ink); ctx.fillStyle = r; ctx.beginPath(); ctx.moveTo(w + 4, my - 6); ctx.lineTo(w * 0.86, my - 1); ctx.lineTo(w * 0.5, my + 1); ctx.lineTo(w * 0.42, my + 9); ctx.lineTo(w * 0.55, my + h * 0.035); ctx.lineTo(w * 0.62, my + h * 0.09); ctx.lineTo(w * 0.8, my + h * 0.13); ctx.lineTo(w + 4, my + h * 0.26); ctx.closePath(); ctx.fill(); }
-    drawFigure(ctx, { shape: 'human', kind: 'player', name: '主角', tier: set.tier, weapon: 'sword' }, { x: mx, y: my, size: ms, dir: -1, t, pose: POSES.idle, colors: figureColors(P, '#6FB4E8', L), shade: L.shade });
+    drawFigure(ctx, { shape: 'human', kind: 'player', name: '主角', tier: set.tier, weapon: 'sword' }, { x: mx, y: my, size: ms, dir: -1, t, max: 10, pose: POSES.idle, colors: figureColors(P, '#6FB4E8', L), shade: L.shade });
     ambience.drawFront(ctx, t);
     ctx.drawImage(land.layers[1], -MARGIN, 0, land.W, h);
     // 左側與下緣壓暗，書名與按鈕才清楚
@@ -79,7 +80,7 @@ export function createOpening({ settings }) {
     const dt = clamp(ts - (last || ts - 16), 0, 100); last = ts; acc += dt;
     if (acc < 32) return; // 每秒 30 格就夠
     t += acc; if (fade < 1) { fade = Math.min(1, fade + acc / FADE); if (fade >= 1) old = null; } acc = 0;
-    draw();
+    newBudget(w < 720); draw();
   }
   function end() {
     if (dead) return;

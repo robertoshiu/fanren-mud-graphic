@@ -105,7 +105,7 @@ export function armOf(cat, skill = '') {
 // 無屬性時各類武功的本色：兵器冷光、鞭影、銅棍、拳勁、靈光
 export const TONE = Object.freeze({ sword: '#a9d6f2', blade: '#f0b98a', whip: '#e6a3cf', staff: '#e6c06c', spear: '#b9dfe2', unarmed: '#f5ad7c', spells: '#9fb8ff' });
 // 前手的位置（人形 100 單位，腳底為原點、y 向上為負），讓鞭子與法器接得上手
-export const handAt = (p) => { const a = lerp(1.32, -0.06, p.arm), y = -68 + p.crouch * 9 + Math.sin(a) * 25; return [5 + Math.cos(a) * 25 - y * p.lean * 0.9, y - p.hop * 100]; };
+export const handAt = (p) => { const a = lerp(1.32, -0.06, p.arm), y = -77 + p.crouch * 9 + Math.sin(a) * 30; return [6.5 + Math.cos(a) * 30 - y * p.lean * 0.9, y - p.hop * 100]; };
 
 // 這一下怎麼打：{ move, cut, arm }。n 是這個人出過幾招，讓普攻輪替
 export function moveOf(e, shape = 'human', n = 0) {
