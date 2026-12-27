@@ -10,4 +10,13 @@
 | `hero.normal.webp` | 由深度推算 | Depth Anything V2 Small（Apache 2.0） | — |
 | `fx/slash.*`、`fx/spark.png` | 程式自製 | Effekseer 1.80.8（MIT） | `art/effekseer/slash.py` |
 
+## 階段一（`lab/phase1/assets/`）
+
+| 素材 | 製作方式 | 模型或工具與授權 | 種子與提示詞 |
+| --- | --- | --- | --- |
+| `A.cliff.webp`、`B.cliff.webp`、`C.cliff.webp` | 同一草模重繪成三種畫風，再放大到 2048×1280 | FLUX.2 [klein] 4B（Apache 2.0）；Real-ESRGAN x4plus（BSD-3） | `art/jobs/phase1.json` 的 `A2_cliff`、`B_cliff`、`C_cliff` |
+| `A.hero.*` | 沿用階段零 `hero_c` | 同階段零 | `art/jobs/phase0.json` |
+| `B.hero.*`、`C.hero.*` | 以 `hero_c` 為參考圖重繪 | 同階段零人物 | `B_hero`、`C_hero` |
+| `cliff.normal.webp`、`cliff.depth.webp`、`fx/*` | 同階段零 | 同階段零 | — |
+
 未使用任何既有動畫、漫畫或遊戲圖像作為參考。

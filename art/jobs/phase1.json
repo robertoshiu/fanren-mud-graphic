@@ -1,0 +1,62 @@
+[
+ {
+  "id": "A_cliff",
+  "w": 1024,
+  "h": 640,
+  "seed": 42,
+  "ref": [
+   "../../.work/luori_cliff/beauty.png"
+  ],
+  "prompt": "Repaint this 3D blockout as a premium AAA game Chinese xianxia matte painting, realistic thick oil painting. Rich material detail: fractured granite with mineral streaks and wet moss, flaking pine bark, dense needles, worn flagstones with lichen, billowing volumetric sea of clouds, distant pillars softened by atmosphere. Muted slate blue, ochre and moss green. Keep exactly the same composition, camera angle and object silhouettes as the reference: one gnarled ancient pine on the left, granite pillars rising from a sea of clouds, a plain blank uncarved weathered stone slab on stone steps at right, open rocky ground in front. Even soft light, no cast shadows. No people, no writing, no letters, no seal stamps, no border."
+ },
+ {
+  "id": "B_cliff",
+  "w": 1024,
+  "h": 640,
+  "seed": 42,
+  "ref": [
+   "../../.work/luori_cliff/beauty.png"
+  ],
+  "prompt": "Repaint this 3D blockout as a Song dynasty shan shui ink wash landscape on pale rice paper, refined for a cinematic xianxia game. Rocks built from expressive black ink texture strokes and diluted grey washes with faint indigo and ochre tint, pine painted with bold calligraphic brush strokes, distant pillars reduced to pale wet ink silhouettes dissolving into large areas of empty misty paper, foreground more solid and detailed. Elegant, restrained, lots of blank space. Keep exactly the same composition, camera angle and object silhouettes as the reference: one gnarled ancient pine on the left, granite pillars rising from a sea of clouds, a plain blank uncarved weathered stone slab on stone steps at right, open rocky ground in front. Even soft light, no cast shadows. No people, no writing, no letters, no seal stamps, no border."
+ },
+ {
+  "id": "C_cliff",
+  "w": 1024,
+  "h": 640,
+  "seed": 42,
+  "ref": [
+   "../../.work/luori_cliff/beauty.png"
+  ],
+  "prompt": "Repaint this 3D blockout as a Chinese blue-green landscape, qinglu shan shui gongbi painting in mineral pigments. Rock pillars in malachite green and azurite blue fading to warm ochre at the base, contours traced with fine gold lines, stylised pine with neat fan shaped needle clusters, ornamental scrolling auspicious clouds layered between pillars, warm aged silk coloured sky, foreground stone with delicate decorative texture. Luxurious, ornamental, precise. Keep exactly the same composition, camera angle and object silhouettes as the reference: one gnarled ancient pine on the left, granite pillars rising from a sea of clouds, a plain blank uncarved weathered stone slab on stone steps at right, open rocky ground in front. Even soft light, no cast shadows. No people, no writing, no letters, no seal stamps, no border."
+ },
+ {
+  "id": "B_hero",
+  "w": 640,
+  "h": 1024,
+  "seed": 5,
+  "ref": [
+   "../../.work/paint/hero_c.png"
+  ],
+  "prompt": "Repaint this character in refined Chinese ink wash figure painting style. Robe rendered with flowing expressive ink brush strokes and translucent diluted grey, indigo and pale green washes with soft wet edges at the hem, hair in rich black ink, face painted delicately and naturally with subtle colour. Elegant and restrained. Keep the same person, face, pose, hairstyle, robe design, gourd bottle and single jade-green sword as the reference image, entire figure visible from head to shoes, plain flat light grey background. Collar closing to the right, five fingers, simple cloth shoes. No text, no seal stamps."
+ },
+ {
+  "id": "C_hero",
+  "w": 640,
+  "h": 1024,
+  "seed": 5,
+  "ref": [
+   "../../.work/paint/hero_c.png"
+  ],
+  "prompt": "Repaint this character in luxurious Chinese gongbi heavy colour style with mineral pigments. Robe in deep malachite green and azurite blue with subtle woven cloud patterns and thin gold trim, fine even gold and dark contour lines on the folds, smooth delicate skin shading, individually drawn hair strands. Ornamental yet dignified. Keep the same person, face, pose, hairstyle, robe design, gourd bottle and single jade-green sword as the reference image, entire figure visible from head to shoes, plain flat light grey background. Collar closing to the right, five fingers, simple cloth shoes. No text, no seal stamps."
+ },
+ {
+  "id": "A2_cliff",
+  "w": 1024,
+  "h": 640,
+  "seed": 77,
+  "ref": [
+   "../../.work/luori_cliff/beauty.png"
+  ],
+  "prompt": "Repaint this 3D blockout as a premium AAA game Chinese xianxia matte painting, realistic thick oil painting. Rich material detail: fractured granite with mineral streaks and wet moss, flaking pine bark, dense needles, worn flagstones with lichen, billowing volumetric sea of clouds, distant pillars softened by atmosphere. Muted slate blue, ochre and moss green. Keep exactly the same composition, camera angle and object silhouettes as the reference: exactly one gnarled ancient pine on the left, granite pillars rising from a sea of clouds, exactly one single plain blank stone slab at right and nothing beside it, open rocky ground in front. Even soft light, no cast shadows. No people, no writing, no letters, no seal stamps, no border."
+ }
+]

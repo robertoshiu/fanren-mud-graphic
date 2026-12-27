@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>凡人修仙畫風選擇</title>
+<meta name="claude:search" content="可直接操作的仙俠場景，用來挑選遊戲畫風。同一座懸崖與同一位修士有厚塗寫實、水墨厚塗、工筆重彩三種畫法，可切換日暮、子夜、晴晝，也能按出劍看劍光特效，角落顯示目前裝置的幀率。整頁是全幅的古風山水畫面。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f6efdf;--dim:#c3c6cc;--panel:#0d1219e6;--line:#d8b46a70;--on:#e9c983}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:#10161f;color:var(--ink);font:16px/1.5 "Noto Serif TC","Songti TC","PMingLiU",serif;overflow:hidden}
+body{display:grid;grid-template-rows:minmax(0,1fr) auto}
+#stage{position:relative}
+#view{width:100%;height:100%;display:block;touch-action:pan-y}
+#wait{position:fixed;inset:0;display:grid;place-content:center;text-align:center;gap:6px;background:#10161f;transition:opacity .4s}
+#wait.off{opacity:0;pointer-events:none}
+#wait b{font-size:clamp(26px,6vw,40px);font-weight:700}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:flex-end;padding:12px 16px;pointer-events:none}
+#fps{background:var(--panel);border-radius:8px;padding:6px 12px;font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}
+#panel{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.2fr) auto;gap:10px;background:#0d1219;border-top:1px solid var(--line);padding:10px max(12px,calc(50% - 460px)) 12px}
+fieldset{border:0;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+button{min-height:46px;padding:4px 8px;border:1px solid transparent;border-radius:9px;background:#ffffff14;color:var(--ink);font:inherit;font-weight:500;cursor:pointer}
+button:hover{background:#ffffff24}
+button[aria-pressed=true]{background:var(--on);color:#1c1508;font-weight:700}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+#slash{border-color:var(--line);padding-inline:22px}
+@media(max-width:640px){#panel{grid-template-columns:minmax(0,1fr) auto}#styles{grid-column:1/-1}#slash{padding-inline:18px}}
+</style>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.webgpu.js","three/webgpu":"../node_modules/three/build/three.webgpu.js","three/tsl":"../node_modules/three/build/three.tsl.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="stage"><canvas id="view" role="img" aria-label="懸崖上的修士，遠處石柱與雲海"></canvas></div>
+<div id="hud"><output id="fps">準備中</output></div>
+<div id="panel">
+<fieldset id="styles"><legend>畫風</legend><button id="st-A">厚塗寫實</button><button id="st-B">水墨厚塗</button><button id="st-C">工筆重彩</button></fieldset>
+<fieldset id="hours"><legend>時辰</legend><button id="hr-0">日暮</button><button id="hr-1">子夜</button><button id="hr-2">晴晝</button></fieldset>
+<button id="slash" disabled>出劍</button>
+</div>
+<div id="wait"><b>落日峰試煉崖</b><span id="msg" role="status">載入原畫中</span></div>
+<script src="../../vendor/effekseer/effekseer.min.js"></script>
+<script type="module">
+{
+  const $ = (i) => document.getElementById(i), Q = new URLSearchParams(location.search);
+  const keep = (k, v) => { try { if (v === undefined) return localStorage.getItem(`fanren-style:${k}`); localStorage.setItem(`fanren-style:${k}`, v); } catch { /* 無法記住也能用 */ } return null; };
+  try {
+    const { createScene } = await import('./scene.js');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const S = await createScene($('view'), { wasm: "../../vendor/effekseer/effekseer.wasm", forceWebGL: Q.has('gl'), still, onError: (m) => { $('slash').title = m; $('slash').textContent = '無特效'; } });
+    const size = () => S.resize($('stage').clientWidth, $('stage').clientHeight, Math.min(devicePixelRatio || 1, 1.5)); size(); const fit = new ResizeObserver(size); fit.observe($('stage'));
+    const press = (g, id) => g.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.id === id));
+    const style = async (k) => { press($('styles'), `st-${k}`); try { await S.setStyle(k); keep('style', k); } catch { press($('styles'), `st-${S.style}`); $('fps').textContent = '這張原畫載入失敗，請再按一次'; } };
+    const hour = (i) => { S.setHour(i); press($('hours'), `hr-${i}`); keep('hour', i); };
+    for (const k of ['A', 'B', 'C']) $(`st-${k}`).onclick = () => style(k);
+    for (const i of [0, 1, 2]) $(`hr-${i}`).onclick = () => hour(i);
+    $('slash').onclick = S.slash;
+    addEventListener('pointermove', (e) => S.look(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2));
+    hour([0, 1, 2].includes(Number(keep('hour'))) ? Number(keep('hour')) : 0); await style(['A', 'B', 'C'].includes(keep('style')) ? keep('style') : 'A');
+    $('wait').classList.add('off'); S.preload(); S.fxReady.then(() => { $('slash').disabled = !S.fx; });
+    setInterval(() => { if (S.stat.fps) $('fps').textContent = `${S.stat.fps} 幀／秒　${S.stat.backend}`; }, 1000);
+    window.LAB = S;
+  } catch (e) { console.error(e); $('msg').textContent = `這個瀏覽器無法顯示：${e.message}`; }
+}
+</script>
+</body>
+</html>
