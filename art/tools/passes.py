@@ -18,5 +18,8 @@ rs = lambda a: np.asarray(Image.fromarray(a.astype(np.float32)).resize((W, H), I
 n = np.dstack([rs(n[..., i]) for i in range(3)]); n /= np.maximum(np.linalg.norm(n, axis=2, keepdims=True), 1e-6)
 Image.fromarray(np.uint8(np.clip(n * .5 + .5, 0, 1) * 255 + .5)).save(out + '.normal.webp', quality=92, method=6)
 # 近物往外擴幾個像素：視差位移時背景跟著拉伸，不會在輪廓旁露出白邊
-dm = Image.fromarray(np.uint8(np.clip(rs(d), 0, 1) * 255 + .5)).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(1.6))
-dm.convert('RGB').save(out + '.depth.webp', quality=92, method=6)
+raw = np.uint8(np.clip(rs(d), 0, 1) * 255 + .5)
+dm = Image.fromarray(raw).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(1.6))
+land = Image.fromarray(np.uint8(np.clip(rs(~sky), 0, 1) * 255 + .5))
+# R＝視差用深度（已擴張）、G＝景物遮罩（天空為 0）、B＝原始深度（算霧用）
+Image.merge('RGB', (dm, land, Image.fromarray(raw))).save(out + '.depth.webp', lossless=True, method=6)

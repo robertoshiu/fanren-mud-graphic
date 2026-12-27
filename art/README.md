@@ -1,0 +1,14 @@
+# 美術產線（無 GPU）
+
+產物放 `.work/`（不進版控），定案後才輸出到 `lab/` 或 `assets/`。需要 Python 3.13、`bpy`、`OpenEXR`、`torch`（CPU）、`diffusers`、`transformers`、`onnxruntime`、`scipy`、`pillow`。
+
+| 步驟 | 指令 |
+| --- | --- |
+| 1 場景草模 | `python art/blender/luori_cliff.py .work/luori_cliff 1024 640 16` |
+| 2 依草模繪製 | `python art/tools/paint.py <模型資料夾> art/jobs/phase0.json .work/paint` |
+| 3 場景法線、深度 | `python art/tools/passes.py .work/luori_cliff/pass.exr lab/phase0/assets/cliff 1280 800` |
+| 4 人物去背、法線 | `python art/tools/sprite.py .work/paint/hero_c.png lab/phase0/assets/hero <birefnet.onnx> <depth.onnx>` |
+| 5 特效 | `python art/effekseer/slash.py <資料夾>`，再用 Linux 版 Effekseer：`Effekseer -cui -in slash.efkproj -e slash.efk`（需系統套件 `libopengl0`） |
+| 6 檢查 | `cd lab && npm install && node phase0/check.cjs <截圖資料夾>` |
+
+規則：底圖用均勻天光，不烘日照；提示詞寫明不要文字；人物提示詞寫明不要描邊線。

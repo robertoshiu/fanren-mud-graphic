@@ -36,11 +36,13 @@ def peak(name, x, y, z, r, h, m, layer, seed, n=110):
         t = j / rows
         for i in range(n):
             a = i / n * math.tau
-            base = r * ((1 - t) ** 0.72) * (1 + .25 * math.sin(a * 2 + seed)) + .02
+            lean = .16 * r * math.sin(seed * 2.7) * t * t                                   # 石柱微微傾斜
+            step = .10 * math.sin(t * 17 + seed + 1.5 * math.sin(a + seed)) * (t < .93)      # 一層層岩階
+            base = r * (1 - .52 * t ** 1.3) * max(0, 1 - t ** 9) ** .5 * (1 + .22 * math.sin(a * 2 + seed) + .12 * math.sin(a * 3 + seed * 2) + step) + .02
             c = (math.cos(a) * 1.6 + seed * 7.3, math.sin(a) * 1.6, t * 1.1)
             crack = ridge((c[0] * 1.5, c[1] * 1.5, c[2] * .55), 1.3, 6) * .19
             d = base * (.80 + crack + .10 * fbm((c[0], c[1], t * 9), 1.2, 4))
-            V.append((x + math.cos(a) * d, y + math.sin(a) * d * .8, z + h * t + .05 * h * fbm((c[0], c[1], t * 3), 2, 3)))
+            V.append((x + lean + math.cos(a) * d, y + math.sin(a) * d * .8, z + h * t + .05 * h * fbm((c[0], c[1], t * 3), 2, 3)))
     for j in range(rows):
         for i in range(n): F.append((j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i))
     F.append(tuple(rows * n + i for i in range(n)))
@@ -113,7 +115,8 @@ for q in range(3):
 bpy.ops.mesh.primitive_cube_add(size=1, location=(5.0, 4.0, 1.35)); o = bpy.context.object; o.scale = (.62, .2, 2.1); o.data.materials.append(STONE); o.pass_index = 1; mod = o.modifiers.new('b', 'BEVEL'); mod.width = .05; mod.segments = 3
 pine(-7.0, 3.0, .9, 4.6, .62, 1, 11); pine(8.6, 3.6, .7, 2.6, -.5, 1, 23)
 # 中景孤峰、遠山
-for a in [(-7.5, 17, -9, 4.2, 15.5, ROCK, 2, 1), (9.5, 21, -9, 5.2, 19, ROCK, 2, 2), (1.6, 30, -10, 3.4, 15, FAR1, 2, 3)]: peak(f'mid{a[7]}', *a[:5], a[5], a[6], a[7])
+for a in [(-7.6, 17, -9, 2.7, 14.6, ROCK, 2, 1), (-3.6, 25, -10, 1.9, 13.2, FAR1, 2, 8), (9.6, 21, -9, 3.5, 18.0, ROCK, 2, 2), (5.0, 29, -10, 2.0, 14.5, FAR1, 2, 3), (1.0, 36, -11, 2.4, 15.2, FAR1, 2, 9)]: peak(f'mid{a[7]}', *a[:5], a[5], a[6], a[7])
+for a in [(-8.4, 15.6, 5.4, 1.5, .5, 31), (-6.6, 16.2, 5.9, 1.2, -.4, 32), (8.6, 19.4, 9.2, 1.9, -.5, 33)]: pine(*a[:5], 2, a[5])  # 峰頂松
 for a in [(-22, 52, -12, 11, 26, 4), (-6, 60, -12, 8, 21, 5), (13, 64, -12, 10, 27, 6), (31, 56, -12, 12, 23, 7)]: peak(f'far{a[5]}', *a[:5], FAR2, 3, a[5], 90)
 
 cam = bpy.data.cameras.new('cam'); C = bpy.data.objects.new('cam', cam); S.collection.objects.link(C); S.camera = C
@@ -129,6 +132,7 @@ R = S.render; R.engine = 'CYCLES'; S.cycles.device = 'CPU'; S.cycles.samples = S
 R.resolution_x, R.resolution_y = W, H; S.view_settings.view_transform = 'AgX'
 vl = S.view_layers[0]; vl.use_pass_normal = vl.use_pass_z = vl.use_pass_object_index = vl.use_pass_diffuse_color = vl.use_pass_ambient_occlusion = True
 R.image_settings.media_type = 'MULTI_LAYER_IMAGE'; R.image_settings.file_format = 'OPEN_EXR_MULTILAYER'; R.image_settings.color_depth = '32'
+sun.energy = 0; bg.inputs['Strength'].default_value = 1.15   # 不烘日照，光影交給執行期
 R.filepath = os.path.join(OUT, 'pass.exr')
 t0 = time.time(); bpy.ops.render.render(write_still=True); print('算圖秒數', round(time.time() - t0, 1), 'faces', sum(len(o.data.polygons) for o in S.objects if o.type == 'MESH'))
 R.image_settings.media_type = 'IMAGE'

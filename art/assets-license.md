@@ -1,0 +1,13 @@
+# 素材來源與授權
+
+用途：不營利、個人研究。**部分美術由 AI 生成**，公開前皆經人工檢視。
+
+| 素材 | 製作方式 | 模型或工具與授權 | 種子與提示詞 |
+| --- | --- | --- | --- |
+| `lab/phase0/assets/cliff.color.webp` | 自製 Blender 草模，經模型重繪，放大到 1280×800 | FLUX.2 [klein] 4B（Apache 2.0，版本 `e7b7dc27f91d`） | `art/jobs/phase0.json` 的 `cliff_v3` |
+| `cliff.normal.webp`、`cliff.depth.webp` | 由同一草模算出 | Blender 5.3.1 | — |
+| `hero.color.webp` | 文字產圖後去背 | FLUX.2 [klein] 4B；BiRefNet lite（MIT） | 同上，`hero_c` |
+| `hero.normal.webp` | 由深度推算 | Depth Anything V2 Small（Apache 2.0） | — |
+| `fx/slash.*`、`fx/spark.png` | 程式自製 | Effekseer 1.80.8（MIT） | `art/effekseer/slash.py` |
+
+未使用任何既有動畫、漫畫或遊戲圖像作為參考。

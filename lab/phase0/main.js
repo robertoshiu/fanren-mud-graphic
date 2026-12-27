@@ -20,13 +20,13 @@ const [color, normal, depth, heroC, heroN] = await Promise.all([load('cliff.colo
 
 // 時辰：光的方向、顏色、環境光、霧色
 const HOURS = [
-  { name: '日暮', dir: [-0.8, 0.42, 0.45], sun: [1.55, 0.98, 0.62], amb: [0.62, 0.58, 0.66], fog: [1.0, 0.70, 0.50], haze: 0.42, glow: 0.0 },
-  { name: '子夜', dir: [0.55, 0.75, 0.35], sun: [0.55, 0.78, 1.25], amb: [0.13, 0.18, 0.32], fog: [0.16, 0.26, 0.46], haze: 0.55, glow: 0.35 },
-  { name: '晴晝', dir: [0.35, 0.85, 0.5], sun: [1.25, 1.18, 1.02], amb: [0.62, 0.68, 0.74], fog: [0.80, 0.90, 0.96], haze: 0.30, glow: 0.0 },
+  { name: '日暮', dir: [-0.85, 0.32, 0.42], sun: [2.05, 1.08, 0.52], amb: [0.40, 0.38, 0.52], fog: [1.0, 0.58, 0.32], top: [0.42, 0.36, 0.56], haze: 0.46 },
+  { name: '子夜', dir: [0.60, 0.70, 0.35], sun: [0.34, 0.52, 0.92], amb: [0.055, 0.085, 0.17], fog: [0.10, 0.19, 0.38], top: [0.015, 0.035, 0.11], haze: 0.58 },
+  { name: '晴晝', dir: [0.35, 0.85, 0.50], sun: [1.30, 1.22, 1.05], amb: [0.55, 0.62, 0.70], fog: [0.80, 0.91, 0.98], top: [0.30, 0.55, 0.85], haze: 0.32 },
 ];
-const U = { dir: uniform(new THREE.Vector3()), sun: uniform(new THREE.Color()), amb: uniform(new THREE.Color()), fog: uniform(new THREE.Color()), haze: uniform(0), look: uniform(new THREE.Vector2()), flash: uniform(new THREE.Color(0, 0, 0)), flashAt: uniform(new THREE.Vector2(0.5, 0.4)) };
+const U = { dir: uniform(new THREE.Vector3()), sun: uniform(new THREE.Color()), amb: uniform(new THREE.Color()), fog: uniform(new THREE.Color()), top: uniform(new THREE.Color()), haze: uniform(0), look: uniform(new THREE.Vector2()), flash: uniform(new THREE.Color(0, 0, 0)), flashAt: uniform(new THREE.Vector2(0.5, 0.4)) };
 let hour = Number(Q.get('hour')) || 0;
-const applyHour = () => { const h = HOURS[hour % HOURS.length]; U.dir.value.set(...h.dir).normalize(); U.sun.value.setRGB(...h.sun); U.amb.value.setRGB(...h.amb); U.fog.value.setRGB(...h.fog); U.haze.value = h.haze; };
+const applyHour = () => { const h = HOURS[hour % HOURS.length]; U.dir.value.set(...h.dir).normalize(); U.sun.value.setRGB(...h.sun); U.amb.value.setRGB(...h.amb); U.fog.value.setRGB(...h.fog); U.top.value.setRGB(...h.top); U.haze.value = h.haze; };
 applyHour();
 
 // 法線為攝影機空間；劍光也當成一盞燈，照到人與地
@@ -47,14 +47,15 @@ const ground = new THREE.MeshBasicNodeMaterial();
 ground.colorNode = Fn(() => {
   const z0 = texture(depth, uv()).r;                       // 1 近、0 遠
   const p = uv().add(U.look.mul(z0.sub(0.35)).mul(0.02));
-  const z = texture(depth, p).r;
+  const g = texture(depth, p), z = g.b;
   const c = shade(texture(color, p).rgb, texture(normal, p).rgb.mul(2).sub(1), uv());
   const drift = mx_fractal_noise_float(vec3(uv().mul(vec2(3.2, 7)).add(vec2(time.mul(0.018), 0)), time.mul(0.02)), 3).mul(0.5).add(0.5);
   const far = smoothstep(0.62, 0.04, z);
   const low = smoothstep(0.62, 0.22, uv().y);              // 雲海聚在崖下
-  const sky = smoothstep(0.012, 0.0, z);
+  const sky = float(1).sub(g.g);
   const f = saturate(far.mul(U.haze).mul(mix(float(0.55), float(1.25), drift)).mul(mix(float(0.35), float(1.5), low)));
-  const skyLit = texture(color, p).rgb.mul(U.fog.mul(0.75).add(U.amb.mul(0.45)));
+  const cloud = texture(color, p).rgb;
+  const skyLit = cloud.mul(cloud).mul(mix(U.fog, U.top, smoothstep(0.45, 1.0, uv().y))).mul(1.35); // 原畫的雲形保留，顏色換成當時的天色
   return vec4(mix(mix(c, skyLit, sky), U.fog, f), 1);
 })();
 const back = new THREE.Mesh(new THREE.PlaneGeometry(RATIO, 1), ground); scene.add(back);
@@ -86,7 +87,7 @@ try {
   await fx.load('slash', ART + 'fx/slash.efk', 1);
   fxTex = new THREE.CanvasTexture(fx.canvas); fxTex.colorSpace = THREE.SRGBColorSpace; fxTex.generateMipmaps = false; fxTex.minFilter = THREE.LinearFilter; fxTex.premultiplyAlpha = false;
   const m = new THREE.MeshBasicNodeMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
-  m.colorNode = vec4(texture(fxTex, uv()).rgb, 1);
+  m.colorNode = vec4(texture(fxTex, uv()).rgb.mul(texture(fxTex, uv()).a), 1); // 上傳時被還原成未預乘，這裡乘回來
   fxScene.add(new THREE.Mesh(new THREE.PlaneGeometry(RATIO, 1), m));
 } catch (e) { fxErr = e.message; }
 

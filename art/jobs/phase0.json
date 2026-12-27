@@ -1,0 +1,19 @@
+[
+ {
+  "id": "cliff_v3",
+  "w": 1024,
+  "h": 640,
+  "seed": 42,
+  "ref": [
+   "../../.work/luori_cliff/beauty.png"
+  ],
+  "prompt": "Repaint this 3D blockout as a finished Chinese xianxia fantasy matte painting. Keep exactly the same composition, camera angle and object silhouettes. Thick painterly brushwork, distant pillars dissolving into ink wash mist. Towering weathered blue-grey granite pillars with vertical cracks, ledges and clinging moss, small pines growing on their tops, one gnarled ancient pine with dark green needles on the left, a plain blank uncarved weathered stone slab standing on stone steps at right, worn rocky ground with sparse grass, sea of clouds beyond the cliff edge. Soft neutral overcast light, no cast shadows, muted ochre and blue-green palette, highly detailed. No people, no writing, no letters."
+ },
+ {
+  "id": "hero_c",
+  "w": 640,
+  "h": 1024,
+  "seed": 11,
+  "prompt": "Full body character concept art, soft painterly oil and gouache rendering in the manner of cinematic Chinese fantasy matte painting, edges defined by light and value, absolutely no outlines, no line art, not anime, not cartoon. A calm, wary young cultivator man of the ancient East with plain ordinary features, long black hair partly tied in a small topknot, loose strands drifting in the wind, wearing layered dark teal and ash-grey hemp hanfu robes with wide sleeves and a long flowing skirt hem, crossed collar closing to the right, woven cloth sash, a tiny jade-green gourd bottle at the waist, simple soft black cloth shoes without laces. Three-quarter view facing right, one single slender jade-green sword held low in his right hand, left hand relaxed at his side. Realistic fabric weave and folds, accurate anatomy, five fingers. Soft neutral overcast light, plain flat light grey background, entire figure visible from head to shoes with margin. No text."
+ }
+]
