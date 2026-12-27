@@ -4,32 +4,52 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CAST, castOf, EFFECTS, SCENES } from '../online/catalog.js';
+import { ARTS, CAST, castOf, dyeOf, EFFECTS, ROOM_IDS, sceneOf } from '../online/catalog.js';
+import { createMotion } from '../online/motion.js';
 import { createWorld } from '../core/fanren-index.js';
+import { shapeOf } from '../core/content/shapes.js';
+import { lookOf } from '../core/content/looks.js';
+import { BIOMES } from '../core/content/biome-types.js';
 const DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '../online/assets');
 const has = (f) => fs.existsSync(path.join(DIR, f));
 
-test('目錄裡的房間都存在於世界', async () => {
+test('專屬原畫的房間都存在於世界', async () => {
   const w = await createWorld({});
-  for (const id of Object.keys(SCENES)) assert.ok(w.rooms.get(id), id);
+  for (const id of ROOM_IDS) assert.ok(w.rooms.get(id), id);
+});
+test('十二種地貌都有場景可用，同一間房每次相同', () => {
+  for (const biome of BIOMES) for (const seed of [100, 101]) { const s = sceneOf({ id: 'x', name: '某處' }, { biome, seed }); assert.ok(ARTS.includes(s?.art), biome); assert.deepEqual(s, sceneOf({ id: 'x', name: '某處' }, { biome, seed })); }
+});
+test('世界裡每一位人物與生物都有原畫，不再出現程式人偶', async () => {
+  const w = await createWorld({}), miss = new Set();
+  for (const p of w.protos.values()) if (!p.type) { const id = castOf({ name: p.name, shape: shapeOf(p), look: lookOf(p), female: p.gender === 'female' }, '@1'); if (!id || !CAST[id].poses.idle) miss.add(p.name); }
+  assert.equal(miss.size, 0, [...miss].slice(0, 8).join('、'));
 });
 test('每張場景、每個姿勢、每種特效的檔案都在', () => {
-  for (const { art } of Object.values(SCENES)) for (const e of ['.webp', '.normal.webp', '.depth.webp']) assert.ok(has(`scenes/${art}${e}`), art + e);
+  for (const art of ARTS) for (const e of ['.webp', '.normal.webp', '.depth.webp']) assert.ok(has(`scenes/${art}${e}`), art + e);
   for (const [id, c] of Object.entries(CAST)) for (const p of Object.keys(c.poses)) for (const e of ['.webp', '.n.webp']) assert.ok(has(`cast/${id}.${p}${e}`), `${id}.${p}${e}`);
   for (const e of EFFECTS) assert.ok(JSON.parse(fs.readFileSync(path.join(DIR, `fx/${e}.json`), 'utf8')).efk, e);
 });
-test('人物對應：主角分男女，要角與沒畫過的生物不拿別人代替', () => {
-  assert.equal(castOf({}, 'me'), 'hero');
-  assert.equal(castOf({ female: true }, 'me'), 'hera');
-  assert.equal(castOf({ look: 'quhun', shape: 'golem' }, '@1'), 'quhun');
-  assert.equal(castOf({ look: 'nangongwan', shape: 'human', female: true }, '@1'), null);
-  assert.equal(castOf({ name: '落日峰青毛狼', shape: 'beast' }, '@1'), 'wolf');
-  assert.equal(castOf({ name: '青竹野犬', shape: 'beast' }, '@1'), 'dog');
-  assert.equal(castOf({ name: '血線蛟', shape: 'serpent' }, '@1'), null);
-  assert.equal(castOf({ name: '王絕楚', shape: 'human' }, '@1'), 'wang');
+test('人物對應：主角分男女，身分對得上', () => {
+  const human = (name, o = {}) => castOf({ name, shape: 'human', ...o }, '@1');
+  assert.equal(castOf({}, 'me'), 'hero'); assert.equal(castOf({ female: true }, 'me'), 'hera');
+  assert.equal(castOf({ look: 'quhun', shape: 'golem' }, '@1'), 'quhun'); assert.equal(human('王絕楚'), 'wang');
+  assert.equal(castOf({ name: '落日峰青毛狼', shape: 'beast' }, '@1'), 'wolf'); assert.equal(castOf({ name: '青竹野犬', shape: 'beast' }, '@1'), 'dog');
+  assert.equal(human('越國驛卒'), 'guard'); assert.equal(human('萬寶樓掌櫃'), 'merchant'); assert.equal(human('秦葉嶺劫修'), 'robber'); assert.equal(castOf({ name: '竹林青竹蛇', shape: 'serpent' }, '@1'), 'snake');
+  assert.deepEqual(dyeOf('馬榮'), dyeOf('馬榮')); assert.notDeepEqual(dyeOf('馬榮'), dyeOf('雲青峰'));
+});
+test('動作：受擊、倒地用各自的姿勢，不是把站姿轉倒', () => {
+  const m = createMotion({ has: () => true }), base = { id: 'hero', ref: 'me', x: 0, y: 0, size: 200, dir: 1, order: 0, fighting: true };
+  const play = (u, ms) => { let f; for (let t = 0; t < ms; t += 16) { m.tick(16); f = m.pose({ ...base, u: typeof u === 'function' ? u(t) : u }, 16); } return f.at(-1); };
+  assert.equal(play({ pose: 'hurt', poseT: 40, poseLen: 260 }, 48).pose, 'hurt');
+  assert.equal(play({ pose: 'parry', poseT: 40, poseLen: 320 }, 48).pose, 'guard');
+  const swing = (move) => { const seen = []; for (let t = 0; t < 480; t += 16) { m.tick(16); const p = m.pose({ ...base, u: { pose: 'attack', move, poseT: t, poseLen: 480 } }, 16).at(-1).pose; if (seen.at(-1) !== p) seen.push(p); } return seen.join('>'); };
+  assert.match(swing('thrust'), /ready>strike>guard/); assert.match(swing('chop'), /ready>chop/); assert.match(swing('cast'), /cast/); assert.notEqual(swing('thrust'), swing('chop'));
+  const fall = play((t) => ({ falling: Math.min(1, t / 1900) }), 1200); assert.equal(fall.pose, 'down'); assert.ok(fall.rot === undefined);
+  assert.ok(play((t) => ({ falling: Math.min(1, t / 1900 + 0.5) }), 900).gone > 0.5);
 });
 test('人物與場景素材不超過規格上限', () => {
   const kb = (d) => fs.readdirSync(path.join(DIR, d)).reduce((n, f) => n + fs.statSync(path.join(DIR, d, f)).size, 0) / 1024;
-  assert.ok(kb('scenes') / new Set(Object.values(SCENES).map((s) => s.art)).size < 1229, '場景每張 1.2 MB');
-  for (const id of Object.keys(CAST)) assert.ok(fs.readdirSync(path.join(DIR, 'cast')).filter((f) => f.startsWith(`${id}.`)).reduce((n, f) => n + fs.statSync(path.join(DIR, 'cast', f)).size, 0) < 1.5 * 1048576, id);
+  assert.ok(kb('scenes') / ARTS.length < 1229, '場景每張 1.2 MB');
+  for (const id of Object.keys(CAST)) assert.ok(fs.readdirSync(path.join(DIR, 'cast')).filter((f) => f.startsWith(`${id}.`)).reduce((n, f) => n + fs.statSync(path.join(DIR, 'cast', f)).size, 0) < 2 * 1048576, id);
 });

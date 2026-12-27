@@ -1,6 +1,7 @@
 // 線上版入口：把原畫繪圖層掛到舞台上。載入失敗、不支援或中途出錯時，遊戲維持原本畫面。
 import { createPainter } from './painter.js';
-import { CAST, castOf, EFFECTS, SCENES } from './catalog.js';
+import { createMotion, FALL_MS } from './motion.js';
+import { ARTS, CAST, castOf, dyeOf, EFFECTS, sceneOf } from './catalog.js';
 
 const Q = new URLSearchParams(location.search), base = new URL('.', import.meta.url).href;
 const G = window.FANREN_GFX, stage = G?.stage, column = document.querySelector('.console');
@@ -8,20 +9,31 @@ const G = window.FANREN_GFX, stage = G?.stage, column = document.querySelector('
 async function start() {
   if (!stage || !column || Q.has('classic')) return;
   const canvas = Object.assign(document.createElement('canvas'), { className: 'paint-canvas' }); canvas.setAttribute('aria-hidden', 'true'); canvas.hidden = true; column.prepend(canvas);
-  const painter = await createPainter({ canvas, base: `${base}assets/`, wasm: `${base}effekseer/effekseer.wasm`, forceWebGL: Q.has('gl'), catalog: { scenes: SCENES, cast: CAST, effects: EFFECTS } });
+  const painter = await createPainter({ canvas, base: `${base}assets/`, wasm: `${base}effekseer/effekseer.wasm`, forceWebGL: Q.has('gl'), catalog: { cast: CAST, effects: EFFECTS } });
   let room = null, off = { x: 0, y: 0 }, box = { w: 0, h: 0 };
   const measure = () => { const c = column.getBoundingClientRect(), s = stage.root.getBoundingClientRect(); off = { x: s.left - c.left, y: s.top - c.top }; box = { w: Math.round(c.width), h: Math.round(c.height) }; };
   const ro = new ResizeObserver(measure); ro.observe(column); ro.observe(stage.root);
-  const tint = { sword: [0.45, 0.95, 0.80], claw: [1.0, 0.55, 0.40], fist: [0.75, 0.62, 1.0] };
+  const tint = { sword: [0.45, 0.95, 0.80], claw: [1.0, 0.55, 0.40], fist: [0.75, 0.62, 1.0] }, KIND = { sword: 'sword', blade: 'sword', spear: 'spear', staff: 'spear', claw: 'claw', fist: 'fist', unarmed: 'fist', palm: 'fist', spells: 'spell', whip: 'sword' };
+
+  const motion = createMotion({ has: (id, p) => painter.has(id, p), thud: (a) => { painter.play('dust', a.x, a.y - a.size * 0.05, a.size, { glow: 0.1 }); painter.kick(a.x, a.y, 0.5); } });
+  const WALK = 760; let walk = null, before = 0; // 走路過場
+  const stride = () => { if (!walk) return null; const e = (performance.now() - walk.t0) / WALK; if (e >= 1) { walk = null; return null; } return { ...walk, e: e * e * (3 - 2 * e) }; };
+
+  // 原畫還在路上：先鋪一張宣紙，不讓舊的程式人偶閃現；等太久或抓不到才退回原本畫法
+  const paper = Object.assign(document.createElement('div'), { className: 'paint-wait', textContent: '研墨中' }); stage.root.prepend(paper); let timer = 0, gave = false;
+  const pending = (on) => { if (gave) return; stage.root.classList.toggle('painting', on); clearTimeout(timer); if (on) timer = setTimeout(() => { stage.root.classList.remove('painting'); }, 9000); };
+  painter.onFail = () => { gave = true; clearTimeout(timer); stage.root.classList.remove('painting'); };
 
   const layer = {
-    on: false, painter,
+    on: false, painter, fallMs: FALL_MS,
+    leave(dir) { walk = dir && !stage.settings?.still ? { dx: dir[0], dy: dir[1], t0: performance.now(), pending: true } : null; },
+    walking() { const g = stride(); return g ? { shift: g.dx * (1 - g.e), enter: g.dx ? 1 : g.e, dir: g.dx < 0 ? -1 : 1 } : null; },
     // 這間房有原畫、而且已經下載好，才切過去；還沒好就先用原本畫法，好了再換
     sync(r, scene, actors) {
-      room = r && SCENES[r.id] ? { ...SCENES[r.id], id: r.id, indoor: scene?.indoor } : null;
-      if (!room) return false;
+      room = sceneOf(r, scene);
+      if (!room) { pending(false); return false; }
       const cast = new Set(['me', ...(actors || [])].map((a) => castOf(a === 'me' ? { female: stage.view.me?.female } : a, a === 'me' ? 'me' : a.ref)).filter(Boolean)); cast.forEach(painter.warm);
-      const ok = painter.sceneReady(room.art) && [...cast].every((c) => painter.has(c));
+      const ok = painter.sceneReady(room.art) && [...cast].every((c) => painter.has(c)); pending(!ok);
       if (ok) { measure(); canvas.hidden = false; } else if (!layer.on) canvas.hidden = true;
       return ok;
     },
@@ -29,13 +41,15 @@ async function start() {
     figure(a, ref) { const id = castOf(a, ref); if (!id || !painter.has(id)) return null; 
       // 同一種妖獸：大小與前後各有不同，不像複製貼上（依代號決定，每次都一樣）
       const n = a.shape === 'beast' ? [...String(ref)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) : 0, vary = n ? ((n >> 3) % 21 - 10) / 100 : 0;
-      const scale = (a.rank === 'boss' ? 1.14 : a.rank === 'elite' ? 1.06 : 1) * (1 + vary); return { id, scale, tall: scale * CAST[id].poses.idle.h, near: n ? ((n >> 9) % 9) / 100 : 0 };
+      const scale = (a.rank === 'boss' ? 1.14 : a.rank === 'elite' ? 1.06 : 1) * (1 + vary); return { id, scale, tall: scale * CAST[id].tall + CAST[id].fly, dye: ref === 'me' || a.look || a.rank === 'boss' ? null : dyeOf(a.name), near: n ? ((n >> 9) % 9) / 100 : 0 };
     },
     render({ V, figures, sky, dim, shake, still, look }) {
       const feet = off.y + V.h * 0.885;
       painter.size(box.w, box.h, V.dpr, feet, room.focus);
-      const at = (f) => ({ ...f, x: f.x + off.x + shake[0], y: f.y + off.y + shake[1] + (f.near || 0) * f.size, order: (f.order || 0) + (f.near || 0) * 8, rot: (f.rot || 0) + (f.pose === 'hurt' && !f.rot ? f.dir * 0.10 : 0), flash: (f.flash || 0) * 0.8 });
-      painter.render({ id: room.art, shichen: sky?.shichen ?? 6, weather: sky?.weather, indoor: room.indoor, look, dim, still, figures: figures.map(at), now: performance.now() });
+      const now = performance.now(), dt = Math.min(60, now - (before || now)); before = now; const g = stride(), figs = []; if (!still) motion.tick(dt);
+      for (const f of figures) figs.push(...motion.pose({ ...f, x: f.x + off.x + shake[0], y: f.y + off.y + shake[1] + (f.near || 0) * f.size, order: f.order + (f.near || 0) * 8, flash: (f.flash || 0) * 0.42, walk: !!g && f.ref === 'me' }, still ? 0 : dt));
+      motion.forget(new Set(figures.map((f) => f.ref)));
+      painter.render({ id: room.art, mirror: room.mirror, tint: room.tint, shichen: sky?.shichen ?? 6, weather: sky?.weather, indoor: room.indoor, look, dim, still, figures: figs.sort((p, q) => p.order - q.order).slice(-26), now, slide: g && g.dx ? g : null });
     },
     // 頭像：宣紙底，裁自待機圖
     face(c, a, ref, px) {
@@ -57,19 +71,27 @@ async function start() {
     },
     // 出手的特效：在刀光該出現的那一刻播一次。回傳 true 表示不必再畫程式刀光
     cut(c, dir, x, y, size) {
-      const me = c.e.from === 'me', who = me ? 'hero' : castOf(stage.battle.foes.find((f) => f.ref === c.e.from) || stage.view.actors.find((a) => a.ref === c.e.from) || {}, c.e.from), arm = c.arm || CAST[who]?.arm, kind = arm === 'sword' || arm === 'blade' ? 'sword' : CAST[who]?.arm === 'claw' ? 'claw' : !arm || arm === 'unarmed' || arm === 'fist' ? 'fist' : null;
-      if (!kind || c.e.swords || !painter.stat.fx) return false;
-      if (c.t > 0 && !c.fired) {
-        c.fired = true;
-        const name = kind === 'sword' ? (c.e.big ? 'heavy' : 'slash') : kind, px = kind === 'sword' ? x(c.e.to) - dir * size * (c.e.big ? 0.45 : 0.55) : x(c.e.to) - dir * size * 0.12;
-        painter.play(name, px + off.x, y(c.e.to) - size * 0.52 + off.y, size, { dir, scale: c.e.ally ? 0.7 : 1, color: tint[kind], glow: c.e.big ? 1.3 : c.e.ally ? 0.4 : 0.8 });
+      const who = castOf(c.e.from === 'me' ? {} : stage.battle.foes.find((f) => f.ref === c.e.from) || stage.view.actors.find((a) => a.ref === c.e.from) || {}, c.e.from), kind = KIND[c.arm] || KIND[CAST[who]?.arm];
+      if (!painter.stat.fx || c.e.swords || kind === 'spell') return false;          // 御劍與術法沿用原本的飛劍、法術演出
+      if (c.t > c.len * 0.26 && !c.fired) {
+        c.fired = true; const stab = /thrust|pierce|sting|finger/.test(c.move || '');
+        const name = kind === 'spear' ? (c.e.big ? 'heavy' : 'stab') : kind === 'sword' ? (c.e.big ? 'heavy' : stab ? 'stab' : 'slash') : kind === 'claw' ? 'claw' : null, px = x(c.e.to) - dir * size * (kind === 'claw' ? 0.12 : c.e.big ? 0.45 : stab ? 0.70 : 0.55);
+        if (name) painter.play(name, px + off.x, y(c.e.to) - size * (kind === 'claw' ? 0.40 : 0.50) + off.y, size, { dir, rot: /rise|uppercut/.test(c.move || '') ? 0.9 : /chop|smash/.test(c.move || '') ? -0.7 : 0, scale: c.e.ally ? 0.7 : 1, color: tint[kind] || tint.sword, glow: c.e.big ? 1.2 : c.e.ally ? 0.4 : 0.7 });
       }
+      return true;
+    },
+    // 打中、架住的那一刻
+    land(c, x, y, size, dir) {
+      if (!painter.stat.fx) return false;
+      const e = c.e, at = [x + off.x - dir * size * 0.10, y + off.y - size * 0.50];
+      if (e.result === 'hit') { painter.play('hit', ...at, size, { dir, scale: e.big || e.crit ? 1.35 : e.ally ? 0.7 : 1, color: tint[c.arm === 'sword' ? 'sword' : 'claw'], glow: e.big ? 1 : 0.5 }); if (!stage.settings || stage.settings.shake) painter.kick(...at, e.big ? 1.5 : e.ally ? 0.25 : 0.6); }
+      else if (e.result === 'parry') { painter.play('parry', ...at, size, { dir, glow: 0.8, color: [1, 0.85, 0.5] }); painter.kick(...at, 0.4); }
       return true;
     },
   };
   // 目前這間房備妥後，再趁空檔抓其他場景，走過去時就不必等
-  painter.onReady = () => { stage.avatar(); if (!layer.on) stage.syncArt(); if (layer.on) (window.requestIdleCallback || setTimeout)(() => Object.values(SCENES).forEach((s) => painter.preload(s.art))); };
+  painter.onReady = () => { stage.avatar(); if (!layer.on) stage.syncArt(); if (layer.on) (window.requestIdleCallback || setTimeout)(() => { const next = ARTS.find((s) => !painter.sceneImage(s)); if (next) painter.preload(next); }); };
   stage.usePainter(layer);
-  window.FANREN_ART = { layer, painter, SCENES };
+  window.FANREN_ART = { layer, painter };
 }
 start().catch((e) => { console.error('[online] 原畫層無法啟動，沿用原本畫面', e); document.querySelector('.paint-canvas')?.remove(); });

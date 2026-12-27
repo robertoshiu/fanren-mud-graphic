@@ -1,0 +1,661 @@
+[
+ {
+  "id": "i_hero_hurt2",
+  "w": 704,
+  "h": 768,
+  "seed": 777,
+  "ref": [
+   "../../.work/paint/i_hero_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "Fighting pose: the character has just been struck hard from the right and recoils: upper body bent sharply backwards and twisted away to the left, head thrown back with a pained grimace, front foot lifted off the ground, left arm flung up, right hand low holding exactly one jade-green sword, no scabbard, no second sword, no knife, left hand empty, robe, sleeves and hair whipping forward to the right. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood."
+ },
+ {
+  "id": "z_town",
+  "w": 1024,
+  "h": 640,
+  "seed": 61,
+  "ref": [
+   "../../.work/z_town/beauty.png"
+  ],
+  "prompt": "Repaint this 3D blockout. Keep exactly the same composition, camera angle and object silhouettes as the reference. Refined Chinese ink wash landscape blended with thick gouache for a cinematic xianxia game: foreground objects solid and richly textured with dry-brush ink and muted mineral colour, middle distance in softer washes, far distance dissolving into pale wet ink and blank misty rice paper. Restrained palette of ink black, slate, warm grey and touches of ochre and moss. The lower part of the picture is open empty ground with quiet texture. Even soft light, no cast shadows. No people, no animals, no writing, no letters, no seal stamps, no border, ancient setting only, no modern objects. The main street of an ancient Chinese walled town: two rows of timber and plaster shops with dark tiled upturned roofs, vermilion posts, red paper lanterns, blank cloth shop banners, a street stall with fruit, wooden barrels, worn stone paving, a gate tower at the far end."
+ },
+ {
+  "id": "z_grove",
+  "w": 1024,
+  "h": 640,
+  "seed": 62,
+  "ref": [
+   "../../.work/z_grove/beauty.png"
+  ],
+  "prompt": "Repaint this 3D blockout. Keep exactly the same composition, camera angle and object silhouettes as the reference. Refined Chinese ink wash landscape blended with thick gouache for a cinematic xianxia game: foreground objects solid and richly textured with dry-brush ink and muted mineral colour, middle distance in softer washes, far distance dissolving into pale wet ink and blank misty rice paper. Restrained palette of ink black, slate, warm grey and touches of ochre and moss. The lower part of the picture is open empty ground with quiet texture. Even soft light, no cast shadows. No people, no animals, no writing, no letters, no seal stamps, no border, ancient setting only, no modern objects. A secluded herb garden in a misty bamboo valley: tall green bamboo on both sides, raised beds of medicinal plants with small red berries and leafy green bushes, a low bamboo fence, a small thatched physician's hut, mossy boulders, sparse grass."
+ },
+ {
+  "id": "z_cave",
+  "w": 1024,
+  "h": 640,
+  "seed": 63,
+  "ref": [
+   "../../.work/z_cave/beauty.png"
+  ],
+  "prompt": "Repaint this 3D blockout. Keep exactly the same composition, camera angle and object silhouettes as the reference. Refined Chinese ink wash landscape blended with thick gouache for a cinematic xianxia game: foreground objects solid and richly textured with dry-brush ink and muted mineral colour, middle distance in softer washes, far distance dissolving into pale wet ink and blank misty rice paper. Restrained palette of ink black, slate, warm grey and touches of ochre and moss. The lower part of the picture is open empty ground with quiet texture. Even soft light, no cast shadows. No people, no animals, no writing, no letters, no seal stamps, no border, ancient setting only, no modern objects. The inside of a cultivator's stone cave: dark folded rock walls, hanging stalactites, a stepped stone dais with a round bronze alchemy cauldron glowing faintly, two stone oil lamps with warm flames, damp uneven rock floor. Deep ink shadows, the only warm colour comes from the lamps."
+ },
+ {
+  "id": "z_steppe",
+  "w": 1024,
+  "h": 640,
+  "seed": 64,
+  "ref": [
+   "../../.work/z_steppe/beauty.png"
+  ],
+  "prompt": "Repaint this 3D blockout. Keep exactly the same composition, camera angle and object silhouettes as the reference. Refined Chinese ink wash landscape blended with thick gouache for a cinematic xianxia game: foreground objects solid and richly textured with dry-brush ink and muted mineral colour, middle distance in softer washes, far distance dissolving into pale wet ink and blank misty rice paper. Restrained palette of ink black, slate, warm grey and touches of ochre and moss. The lower part of the picture is open empty ground with quiet texture. Even soft light, no cast shadows. No people, no animals, no writing, no letters, no seal stamps, no border, ancient setting only, no modern objects. A windswept frontier camp on a grassy plain: pale felt tents, tall poles with plain blank faded red banners, a rough wooden palisade, dry yellow grass, scattered rocks, one leaning pine, long low hills fading into mist."
+ },
+ {
+  "id": "z_water",
+  "w": 1024,
+  "h": 640,
+  "seed": 65,
+  "ref": [
+   "../../.work/z_water/beauty.png"
+  ],
+  "prompt": "Repaint this 3D blockout. Keep exactly the same composition, camera angle and object silhouettes as the reference. Refined Chinese ink wash landscape blended with thick gouache for a cinematic xianxia game: foreground objects solid and richly textured with dry-brush ink and muted mineral colour, middle distance in softer washes, far distance dissolving into pale wet ink and blank misty rice paper. Restrained palette of ink black, slate, warm grey and touches of ochre and moss. The lower part of the picture is open empty ground with quiet texture. Even soft light, no cast shadows. No people, no animals, no writing, no letters, no seal stamps, no border, ancient setting only, no modern objects. An ancient river ferry landing: a wooden plank pier, a moored wooden sampan with curved bamboo hoops, tall reeds, one old pine at left, calm pale water, rocky islands fading into mist, grassy earthen bank in front."
+ },
+ {
+  "id": "z_altar",
+  "w": 1024,
+  "h": 640,
+  "seed": 66,
+  "ref": [
+   "../../.work/z_altar/beauty.png"
+  ],
+  "prompt": "Repaint this 3D blockout. Keep exactly the same composition, camera angle and object silhouettes as the reference. Refined Chinese ink wash landscape blended with thick gouache for a cinematic xianxia game: foreground objects solid and richly textured with dry-brush ink and muted mineral colour, middle distance in softer washes, far distance dissolving into pale wet ink and blank misty rice paper. Restrained palette of ink black, slate, warm grey and touches of ochre and moss. The lower part of the picture is open empty ground with quiet texture. Even soft light, no cast shadows. No people, no animals, no writing, no letters, no seal stamps, no border, ancient setting only, no modern objects. An ancient stone teleportation platform in the mountains: a round tiered stone dais with weathered carved pillars around concentric engraved rings, broad stone steps, two bronze braziers with small flames on plinths, cracked flagstones, tall pillars of rock fading into mist."
+ },
+ {
+  "id": "i_guard_idle",
+  "w": 576,
+  "h": 896,
+  "seed": 301,
+  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: clothing built from rich wet ink washes with soft dry-brush texture and believable weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A sturdy ancient Chinese town guard in his thirties, stern face, short beard, dark lamellar armour over a dull blue tunic, simple iron helmet, cloth leg wraps, holding one long spear upright in his right hand. Standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
+ },
+ {
+  "id": "i_robber_idle",
+  "w": 576,
+  "h": 896,
+  "seed": 302,
+  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: clothing built from rich wet ink washes with soft dry-brush texture and believable weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A rough ancient Chinese highway bandit, scarred face with a dark cloth mask over nose and mouth, ragged charcoal jacket with fur collar, wide sash, wrapped forearms, holding one broad single-edged sabre low in his right hand. Standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
+ },
+ {
+  "id": "i_merchant_idle",
+  "w": 576,
+  "h": 896,
+  "seed": 303,
+  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: clothing built from rich wet ink washes with soft dry-brush texture and believable weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A stout prosperous ancient Chinese shopkeeper in his fifties, round friendly shrewd face, thin moustache, brown silk robe with dark waistcoat, black cloth cap, one hand stroking his moustache, the other holding a small abacus. Standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
+ },
+ {
+  "id": "i_elder_idle",
+  "w": 576,
+  "h": 896,
+  "seed": 304,
+  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: clothing built from rich wet ink washes with soft dry-brush texture and believable weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A lean ancient Chinese cultivator elder with long white hair and a long white beard, deep-set wise eyes, plain layered ash-white and slate robe, one tall gnarled wooden staff in his right hand. Standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
+ },
+ {
+  "id": "i_daoist_idle",
+  "w": 576,
+  "h": 896,
+  "seed": 305,
+  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: clothing built from rich wet ink washes with soft dry-brush texture and believable weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A middle-aged Daoist priest, calm severe face, thin black beard, hair in a topknot with a lotus crown, layered dark grey and black Daoist robe with wide sleeves, one white horsehair whisk resting on his left arm. Standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
+ },
+ {
+  "id": "i_child_idle",
+  "w": 576,
+  "h": 896,
+  "seed": 306,
+  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: clothing built from rich wet ink washes with soft dry-brush texture and believable weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A twelve year old apprentice boy in ancient China, lively honest face, hair tied in two small buns, modest patched grey-green cotton jacket and trousers, straw sandals, a small bamboo herb basket on his back. Standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
+ },
+ {
+  "id": "i_lady_idle",
+  "w": 576,
+  "h": 896,
+  "seed": 307,
+  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: clothing built from rich wet ink washes with soft dry-brush texture and believable weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A dignified ancient Chinese noblewoman in her thirties, composed gentle face, elaborate modest hair bun with jade pins, modest layered plum and grey silk robes with wide sleeves and long skirt, hands folded inside her sleeves. Standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
+ },
+ {
+  "id": "i_demon_idle",
+  "w": 576,
+  "h": 896,
+  "seed": 308,
+  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: clothing built from rich wet ink washes with soft dry-brush texture and believable weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A sinister demonic cultivator, gaunt pale face, two short curved dark horns, long loose black hair with a dark red streak, high-collared black and dark crimson robe with ragged hem, clawed pale hands, faint black smoke at the hem. Standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
+ },
+ {
+  "id": "i_mojuren_idle",
+  "w": 576,
+  "h": 896,
+  "seed": 309,
+  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: clothing built from rich wet ink washes with soft dry-brush texture and believable weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A cunning elderly physician of ancient China, thin hollow-cheeked face, narrow calculating eyes, grey goatee, grey hair in a cloth wrap, layered faded brown and olive robe, wooden medicine box on a strap, one thin walking cane in his right hand. Standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
+ },
+ {
+  "id": "i_guard_strike",
+  "w": 896,
+  "h": 704,
+  "seed": 310,
+  "prompt": "Fighting pose: the character thrusts the single long spear forward to the right with both hands in a deep lunge. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_guard_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_guard_hurt",
+  "w": 704,
+  "h": 768,
+  "seed": 311,
+  "prompt": "Fighting pose: the character has just been struck hard from the right and recoils: upper body bent sharply backwards and twisted away to the left, head thrown back with a pained grimace, front foot lifted off the ground, left arm flung up, clothes and hair whipping forward to the right. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_guard_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_guard_down",
+  "w": 960,
+  "h": 512,
+  "seed": 312,
+  "prompt": "The character lies defeated and unconscious on the ground, body stretched out horizontally on the back and side, head at the left, feet at the right, eyes closed, one arm spread out, clothes spread around. Seen from the side at ground level. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_guard_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_robber_strike",
+  "w": 896,
+  "h": 704,
+  "seed": 313,
+  "prompt": "Fighting pose: the character swings the single broad sabre in a wide horizontal cut to the right, lunging forward. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_robber_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_robber_hurt",
+  "w": 704,
+  "h": 768,
+  "seed": 314,
+  "prompt": "Fighting pose: the character has just been struck hard from the right and recoils: upper body bent sharply backwards and twisted away to the left, head thrown back with a pained grimace, front foot lifted off the ground, left arm flung up, clothes and hair whipping forward to the right. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_robber_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_robber_down",
+  "w": 960,
+  "h": 512,
+  "seed": 315,
+  "prompt": "The character lies defeated and unconscious on the ground, body stretched out horizontally on the back and side, head at the left, feet at the right, eyes closed, one arm spread out, clothes spread around. Seen from the side at ground level. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_robber_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_merchant_hurt",
+  "w": 704,
+  "h": 768,
+  "seed": 316,
+  "prompt": "Fighting pose: the character has just been struck hard from the right and recoils: upper body bent sharply backwards and twisted away to the left, head thrown back with a pained grimace, front foot lifted off the ground, left arm flung up, clothes and hair whipping forward to the right. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_merchant_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_merchant_down",
+  "w": 960,
+  "h": 512,
+  "seed": 317,
+  "prompt": "The character lies defeated and unconscious on the ground, body stretched out horizontally on the back and side, head at the left, feet at the right, eyes closed, one arm spread out, clothes spread around. Seen from the side at ground level. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_merchant_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_elder_strike",
+  "w": 896,
+  "h": 704,
+  "seed": 318,
+  "prompt": "Fighting pose: the character sweeps the single wooden staff forward to the right in a powerful strike, robe and beard streaming. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_elder_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_elder_hurt",
+  "w": 704,
+  "h": 768,
+  "seed": 319,
+  "prompt": "Fighting pose: the character has just been struck hard from the right and recoils: upper body bent sharply backwards and twisted away to the left, head thrown back with a pained grimace, front foot lifted off the ground, left arm flung up, clothes and hair whipping forward to the right. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_elder_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_elder_down",
+  "w": 960,
+  "h": 512,
+  "seed": 320,
+  "prompt": "The character lies defeated and unconscious on the ground, body stretched out horizontally on the back and side, head at the left, feet at the right, eyes closed, one arm spread out, clothes spread around. Seen from the side at ground level. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_elder_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_daoist_strike",
+  "w": 896,
+  "h": 704,
+  "seed": 321,
+  "prompt": "Fighting pose: the character thrusts his right palm forward to the right casting a spell, whisk swept back in the left hand, sleeves billowing. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_daoist_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_daoist_hurt",
+  "w": 704,
+  "h": 768,
+  "seed": 322,
+  "prompt": "Fighting pose: the character has just been struck hard from the right and recoils: upper body bent sharply backwards and twisted away to the left, head thrown back with a pained grimace, front foot lifted off the ground, left arm flung up, clothes and hair whipping forward to the right. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_daoist_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_daoist_down",
+  "w": 960,
+  "h": 512,
+  "seed": 323,
+  "prompt": "The character lies defeated and unconscious on the ground, body stretched out horizontally on the back and side, head at the left, feet at the right, eyes closed, one arm spread out, clothes spread around. Seen from the side at ground level. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_daoist_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_child_hurt",
+  "w": 704,
+  "h": 768,
+  "seed": 324,
+  "prompt": "Fighting pose: the character has just been struck hard from the right and recoils: upper body bent sharply backwards and twisted away to the left, head thrown back with a pained grimace, front foot lifted off the ground, left arm flung up, clothes and hair whipping forward to the right. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_child_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_child_down",
+  "w": 960,
+  "h": 512,
+  "seed": 325,
+  "prompt": "The character lies defeated and unconscious on the ground, body stretched out horizontally on the back and side, head at the left, feet at the right, eyes closed, one arm spread out, clothes spread around. Seen from the side at ground level. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_child_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_lady_hurt",
+  "w": 704,
+  "h": 768,
+  "seed": 326,
+  "prompt": "Fighting pose: the character has just been struck hard from the right and recoils: upper body bent sharply backwards and twisted away to the left, head thrown back with a pained grimace, front foot lifted off the ground, left arm flung up, clothes and hair whipping forward to the right. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_lady_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_lady_down",
+  "w": 960,
+  "h": 512,
+  "seed": 327,
+  "prompt": "The character lies defeated and unconscious on the ground, body stretched out horizontally on the back and side, head at the left, feet at the right, eyes closed, one arm spread out, clothes spread around. Seen from the side at ground level. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_lady_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_demon_strike",
+  "w": 896,
+  "h": 704,
+  "seed": 328,
+  "prompt": "Fighting pose: the character lunges to the right striking with a clawed right hand, black smoke trailing behind. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_demon_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_demon_hurt",
+  "w": 704,
+  "h": 768,
+  "seed": 329,
+  "prompt": "Fighting pose: the character has just been struck hard from the right and recoils: upper body bent sharply backwards and twisted away to the left, head thrown back with a pained grimace, front foot lifted off the ground, left arm flung up, clothes and hair whipping forward to the right. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_demon_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_demon_down",
+  "w": 960,
+  "h": 512,
+  "seed": 330,
+  "prompt": "The character lies defeated and unconscious on the ground, body stretched out horizontally on the back and side, head at the left, feet at the right, eyes closed, one arm spread out, clothes spread around. Seen from the side at ground level. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_demon_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_mojuren_strike",
+  "w": 896,
+  "h": 704,
+  "seed": 331,
+  "prompt": "Fighting pose: the character thrusts his right palm forward to the right in a treacherous strike, robe streaming, eyes fierce. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_mojuren_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_mojuren_hurt",
+  "w": 704,
+  "h": 768,
+  "seed": 332,
+  "prompt": "Fighting pose: the character has just been struck hard from the right and recoils: upper body bent sharply backwards and twisted away to the left, head thrown back with a pained grimace, front foot lifted off the ground, left arm flung up, clothes and hair whipping forward to the right. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_mojuren_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_mojuren_down",
+  "w": 960,
+  "h": 512,
+  "seed": 333,
+  "prompt": "The character lies defeated and unconscious on the ground, body stretched out horizontally on the back and side, head at the left, feet at the right, eyes closed, one arm spread out, clothes spread around. Seen from the side at ground level. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_mojuren_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_rabbit_idle",
+  "w": 768,
+  "h": 576,
+  "seed": 334,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A plump grey spirit hare with alert ears and mischievous eyes, sitting ready to bolt. Side view facing right, entire creature visible with margin, even soft light, no cast shadow, plain flat light grey background. No text."
+ },
+ {
+  "id": "i_monkey_idle",
+  "w": 768,
+  "h": 576,
+  "seed": 335,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A scruffy brown mountain monkey with a pale face and long tail, crouching with a cheeky snarl. Side view facing right, entire creature visible with margin, even soft light, no cast shadow, plain flat light grey background. No text."
+ },
+ {
+  "id": "i_boar_idle",
+  "w": 768,
+  "h": 576,
+  "seed": 336,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A heavy bristled black wild boar with curved tusks, head lowered. Side view facing right, entire creature visible with margin, even soft light, no cast shadow, plain flat light grey background. No text."
+ },
+ {
+  "id": "i_weasel_idle",
+  "w": 768,
+  "h": 576,
+  "seed": 337,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A slender yellow-brown weasel with a long body and bushy tail, standing alert. Side view facing right, entire creature visible with margin, even soft light, no cast shadow, plain flat light grey background. No text."
+ },
+ {
+  "id": "i_snake_idle",
+  "w": 768,
+  "h": 576,
+  "seed": 338,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A thick emerald-green bamboo viper coiled on the ground with its head raised in an S shape, tongue out. Side view facing right, entire creature visible with margin, even soft light, no cast shadow, plain flat light grey background. No text."
+ },
+ {
+  "id": "i_bee_idle",
+  "w": 768,
+  "h": 576,
+  "seed": 339,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A giant spirit bee the size of a cat, golden and black banded furry body, four translucent veined wings spread in flight, long stinger. Side view facing right, entire creature visible with margin, even soft light, no cast shadow, plain flat light grey background. No text."
+ },
+ {
+  "id": "i_lizard_idle",
+  "w": 768,
+  "h": 576,
+  "seed": 340,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A large grey-brown lizard armoured with rough stone-like plates, low wide stance, thick tail. Side view facing right, entire creature visible with margin, even soft light, no cast shadow, plain flat light grey background. No text."
+ },
+ {
+  "id": "i_golem_idle",
+  "w": 768,
+  "h": 576,
+  "seed": 341,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A squat ancient guardian golem built of cracked mossy stone blocks, glowing dull amber eyes, huge fists, standing in three-quarter view. Side view facing right, entire creature visible with margin, even soft light, no cast shadow, plain flat light grey background. No text."
+ },
+ {
+  "id": "i_bat_idle",
+  "w": 768,
+  "h": 576,
+  "seed": 342,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A large dark purple-brown cave bat demon in flight with leathery wings spread wide, red eyes, sharp fangs. Side view facing right, entire creature visible with margin, even soft light, no cast shadow, plain flat light grey background. No text."
+ },
+ {
+  "id": "i_rabbit_strike",
+  "w": 832,
+  "h": 576,
+  "seed": 343,
+  "prompt": "The same creature leaps to the right kicking with both hind legs. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_rabbit_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_rabbit_down",
+  "w": 768,
+  "h": 448,
+  "seed": 344,
+  "prompt": "The same creature lies defeated on the ground on its side, limp, eyes closed. Seen from the side at ground level. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_rabbit_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_monkey_strike",
+  "w": 832,
+  "h": 576,
+  "seed": 345,
+  "prompt": "The same creature leaps to the right with both clawed hands stretched forward, teeth bared. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_monkey_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_monkey_down",
+  "w": 768,
+  "h": 448,
+  "seed": 346,
+  "prompt": "The same creature lies defeated on the ground on its side, limp, eyes closed. Seen from the side at ground level. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_monkey_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_boar_strike",
+  "w": 832,
+  "h": 576,
+  "seed": 347,
+  "prompt": "The same creature charges to the right at full gallop, tusks forward. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_boar_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_boar_down",
+  "w": 768,
+  "h": 448,
+  "seed": 348,
+  "prompt": "The same creature lies defeated on the ground on its side, limp, eyes closed. Seen from the side at ground level. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_boar_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_weasel_strike",
+  "w": 832,
+  "h": 576,
+  "seed": 349,
+  "prompt": "The same creature springs to the right with body fully stretched, teeth bared. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_weasel_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_weasel_down",
+  "w": 768,
+  "h": 448,
+  "seed": 350,
+  "prompt": "The same creature lies defeated on the ground on its side, limp, eyes closed. Seen from the side at ground level. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_weasel_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_snake_strike",
+  "w": 832,
+  "h": 576,
+  "seed": 351,
+  "prompt": "The same creature strikes to the right with neck fully extended, jaws wide open, fangs showing. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_snake_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_snake_down",
+  "w": 768,
+  "h": 448,
+  "seed": 352,
+  "prompt": "The same creature lies defeated on the ground on its side, limp, eyes closed. Seen from the side at ground level. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_snake_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_bee_strike",
+  "w": 832,
+  "h": 576,
+  "seed": 353,
+  "prompt": "The same creature dives to the right with its abdomen curled forward and the stinger thrust out. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_bee_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_bee_down",
+  "w": 768,
+  "h": 448,
+  "seed": 354,
+  "prompt": "The same creature lies defeated on the ground on its side, limp, eyes closed. Seen from the side at ground level. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_bee_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_lizard_strike",
+  "w": 832,
+  "h": 576,
+  "seed": 355,
+  "prompt": "The same creature lunges to the right with jaws wide open, front claws raised. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_lizard_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_lizard_down",
+  "w": 768,
+  "h": 448,
+  "seed": 356,
+  "prompt": "The same creature lies defeated on the ground on its side, limp, eyes closed. Seen from the side at ground level. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_lizard_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_golem_strike",
+  "w": 832,
+  "h": 576,
+  "seed": 357,
+  "prompt": "The same creature slams its huge right fist forward to the right, stone dust falling from its joints. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_golem_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_golem_down",
+  "w": 768,
+  "h": 448,
+  "seed": 358,
+  "prompt": "The same golem has collapsed into a broken heap of its own stone blocks on the ground, eyes dark. Seen from the side at ground level. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_golem_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_bat_strike",
+  "w": 832,
+  "h": 576,
+  "seed": 359,
+  "prompt": "The same creature swoops to the right with claws and fangs forward, wings swept back. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_bat_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_bat_down",
+  "w": 768,
+  "h": 448,
+  "seed": 360,
+  "prompt": "The same creature lies defeated on the ground on its side, limp, eyes closed. Seen from the side at ground level. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_bat_idle.png"
+  ],
+  "refmax": 704
+ }
+]

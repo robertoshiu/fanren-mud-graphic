@@ -1,6 +1,6 @@
 """以 FLUX.2 klein 4B（Apache 2.0）在 CPU 上批次繪製。可給草模當構圖參考。
 用法：python paint.py <模型資料夾> <工作清單.json> <輸出資料夾>
-清單：[{"id","prompt","w","h","seed","ref":[圖檔…]}]；已有同名輸出的工作會略過，可隨時中斷續跑。
+清單：[{"id","prompt","w","h","seed","ref":[圖檔…],"refmax":參考圖最長邊}]；已有同名輸出的工作會略過，可隨時中斷續跑。
 """
 import gc, hashlib, json, os, sys, time
 import torch
@@ -24,6 +24,9 @@ for j in jobs:
     t = time.time(); tick = [t]
     def step(p, i, ts, kw): print(f"  {j['id']} 第 {i + 1} 步 {time.time() - tick[0]:.0f} 秒", flush=True); tick[0] = time.time(); return kw
     ref = [Image.open(os.path.join(here, r)).convert('RGB') for r in j.get('ref', [])] or None
+    if ref and j.get('refmax'):                                          # 參考圖縮小：省下約一半時間，長相與衣著仍保留得住
+        for q in ref: q.thumbnail((j['refmax'], j['refmax']), Image.LANCZOS)
+        ref = [q.crop((0, 0, q.width // 16 * 16, q.height // 16 * 16)) for q in ref]
     im = pipe(image=ref, prompt_embeds=torch.load(key(j['prompt'])), width=j['w'], height=j['h'], num_inference_steps=j.get('steps', 4), guidance_scale=1.0,
               generator=torch.Generator('cpu').manual_seed(j.get('seed', 1)), callback_on_step_end=step).images[0]
     tmp = os.path.join(OUT, '.' + j['id'] + '.tmp.png'); im.save(tmp); os.replace(tmp, os.path.join(OUT, j['id'] + '.png')); print(f"完成 {j['id']} 共 {time.time() - t:.0f} 秒", flush=True)

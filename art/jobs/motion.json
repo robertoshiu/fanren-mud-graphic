@@ -1,0 +1,376 @@
+[
+ {
+  "id": "i_hero_hurt",
+  "w": 704,
+  "h": 768,
+  "seed": 101,
+  "ref": [
+   "../../.work/paint/i_hero_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "Fighting pose: the character has just been struck hard from the right and recoils: upper body bent sharply backwards and twisted away to the left, head thrown back with a pained grimace, front foot lifted off the ground, left arm flung up, right hand low still gripping the single jade-green sword by the hilt, robe, sleeves and hair whipping forward to the right. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood."
+ },
+ {
+  "id": "i_hero_guard",
+  "w": 640,
+  "h": 768,
+  "seed": 102,
+  "ref": [
+   "../../.work/paint/i_hero_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "Fighting pose: the character blocks an attack coming from the right: low braced stance with bent knees, right hand holding the single jade-green sword by the hilt so that the blade crosses diagonally in front of the chest, left palm pressed against the flat of the blade, teeth clenched, looking to the right. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood."
+ },
+ {
+  "id": "i_hero_down",
+  "w": 960,
+  "h": 512,
+  "seed": 103,
+  "ref": [
+   "../../.work/paint/i_hero_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "The character lies defeated and unconscious on the ground, body stretched out horizontally on the back and side, head at the left, feet at the right, eyes closed, one arm spread out, robe spread around, weapon lying on the ground beside the hand. Seen from the side at ground level. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood."
+ },
+ {
+  "id": "i_hera_hurt",
+  "w": 704,
+  "h": 768,
+  "seed": 104,
+  "ref": [
+   "../../.work/paint/i_hera_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "Fighting pose: the character has just been struck hard from the right and recoils: upper body bent sharply backwards and twisted away to the left, head thrown back with a pained grimace, front foot lifted off the ground, left arm flung up, right hand low still gripping the single jade-green sword by the hilt, robe, sleeves and hair whipping forward to the right. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood."
+ },
+ {
+  "id": "i_hera_guard",
+  "w": 640,
+  "h": 768,
+  "seed": 105,
+  "ref": [
+   "../../.work/paint/i_hera_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "Fighting pose: the character blocks an attack coming from the right: low braced stance with bent knees, right hand holding the single jade-green sword by the hilt so that the blade crosses diagonally in front of the chest, left palm pressed against the flat of the blade, teeth clenched, looking to the right. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood."
+ },
+ {
+  "id": "i_hera_down",
+  "w": 960,
+  "h": 512,
+  "seed": 106,
+  "ref": [
+   "../../.work/paint/i_hera_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "The character lies defeated and unconscious on the ground, body stretched out horizontally on the back and side, head at the left, feet at the right, eyes closed, one arm spread out, robe spread around, weapon lying on the ground beside the hand. Seen from the side at ground level. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood."
+ },
+ {
+  "id": "i_wang_hurt",
+  "w": 704,
+  "h": 768,
+  "seed": 107,
+  "ref": [
+   "../../.work/paint/i_wang_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "Fighting pose: the character has just been struck hard from the right and recoils: upper body bent sharply backwards and twisted away to the left, head thrown back with a pained grimace, front foot lifted off the ground, left arm flung up, right hand low still gripping one single steel sword by the hilt, robe, sleeves and hair whipping forward to the right. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood."
+ },
+ {
+  "id": "i_wang_guard",
+  "w": 640,
+  "h": 768,
+  "seed": 108,
+  "ref": [
+   "../../.work/paint/i_wang_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "Fighting pose: the character blocks an attack coming from the right: low braced stance with bent knees, right hand holding one single steel sword by the hilt so that the blade crosses diagonally in front of the chest, left palm pressed against the flat of the blade, teeth clenched, looking to the right. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood."
+ },
+ {
+  "id": "i_wang_down",
+  "w": 960,
+  "h": 512,
+  "seed": 109,
+  "ref": [
+   "../../.work/paint/i_wang_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "The character lies defeated and unconscious on the ground, body stretched out horizontally on the back and side, head at the left, feet at the right, eyes closed, one arm spread out, robe spread around, weapon lying on the ground beside the hand. Seen from the side at ground level. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood."
+ },
+ {
+  "id": "i_youth_hurt",
+  "w": 704,
+  "h": 768,
+  "seed": 110,
+  "ref": [
+   "../../.work/paint/i_youth_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "Fighting pose: the character has just been struck hard from the right and recoils: upper body bent sharply backwards and twisted away to the left, head thrown back with a pained grimace, front foot lifted off the ground, left arm flung up, right hand low still gripping one single steel sword by the hilt, robe, sleeves and hair whipping forward to the right. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood."
+ },
+ {
+  "id": "i_youth_guard",
+  "w": 640,
+  "h": 768,
+  "seed": 111,
+  "ref": [
+   "../../.work/paint/i_youth_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "Fighting pose: the character blocks an attack coming from the right: low braced stance with bent knees, right hand holding one single steel sword by the hilt so that the blade crosses diagonally in front of the chest, left palm pressed against the flat of the blade, teeth clenched, looking to the right. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood."
+ },
+ {
+  "id": "i_youth_down",
+  "w": 960,
+  "h": 512,
+  "seed": 112,
+  "ref": [
+   "../../.work/paint/i_youth_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "The character lies defeated and unconscious on the ground, body stretched out horizontally on the back and side, head at the left, feet at the right, eyes closed, one arm spread out, robe spread around, weapon lying on the ground beside the hand. Seen from the side at ground level. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood."
+ },
+ {
+  "id": "i_maid_hurt",
+  "w": 704,
+  "h": 768,
+  "seed": 113,
+  "ref": [
+   "../../.work/paint/i_maid_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "Fighting pose: the character has just been struck hard from the right and recoils: upper body bent sharply backwards and twisted away to the left, head thrown back with a pained grimace, front foot lifted off the ground, left arm flung up, right hand low still gripping one single steel sword by the hilt, robe, sleeves and hair whipping forward to the right. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood."
+ },
+ {
+  "id": "i_maid_guard",
+  "w": 640,
+  "h": 768,
+  "seed": 114,
+  "ref": [
+   "../../.work/paint/i_maid_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "Fighting pose: the character blocks an attack coming from the right: low braced stance with bent knees, right hand holding one single steel sword by the hilt so that the blade crosses diagonally in front of the chest, left palm pressed against the flat of the blade, teeth clenched, looking to the right. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood."
+ },
+ {
+  "id": "i_maid_down",
+  "w": 960,
+  "h": 512,
+  "seed": 115,
+  "ref": [
+   "../../.work/paint/i_maid_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "The character lies defeated and unconscious on the ground, body stretched out horizontally on the back and side, head at the left, feet at the right, eyes closed, one arm spread out, robe spread around, weapon lying on the ground beside the hand. Seen from the side at ground level. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood."
+ },
+ {
+  "id": "i_hero_chop",
+  "w": 832,
+  "h": 704,
+  "seed": 116,
+  "ref": [
+   "../../.work/paint/i_hero_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "Fighting pose: the character lands from a leap and finishes a powerful downward chop towards the right: deep low crouch, both hands on the hilt of the single jade-green sword, blade pointing down and to the right close to the ground, robe, sleeves and hair flying upwards from the motion. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood."
+ },
+ {
+  "id": "i_hero_cast",
+  "w": 768,
+  "h": 768,
+  "seed": 117,
+  "ref": [
+   "../../.work/paint/i_hero_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "Spell casting pose facing right: the character stands with feet apart, left hand forming a two-finger sword seal in front of the lips, right arm stretched out to the right with open palm commanding, the single jade-green sword floats upright in the air beside the shoulder without being held, robe, sleeves and hair billowing upward with spiritual energy. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood."
+ },
+ {
+  "id": "i_hero_walk",
+  "w": 640,
+  "h": 768,
+  "seed": 118,
+  "ref": [
+   "../../.work/paint/i_hero_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "The character walks briskly to the right in side view, mid-stride with legs wide apart, right foot forward, arms swinging naturally, the single jade-green sword held low behind in the right hand, robe hem and hair trailing to the left. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood."
+ },
+ {
+  "id": "i_hera_chop",
+  "w": 832,
+  "h": 704,
+  "seed": 119,
+  "ref": [
+   "../../.work/paint/i_hera_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "Fighting pose: the character lands from a leap and finishes a powerful downward chop towards the right: deep low crouch, both hands on the hilt of the single jade-green sword, blade pointing down and to the right close to the ground, robe, sleeves and hair flying upwards from the motion. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood."
+ },
+ {
+  "id": "i_hera_cast",
+  "w": 768,
+  "h": 768,
+  "seed": 120,
+  "ref": [
+   "../../.work/paint/i_hera_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "Spell casting pose facing right: the character stands with feet apart, left hand forming a two-finger sword seal in front of the lips, right arm stretched out to the right with open palm commanding, the single jade-green sword floats upright in the air beside the shoulder without being held, robe, sleeves and hair billowing upward with spiritual energy. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood."
+ },
+ {
+  "id": "i_hera_walk",
+  "w": 640,
+  "h": 768,
+  "seed": 121,
+  "ref": [
+   "../../.work/paint/i_hera_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "The character walks briskly to the right in side view, mid-stride with legs wide apart, right foot forward, arms swinging naturally, the single jade-green sword held low behind in the right hand, robe hem and hair trailing to the left. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood."
+ },
+ {
+  "id": "i_wang_ready",
+  "w": 704,
+  "h": 768,
+  "seed": 122,
+  "ref": [
+   "../../.work/paint/i_wang_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "Fighting pose: the character winds up for a sword cut towards the right: weight on the bent back leg, body coiled, right hand gripping the hilt of one single steel sword drawn back beside the right shoulder with the blade pointing up and backwards to the left, left hand empty extended forward to the right. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood."
+ },
+ {
+  "id": "i_youth_ready",
+  "w": 704,
+  "h": 768,
+  "seed": 123,
+  "ref": [
+   "../../.work/paint/i_youth_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "Fighting pose: the character winds up for a sword cut towards the right: weight on the bent back leg, body coiled, right hand gripping the hilt of one single steel sword drawn back beside the right shoulder with the blade pointing up and backwards to the left, left hand empty extended forward to the right. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood."
+ },
+ {
+  "id": "i_maid_ready",
+  "w": 704,
+  "h": 768,
+  "seed": 124,
+  "ref": [
+   "../../.work/paint/i_maid_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "Fighting pose: the character winds up for a sword cut towards the right: weight on the bent back leg, body coiled, right hand gripping the hilt of one single steel sword drawn back beside the right shoulder with the blade pointing up and backwards to the left, left hand empty extended forward to the right. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood."
+ },
+ {
+  "id": "i_quhun_ready",
+  "w": 704,
+  "h": 768,
+  "seed": 125,
+  "ref": [
+   "../../.work/paint/i_quhun_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "Fighting pose: the corpse puppet warrior winds up for a punch towards the right: weight on the back leg, torso twisted, right fist cocked far back beside the ribs, left arm forward, chains swinging. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood."
+ },
+ {
+  "id": "i_quhun_hurt",
+  "w": 704,
+  "h": 768,
+  "seed": 126,
+  "ref": [
+   "../../.work/paint/i_quhun_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "Fighting pose: the corpse puppet warrior is struck from the right and staggers back: upper body jolted backwards to the left, one foot sliding, arms thrown open, chains and torn robe whipping to the right, face still blank and stern. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood."
+ },
+ {
+  "id": "i_quhun_guard",
+  "w": 640,
+  "h": 768,
+  "seed": 127,
+  "ref": [
+   "../../.work/paint/i_quhun_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "Fighting pose: the corpse puppet warrior blocks: both iron-bracered forearms crossed in front of the chest and face, knees bent, feet planted wide, facing right. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood."
+ },
+ {
+  "id": "i_quhun_down",
+  "w": 960,
+  "h": 512,
+  "seed": 128,
+  "ref": [
+   "../../.work/paint/i_quhun_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "The corpse puppet warrior lies motionless on the ground, body stretched out horizontally on the back, head at the left, feet at the right, chains and torn robe spread around. Seen from the side at ground level. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood."
+ },
+ {
+  "id": "i_dog_ready",
+  "w": 768,
+  "h": 544,
+  "seed": 129,
+  "ref": [
+   "../../.work/paint/i_dog_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "The same beast crouches low about to pounce to the right: chest near the ground, hindquarters raised, ears flat, snarling, muscles coiled. Keep exactly the same animal, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole animal visible with empty margin. No text. No blood."
+ },
+ {
+  "id": "i_dog_hurt",
+  "w": 768,
+  "h": 608,
+  "seed": 130,
+  "ref": [
+   "../../.work/paint/i_dog_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "The same beast is struck from the right and recoils in pain: head and neck twisted back to the left, jaws open in a yelp, forelegs lifted off the ground, body arched, fur ruffled, still facing right. Keep exactly the same animal, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole animal visible with empty margin. No text. No blood."
+ },
+ {
+  "id": "i_dog_down",
+  "w": 832,
+  "h": 480,
+  "seed": 131,
+  "ref": [
+   "../../.work/paint/i_dog_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "The same beast lies defeated on its side on the ground, legs limp towards the viewer, head at the right resting on the ground, eyes closed, tail limp. Seen from the side at ground level. Keep exactly the same animal, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole animal visible with empty margin. No text. No blood."
+ },
+ {
+  "id": "i_wolf_ready",
+  "w": 768,
+  "h": 544,
+  "seed": 132,
+  "ref": [
+   "../../.work/paint/i_wolf_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "The same beast crouches low about to pounce to the right: chest near the ground, hindquarters raised, ears flat, snarling, muscles coiled. Keep exactly the same animal, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole animal visible with empty margin. No text. No blood."
+ },
+ {
+  "id": "i_wolf_hurt",
+  "w": 768,
+  "h": 608,
+  "seed": 133,
+  "ref": [
+   "../../.work/paint/i_wolf_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "The same beast is struck from the right and recoils in pain: head and neck twisted back to the left, jaws open in a yelp, forelegs lifted off the ground, body arched, fur ruffled, still facing right. Keep exactly the same animal, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole animal visible with empty margin. No text. No blood."
+ },
+ {
+  "id": "i_wolf_down",
+  "w": 832,
+  "h": 480,
+  "seed": 134,
+  "ref": [
+   "../../.work/paint/i_wolf_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "The same beast lies defeated on its side on the ground, legs limp towards the viewer, head at the right resting on the ground, eyes closed, tail limp. Seen from the side at ground level. Keep exactly the same animal, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole animal visible with empty margin. No text. No blood."
+ }
+]

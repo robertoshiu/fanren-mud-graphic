@@ -1,13 +1,13 @@
 // 線上版的原畫繪圖層：場景與人物用 Three.js 畫在底下的畫布，其餘（名牌、血條、天氣、招名、傷害數字）仍由 gfx/stage.js 負責。
 // 只接收「這一格要畫什麼」，不認得遊戲規則；任何錯誤都回報給舞台，舞台改用原本的畫法。
 import * as THREE from 'three/webgpu';
-import { Fn, pass, texture, uniform, uv, vec2, vec3, vec4, float, mix, smoothstep, dot, normalize, pow, sin, time, screenUV, screenCoordinate, saturate, luminance } from 'three/tsl';
+import { Fn, pass, texture, uniform, uv, vec2, vec3, vec4, float, mix, smoothstep, max, dot, normalize, pow, sin, time, screenUV, screenCoordinate, saturate, luminance, positionLocal } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { createEffects } from './effects.js';
 
 const ART = 1.6;            // 母圖寬高比
 const FEET = 0.62;          // 人物腳底在母圖由上往下的位置（見 art/blender/kit.py 的鏡位）
-const MAX = 10;             // 同時最多幾個人物（含殘影）
+const MAX = 26;             // 同時最多幾個人物（含殘影）
 
 // 十二時辰的燈光：由四個基準（子、卯、午、酉）內插，每刻都不同
 const KEY = [
@@ -48,7 +48,7 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
   const need = (key, list) => {
     if (ready.has(key)) return ready.get(key);
     ready.set(key, null);
-    Promise.all(list.map(([f, s]) => get(f, s))).then((t) => { ready.set(key, t); api.onReady?.(key); }, () => { setTimeout(() => ready.delete(key), 4000); });
+    Promise.all(list.map(([f, s]) => get(f, s))).then((t) => { ready.set(key, t); api.onReady?.(key); }, () => { setTimeout(() => ready.delete(key), 4000); api.onFail?.(key); });
     return null;
   };
   const sceneSet = (id) => need(`s:${id}`, [[`scenes/${id}.webp`, true], [`scenes/${id}.normal.webp`], [`scenes/${id}.depth.webp`]]);
@@ -56,7 +56,7 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
 
   // ---------- 著色 ----------
   const v3 = (...n) => uniform(new THREE.Vector3(...n)), num = (n = 0) => uniform(n);
-  const U = { dir: v3(0, 1, 0), sun: v3(1, 1, 1), amb: v3(0.4, 0.4, 0.4), fog: v3(1, 1, 1), top: v3(1, 1, 1), haze: num(0.4), look: uniform(new THREE.Vector2()), flash: v3(), flashAt: uniform(new THREE.Vector2(0.6, 0.5)), dim: num(0), ink: num(1), t: num(0), indoor: num(0), fade: num(1) };
+  const U = { dir: v3(0, 1, 0), sun: v3(1, 1, 1), amb: v3(0.4, 0.4, 0.4), fog: v3(1, 1, 1), top: v3(1, 1, 1), haze: num(0.4), look: uniform(new THREE.Vector2()), flash: v3(), flashAt: uniform(new THREE.Vector2(0.6, 0.5)), dim: num(0), ink: num(1), t: num(0), indoor: num(0), tint: v3(1, 1, 1) };
   const noise = noiseTexture(), blank = new THREE.DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1); blank.needsUpdate = true;
   const shade = Fn(([paint, n, at, flat]) => {
     const N = normalize(n), lit = U.amb.add(U.sun.mul(saturate(dot(N, U.dir).mul(0.75).add(0.25)))), even = U.amb.add(U.sun.mul(0.52));
@@ -78,7 +78,7 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
       const far = smoothstep(0.62, 0.04, z), low = smoothstep(0.62, 0.22, uv().y);
       const mist = saturate(far.mul(U.haze).mul(mix(float(0.55), float(1.25), drift)).mul(mix(float(0.30), float(1.5), low)).mul(float(1).sub(U.indoor)));
       const tint = mix(U.fog, U.top, smoothstep(0.45, 1.0, uv().y)), kept = paint.mul(mix(U.amb.add(U.sun.mul(0.5)), tint, 0.45));
-      return vec4(mix(mix(c, kept, float(1).sub(g.g)), mix(U.fog, kept, 0.42), mist).mul(float(1).sub(U.dim)), o);
+      return vec4(mix(mix(c, kept, float(1).sub(g.g)), mix(U.fog, kept, 0.42), mist).mul(float(1).sub(U.dim)).mul(U.tint), o);
     })();
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(ART, 1), m); mesh.renderOrder = order; scene.add(mesh);
     return { mesh, T, o, flip, id: null };
@@ -91,18 +91,28 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
   }
 
   // 人物：同一盞燈、輪廓光、腳邊壓暗、衣袍隨風；受擊泛白
+  const body = new THREE.PlaneGeometry(1, 1, 5, 22);
   const makeSprite = () => {
-    const T = { c: texture(blank), n: texture(blank) }, u = { dir: num(1), a: num(1), at: uniform(new THREE.Vector4()), flash: num(0), wind: num(1), phase: num(0), ghost: num(0) };
+    const T = { c: texture(blank), n: texture(blank) }, u = { dir: num(1), a: num(1), at: uniform(new THREE.Vector4()), flash: num(0), wind: num(1), phase: num(0), ghost: num(0), bend: num(0), drag: num(0), wide: num(1), gone: num(0), dye: v3(1, 1, 1) };
     const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
     m.colorNode = Fn(() => {
       const loose = smoothstep(0.72, 0.12, uv().y), sway = sin(U.t.mul(1.5).add(uv().y.mul(5)).add(u.phase)).mul(0.0045).add(sin(U.t.mul(0.7).add(u.phase)).mul(0.003)).mul(loose).mul(u.wind);
       const p = vec2(uv().x.sub(0.5).mul(u.dir).add(0.5).add(sway), uv().y), s = T.c.sample(p), r = T.n.sample(p).rgb.mul(2).sub(1), n = vec3(r.x.mul(u.dir), r.yz);
       const at = vec2(uv().x.sub(0.5).mul(u.at.z).add(u.at.x), uv().y.mul(u.at.w).add(u.at.y));
       const rim = pow(saturate(float(1).sub(n.z)), 2.2).mul(saturate(dot(normalize(vec3(n.xy, 0.2)), U.dir).add(0.2)));
-      const c = shade(s.rgb, n, at, float(0.30)).mul(smoothstep(0.0, 0.10, uv().y).mul(0.3).add(0.7)).add(U.sun.mul(rim).mul(0.26));
-      return vec4(mix(mix(c, vec3(0.05, 0.06, 0.08), u.ghost), vec3(1.15, 1.08, 1.0), u.flash), s.a.mul(u.a));
+      // 換衣色時避開膚色（偏紅而亮的地方）
+      const skin = smoothstep(0.06, 0.20, s.r.sub(s.b)).mul(smoothstep(0.35, 0.60, s.r)), base = s.rgb.mul(mix(u.dye, vec3(1, 1, 1), skin)).mul(mix(vec3(1, 1, 1), U.tint, 0.45));
+      const c = shade(base, n, at, float(0.30)).mul(smoothstep(0.0, 0.10, uv().y).mul(0.3).add(0.7)).add(U.sun.mul(rim).mul(0.26));
+      // 倒下後化墨：由碎斑吃掉身形，邊緣留一圈濃墨
+      const speck = texture(noise, uv().mul(vec2(1.6, 1.3))).r.mul(0.75).add(texture(noise, uv().mul(5)).b.mul(0.25)), cut = u.gone.mul(1.25).sub(0.12), stay = mix(float(1), smoothstep(cut, cut.add(0.10), speck), smoothstep(0.0, 0.05, u.gone)), edge = smoothstep(cut.add(0.26), cut.add(0.06), speck).mul(smoothstep(0.0, 0.08, u.gone));
+      return vec4(mix(mix(c, vec3(0.05, 0.06, 0.08), max(u.ghost, edge)), vec3(1.15, 1.08, 1.0), u.flash), s.a.mul(u.a).mul(stay));
     })();
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m); mesh.visible = false; scene.add(mesh);
+    // 身體不是一塊板子：以腳為根彎曲，下襬與長髮依慣性落後，彎越多頭越低
+    m.positionNode = Fn(() => {
+      const p = positionLocal, y = p.y.add(0.5), curve = pow(y, 1.7).mul(u.bend), hem = smoothstep(0.02, 0.16, y).mul(smoothstep(0.62, 0.14, y)), hair = smoothstep(0.78, 0.98, y);
+      return vec3(p.x.add(curve.add(u.drag.mul(hem.mul(0.55).add(hair.mul(0.22)))).mul(u.wide)), p.y.sub(curve.abs().mul(y).mul(0.32)), p.z);
+    })();
+    const mesh = new THREE.Mesh(body, m); mesh.visible = false; mesh.frustumCulled = false; scene.add(mesh);
     const sm = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false }), sa = num(1); sm.colorNode = vec4(0.02, 0.02, 0.035, smoothstep(0.5, 0.05, uv().sub(0.5).length()).mul(0.55).mul(sa));
     const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), sm); shadow.visible = false; scene.add(shadow);
     return { mesh, shadow, sa, T, u };
@@ -138,11 +148,10 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
     cam.left = F.left; cam.right = F.left + w * F.k; cam.top = Y(0); cam.bottom = Y(h); cam.updateProjectionMatrix();
   }
   const X = (px) => F.left + px * F.k, Y = (py) => 0.5 - FEET + (F.feet - py) * F.k;
-  let clock = 0, last = 0;
+  let clock = 0, last = 0, punch = 0, punchV = 0; const punchAt = { x: 0, y: 0 };
 
   const api = {
     stat, fxReady, onReady: null, catalog,
-    can: (scene_) => catalog.scenes[scene_] || null,
     // 預先下載：這一房與相鄰房
     preload: (id) => { if (id) sceneSet(id); },
     has: (id, pose = 'idle') => !!(catalog.cast[id]?.poses[pose] && ready.get(`c:${id}.${pose}`)),
@@ -153,28 +162,32 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
     warm: (id) => { for (const p of Object.keys(catalog.cast[id]?.poses || {})) poseSet(id, p); },
     size: fit,
     // figures：[{ id, pose, x, y, size, dir, alpha, rot, flash, phase, lean, hop, ghost, order }]，單位為舞台像素
-    render({ id, mirror, shichen, weather, indoor, look = 0, dim = 0, still = false, figures, now }) {
+    render({ id, mirror, shichen, weather, indoor, look = 0, dim = 0, still = false, figures, now, slide = null, tint = null }) {
       if (api.paused) return;
       const dt = Math.min(100, now - (last || now)); last = now; const t0 = performance.now(); if (!still) clock += dt / 1000; U.t.value = clock;
       const set = sceneSet(id), key = `${id}${mirror ? '~' : ''}`;
       if (set && grounds[front].id !== key) {
         front ^= 1; const g = grounds[front]; [g.T.c.value, g.T.n.value, g.T.d.value] = set; g.id = key; g.flip.value = mirror ? -1 : 1; g.o.value = grounds[front ^ 1].id && !still ? 0 : 1; g.mesh.renderOrder = 1; grounds[front ^ 1].mesh.renderOrder = 0;
       }
-      const g = grounds[front]; g.o.value = Math.min(1, g.o.value + dt / 520); grounds[front ^ 1].mesh.visible = g.o.value < 1; g.mesh.visible = true;
+      const g = grounds[front]; g.o.value = Math.min(1, g.o.value + dt / 520); if (slide) g.o.value = 1;                              // 走路過場：兩張景並排平移
+      grounds[front ^ 1].mesh.visible = slide ? !!grounds[front ^ 1].id : g.o.value < 1; g.mesh.visible = true;
+      g.mesh.position.x = slide ? slide.dx * ART * (1 - slide.e) : 0; g.mesh.position.y = 0; grounds[front ^ 1].mesh.position.x = slide ? -slide.dx * ART * slide.e : 0;
       const L = lightAt(shichen), [bright, thick] = WEATHER[weather] || WEATHER.clear;
-      for (const k of ['sun', 'amb', 'fog', 'top']) U[k].value.set(...L[k].map((v) => v * (k === 'sun' ? bright * bright : bright))); U.dir.value.set(...L.dir).normalize(); U.haze.value = Math.min(1, L.haze * thick); U.indoor.value = indoor ? 1 : 0; U.dim.value = dim; U.look.value.set(look, 0);
+      for (const k of ['sun', 'amb', 'fog', 'top']) U[k].value.set(...L[k].map((v) => v * (k === 'sun' ? bright * bright : bright))); U.dir.value.set(...L.dir).normalize(); U.haze.value = Math.min(1, L.haze * thick); U.indoor.value = indoor ? 1 : 0; U.dim.value = dim; U.tint.value.set(...(tint || [1, 1, 1])); U.look.value.set(look, 0);
       const day = L.fog[1] * bright; U.ink.value = Math.min(1, Math.max(0, (day - 0.30) / 0.30));              // 天色越亮，劍光越像墨
       flash *= Math.exp(-dt / 240); const fk = flash * (1 - U.ink.value * 0.72); U.flash.value.set(flashColor[0] * 3.4 * fk, flashColor[1] * 3.4 * fk, flashColor[2] * 3.4 * fk);
       pool.forEach((s, i) => {
         const f = figures[i], def = f && catalog.cast[f.id], P = def && (def.poses[f.pose] || def.poses.idle), tex = P && (poseSet(f.id, def.poses[f.pose] ? f.pose : 'idle') || ready.get(`c:${f.id}.idle`));
-        s.mesh.visible = !!tex; s.shadow.visible = !!tex && !f.ghost; if (!tex) return;
-        const pose = tex === ready.get(`c:${f.id}.${f.pose}`) ? P : def.poses.idle, img = tex[0].image, h = f.size * pose.h * F.k, w = h * img.width / img.height, d = f.dir || 1;
+        s.mesh.visible = !!tex; s.shadow.visible = !!tex && !f.noShadow; if (!tex) return;
+        const pose = tex === ready.get(`c:${f.id}.${f.pose}`) ? P : def.poses.idle, img = tex[0].image, tall = f.size * pose.h * F.k, h = tall * (f.sy ?? 1), wide = tall * img.width / img.height, w = wide * Math.abs(f.sx ?? 1), d = (f.dir || 1) * Math.sign(f.sx ?? 1);
         [s.T.c.value, s.T.n.value] = tex; const cx = X(f.x) + (0.5 - pose.foot) * w * d, up = (f.hop || 0) + (pose.lift || 0), cy = Y(f.y) + up * f.size * F.k;
         // 以腳底為軸旋轉
         const r = f.rot || 0, ox = cx - X(f.x), oy = h * 0.5; s.mesh.position.set(X(f.x) + ox * Math.cos(r) - oy * Math.sin(r), cy + ox * Math.sin(r) + oy * Math.cos(r), 0); s.mesh.rotation.z = r; s.mesh.scale.set(w, h, 1); s.mesh.renderOrder = 4 + (f.order || 0);
-        s.u.dir.value = d; s.u.a.value = f.alpha ?? 1; s.u.flash.value = f.flash || 0; s.u.phase.value = f.phase || 0; s.u.ghost.value = f.ghost ? 1 : 0; s.u.wind.value = still ? 0 : 1; s.u.at.value.set(cx / ART + 0.5, cy + 0.5, w / ART, h);
-        s.shadow.position.set(X(f.x), Y(f.y) + 0.002, 0); s.shadow.scale.set(f.size * F.k * (pose.shadow || 0.5) * (1 - up), f.size * F.k * 0.09, 1); s.shadow.renderOrder = 3; s.sa.value = (f.alpha ?? 1) * Math.max(0, 1 - up * 1.5);
+        s.u.dir.value = d; s.u.a.value = f.alpha ?? 1; s.u.flash.value = f.flash || 0; s.u.phase.value = f.phase || 0; s.u.dye.value.set(...(f.dye || [1, 1, 1])); s.u.ghost.value = f.ghost ? 1 : 0; s.u.bend.value = (f.bend || 0) * (f.dir || 1); s.u.drag.value = (f.drag || 0) * (f.dir || 1); s.u.wide.value = h / Math.max(w, 1e-6); s.u.gone.value = f.gone || 0; s.u.wind.value = still ? 0 : 1; s.u.at.value.set(cx / ART + 0.5, cy + 0.5, w / ART, h);
+        s.shadow.position.set(X(f.x), Y(f.y) + 0.002, 0); s.shadow.scale.set(f.size * F.k * (pose.shadow || 0.5) * (1 - up), f.size * F.k * 0.09, 1); s.shadow.renderOrder = 3; s.sa.value = (f.alpha ?? 1) * Math.max(0, 1 - up * 1.5) * (1 - (f.gone || 0));
       });
+      // 重擊時鏡頭往落點一推，隨即彈回
+      punchV += (-punch * 420 - punchV * 26) * dt / 1000; punch += punchV * dt / 1000; const z = 1 + Math.max(-0.02, punch); cam.zoom = z; cam.position.x = punchAt.x * (1 - 1 / z); cam.position.y = punchAt.y * (1 - 1 / z); cam.updateProjectionMatrix();
       if (fx?.step(dt / 16.667)) { fxTex.needsUpdate = true; stat.uploads = (stat.uploads || 0) + 1; }
       post.render(); stat.frames++; stat.ms += performance.now() - t0;
     },
@@ -185,6 +198,7 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
       fx.play(name, x * UNIT, y * UNIT, 0, { scale: k, rotation: [0, dir < 0 ? Math.PI : 0, rot] });
       flash = Math.max(flash, glow * 0.75); if (color) flashColor = color; U.flashAt.value.set(x / ART + 0.5, y + 0.5); return true;
     },
+    kick(px, py, k) { punchAt.x = X(px); punchAt.y = Y(py); punchV += k; },
     dispose: () => renderer.dispose(),
   };
   return api;

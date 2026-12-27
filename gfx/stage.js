@@ -81,7 +81,7 @@ export function createStage({ client, settings, sound = null }) {
   // 把目前畫面留成一張底，換景時用來過場。walk 時主角不拍進去，另外畫成一路走著
   function snapshot(walk) {
     V.slide = null;
-    if (V.art?.on) return; // 原畫場景自己溶接
+    if (V.art?.on) { V.art.leave(walk); if (walk) for (const d of [60, 240, 420]) setTimeout(() => sound?.play('step'), d); return; } // 原畫場景自己平移或溶接
     if (!V.land || settings.still || !visible()) return;
     if (walk) { V.noMe = true; draw(); V.noMe = false; }
     const c = document.createElement('canvas');
@@ -257,7 +257,8 @@ export function createStage({ client, settings, sound = null }) {
   function drawActor(a, ref, x, o = {}) {
     if (V.art?.on) {
       const cel = V.art.figure(a, ref);
-      if (cel) { cels.push({ ...cel, pose: o.ghost ? 'idle' : battle.on ? actOf(ref) : 'idle', x, y: battle.on ? battleY(ref) : groundY(), size: (o.size ? Math.min(o.size, figure()) : figure()) * cel.scale, dir: o.dir || 1, alpha: o.alpha, rot: o.rot, flash: o.flash, hop: o.pose?.hop, phase: a.phase, ghost: o.shadow === false, order: cels.length * 0.1 }); return; }
+      if (o.shadow === false && cel) return; // 閃身殘影由原畫層自己處理
+      if (cel) { cels.push({ ...cel, ref, u: battle.on ? battle.unit(ref) : null, fighting: battle.on, beast: a.shape !== 'human' && !a.look, x, y: battle.on ? battleY(ref) : groundY(), size: (o.size ? Math.min(o.size, figure()) : figure()) * cel.scale, dir: o.dir || 1, alpha: o.enter ?? 1, flash: o.flash, order: cels.length * 0.2 }); return; }
     }
     const wash = o.wash || hashWash(a);
     const { lit, shade, spark } = lights.at(battle.on ? battleX(ref) : x);
@@ -267,14 +268,14 @@ export function createStage({ client, settings, sound = null }) {
 
   // ---------- 原畫繪圖層（只有線上版會掛上；離線單檔沒有，下面這些都不會執行） ----------
   // art = { layer, on, sync(room, scene), figure(actor, state), render(frame) }；人物有原畫就交給它，沒有就照舊畫在這張畫布上
-  function usePainter(art) { V.art = art; syncArt(); battle.cutSkin = art ? (c, dir, x, y, size) => V.art?.on && art.cut(c, dir, x, y, size, V) : null; wake(); }
+  function usePainter(art) { V.art = art; syncArt(); battle.cutSkin = art ? (c, dir, x, y, size) => V.art?.on && art.cut(c, dir, x, y, size, V) : null; battle.onLand = art ? (c, x, y, size, dir) => (V.art?.on ? art.land(c, x, y, size, dir) : false) : null; wake(); }
   function syncArt() {
     const a = V.art; if (!a) return;
     let on = false;
     try { on = settings.level !== 'text' && a.sync(V.room, V.scene, V.actors); } catch (e) { console.error('[gfx] 原畫層停用', e); V.art = null; battle.cutSkin = null; a.off?.(); }
+    battle.fallMs = on ? a.fallMs : 620; battle.endMs = on ? a.fallMs * 0.9 : 700;
     if (a.on !== on) { a.on = on; root.classList.toggle('painted', on); document.body.classList.toggle('gfx-painted', on); V.old = V.slide = null; V.fade = 1; measure(); layout(); }
   }
-  const actOf = (ref) => { const u = battle.unit(ref), k = clamp(u.poseT / u.poseLen, 0, 1); return u.pose === 'attack' && k < 1 ? (k < 0.32 ? 'ready' : k < 0.80 ? 'strike' : 'idle') : (u.pose === 'hurt' && k < 1) || u.falling ? 'hurt' : 'idle'; };
   let cels = []; // 本格要交給原畫層的人物
   function drawArt() {
     const { w, h, dpr } = V;
@@ -286,8 +287,9 @@ export function createStage({ client, settings, sound = null }) {
       const all = [...allies().map((a) => [a, a.ref, 1]), ...foesNow().map((f) => [f, f.ref, -1]), [player(), 'me', 1]], layerOf = ([, ref]) => (battle.stance(ref).striking ? 4 : 0) + (ref === 'me' ? 2 : spotOf(ref)[1] ? 0 : 1);
       all.map((c) => [layerOf(c), c]).sort((p, q) => p[0] - q[0]).forEach(([, c]) => fighter(...c));
     } else {
-      V.actors.slice(0, spots().length).forEach((a, i) => { const x = spotX(i); drawActor({ ...a, phase: i * 1.9, weapon: carried(a) }, a.ref, x, { dir: x > meX() ? -1 : 1 }); });
-      drawActor(player(), 'me', meX(), { wash: WASH.player });
+      const go = V.art.walking(V.t);
+      V.actors.slice(0, spots().length).forEach((a, i) => { const x = spotX(i); drawActor({ ...a, phase: i * 1.9, weapon: carried(a) }, a.ref, x + (go ? go.shift * w : 0), { dir: x > meX() ? -1 : 1, enter: go ? go.enter : 1 }); });
+      drawActor(player(), 'me', meX(), { wash: WASH.player, dir: go?.dir || 1 });
     }
     const [sx, sy] = battle.on ? battle.shake() : [0, 0];
     V.art.render({ V, figures: cels, sky: V.sky, dim: battle.on ? battle.dim() * 0.7 : 0, shake: [sx, sy], still: settings.still, look: V.px });
@@ -423,7 +425,7 @@ export function createStage({ client, settings, sound = null }) {
     }
     // 記下兵器尖端走過的路，畫成殘影
     const trace = s.striking && !settings.still && !V.art?.on ? (c, x0, y0, x1, y1) => { const m = c.getTransform(), at = (px, py) => [(m.a * px + m.c * py + m.e) / V.dpr, (m.b * px + m.d * py + m.f) / V.dpr]; const [p0, p1] = [at(x0, y0), at(x1, y1)]; u.trail.push({ t: 0, x0: p0[0], y0: p0[1], x1: p1[0], y1: p1[1] }); } : null;
-    drawActor(who, ref, x - dir * s.dodge * size * 0.3 - dir * (1 - s.enter) * 40, { dir, size, pose: s.pose, loop: s.steady, alpha: alpha * (1 - s.fade), rot: -dir * s.fall * 1.2, flash: s.flash * 0.5, wash, trace });
+    drawActor(who, ref, x - dir * s.dodge * size * 0.3 - dir * (1 - s.enter) * 40, { enter: s.enter, dir, size, pose: s.pose, loop: s.steady, alpha: alpha * (1 - s.fade), rot: -dir * s.fall * 1.2, flash: s.flash * 0.5, wash, trace });
   }
 
   function frame(ts) {
@@ -545,7 +547,7 @@ export function createStage({ client, settings, sound = null }) {
   settings.onChange(() => { applyOpen(); wake(); });
 
   return {
-    root, battle, view: V, usePainter, syncArt, avatar,
+    root, battle, settings, view: V, usePainter, syncArt, avatar,
     applyOpen,
     setRoom(d) {
       const moved = d.scene && d.scene.seed !== V.scene?.seed;

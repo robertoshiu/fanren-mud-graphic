@@ -19,7 +19,7 @@ const STEPS = 16; // 一招分成幾格身形
 export function createBattle({ settings, sparks }) {
   const S = {
     on: false, fightId: null, seq: -1, foes: [], units: new Map(),
-    queue: [], lag: 0, now: 0, floats: [], cuts: [], banner: null, shakeT: 0, stop: 0, shapeOf: null, focus: null, ending: 0, onEnd: null, onUpdate: null, onAct: null, onSound: null, cutSkin: null, hold: 0,
+    queue: [], lag: 0, now: 0, floats: [], cuts: [], banner: null, shakeT: 0, stop: 0, shapeOf: null, focus: null, ending: 0, onEnd: null, onUpdate: null, onAct: null, onSound: null, cutSkin: null, onLand: null, fallMs: 620, endMs: 700, hold: 0,
   };
   const unit = (ref) => {
     let u = S.units.get(ref);
@@ -86,24 +86,25 @@ export function createBattle({ settings, sparks }) {
     const to = unit(e.to);
     const [tx, ty] = [x(e.to), y(e.to)];
     const dir = Math.sign(tx - x(e.from)) || 1;
+    const inked = S.onLand?.(c, tx, ty, size, dir); // 線上版：命中的特效交給原畫層
     S.onSound?.(e.result === 'hit' ? 'hit' : e.result === 'parry' ? 'parry' : 'dodge', { big: e.big || e.crit, ally: e.ally });
     if (e.result === 'hit') {
       to.hp = e.left;
       Object.assign(to, { pose: 'hurt', poseT: 0, poseLen: 260, flash: settings.flash ? 1 : 0, knock: dir * (e.big ? 16 : 8) });
       S.floats.push({ ref: e.to, text: `${e.n > 1 ? `×${e.n} ` : ''}${e.dmg}`, t: 0, color: e.to === 'me' ? '#ff8a78' : e.big || e.crit ? GOLD : '#f4f1e6', size: e.big || e.crit ? 23 : 16, ...(e.ally ? spread() : { dy: 0 }) });
       // 金屑先灑，屬性火花疊在上面
-      if (e.to !== 'me' || e.big) sparks.burst(tx, ty - size * 0.5, '#ffe9b8', e.big ? 16 : 6, { dir, shape: 'dot', speed: 150 });
+      if (!inked && (e.to !== 'me' || e.big)) sparks.burst(tx, ty - size * 0.5, '#ffe9b8', e.big ? 16 : 6, { dir, shape: 'dot', speed: 150 });
       // 屬性火花圖形較大：少放幾枚、少往前衝，免得糊成一團或蓋住傷害數字
       const shaped = e.el && sparkOf(e.el) !== 'dot';
-      sparks.burst(tx - (shaped ? dir * size * 0.12 : 0), ty - size * 0.55, c.color, e.big ? (shaped ? 24 : 34) : shaped ? 9 : 12, { dir: shaped ? dir * 0.2 : dir, shape: sparkOf(e.el), speed: e.big ? 220 : 130 });
+      if (!inked) sparks.burst(tx - (shaped ? dir * size * 0.12 : 0), ty - size * 0.55, c.color, e.big ? (shaped ? 24 : 34) : shaped ? 9 : 12, { dir: shaped ? dir * 0.2 : dir, shape: sparkOf(e.el), speed: e.big ? 220 : 130 });
       if (e.big && settings.shake) S.shakeT = 260;
       if (e.big || (MOVES[c.move]?.heavy && !e.ally)) S.stop = e.big ? 80 : 45; // 打中的一瞬略頓，重招才有份量
     } else {
       const parry = e.result === 'parry';
       S.floats.push({ ref: e.to, text: parry ? '架' : '閃', t: 0, color: parry ? '#ffe6a6' : '#bfe6f5', size: 16, dy: 0 });
       if (parry) Object.assign(to, to.pose === 'attack' && to.poseT < to.poseLen ? {} : { pose: 'parry', poseT: 0, poseLen: 320, lunge: 0 });
-      if (parry) sparks.burst(tx - dir * size * 0.2, ty - size * 0.6, '#ffe6a6', 14, { speed: 170 });
-      else Object.assign(to, { dodge: 1 });
+      if (!parry) Object.assign(to, { dodge: 1 });
+      else if (!inked) sparks.burst(tx - dir * size * 0.2, ty - size * 0.6, '#ffe6a6', 14, { speed: 170 });
     }
   }
 
@@ -153,7 +154,7 @@ export function createBattle({ settings, sparks }) {
         u.flash = Math.max(0, (u.flash || 0) - dt / 160);
         u.knock = (u.knock || 0) * Math.exp(-dt / 120);
         u.dodge = Math.max(0, (u.dodge || 0) - dt / 320);
-        if (u.falling && u.falling < 1) u.falling = Math.min(1, u.falling + dt / 620);
+        if (u.falling && u.falling < 1) u.falling = Math.min(1, u.falling + dt / S.fallMs);
       }
       for (let i = S.cuts.length - 1; i >= 0; i--) {
         const c = S.cuts[i];
@@ -249,7 +250,7 @@ export function createBattle({ settings, sparks }) {
     skip() { posed = null; S.hold = 0; for (const e of S.queue.splice(0)) if (e.t === 'end') finish(e); else settle(e); S.cuts.length = 0; S.floats.length = 0; S.banner = null; S.stop = 0; for (const u of S.units.values()) { u.shown = u.hp; u.trail.length = 0; } },
   });
 
-  function finish() { S.ending = 700; }
+  function finish() { S.ending = S.endMs; }
 }
 
 export const topOf = (a) => (LOOK_HEIGHT[a?.look] || heightOf(a) || HEIGHT[a?.shape] || 1) * (RANK_SCALE[a?.rank] || 1);
