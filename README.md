@@ -7,7 +7,7 @@
 ```bash
 npm test            # 全套測試
 node tests/browser/play.cjs   # 瀏覽器實測單檔版（需 playwright）
-npm run check-world # 三界 43 板塊 1115 房（人界 13/287・靈界 14/369・仙界 16/459）靜態檢核
+npm run check-world # 三界 43 板塊 1372 房（人界 13/345・靈界 14/459・仙界 16/568）靜態檢核
 npm run build       # 產出單檔 dist/fanren-three-realms-graphic.html（離線直接開）
 npm start           # 本地多人伺服器：HTTP http://127.0.0.1:8088/ ／ Telnet 127.0.0.1:4010
 ```

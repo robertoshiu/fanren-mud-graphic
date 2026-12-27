@@ -13,9 +13,9 @@ test('core/ 與記錄的文字版提交一致，沒有本地修改或外加檔�
   assert.match(r.commit, /^[0-9a-f]{40}$/);
 });
 
-test('世界為 v141 的 1115 房；擴充 daemon 與指令已掛上', () => {
+test('世界為 v153 的 1372 房；擴充 daemon 與指令已掛上', () => {
   const w = makeWorld();
-  assert.equal(w.rooms.size, 1115);
+  assert.equal(w.rooms.size, 1372);
   assert.deepEqual(w.validate(), []);
   for (const c of ['cave', 'furnace', 'pocket', 'mask']) assert.ok(w.cmds.get(c), c);
 });

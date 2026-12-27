@@ -1,4 +1,4 @@
-// 三界拓撲靜態檢核：43 板塊 1115 房（人界 13／287、靈界 14／369、仙界 16／459）。
+// 三界拓撲靜態檢核：43 板塊 1372 房（人界 13／345、靈界 14／459、仙界 16／568）。
 // 檢核：座標有限整數、出口與傳送陣 100% 雙向對稱、無孤立房、無重複座標、單軸走廊 ≤ 5、三界板塊與房數、world.validate 零問題。
 import { createWorld } from '../ext/index.js';
 import { MemoryStorage } from '../core/storage-memory.js';
@@ -7,8 +7,8 @@ import { SANJIE_SIM_SECTS, SANJIE_SIM_PLAYER_COUNT } from '../core/content/sanji
 
 const EXPECT = {
   boards: { renjie: 13, lingjie: 14, xianjie: 16 },
-  rooms: { renjie: 287, lingjie: 369, xianjie: 459 },
-  roomsTotal: 1115, zonesTotal: 43, simSects: 111, simPlayers: 624,
+  rooms: { renjie: 345, lingjie: 459, xianjie: 568 },
+  roomsTotal: 1372, zonesTotal: 43, simSects: 111, simPlayers: 624,
 };
 
 const w = createWorld({ storage: new MemoryStorage(), seed: 1, logger: () => {} });
