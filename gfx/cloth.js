@@ -28,7 +28,7 @@ export function taper(ctx, pts, w, color, alpha = 1) {
 
 // 布片：L、R 為左右邊界（點數相同，自上而下）
 // c：{ light, fill, dark }；folds：[u, 寬, 深淺]（負為亮褶）；trim：{ color, w, sides:'LRB' }；motif：下襬繡紋
-export function cloth(ctx, L, R, c, { folds = [], trim = null, motif = null, hq = true, tip = 0, sheen = 0 } = {}) {
+export function cloth(ctx, L, R, c, { folds = [], trim = null, motif = null, hq = true, tip = 0, sheen = 0, line: ink = 0.28 } = {}) {
   const n = L.length - 1, at = (u, i) => [L[i][0] + (R[i][0] - L[i][0]) * u, L[i][1] + (R[i][1] - L[i][1]) * u];
   const shape = () => { ctx.beginPath(); smooth(ctx, L); if (tip) { const [ax, ay] = L[n], [bx, by] = R[n]; ctx.quadraticCurveTo((ax + bx) / 2, (ay + by) / 2 + tip, bx, by); } smooth(ctx, [...R].reverse(), false); ctx.closePath(); };
   const [x0, y0] = at(0.5, 0), [x1, y1] = at(0.5, n), g = ctx.createLinearGradient(x0, y0, x1, y1);
@@ -41,6 +41,7 @@ export function cloth(ctx, L, R, c, { folds = [], trim = null, motif = null, hq 
     ctx.fillStyle = k > 0 ? rgba(mix(c.dark, '#05060c', 0.45), k) : rgba(mix(c.light, '#ffffff', 0.35), -k); ctx.fill();
   }
   if (sheen) { const q = []; for (let i = 0; i <= n; i++) q.push(at(0.3, i)); taper(ctx, q, Math.abs(R[n >> 1][0] - L[n >> 1][0]) * 0.22, mix(c.light, '#ffffff', 0.5), sheen); }
+  if (ink && hq) { shape(); ctx.lineJoin = 'round'; ctx.strokeStyle = mix(c.fill, '#140c16', 0.72); ctx.lineWidth = ink; ctx.stroke(); } // 與身體同一套勾線
   if (trim) {
     ctx.lineJoin = ctx.lineCap = 'round';
     const edge = (inset) => { ctx.beginPath(); if (trim.sides.includes('L')) line(ctx, L.map((_, i) => at(inset, i))); if (trim.sides.includes('R')) line(ctx, L.map((_, i) => at(1 - inset, i))); if (trim.sides.includes('B')) { const [ax, ay] = at(inset, n), [bx, by] = at(1 - inset, n), up = inset * 14; ctx.moveTo(ax, ay - up); ctx.quadraticCurveTo((ax + bx) / 2, (ay + by) / 2 + tip - up, bx, by - up); } };

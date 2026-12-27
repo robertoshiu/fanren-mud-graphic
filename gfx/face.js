@@ -74,6 +74,7 @@ export function drawFace(ctx, f, blink = 0) {
   // 瀏海落在額上的影子：就是瀏海自己的形狀往下錯開一點
   if (f.style !== 'bald' && f.hat !== 'helmet') { ctx.globalAlpha = 0.3; ctx.translate(1.2, 3.6); const S = { dark: lo, fill: lo, light: lo, tip: lo, shine: lo }; for (const [p, w] of fringe(f)) lock(ctx, curve(p, 11), w, S, { hq: false, root: 0.5 }); }
   ctx.restore();
+  ctx.beginPath(); outline(ctx, F); ctx.strokeStyle = rgba(mix(deep, '#3a1c20', 0.35), 0.62); ctx.lineWidth = 1.3; ctx.stroke(); // 與身體同一套勾線
   // 鼻：遠側一道極淡的鼻梁線，鼻尖下一抹影
   taper(ctx, pts([3.4, -3], [3.9, 6], [4.5, 14], [4.4, 19.4]), F ? 1.1 : 1.6, lo, F ? 0.45 : 0.62); if (!F) for (const s of [-1, 1]) soft(ctx, px(s * 25), 30, 10, lo, 0.26, 0.6, s * 0.5); taper(ctx, pts([0.4, 2], [0.7, 10], [0.8, 17.4]), 2, '#ffffff', 0.7);
   taper(ctx, pts([-4, 21.4], [-1.6, 23.4], [1, 24], [4.2, 21.8]), 1.3, mix(lo, deep, 0.4), 0.85); for (const s of [-1, 1]) taper(ctx, pts([s * 4.6, 18.6], [s * 6, 20.6], [s * 5, 22.4]), 0.9, lo, 0.8); soft(ctx, px(0), 26, 5, lo, 0.4, 1.4);
@@ -136,7 +137,9 @@ export function drawCrown(ctx, f) {
     for (const [x, y, r] of [[-22, -74, 13], [2, -82, 15]]) lock(ctx, curve([x - 8, y + 12, x - r, y - r, x + r, y - r, x + 8, y + 10]), r * 1.25, hairTone(f.hair), { root: 1 });
     taper(ctx, [[-52, -58], [-14, -74], [26, -84]], 3.4, m.light); for (const [x, y, s] of [[20, -78, 1], [-34, -64, 0.8]]) { for (let i = 0; i < 5; i++) { ctx.save(); ctx.translate(x, y); ctx.rotate(i * TAU / 5); ctx.fillStyle = f.flower || '#f3c3d4'; ctx.beginPath(); ctx.ellipse(0, -6 * s, 3.6 * s, 6 * s, 0, 0, TAU); ctx.fill(); ctx.restore(); } gem(ctx, x, y, 2.8 * s, m.light); }
     for (const [x, y] of [[-40, -58], [-34, -56]]) { ctx.strokeStyle = m.light; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 1, y + 26); ctx.stroke(); gem(ctx, x - 1, y + 27, 2.4, f.gem || '#7fd8ff'); }
-  } else if (f.crown === 'cord') { ctx.strokeStyle = f.cord || '#c8d6e6'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-30, -66); ctx.quadraticCurveTo(-22, -78, -10, -78); ctx.stroke(); }
+  } else if (f.crown === 'cord') { // 布帶束髻
+    const c = f.cord || '#c8d6e6'; for (const q of [[-18, -78, -34, -84, -44, -66, -58, -58], [-18, -76, -30, -74, -36, -56, -48, -44]]) lock(ctx, curve(q, 8), 7, { dark: mix(c, '#101828', 0.45), fill: c, light: mix(c, '#ffffff', 0.3), shine: '#ffffff' }, { hq: false, root: 0.8 });
+    lock(ctx, curve([-10, -62, -20, -82, -8, -100, 6, -88]), 25, hairTone(f.hair), { root: 0.3 }); for (const [w, k] of [[8, mix(c, '#101828', 0.55)], [6, c]]) { ctx.strokeStyle = k; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-22, -78); ctx.quadraticCurveTo(-10, -71, 1, -78); ctx.stroke(); } }
   if (f.band) { taper(ctx, curve([-33, -28, -14, -42, 18, -46, 38, -32], 9), 5, m.fill); taper(ctx, curve([-33, -29, -14, -43, 18, -47, 38, -33], 9), 1.6, m.hi, 0.9); gem(ctx, 14, -42, 4.6, f.gem || '#58d8c0'); }
   if (f.horns) for (const s of [-1, 1]) { const x = s < 0 ? -22 : 24; lock(ctx, curve([x, -58, x + s * 18, -78, x + s * 26, -104, x + s * 8, -132]), 15, { dark: '#120a10', fill: '#3a2430', light: f.horns, shine: '#ffe0c0', tip: f.horns }, { root: 1 }); }
 }

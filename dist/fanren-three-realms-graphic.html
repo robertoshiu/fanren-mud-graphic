@@ -96533,11 +96533,12 @@ Object.defineProperty(__exports, "REACH", { enumerable: true, get: () => REACH }
 Object.defineProperty(__exports, "weapon", { enumerable: true, get: () => weapon });
 };
 __defs["gfx/figures-xian.js"] = function (__exports, __require) {
-// 仙俠人物：修長身形、層疊衣袍、飄髮飄帶。座標同 figures.js：腳底為原點、面向右、身高 100。
+// 仙俠人物：修長身形、層疊衣袍、飄髮飄帶（頸胸肩袖手在 anatomy.js）。座標同 figures.js：腳底為原點、面向右、身高 100。
 // 姿態參數沿用 POSES；衣著由 attire.js 給的規格決定。面容細節多，畫一次存成圖。
 const { lerp, mix, newCanvas, rgba } = __require("gfx/util.js");
 const { weapon } = __require("gfx/brush.js");
 const { cloth, curve, gem, hairTone, lock, metal, plate, smooth, strip, taper, tone, wind } = __require("gfx/cloth.js");
+const { arm, belt, elbowOf, hand, pauldron, torso } = __require("gfx/anatomy.js");
 const { drawCrown, drawFace, drawHairFront, skinOf } = __require("gfx/face.js");
 
 const TAU = Math.PI * 2;
@@ -96571,56 +96572,12 @@ function hat(x, A) {
   if (A.talisman) { x.save(); x.translate(20, -40); x.rotate(0.04); const g = x.createLinearGradient(0, 0, 0, 78); g.addColorStop(0, '#f2dd8c'); g.addColorStop(1, '#c9a648'); x.fillStyle = g; x.fillRect(-10, 0, 21, 74); x.strokeStyle = '#b3261e'; x.lineWidth = 2.2; x.beginPath(); x.moveTo(0, 6); x.lineTo(0, 66); x.moveTo(-6, 16); x.quadraticCurveTo(8, 20, -5, 30); x.quadraticCurveTo(8, 36, -5, 46); x.quadraticCurveTo(7, 52, 0, 62); x.stroke(); x.restore(); }
 }
 
-// 手。kind：grip 握、rest 自然垂、seal 劍指、palm 托掌、flat 併掌
-function hand(ctx, x, y, a, sk, s = 1, kind = 'grip', flip = 1) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(s, s * flip);
-  const g = ctx.createLinearGradient(0, -2.4, 0, 2.6); g.addColorStop(0, sk[0]); g.addColorStop(0.6, sk[1]); g.addColorStop(1, sk[2]); ctx.fillStyle = g; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  const finger = (p, w, c = g) => { ctx.strokeStyle = sk[2]; ctx.lineWidth = w + 0.35; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.quadraticCurveTo(p[2], p[3], p[4], p[5]); ctx.stroke(); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.stroke(); };
-  const palm = (w = 1) => { ctx.beginPath(); ctx.moveTo(-1.8, -1.3); ctx.quadraticCurveTo(1, -2.2 * w, 3.4, -1.7 * w); ctx.quadraticCurveTo(4.4, 0, 3.2, 1.8 * w); ctx.quadraticCurveTo(0.6, 2.2 * w, -1.8, 1.4); ctx.closePath(); ctx.fill(); };
-  if (kind === 'seal') { finger([2.6, 1.2, 4.6, 1.6, 3, 2.5], 1.05); finger([2.6, 0.5, 5, 0.9, 3.4, 2], 1.05); palm(); finger([2.8, -1.1, 6, -1.4, 9.6, -1], 1.15); finger([2.9, -0.1, 6, -0.2, 9.2, 0], 1.15); finger([0.6, 1.4, 2.4, 2.6, 4.2, 1.5], 1.1); } else if (kind === 'palm') { for (const [p, e] of [[-1.3, -3.4], [-0.4, -2.7], [0.5, -1.9], [1.3, -0.8]]) finger([2.6, p, 5.4, p + 0.2, 7.2 - Math.abs(p) * 0.6, p + e * 0.45], 1.05); palm(1.05); finger([0.4, -1.2, 1.4, -3, 3, -3.6], 1.1); } else if (kind === 'flat') { palm(); for (const p of [1.1, 0.4, -0.3, -1]) finger([2.8, p, 6, p * 0.8, 8.8 - Math.abs(p) * 0.5, p * 0.4], 1.05); finger([0.4, -1.3, 2.4, -2.6, 4.6, -2], 1.05); } else if (kind === 'rest') { for (const [p, l, c] of [[1.2, 5.6, 2.2], [0.5, 6.6, 1.7], [-0.3, 6.9, 1], [-1, 6.4, 0.2]]) finger([2.6, p, l * 0.75, p + 0.1, l, p + c * 0.8], 1.05); palm(); finger([0.6, -1.3, 2.6, -2.3, 4.6, -1.2], 1.1); } else { palm(1.1); for (const p of [-1.2, -0.3, 0.6, 1.4]) finger([3.2, p, 4.8, p + 0.2, 3.1, p + 0.9], 1.05); finger([1, -1.5, 3, -2.4, 4.2, -0.9], 1.1); }
-  ctx.restore();
-}
-// 兩節手臂：由肩與手的位置求手肘。side：-1 近側（肘往左下）、1 遠側（肘往右下）
-const elbowOf = (S, H, side, B = 1, tuck = false) => { const a = 16.5 * B, b = 16 * B, dx = H[0] - S[0], dy = H[1] - S[1], d = max(0.1, min(a + b - 0.05, Math.hypot(dx, dy))), l = Math.hypot(dx, dy) || 1, m = (a * a - b * b + d * d) / (2 * d), h = Math.sqrt(max(0, a * a - m * m)), px = S[0] + (dx / l) * m, py = S[1] + (dy / l) * m, c = [[px - (dy / l) * h, py + (dx / l) * h], [px + (dy / l) * h, py - (dx / l) * h]]; const wy = tuck ? 3 : 1.5; return c[0][1] * wy + side * c[0][0] > c[1][1] * wy + side * c[1][0] ? c[0] : c[1]; };
-
-// 手臂與袖：sh 肩、h 手
-function arm(ctx, A, sh, h, t, near, hq, kind = 'grip', turn = null, tuck = false) {
-  const c = tone(near ? A.main : mix(A.main, '#05060f', 0.12)), i = tone(A.inner), m = metal(A.gold), dx = h[0] - sh[0], dy = h[1] - sh[1], sag = (dx >= 0 ? 1 : -1);
-  const B = A.bulk || 1, el = elbowOf(sh, h, near ? -1 : 1, B, tuck), sk = skinOf(A.skin), fx = h[0] - el[0], fy = h[1] - el[1], fl = Math.hypot(fx, fy) || 1, fang = turn ?? Math.atan2(fy, fx), flip = kind === 'seal' && near ? -1 : 1;
-  if (A.sleeves === 'wide') {
-    // 廣袖分兩段：上臂的袖管，與自前臂垂下的喇叭袖口。垂手、平伸、抬手三種狀態各有垂墜的方向，依角度調和
-    const out = near ? -1 : 1, down = max(0, fy / fl), flat = Math.abs(fx) / fl, rise = max(0, -fy / fl), sum = down + flat + rise || 1, D = down / sum, L0 = flat / sum, U = rise / sum, dirx = Math.sign(fx) || 1, sw = sin(t * 0.0019634954 + (near ? 0 : 1.6)) * 1.7, drop = 17 + sin(t * 0.0039269908 + (near ? 1 : 2.4)) * 0.8;
-    const cuff = [lerp(h[0], el[0], 0.1 + U * 0.42), lerp(h[1], el[1], 0.1 + U * 0.42)];
-    const le = [cuff[0] + out * (D * 4.8 + U * 2.6), cuff[1] + D * 2.4 - L0 * 2.2], re = [cuff[0] - out * D * 7.4 - dirx * L0 * 4 - out * U * 1.5 + sw, cuff[1] + D * 6 + (L0 + U) * drop], ls = [el[0] + out * 3.2, el[1] - 1.6 - L0 * 1.6], rs = [el[0] - out * 4.4 * (D + 0.3), el[1] + 2 + L0 * 6.5 + U * 3.4];
-    { const [P, Q] = strip([[sh[0] - out * 0.6, sh[1] - 0.6], [lerp(sh[0], el[0], 0.5) + out * 0.8, lerp(sh[1], el[1], 0.5)], el], 9.4 * B, 9.8 * B, 1.8); ctx.fillStyle = c.fill; ctx.beginPath(); ctx.arc(el[0], el[1], 4.8 * B, 0, TAU); ctx.fill(); cloth(ctx, P, Q, { light: c.light, fill: c.fill, dark: mix(c.fill, c.dark, 0.5) }, { folds: [[0.3, 0.2, 0.36], [0.64, 0.22, 0.4]], hq }); }
-    // 袖口內裡，再蓋上外層
-    cloth(ctx, curve([cuff[0], cuff[1], lerp(cuff[0], le[0], 0.5), lerp(cuff[1], le[1], 0.5), lerp(le[0], re[0], 0.4) + dirx * L0 * 2.4, lerp(le[1], re[1], 0.4) + D * 3, re[0], re[1]], 8), curve([cuff[0] - out, cuff[1] + 1, cuff[0] - out * 2, cuff[1] + 2, lerp(le[0], re[0], 0.6) - dirx * L0 * 2, lerp(le[1], re[1], 0.6), re[0], re[1]], 8), { light: i.light, fill: i.fill, dark: i.dark }, { hq: false });
-    cloth(ctx, curve([ls[0], ls[1], lerp(ls[0], le[0], 0.35), lerp(ls[1], le[1], 0.35), lerp(ls[0], le[0], 0.7), lerp(ls[1], le[1], 0.7), le[0], le[1]], 10), curve([rs[0], rs[1], lerp(rs[0], re[0], 0.3) - out * D * 1.4, lerp(rs[1], re[1], 0.45), lerp(rs[0], re[0], 0.72), lerp(rs[1], re[1], 0.86), re[0], re[1]], 10), c, { folds: [[0.24, 0.13, 0.4], [0.46, 0.16, 0.44], [0.7, 0.16, 0.42], [0.35, 0.06, -0.28], [0.58, 0.06, -0.24]], trim: { color: m.fill, w: hq ? 0.8 : 0.9, sides: 'B' }, motif: A.fancy ? { v: 0.84, color: m.light, w: 0.4, a: 0.55, s: 0.6 } : null, hq });
-    hand(ctx, h[0], h[1], fang, sk, 1.08, kind, flip);
-  } else {
-    // 窄袖：上臂短袖、前臂護腕
-    const [L, R] = strip([sh, [(sh[0] + el[0]) / 2, (sh[1] + el[1]) / 2], el, [(h[0] + el[0]) / 2, (h[1] + el[1]) / 2], h], 8.4 * B, 4.6 * B, 0.6); const s = tone(A.bare ? sk[1] : A.under || A.inner); cloth(ctx, L, R, A.bare ? { light: sk[0], fill: sk[1], dark: sk[2] } : s, { folds: [[0.4, 0.3, 0.4], [0.7, 0.2, 0.3]], hq });
-    const w = [el[0] + fx * 0.2, el[1] + fy * 0.2], [P, Q] = strip([w, [el[0] + fx * 0.55, el[1] + fy * 0.55], [el[0] + fx * 0.88, el[1] + fy * 0.88]], 7 * B, 4.9 * B); const v = A.bracer === 'gold' ? m : metal(mix(A.main, '#20222c', 0.5));
-    plate(ctx, (q) => { smooth(q, P); smooth(q, [...Q].reverse(), false); q.closePath(); }, v, P[0][0], P[0][1], Q[0][0], Q[0][1], 0.35); ctx.strokeStyle = m.light; ctx.lineWidth = 0.7; for (const k of [0, 2]) { ctx.beginPath(); ctx.moveTo(...P[k]); ctx.lineTo(...Q[k]); ctx.stroke(); }
-    const e2 = [lerp(sh[0], el[0], 0.9), lerp(sh[1], el[1], 0.9)], sw = sin(t * 0.0019634954 + (near ? 1 : 2)) * 1.2, [U, V] = strip([[sh[0] - (near ? -0.6 : 0.6), sh[1] - 0.4], [(sh[0] + e2[0]) / 2 + (near ? -0.7 : 0.7), (sh[1] + e2[1]) / 2], [e2[0], e2[1] + sw * 0.3]], 7.6 * B, 12 * B, 2.6);
-    { const q = ctx.createRadialGradient(sh[0] + 1.6, sh[1] - 2.4, 0, sh[0], sh[1], 6 * B); q.addColorStop(0, c.light); q.addColorStop(1, c.fill); ctx.fillStyle = q; ctx.beginPath(); ctx.ellipse(sh[0], sh[1] + 0.6, 4.7 * B, 4.6 * B, 0, 0, TAU); ctx.fill(); } // 圓的肩頭
-    cloth(ctx, U, V, c, { folds: [[0.3, 0.2, 0.42], [0.62, 0.24, 0.46], [0.46, 0.08, -0.24]], trim: { color: m.fill, w: 0.8, sides: 'B' }, hq });
-    hand(ctx, h[0], h[1], fang, sk, 1.08 * B, kind, flip);
-  }
-}
 function leg(ctx, A, hip, ft, hq, lift = 0) {
   const c = tone(A.pants || mix(A.main, '#0a0b12', 0.55)), B = A.bulk || 1, a = Math.atan2(ft[1] - hip[1], ft[0] - hip[0]), kn = [lerp(hip[0], ft[0], 0.5) + 2.2, lerp(hip[1], ft[1], 0.5)], [L, R] = strip([hip, kn, [lerp(kn[0], ft[0], 0.86), lerp(kn[1], ft[1], 0.86)]], 9.6 * B, 5.4 * B);
   cloth(ctx, L, R, c, { folds: [[0.35, 0.3, 0.4], [0.7, 0.2, 0.36]], hq });
   ctx.save(); ctx.translate(ft[0], ft[1]); if (lift) ctx.rotate(a - PI / 2 + 0.25); ctx.scale(B, 1); const b = tone(A.boots || '#1b1c26'), g = ctx.createLinearGradient(3, -14, -4, 0); g.addColorStop(0, b.light); g.addColorStop(0.5, b.fill); g.addColorStop(1, b.dark); ctx.fillStyle = g;
   ctx.beginPath(); ctx.moveTo(-3.4, -15); ctx.lineTo(3.6, -15.6); ctx.quadraticCurveTo(2.8, -7, 3.6, -4.4); ctx.quadraticCurveTo(8.6, -3, 9.8, -0.2); ctx.lineTo(-3.4, 0); ctx.quadraticCurveTo(-2.4, -7, -3.4, -15); ctx.fill(); taper(ctx, [[-3.6, -14.6], [0, -13.6], [3.8, -15.2]], 1.5, A.gold); ctx.restore();
 }
-// 肩甲：2 為獸首飛翼、1 為雲肩
-function pauldron(ctx, A, x, y, s, dir) {
-  const m = metal(A.gold); ctx.save(); ctx.translate(x, y); ctx.scale(s * dir, s);
-  if (A.shoulder >= 2) { plate(ctx, (c) => { c.moveTo(-5, -1); c.quadraticCurveTo(0, -7.4, 9, -7); c.quadraticCurveTo(15, -9, 19, -14); c.quadraticCurveTo(18, -6, 13, -2); c.quadraticCurveTo(15, 2, 12.6, 7); c.quadraticCurveTo(8, 2.4, 3, 4.6); c.quadraticCurveTo(-3, 4, -5, -1); c.closePath(); }, m, -4, -9, 13, 8, 0.4); plate(ctx, (c) => { c.moveTo(-3, 1.4); c.quadraticCurveTo(4, -3.4, 10.6, -2.4); c.quadraticCurveTo(12, 3.4, 9.4, 8.4); c.quadraticCurveTo(5, 4.4, 0.6, 6.8); c.closePath(); }, metal(A.plateTone || mix(A.gold, '#3b2a18', 0.25)), 10, -4, 0, 8, 0.3); ctx.strokeStyle = m.hi; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.moveTo(0, -2.4); ctx.bezierCurveTo(5, -7, 9, -5, 8, -2); ctx.bezierCurveTo(7, 0, 4.6, -1, 5.6, -2.8); ctx.stroke(); gem(ctx, 3, 1.4, 1.5, A.gem || '#58d8c0'); } else { const c = tone(mix(A.main, A.trim, 0.18)); cloth(ctx, curve([-5, -3, -4, -2, -4, 3, -5.4, 6]), curve([6, -4, 10, -2, 11, 3, 10, 7]), c, { folds: [[0.5, 0.2, 0.35]], trim: { color: m.fill, w: 0.7, sides: 'RB' }, tip: 3 }); }
-  ctx.restore();
-}
-
 function drawXian(ctx, A, p, o) {
   const t = o.t || 0, u = o.u || 2, hq = u >= 1.35, fine = u >= 2, m = metal(A.gold), c = tone(A.main), i = tone(A.inner), F = A.female, B = A.bulk || 1, cr = p.crouch * 9, st = (o.gesture ? o.gesture.step ?? 0.42 : p.step) * 13, blow = 1.16 + p.step * 0.9 + max(0, p.lean) * 2.4 + sin(t * 0.0019634954 + 0.8) * 0.14 + sin(t * 0.0039269908) * 0.05, hem = -1.5;
   const g = o.gesture, ph = t * 0.0019634954, breath = sin(ph) * 0.5 + 0.5, lean = -p.lean * 0.9, wy = -50 + cr * 0.8, W = (F ? 6.2 : 7.4) * B, sway = (k, a) => sin(t * 0.0019634954 + k) * a, sx = F ? 8.6 : 10.8 * B, top0 = -79.5 + cr;
@@ -96629,7 +96586,7 @@ function drawXian(ctx, A, p, o) {
   // 重心偏到一腳：胯往旁送，上身反向微傾，肩線斜下，頭再擺回來
   const hip = g ? (g.hip ?? 2) * 1.55 + sin(ph) * 0.5 : 0, bend = g ? (g.bend ?? -0.05) * 1.5 + sin(ph + 0.6) * 0.014 : 0, tilt = g ? (g.tilt ?? 0.09) * 1.25 + sin(ph + 0.3) * 0.01 : 0, nod = g ? (g.nod ?? 0.06) * 1.35 + sin(ph + 1.4) * 0.032 : sin(ph + 1.4) * 0.012, lift = breath * 0.55;
   const upper = () => { ctx.translate(hip, wy); ctx.rotate(bend); ctx.transform(1, tilt, 0, 1, 0, -lift); ctx.translate(0, -wy); };
-  const hx0 = 1.6 + p.head * 2.4, hy0 = -89.6 + cr - (B > 1.15 ? 3 : 0), hang = p.head * 0.26 + nod * 0.8;
+  const hx0 = 1.6 + p.head * 2.4, hy0 = -89.1 + cr - (B > 1.15 ? 1.6 : 0), hang = p.head * 0.26 + nod * 0.8;
   ctx.save(); upper();
   if (A.back) A.back(ctx, { t, p, u, cr, A });
   // 光輪
@@ -96639,9 +96596,13 @@ function drawXian(ctx, A, p, o) {
   // 披風
   if (A.cape) { const L = wind(curve([-sx + 1, -78 + cr, -24 * blow, -62, -26 * blow, -30, -40 * blow, -5], 10), t, 0.6, 5), R = wind(curve([sx - 3, -79 + cr, 4, -50, -2, -24, -9 - st * 0.5, hem], 10), t, 1.2, 1.6); cloth(ctx, L, R, tone(A.cape), { folds: [[0.18, 0.12, 0.45], [0.38, 0.14, 0.5], [0.6, 0.13, 0.5], [0.8, 0.1, 0.4], [0.28, 0.05, -0.2], [0.5, 0.05, -0.18]], trim: { color: m.fill, w: 0.8, sides: 'LB' }, tip: 3, motif: A.fancy ? { v: 0.82, color: m.fill, w: 0.5, a: 0.5 } : null, hq }); }
   // 後髮
-  const H = hairTone(A.hair); if (A.style !== 'bald' && A.hat !== 'helmet') {
-    const tail = A.style === 'tail' || !A.style, n = hq ? (A.volume || 11) : 5, base = tail ? [hx0 - 1.6, hy0 - 6.2] : [hx0 - 1.2, hy0 - 3.6], len = A.hairLen || 1;
-    for (let k = 0; k < n; k++) { const v = k / (n - 1), j = sin(k * 12.9) * 0.5 + 0.5; let q; if (tail) { const z = v - 0.5; q = [base[0], base[1] + v * 1.8, base[0] - 12 - v * 3, base[1] - 15 + v * 13, base[0] - 17 * blow - j * 3, base[1] + 30 + z * 10, base[0] - (31 + j * 13 - Math.abs(z) * 8) * (0.55 + blow * 0.45) * len, base[1] + (22 + z * 34 + j * 6) * len]; } else q = [base[0] - v * 1.8 + 1, base[1] - 4 + v * 3, base[0] - 9 - v * 5, base[1] + 14, base[0] - 1 - v * 7 * blow, base[1] + 30 * len, base[0] - (10 + v * 20 + j * 6) * (0.45 + blow * 0.55), base[1] + (42 + j * 13) * len]; lock(ctx, wind(curve(q, hq ? 14 : 8), t, k * 0.22, 6.5 + j * 3), hq ? 5.2 : 7.4, H, { hq, root: 0 }); }
+  const H = hairTone(A.hair), HT = { ...H, dark: mix(H.dark, H.fill, 0.7), fill: mix(H.fill, H.light, 0.55) }; // 一束亮一束暗，看得出是髮絲
+  if (A.style !== 'bald' && A.hat !== 'helmet') {
+    const tail = A.style === 'tail' || !A.style, n = hq ? (A.volume || 11) : 5, base = tail ? [hx0 - 1.6, hy0 - 6.2] : [hx0 + 2.6, hy0 - 4.6], len = A.hairLen || 1;
+    for (let k = 0; k < n; k++) { const v = k / (n - 1), j = sin(k * 12.9) * 0.5 + 0.5; let q; if (tail) { const z = v - 0.5; q = [base[0], base[1] + v * 1.8, base[0] - 7 - v * 3, base[1] - 3.4 + v * 9, base[0] - 12 * blow - j * 3, base[1] + 27 + z * 5, base[0] - (17 + j * 11 + z * 5) * (0.45 + blow * 0.55) * len, base[1] + (43 + z * 10 + j * 15) * len]; } else q = [base[0] - v * 2.4, base[1] - 1 + v * 2, base[0] - 7 - v * 5, base[1] + 5 + v * 2, base[0] - 1 - v * 7 * blow, base[1] + 30 * len, base[0] - (10 + v * 20 + j * 6) * (0.45 + blow * 0.55), base[1] + (42 + j * 13) * len]; lock(ctx, wind(curve(q, hq ? 14 : 8), t, k * 0.22, 6.5 + j * 3), hq ? (tail ? 4.4 : 5.2) : 7.4, k % 2 ? H : HT, { hq, root: 0, shine: 0.62 }); }
+    // 貼著後頸與肩背的底髮：頭與肩之間不透空
+    ctx.fillStyle = H.dark; ctx.beginPath(); ctx.moveTo(hx0, hy0 - 6); ctx.bezierCurveTo(hx0 - 7, hy0 - 5, hx0 - 8.4, hy0 + 12, hx0 - 7.4, hy0 + 19); ctx.lineTo(hx0 + 5.4, hy0 + 18); ctx.bezierCurveTo(hx0 + 6.4, hy0 + 10, hx0 + 6.4, hy0 - 5, hx0, hy0 - 6); ctx.closePath(); ctx.fill();
+    for (const [x, e, w] of [[-4.2, -9.4, 4], [-3.4, -7, 3.6], [4, 6.6, 3.4]]) lock(ctx, wind(curve([hx0 + x * 0.1, hy0 - 5, hx0 + x * 1.7, hy0 - 1, hx0 + e, hy0 + 12, hx0 + e, hy0 + 23], 9), t, e, 0.7), w, H, { hq, root: 0 });
   }
   ctx.restore();
   ctx.save(); ctx.translate(hip, wy); if (g) ctx.transform(1, 0, -0.085 + sin(ph + 1) * 0.022, 1, 0, 0); ctx.translate(0, -wy); // 胯以下：衣襬順風往一側盪
@@ -96661,47 +96622,33 @@ function drawXian(ctx, A, p, o) {
   if (kick) leg(ctx, A, [2.8 * B, wy + 4], foot, hq, 1);
   if (A.tabard) cloth(ctx, curve([-3.2, wy, -3.6, wy + 14, -4.2 - st * 0.1, -26, -4.6 + drift, -13], 9), curve([3.6, wy, 4, wy + 14, 4.4 + st * 0.2, -26, 4.4 + st * 0.24 + drift, -13], 9), tone(A.tabard), { folds: [[0.25, 0.1, 0.25], [0.75, 0.1, 0.25]], trim: { color: m.fill, w: 0.7, sides: 'LRB' }, tip: 6, motif: { v: 0.72, color: m.fill, w: 0.62, a: 0.95 }, hq });
   ctx.restore(); ctx.save(); upper();
-  if (g && g.behind) arm(ctx, A, [-sx + 3, top0 + 3.6], g.near, t, true, hq, 'rest');
+  if (g && g.behind) arm(ctx, A, [-sx + 3, top0 + 4.2], g.near, t, true, hq, 'rest');
   // 軀幹
-  const sk = skinOf(A.skin), top = top0;
-  ctx.fillStyle = mix(sk[1], sk[2], 0.5); ctx.beginPath(); ctx.moveTo(-2.7 * B, -84.6 + cr); ctx.lineTo(3.5 * B, -84.6 + cr); ctx.lineTo(4.6 * B, top + 2); ctx.lineTo(-4.6 * B, top + 2); ctx.closePath(); ctx.fill(); { const g = ctx.createLinearGradient(-3, 0, 5, 0); g.addColorStop(0, mix(sk[1], sk[2], 0.7)); g.addColorStop(0.5, mix(sk[1], sk[2], 0.3)); g.addColorStop(1, sk[1]); ctx.fillStyle = g; ctx.fillRect(-3.1 * B, -84 + cr, 7 * B, 7); }
-  const bust = F ? 1.5 : 0.7, path = (q) => { q.moveTo(-4.4, top - 1.6); q.quadraticCurveTo(-8, top + 0.4, -sx, top + 3); q.bezierCurveTo(-sx - 0.6, top + 11, -W - 2.2, wy - 14, -W, wy + 1); q.lineTo(W, wy + 1); q.bezierCurveTo(W + 1.6, wy - 13, sx + 0.8 + bust, top + 13, sx, top + 3); q.quadraticCurveTo(8, top + 0.4, 5, top - 1.2); q.closePath(); };
-  { const g = ctx.createLinearGradient(sx, top, -sx, wy); g.addColorStop(0, c.light); g.addColorStop(0.45, c.fill); g.addColorStop(1, c.dark); ctx.fillStyle = g; ctx.beginPath(); path(ctx); ctx.fill(); }
-  ctx.save(); ctx.beginPath(); path(ctx); ctx.clip();
-  // 內襟與領口
-  const vy = A.open ? wy + 1 : top + (F ? 13 : 15); ctx.fillStyle = A.open ? sk[1] : i.fill; ctx.beginPath(); ctx.moveTo(-4, top - 3); ctx.quadraticCurveTo(-3, top + 8, 1.6, vy); ctx.quadraticCurveTo(4.8, top + 9, 5, top - 3); ctx.closePath(); ctx.fill();
-  if (A.open) { taper(ctx, [[1.6, top + 2], [2, top + 14], [2.2, wy]], 1.2, sk[2], 0.8); taper(ctx, [[-4, top + 9], [0, top + 12], [2, top + 10.6]], 1.6, sk[2], 0.7); taper(ctx, [[2, top + 10.6], [5, top + 12], [8, top + 9]], 1.6, sk[2], 0.7); for (const y of [16, 20.4, 24.6]) taper(ctx, [[-2, top + y], [2, top + y + 0.8], [5, top + y]], 0.9, sk[2], 0.6); if (A.tattoo && hq) for (const q of [[[-3, top + 6], [-1, top + 12], [-3, top + 18]], [[4, top + 5], [6, top + 11], [4, top + 17]]]) taper(ctx, q, 1.2, A.tattoo, 0.85); } else { ctx.fillStyle = sk[1]; ctx.beginPath(); ctx.moveTo(-4, top - 3); ctx.quadraticCurveTo(-2.2, top + 4, 1.8, top + (F ? 8.6 : 7.4)); ctx.quadraticCurveTo(4.6, top + 4, 5.2, top - 3); ctx.fill(); if (hq) { taper(ctx, [[-3.4, top - 1.6], [0, top + 0.8], [1.2, top + 3]], 1.3, sk[2], 0.75); taper(ctx, [[4.8, top - 1.6], [2.8, top + 0.8], [2, top + 3]], 1.2, sk[2], 0.6); } if (hq) { taper(ctx, [[-2.6, top - 0.4], [0.4, top + 7], [4.4, top + 11]], 1.5, mix(A.inner, '#ffffff', 0.45)); taper(ctx, [[4.8, top - 0.6], [3.4, top + 5], [-0.4, top + 10.4]], 1.5, mix(A.inner, '#ffffff', 0.6)); } }
-  // 交領：左衽壓右衽，鑲邊
-  const lapel = (q, w, col) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'butt'; ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.bezierCurveTo(...q.slice(2)); ctx.stroke(); };
-  const lr = [6.4, top - 3, 6.4, top + 8, 2, top + 16, A.open ? 5 : -5, wy], ll = [-5.8, top - 3, -5.2, top + 8, 0, top + 16, A.open ? -2.6 : 6.4, wy];
-  for (const q of [lr, ll]) { lapel(q, 4, mix(A.lapel || A.trim, '#05060f', 0.35)); lapel(q, 3, A.lapel || A.trim); lapel([q[0] + 1.6, ...q.slice(1, 6), q[6] + 1.6, q[7]], 0.55, m.light); lapel([q[0] - 1.6, ...q.slice(1, 6), q[6] - 1.6, q[7]], 0.55, m.fill); }
-  // 陰影與胸前光
-  if (hq) { for (const [q, w, a] of [[[[-sx + 1, top + 7], [-7, top + 16], [-4, wy]], 2.4, 0.4], [[[-9, top + 12], [-7.4, top + 20], [-6, wy]], 1.8, 0.45], [[[sx, top + 9], [7.6, top + 18], [5.4, wy]], 2, 0.4]]) taper(ctx, q, w, '#04050c', a); taper(ctx, [[7.6, top + 3], [8.4, top + 10], [6.6, top + 18]], 1.8, c.light, 0.55); if (F) { taper(ctx, [[-5, top + 13], [0, top + 16.4], [5, top + 13.4]], 2, '#04050c', 0.35); } }
-  const sh = ctx.createLinearGradient(0, top - 2, 0, top + 8); sh.addColorStop(0, rgba(sk[3], 0.34)); sh.addColorStop(1, rgba(sk[3], 0)); ctx.fillStyle = sh; ctx.fillRect(-7, top - 3, 14, 11); ctx.restore();
-  // 立起的衣領貼著頸側
-  for (const [q, w] of [[[-3.2, top - 4.6, -4.4, top - 1.6, -4.8, top + 1, -4.2, top + 5], 2.2], [[4.4, top - 4, 5.4, top - 1, 5.6, top + 1, 4.8, top + 5], 1.9]]) { lapel(q, w + 0.9, mix(A.lapel || A.trim, '#05060f', 0.4)); lapel(q, w, A.lapel || A.trim); lapel([q[0], ...q.slice(1)], 0.5, m.light); }
-  if (A.emblem && fine) { ctx.save(); ctx.translate(-5.4, top + 9); ctx.strokeStyle = m.light; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.arc(0, 0, 2.6, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, -2.6); ctx.bezierCurveTo(2.4, -1.6, -2.4, 1.6, 0, 2.6); ctx.stroke(); ctx.restore(); }
-  // 腰：寬束腰、金屬扣、絛帶與玉佩
-  { const g = ctx.createLinearGradient(0, wy - 5, 0, wy + 3); const b = tone(A.belt || mix(A.main, '#0a0b12', 0.5)); g.addColorStop(0, b.light); g.addColorStop(0.5, b.fill); g.addColorStop(1, b.dark); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-W - 0.4, wy - 5.4); ctx.quadraticCurveTo(0, wy - 3.2, W + 0.4, wy - 5.6); ctx.lineTo(W + 1, wy + 2.2); ctx.quadraticCurveTo(0, wy + 4.8, -W - 1, wy + 2.4); ctx.closePath(); ctx.fill(); for (const [y, w] of [[-5, 0.8], [2, 0.8]]) { ctx.strokeStyle = m.fill; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(-W - 0.8, wy + y); ctx.quadraticCurveTo(0, wy + y + 2.3, W + 0.8, wy + y - 0.2); ctx.stroke(); }
-    const s = F ? 0.8 : 1; plate(ctx, (q) => { q.moveTo(1.6, wy - 6.4 * s); q.quadraticCurveTo(4, wy - 4.6 * s, 7.6 * s, wy - 4.4 * s); q.quadraticCurveTo(5.4, wy - 1, 6.6 * s, wy + 2 * s); q.quadraticCurveTo(3.4, wy + 2.4 * s, 1.6, wy + 5.4 * s); q.quadraticCurveTo(-0.4, wy + 2.4 * s, -3.6 * s, wy + 2 * s); q.quadraticCurveTo(-2.4, wy - 1, -4.6 * s, wy - 4.4 * s); q.quadraticCurveTo(-0.8, wy - 4.6 * s, 1.6, wy - 6.4 * s); q.closePath(); }, m, -4, wy - 6, 6, wy + 5, 0.35); gem(ctx, 1.6, wy - 1, 1.7, A.gem || '#58d8c0');
+  const sk = skinOf(A.skin), top = top0, sf = sx - 1.7;
+  if (A.collar) { ctx.lineJoin = 'round'; const q = tone(A.collar), k = ctx.createLinearGradient(8, -94 + cr, -6, -76 + cr); k.addColorStop(0, mix(q.light, A.trim, 0.3)); k.addColorStop(1, q.dark); ctx.fillStyle = k; ctx.beginPath(); ctx.moveTo(-8, top + 3); ctx.quadraticCurveTo(-9.4, top - 6, -13, top - 13); ctx.quadraticCurveTo(-6, top - 10, -3, top - 4); ctx.lineTo(6, top - 4); ctx.quadraticCurveTo(9, top - 9.6, 14.4, top - 12); ctx.quadraticCurveTo(10.4, top - 5, 9.4, top + 3); ctx.closePath(); ctx.fill(); ctx.strokeStyle = m.dark; ctx.lineWidth = 1.1; ctx.stroke(); ctx.strokeStyle = m.fill; ctx.lineWidth = 0.7; ctx.stroke(); }
+  const chest = torso(ctx, A, { N: hx0 - 0.1, top, wy, sn: sx, sf, W, hq });
+  // 腰：束腰、扣、絛帶與玉佩
+  belt(ctx, A, wy, W); {
     // 絛穗
     const tx = -W * 0.55; for (const [x, l, k] of [[tx, 24, 0], [tx + 2.4, 19, 0.7]]) { const q = wind(curve([x, wy + 2, x - 0.6, wy + 8, x - 1.4 - st * 0.2, wy + l * 0.6, x - 2 - st * 0.35, wy + l], 7), t, k, 1.6); ctx.strokeStyle = A.sash || A.trim; ctx.lineWidth = 0.7; ctx.beginPath(); smooth(ctx, q); ctx.stroke(); const e = q[q.length - 1]; gem(ctx, e[0], e[1] - 0.6, 1.2, A.gem || '#58d8c0'); if (hq) for (let n = -2; n <= 2; n++) taper(ctx, [[e[0], e[1]], [e[0] + n * 0.4, e[1] + 4], [e[0] + n * 0.8 + sway(k, 0.6), e[1] + 8]], 0.7, mix(A.sash || A.trim, '#ffffff', 0.25)); } }
   if (A.mid) A.mid(ctx, { t, p, u, cr, wy, A, top });
   // 前手與兵器
-  const a = lerp(1.32, -0.06, p.arm), S1 = [sx - 3.2, top + 3.4], pole = o.weapon === 'staff' || o.weapon === 'spear', S0 = [-sx + 3, top + 3.6], b = lerp(1.96, -0.06, p.off);
+  const a = lerp(1.32, -0.06, p.arm), S1 = [sf - 2.6, top + 4.2], pole = o.weapon === 'staff' || o.weapon === 'spear', S0 = [-sx + 3, top + 4.2], b = lerp(1.96, -0.06, p.off);
   const sway1 = sin(ph + 0.5) * 0.5, far = g?.far, hx = far ? far[0] + sway1 * 0.4 : ARM.x + cos(a) * ARM.len, hy = far ? far[1] + sway1 : ARM.y + cr + sin(a) * ARM.len, aim = g?.aim ?? p.aim;
   const ox = g && !g.behind ? g.near[0] + sway1 * 0.3 : pole && !g ? hx - cos(aim) * 19 : S0[0] + cos(b) * 28, oy = g && !g.behind ? g.near[1] - sway1 : pole && !g ? hy - sin(aim) * 19 : S0[1] + sin(b) * 28;
   if (o.weapon && !A.prop && !g?.sheathed) weapon(ctx, { wash: A.glow || A.trim, dark: '#1a1620', gold: A.gold, steel: '#e4eef6' }, o.weapon, hx, hy, aim, t, o.out);
   if (g?.item && g.item !== 'fan' && !A.prop) ITEMS[g.item](ctx, { x: hx, y: hy, t, A, m, hq });
   if (A.prop) A.prop(ctx, { t, p, u, x: hx, y: hy, A });
-  arm(ctx, A, S1, [hx, hy], t, false, hq, far ? (o.weapon && !g.sheathed) || g.item === 'fan' ? 'grip' : g.farHand || 'rest' : 'grip', g?.farTurn, g?.tuck);
+  arm(ctx, A, S1, [hx, hy], t, false, hq, far ? (o.weapon && !g.sheathed) || g.item === 'fan' ? 'grip' : g.farHand || 'rest' : 'grip', g?.farTurn, g?.tuck, chest);
   if (g?.item === 'fan' && !A.prop) { ITEMS.fan(ctx, { x: hx, y: hy, t, A, m, hq }); hand(ctx, hx, hy, -0.5, sk, 1.08, 'grip'); }
-  if (!g?.behind) arm(ctx, A, S0, [ox, oy], t, true, hq, g ? g.nearHand || 'rest' : pole ? 'grip' : 'seal', g?.nearTurn);
-  if (A.shoulder) { pauldron(ctx, A, sx - 2.6, top + 2.4, 0.66 * B * (F ? 0.8 : 1), 1); pauldron(ctx, A, -sx + 2.6, top + 2.6, 0.76 * B * (F ? 0.8 : 1), -1); }
-  if (A.collar) for (const s of [-1, 1]) cloth(ctx, curve([s * 3, top + 1.4, s * 5, top - 3, s * 8, top - 7, s * 9.6, top - 11.6], 6), curve([s * 8.6, top + 3, s * 10, top - 1, s * 11, top - 5, s * 9.8, top - 11.4], 6), tone(A.collar), { trim: { color: m.fill, w: 0.6, sides: 'R' }, hq });
+  if (!g?.behind) arm(ctx, A, S0, [ox, oy], t, true, hq, g ? g.nearHand || 'rest' : pole ? 'grip' : 'seal', g?.nearTurn, false, chest);
+  if (A.shoulder) { const q = B * (F ? 0.72 : 0.86); pauldron(ctx, A, [S1[0] + 1.9, S1[1] - 0.6], elbowOf(S1, [hx, hy], 1, B, g?.tuck), 1, q, 0.8); pauldron(ctx, A, [S0[0] - 1.8, S0[1] - 0.6], g?.behind ? [S0[0] - 5, S0[1] + 16] : elbowOf(S0, [ox, oy], -1, B), -1, q); }
+  // 兩綹長鬢自耳後落到胸前，把頭與肩連成一體
+  if (A.style !== 'bald' && A.hat !== 'helmet' && !A.short) { const L = A.style === 'loose' || F ? 1.25 : 1; for (const [x, a, b, l, w] of [[-4.2, -6.2, -5, 25, 2.3], [-3.8, -5, -6.6, 20, 1.5], ...(L > 1 ? [[4.7, 6.4, 6.2, 21, 1.9]] : [])]) { const q = wind(curve([hx0 + x * 0.45, hy0 - 2, hx0 + a, hy0 + 4, hx0 + b + 1, hy0 + 14, hx0 + b, hy0 + l * L], 10), t, x, 0.8); ctx.save(); ctx.translate(-0.6, 0.6); taper(ctx, q.slice(4), w * 0.8, '#0a0612', 0.3); ctx.restore(); lock(ctx, q, w, H, { hq, root: 0.5 }); } }
   // 頭
   const beat = (((t - 900) % 3200) + 3200) % 3200, blink = beat > 2500 && beat < 2760 ? (beat < 2570 || beat > 2690 ? 0.55 : 1) : 0, spr = u > 3 ? null : headSprite(A, u, o.still ? 0 : blink); // 頭只轉動、不受身體的斜切影響：先找出頸在畫面上的位置，再回到沒有變形的座標作畫
-  { const M = ctx.getTransform(), I = base0.inverse(), q = I.multiply(M), nx = hx0 - 0.6, ny = hy0 + 7.6, X = q.a * nx + q.c * ny + q.e, Y = q.b * nx + q.d * ny + q.f; ctx.save(); ctx.setTransform(base0); ctx.translate(X, Y); ctx.rotate(hang + bend * 0.6 + p.lean * 0.35); ctx.translate(0.6, -7.6); const k = HEAD * (A.headScale || 1); if (spr) ctx.drawImage(spr, HB.x * k, HB.y * k, HB.w * k, HB.h * k); else { ctx.save(); ctx.scale(k, k); ctx.lineJoin = 'round'; paintHead(ctx, A, blink); ctx.restore(); } if (A.crest) A.crest(ctx, { t, A, hx0: 0, hy0: 0 }); ctx.restore(); }
+  { const M = ctx.getTransform(), I = base0.inverse(), q = I.multiply(M), nx = hx0 - 0.6, ny = hy0 + 7.6, X = q.a * nx + q.c * ny + q.e, Y = q.b * nx + q.d * ny + q.f; ctx.save(); ctx.setTransform(base0); ctx.translate(X, Y); ctx.rotate(hang + bend * 0.6 + p.lean * 0.35); ctx.translate(0.6, -7.6); const k = HEAD * (A.headScale || 1) * (A.headBig || 1); // headScale 是孩童比例（連身高一起縮），headBig 只放大頭
+    if (spr) ctx.drawImage(spr, HB.x * k, HB.y * k, HB.w * k, HB.h * k); else { ctx.save(); ctx.scale(k, k); ctx.lineJoin = 'round'; paintHead(ctx, A, blink); ctx.restore(); } if (A.crest) A.crest(ctx, { t, A, hx0: 0, hy0: 0 }); ctx.restore(); }
   if (A.front) A.front(ctx, { t, p, u, cr, wy, A, top, hx, hy, hx0, hy0 });
   ctx.restore(); ctx.restore();
 }
@@ -96771,7 +96718,7 @@ function taper(ctx, pts, w, color, alpha = 1) {
 
 // 布片：L、R 為左右邊界（點數相同，自上而下）
 // c：{ light, fill, dark }；folds：[u, 寬, 深淺]（負為亮褶）；trim：{ color, w, sides:'LRB' }；motif：下襬繡紋
-function cloth(ctx, L, R, c, { folds = [], trim = null, motif = null, hq = true, tip = 0, sheen = 0 } = {}) {
+function cloth(ctx, L, R, c, { folds = [], trim = null, motif = null, hq = true, tip = 0, sheen = 0, line: ink = 0.28 } = {}) {
   const n = L.length - 1, at = (u, i) => [L[i][0] + (R[i][0] - L[i][0]) * u, L[i][1] + (R[i][1] - L[i][1]) * u];
   const shape = () => { ctx.beginPath(); smooth(ctx, L); if (tip) { const [ax, ay] = L[n], [bx, by] = R[n]; ctx.quadraticCurveTo((ax + bx) / 2, (ay + by) / 2 + tip, bx, by); } smooth(ctx, [...R].reverse(), false); ctx.closePath(); };
   const [x0, y0] = at(0.5, 0), [x1, y1] = at(0.5, n), g = ctx.createLinearGradient(x0, y0, x1, y1);
@@ -96784,6 +96731,7 @@ function cloth(ctx, L, R, c, { folds = [], trim = null, motif = null, hq = true,
     ctx.fillStyle = k > 0 ? rgba(mix(c.dark, '#05060c', 0.45), k) : rgba(mix(c.light, '#ffffff', 0.35), -k); ctx.fill();
   }
   if (sheen) { const q = []; for (let i = 0; i <= n; i++) q.push(at(0.3, i)); taper(ctx, q, Math.abs(R[n >> 1][0] - L[n >> 1][0]) * 0.22, mix(c.light, '#ffffff', 0.5), sheen); }
+  if (ink && hq) { shape(); ctx.lineJoin = 'round'; ctx.strokeStyle = mix(c.fill, '#140c16', 0.72); ctx.lineWidth = ink; ctx.stroke(); } // 與身體同一套勾線
   if (trim) {
     ctx.lineJoin = ctx.lineCap = 'round';
     const edge = (inset) => { ctx.beginPath(); if (trim.sides.includes('L')) line(ctx, L.map((_, i) => at(inset, i))); if (trim.sides.includes('R')) line(ctx, L.map((_, i) => at(1 - inset, i))); if (trim.sides.includes('B')) { const [ax, ay] = at(inset, n), [bx, by] = at(1 - inset, n), up = inset * 14; ctx.moveTo(ax, ay - up); ctx.quadraticCurveTo((ax + bx) / 2, (ay + by) / 2 + tip - up, bx, by - up); } };
@@ -96840,6 +96788,180 @@ Object.defineProperty(__exports, "metal", { enumerable: true, get: () => metal }
 Object.defineProperty(__exports, "tone", { enumerable: true, get: () => tone });
 Object.defineProperty(__exports, "plate", { enumerable: true, get: () => plate });
 Object.defineProperty(__exports, "gem", { enumerable: true, get: () => gem });
+};
+__defs["gfx/anatomy.js"] = function (__exports, __require) {
+// 仙俠人物的身體：頸、胸、肩、袖、手。
+// 規則：皮膚自下顎連到胸口是同一片；衣領自後頸繞到胸前（右衽）；袖自肩線長出、一片到袖口；
+// 全身共用一個光源（右上）與一套勾線；上層的東西會在下層留下影子。
+const { mix, rgba } = __require("gfx/util.js");
+const { curve, gem, metal, plate, smooth, strip, taper, tone } = __require("gfx/cloth.js");
+const { skinOf } = __require("gfx/face.js");
+
+const { sin, max, min, hypot, atan2 } = Math, TAU = Math.PI * 2;
+const lerpP = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+const add = (a, n, k) => [a[0] + n[0] * k, a[1] + n[1] * k];
+const unit = (x, y) => { const l = hypot(x, y) || 1; return [x / l, y / l]; };
+const shape = (...parts) => { const p = new Path2D(); parts.forEach((q, i) => smooth(p, q, !i)); p.closePath(); return p; };
+const inkOf = (hex) => mix(hex, '#140c16', 0.72);
+const LINE = 0.3;
+
+// 全身共用的受光：右上亮、左下暗
+function lightOn(ctx, c) { const g = ctx.createLinearGradient(13, -86, -13, -42); g.addColorStop(0, c.light); g.addColorStop(0.42, c.fill); g.addColorStop(1, mix(c.fill, c.dark, 0.72)); return g; }
+
+// —— 手 ——
+// kind：grip 握、rest 自然垂、seal 劍指、palm 托掌、flat 併掌。x 朝指尖，y 負為拇指側
+const FINGERS = { // [起點, 控制點, 指尖, 根寬, 尖寬]
+  seal: [[[2.6, 1.3], [5, 1.7], [3.2, 2.5], 1.2, 1], [[2.7, 0.6], [5.5, 0.9], [3.7, 2], 1.25, 1], [[2.6, -1], [6, -1.5], [9.3, -1.3], 1.35, 0.75], [[2.7, -0.1], [6, -0.4], [9, -0.5], 1.3, 0.75], [[0.7, 1.1], [2.5, 2.7], [4.4, 1.6], 1.4, 0.9]],
+  palm: [[[2.8, 1.2], [5, 1.1], [6.6, 0.2], 1.15, 0.65], [[2.9, 0.5], [5.8, 0.3], [7.8, -1], 1.25, 0.7], [[2.9, -0.3], [5.8, -0.8], [7.9, -2.4], 1.3, 0.7], [[2.7, -1], [5, -1.9], [6.9, -3.8], 1.25, 0.7], [[0.4, -1], [1.3, -3], [3.2, -4], 1.45, 0.85]],
+  flat: [[[2.8, 1.2], [5.4, 1.2], [7.4, 0.8], 1.1, 0.65], [[2.9, 0.5], [6, 0.5], [8.6, 0.3], 1.2, 0.7], [[2.9, -0.3], [6, -0.3], [9, -0.3], 1.25, 0.7], [[2.7, -1], [5.6, -1], [8.2, -0.9], 1.2, 0.7], [[0.4, -1], [2.4, -2.5], [4.7, -2], 1.45, 0.85]],
+  rest: [[[2.7, 1.2], [4.4, 1.9], [5.1, 3.4], 1.1, 0.65], [[2.9, 0.6], [5.2, 1.2], [6.2, 3], 1.2, 0.7], [[2.9, -0.2], [5.7, 0.2], [7, 2], 1.25, 0.7], [[2.7, -0.9], [5.3, -0.9], [7, 0.6], 1.2, 0.7], [[0.4, -1], [2.4, -2.5], [4.5, -1.3], 1.45, 0.85]],
+  grip: [[[2.6, 1.6], [4.9, 2], [3.1, 2.5], 1.25, 1], [[3, 0.8], [5.6, 1.1], [3.4, 1.7], 1.3, 1.05], [[3.1, -0.1], [5.9, 0.2], [3.5, 0.8], 1.35, 1.05], [[2.9, -1], [5.6, -0.9], [3.4, -0.1], 1.35, 1.05], [[0.8, -1.1], [3.2, -2.4], [4.5, -0.7], 1.45, 0.95]],
+};
+function hand(ctx, x, y, a, sk, s = 1, kind = 'grip', flip = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(s * 0.94, s * flip * 0.94);
+  const g = ctx.createLinearGradient(0, -3, 1, 3.4); g.addColorStop(0, sk[0]); g.addColorStop(0.55, mix(sk[0], sk[1], 0.7)); g.addColorStop(1, mix(sk[1], sk[2], 0.6));
+  const palm = new Path2D(); palm.moveTo(-3.4, -1.25); palm.bezierCurveTo(-1, -1.35, 0.4, -2, 3, -1.75); palm.quadraticCurveTo(4, 0, 3, 1.95); palm.bezierCurveTo(0.8, 2.3, -1, 1.5, -3.4, 1.35); palm.closePath();
+  const F = (FINGERS[kind] || FINGERS.grip).map(([p, q, e, w0, w1]) => { const m = []; for (let i = 0; i <= 6; i++) { const t = i / 6, u = 1 - t; m.push([u * u * p[0] + 2 * u * t * q[0] + t * t * e[0], u * u * p[1] + 2 * u * t * q[1] + t * t * e[1]]); } const [L, R] = strip(m, w0, w1), P = new Path2D(); smooth(P, L); P.arc(e[0], e[1], w1 / 2, 0, TAU); smooth(P, [...R].reverse(), false); P.closePath(); return [P, L]; });
+  // 先整隻勾邊再整隻上色：是一隻手，不是一根根香腸
+  ctx.lineJoin = ctx.lineCap = 'round'; ctx.strokeStyle = mix(sk[3], '#3a1c20', 0.35); ctx.lineWidth = LINE * 1.6; ctx.stroke(palm); for (const [P] of F) ctx.stroke(P);
+  ctx.fillStyle = g; const thumb = F.length - 1; F.slice(0, thumb).forEach(([P]) => ctx.fill(P)); ctx.fill(palm);
+  ctx.strokeStyle = rgba(sk[3], 0.55); ctx.lineWidth = 0.22; F.slice(0, thumb).forEach(([, L]) => { ctx.beginPath(); smooth(ctx, L.slice(kind === 'grip' || kind === 'seal' ? 1 : 2)); ctx.stroke(); });
+  ctx.save(); ctx.clip(palm); taper(ctx, [[-3, 1.6], [0.4, 2], [3.2, 1.6]], 1.7, sk[2], 0.55); ctx.restore();
+  { const [P, L] = F[thumb]; ctx.fill(P); ctx.beginPath(); smooth(ctx, L.slice(1)); ctx.stroke(); }
+  ctx.restore();
+}
+
+// 由肩與手求手肘。side：-1 近側（肘往左下）、1 遠側（肘往右下）
+const elbowOf = (S, H, side, B = 1, tuck = false) => { const a = 16.5 * B, b = 16 * B, dx = H[0] - S[0], dy = H[1] - S[1], l = hypot(dx, dy) || 1, d = max(0.1, min(a + b - 0.05, l)), m = (a * a - b * b + d * d) / (2 * d), h = Math.sqrt(max(0, a * a - m * m)), px = S[0] + (dx / l) * m, py = S[1] + (dy / l) * m, c = [[px - (dy / l) * h, py + (dx / l) * h], [px + (dy / l) * h, py - (dx / l) * h]]; const wy = tuck ? 3 : 1.5; return c[0][1] * wy + side * c[0][0] > c[1][1] * wy + side * c[1][0] ? c[0] : c[1]; };
+
+// —— 手臂 ——  S 肩、H 手；under 為要承接影子的底層（Path2D）
+function arm(ctx, A, S, H, t, near, hq, kind = 'grip', turn = null, tuck = false, under = null) {
+  const B = A.bulk || 1, out = near ? -1 : 1, sk = skinOf(A.skin), m = metal(A.gold), E = elbowOf(S, H, out, B, tuck), f = unit(H[0] - E[0], H[1] - E[1]), u = unit(E[0] - S[0], E[1] - S[1]);
+  const base = A.bare ? { light: sk[0], fill: sk[1], dark: sk[2] } : tone(near ? A.main : mix(A.main, '#0a0c18', 0.1)), fill = lightOn(ctx, base), line = A.bare ? sk[3] : inkOf(A.main), fang = turn ?? atan2(f[1], f[0]), flip = kind === 'seal' && near ? -1 : 1;
+  // 上臂外側、手肘外側的方向
+  let uo = [u[1], -u[0]]; if (uo[0] * out - uo[1] * 0.4 < 0) uo = [-uo[0], -uo[1]];
+  const mid = lerpP(S, H, 0.5), bend = hypot(E[0] - mid[0], E[1] - mid[1]), ob = bend > 1.5 ? unit(E[0] - mid[0], E[1] - mid[1]) : uo;
+  // 輪廓永遠沿著同一側走：nf 是前臂上與 uo 同側的方向，Eo／Ei 是手肘的外、內兩點
+  const sg = u[0] * uo[1] - u[1] * uo[0] > 0 ? 1 : -1, nf = [-f[1] * sg, f[0] * sg], sum = [uo[0] + nf[0], uo[1] + nf[1]], sharp = hypot(...sum) < 0.35, side = (sharp ? ob[0] * uo[0] + ob[1] * uo[1] : ob[0] * sum[0] + ob[1] * sum[1]) >= 0 ? 1 : -1, nE = sharp ? [ob[0] * side, ob[1] * side] : unit(...sum), at = (r0, r1) => [add(E, nE, (side > 0 ? r0 : r1) * B), add(E, nE, -(side > 0 ? r1 : r0) * B)];
+  const slope = [[S[0] + out * (A.bare ? 0.2 : 1.2), S[1] - 2.3], add(lerpP(S, E, 0.13), uo, 2.8 * B), add(lerpP(S, E, 0.3), uo, 3.9 * B), add(lerpP(S, E, 0.66), uo, 4 * B)], pit = [S[0] + out * 1.3, S[1] + 8.2 * B];
+  const cast = (P) => { if (!under) return; const M = ctx.getTransform(); ctx.save(); ctx.clip(under); ctx.shadowColor = 'rgba(8,5,18,.55)'; ctx.shadowBlur = 2.6 * hypot(M.c, M.d); ctx.shadowOffsetX = -1.1 * M.a; ctx.shadowOffsetY = 1.7 * M.d; ctx.fillStyle = base.dark; ctx.fill(P); ctx.restore(); };
+  if (A.sleeves === 'wide') {
+    // 廣袖：袖口順著重力垂下。前臂越平，垂得越長；手抬高時，袖口往手肘滑
+    const rise = max(0, -f[1]), W = lerpP(H, E, 0.07 + rise * 0.4), g = [-f[1] * f[0], 1 - f[1] * f[1]], flat = hypot(...g), P = unit(g[0] - out * (1 - flat) * 0.9, g[1] + 0.02), sw = sin(t * 0.0019634954 + (near ? 0 : 1.6)) * 1.3;
+    const top = add(W, P, -2.3 * B), low = [W[0] + P[0] * (6 + flat * 7) + sw, W[1] + P[1] * (6 + flat * 7) + 2 + flat * 3.4];
+    const lip = (k) => [top, add(lerpP(top, low, 0.3), f, k), add(lerpP(top, low, 0.72), f, k * 0.9), add(lerpP(top, low, 0.93), f, k * 0.5), low];
+    const crook = add(E, ob, -2.6 * B), sag = [low[0] * 0.5 + E[0] * 0.5 - f[0] * 1.6, low[1] * 0.56 + E[1] * 0.44 + 1.6 * flat], [Eo, Ei] = at(3.5, 2.9), hem = [low, add(add(low, f, -2.4), P, 0.5), sag], crest = [top, add(lerpP(E, W, 0.5), P, -2.9 * B)], over = nf[0] * P[0] + nf[1] * P[1] < 0;
+    const upper = [...slope, Eo, ...(over ? [...crest].reverse() : [...hem].reverse())], mouth = over ? lip(0.8) : lip(0.8).reverse(), lower = [...(over ? hem : crest), Ei, pit];
+    const body = shape(upper, mouth, lower), inside = shape(lip(3.6), [low, add(lerpP(top, low, 0.5), f, 0.2), top]);
+    cast(body);
+    const ic = tone(A.inner); ctx.fillStyle = mix(mix(ic.fill, ic.dark, 0.45), A.trim, 0.3); ctx.fill(inside); ctx.strokeStyle = inkOf(A.inner); ctx.lineWidth = LINE; ctx.stroke(inside);
+    if (rise > 0.05) { const [L, R] = strip([lerpP(E, H, 0.42), lerpP(E, H, 0.7), H], 4.2 * B, 2.8 * B), q = shape(L, [...R].reverse()); ctx.strokeStyle = sk[3]; ctx.lineWidth = LINE; ctx.stroke(q); const g3 = ctx.createLinearGradient(...L[1], ...R[1]); g3.addColorStop(0, sk[2]); g3.addColorStop(0.5, sk[1]); g3.addColorStop(1, sk[0]); ctx.fillStyle = g3; ctx.fill(q); }
+    hand(ctx, H[0], H[1], fang, sk, B, kind, flip);
+    ctx.fillStyle = fill; ctx.fill(body);
+    ctx.save(); ctx.clip(body);
+    { const g2 = ctx.createLinearGradient(...lerpP(top, E, 0.4), ...lerpP(low, sag, 0.4)); g2.addColorStop(0.1, rgba(base.dark, 0)); g2.addColorStop(1, rgba(base.dark, 0.5)); ctx.fillStyle = g2; ctx.fill(body); }
+    // 衣褶自肘彎散向袖口，另有兩道自肩頭牽下
+    const D = mix(base.dark, '#07060f', 0.35), hi = mix(base.light, '#ffffff', 0.2);
+    for (const [k, w, al] of [[0.3, 1.5, 0.5], [0.56, 2.2, 0.6], [0.8, 2.4, 0.55]]) { const e = lerpP(top, low, k), c = lerpP(crook, e, 0.5); taper(ctx, [crook, [c[0], c[1] + 1.6 * flat * k], add(e, f, 0.6)], w, D, al); }
+    for (const [k, w, al] of [[0.44, 0.9, 0.5], [0.69, 1, 0.42]]) { const e = lerpP(top, low, k); taper(ctx, [lerpP(crook, e, 0.24), add(lerpP(crook, e, 0.6), [0, 1], flat), e], w, hi, al); }
+    taper(ctx, [pit, lerpP(pit, crook, 0.5), add(crook, ob, 1.4)], 2.6, D, 0.5); taper(ctx, [add(S, uo, 0.4), add(lerpP(S, E, 0.5), uo, 1.2), add(E, ob, 1.4)], 1.4, D, 0.34); taper(ctx, [add(lerpP(S, E, 0.1), uo, 1.9), add(lerpP(S, E, 0.5), uo, 2.7), add(E, ob, 2)], 1, hi, 0.45);
+    // 袖緣
+    const edge = lip(0.8); ctx.lineCap = 'butt'; ctx.beginPath(); smooth(ctx, edge); ctx.strokeStyle = mix(A.lapel || A.trim, base.dark, 0.25); ctx.lineWidth = 4.4; ctx.stroke(); ctx.strokeStyle = m.fill; ctx.lineWidth = 0.9; ctx.stroke(); if (hq) { ctx.beginPath(); smooth(ctx, edge.map((q) => add(q, f, -2.2))); ctx.strokeStyle = m.light; ctx.lineWidth = 0.4; ctx.stroke(); }
+    ctx.restore(); ctx.strokeStyle = line; ctx.lineWidth = LINE; ctx.beginPath(); smooth(ctx, upper.slice(1)); ctx.stroke(); ctx.beginPath(); smooth(ctx, mouth); smooth(ctx, lower, false); ctx.stroke();
+    return body;
+  }
+  // 束袖：袖子到前臂收進護腕，在護腕上微微蓬起
+  const n = nf, [Eo, Ei] = A.bare ? at(2.7, 2.3) : at(3.7, 2.9);
+  const k = A.bare ? 0.9 : 0.42, q = lerpP(E, H, k), w = A.bare ? 1.9 * B : 3 * B, upper = [...(A.bare ? slope.map((v, i) => (i ? add(v, uo, -0.5) : v)) : slope), Eo, add(lerpP(E, H, k * 0.62), n, (A.bare ? 2.9 : 3.8) * B), add(q, n, w)], lower = [add(q, n, -w), add(lerpP(E, H, k * 0.6), n, -(A.bare ? 2.8 : 4) * B), Ei, pit], body = shape(upper, lower);
+  cast(body); hand(ctx, H[0], H[1], fang, sk, B, kind, flip);
+  { const [L, R] = strip([lerpP(E, H, 0.34), lerpP(E, H, 0.62), lerpP(E, H, 0.93)], 6 * B, 4.1 * B, 0.3), v = A.bracer === 'gold' ? m : metal(mix(A.main, '#4a4038', 0.5)), P = shape(L, [...R].reverse()); cast(P);
+    plate(ctx, (c) => { smooth(c, L); smooth(c, [...R].reverse(), false); c.closePath(); }, v, L[1][0], L[1][1], R[1][0], R[1][1], 0); ctx.strokeStyle = inkOf(v.fill); ctx.lineWidth = LINE; ctx.stroke(P); for (const [c, lw] of [[m.dark, 1.2], [m.light, 0.7]]) { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(...L[2]); ctx.lineTo(...R[2]); ctx.stroke(); }
+    if (hq) { const a = lerpP(E, H, 0.52), b = lerpP(E, H, 0.86); for (const s of [-1, 1]) taper(ctx, [a, add(lerpP(a, b, 0.5), n, s * 1.3), b], 0.5, m.hi, 0.8); } }
+  ctx.fillStyle = fill; ctx.fill(body); ctx.save(); ctx.clip(body);
+  const D = mix(base.dark, '#07060f', A.bare ? 0.1 : 0.35), hi = mix(base.light, '#ffffff', 0.2), crook = add(E, ob, -2.6 * B);
+  taper(ctx, [pit, add(lerpP(pit, crook, 0.5), uo, 0.4), crook, add(q, n, -w)], 4, D, 0.42);
+  if (A.bare) { taper(ctx, [add(lerpP(S, E, 0.16), uo, -1.6), add(lerpP(S, E, 0.36), uo, 0.6), add(lerpP(S, E, 0.42), uo, 3.4)], 1, sk[2], 0.8); taper(ctx, [add(lerpP(S, E, 0.5), uo, -1.2), add(lerpP(S, E, 0.75), uo, -0.4), E], 0.9, sk[2], 0.7); } else {
+    for (const [a, b, c, lw, al] of [[crook, lerpP(crook, add(E, ob, 3), 0.5), add(E, ob, 2.6), 1.5, 0.5], [crook, add(lerpP(E, H, 0.16), n, 0.4), add(lerpP(E, H, 0.3), n, 2.9), 1.6, 0.5], [add(S, uo, 0.6), add(lerpP(S, E, 0.45), uo, 0.8), crook, 1.7, 0.42], [add(q, n, w * 0.7), add(lerpP(E, H, k * 0.7), n, 1.2), add(lerpP(E, H, k * 0.4), n, 1.4), 1.3, 0.5], [add(q, n, -w * 0.4), add(lerpP(E, H, k * 0.7), n, -1.4), add(lerpP(E, H, k * 0.3), n, -1), 1.3, 0.5]]) taper(ctx, [a, b, c], lw, D, al);
+    taper(ctx, [add(lerpP(S, E, 0.1), uo, 2), add(lerpP(S, E, 0.5), uo, 2.8), add(lerpP(S, E, 0.86), uo, 2.6)], 1.2, hi, 0.5); taper(ctx, [add(E, ob, 1.6), add(lerpP(E, H, k * 0.5), n, 2.6), add(q, n, w * 0.6)], 0.9, hi, 0.4); }
+  ctx.restore(); ctx.strokeStyle = line; ctx.lineWidth = LINE; ctx.beginPath(); smooth(ctx, upper.slice(1)); if (!A.bare) smooth(ctx, lower, false); ctx.stroke(); if (A.bare) { ctx.beginPath(); smooth(ctx, lower); ctx.stroke(); for (const [w1, col] of [[1.9, inkOf(A.main)], [1.3, A.trim]]) { ctx.strokeStyle = col; ctx.lineWidth = w1; ctx.beginPath(); ctx.moveTo(slope[0][0], slope[0][1] - 0.6); ctx.quadraticCurveTo(S[0] + out * 0.2, S[1] + 3, pit[0], pit[1] + 0.6); ctx.stroke(); } }
+  if (!A.bare) { ctx.strokeStyle = m.fill; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(...add(q, n, w * 0.96)); ctx.quadraticCurveTo(...add(q, f, 0.9), ...add(q, n, -w * 0.96)); ctx.stroke(); }
+  return body;
+}
+
+// —— 肩甲 ——  層疊的甲片順著上臂的方向披下，色隨衣袍、只有邊緣用金。wide：遠側因透視較窄
+function pauldron(ctx, A, S, E, dir, s, wide = 1) {
+  const m = metal(A.gold), a = atan2(E[1] - S[1], (E[0] - S[0]) * dir) - 1.25, base = A.plateTone || mix(A.main, '#7a86a0', 0.3), v = { hi: mix(base, '#ffffff', 0.55), light: mix(base, '#ffffff', 0.24), fill: base, dark: mix(base, '#07060f', 0.55) };
+  ctx.save(); ctx.translate(S[0], S[1]); ctx.scale(s * dir * wide, s); ctx.rotate(max(-0.35, min(0.5, a * 0.45)));
+  if (A.shoulder >= 2) {
+    // 自下而上三層，上層壓下層
+    for (const [y, w, h, tip] of [[5.4, 5, 4.6, 0.6], [2.2, 5.9, 5, 1.2], [-2.8, 6.6, 6.2, 3]]) {
+      const P = new Path2D(); P.moveTo(-w * 0.86, y + 0.4); P.bezierCurveTo(-w * 0.4, y - h * 0.5, w * 0.5, y - h * 0.62, w + tip * 0.4, y - tip * 0.75); P.quadraticCurveTo(w + tip * 0.1, y + h * 0.35, w * 0.72, y + h * 0.78); P.quadraticCurveTo(w * 0.36, y + h * 0.5, 0, y + h); P.quadraticCurveTo(-w * 0.44, y + h * 0.62, -w * 0.86, y + 0.4); P.closePath();
+      ctx.save(); ctx.translate(-0.3, 1); ctx.fillStyle = 'rgba(8,5,16,.34)'; ctx.fill(P); ctx.restore();
+      const g = ctx.createLinearGradient(w * 0.6, y - h * 0.5, -w * 0.3, y + h); g.addColorStop(0, v.light); g.addColorStop(0.24, v.hi); g.addColorStop(0.42, v.fill); g.addColorStop(1, v.dark); ctx.fillStyle = g; ctx.fill(P);
+      ctx.save(); ctx.clip(P); ctx.strokeStyle = m.dark; ctx.lineWidth = 1.8; ctx.stroke(P); ctx.strokeStyle = m.fill; ctx.lineWidth = 1.4; ctx.stroke(P); ctx.strokeStyle = m.hi; ctx.lineWidth = 0.35; ctx.stroke(P); ctx.restore(); ctx.strokeStyle = inkOf(A.gold); ctx.lineWidth = LINE / s; ctx.stroke(P);
+    }
+    ctx.strokeStyle = m.light; ctx.lineWidth = 0.5; ctx.lineCap = 'round'; for (const k of [-1, 1]) { ctx.beginPath(); ctx.moveTo(0.4, 1.6); ctx.bezierCurveTo(0.4 + k * 3, 1.6, 0.4 + k * 4, -2, 0.4 + k * 2, -2.4); ctx.bezierCurveTo(0.4 + k * 0.8, -2.5, 0.4 + k * 0.9, -0.8, 0.4 + k * 1.9, -0.9); ctx.stroke(); } gem(ctx, 0.4, 0.4, 0.95, A.gem || '#58d8c0');
+  } else { // 雲肩
+    const c = tone(mix(A.main, A.trim, 0.22)), P = new Path2D(); P.moveTo(-6.4, -2.6); P.quadraticCurveTo(0, -5.4, 6.4, -1.4); P.quadraticCurveTo(8, 2.4, 6.6, 5.4); P.quadraticCurveTo(4.4, 4.2, 3, 6.8); P.quadraticCurveTo(0.6, 5, -1.4, 7.2); P.quadraticCurveTo(-4, 3, -6.4, -2.6); P.closePath();
+    ctx.save(); ctx.translate(-0.3, 1); ctx.fillStyle = 'rgba(8,5,16,.3)'; ctx.fill(P); ctx.restore(); const g = ctx.createLinearGradient(6, -4, -4, 7); g.addColorStop(0, c.light); g.addColorStop(0.5, c.fill); g.addColorStop(1, c.dark); ctx.fillStyle = g; ctx.fill(P); ctx.save(); ctx.clip(P); ctx.strokeStyle = m.fill; ctx.lineWidth = 1.5; ctx.stroke(P); ctx.strokeStyle = m.hi; ctx.lineWidth = 0.3; ctx.stroke(P); ctx.restore(); ctx.strokeStyle = inkOf(A.main); ctx.lineWidth = LINE; ctx.stroke(P);
+  }
+  ctx.restore();
+}
+
+// —— 頸、胸、衣身 ——  回傳衣身輪廓，供手臂投影
+// N 頸中線、top 肩高、wy 腰、sn／sf 近側與遠側肩寬（身體也側轉，遠側較窄）、W 腰寬
+function torso(ctx, A, { N, top, wy, sn, sf, W, hq, headTurn = 0 }) {
+  const sk = skinOf(A.skin), F = A.female, B = A.bulk || 1, m = metal(A.gold), c = tone(A.main), nw = (F ? 2.35 : 3) * (B > 1.15 ? 1.12 : 1), nk = top - 2.4, vy = A.open ? wy + 1 : top + (F ? 14.5 : 12.5), cx = 2.4, band = A.lapel || A.trim;
+  // 後領：衣領繞過後頸，頭是從衣服裡長出來的
+  const L0 = [N - nw - 1.7, nk + 0.2], R0 = [N + nw + 1.3, nk + 0.5];
+  ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(L0[0] - 0.6, L0[1] + 2.6); ctx.quadraticCurveTo(L0[0], nk - 3, N, nk - 3.6); ctx.quadraticCurveTo(R0[0], nk - 3, R0[0] + 0.6, R0[1] + 2.6); ctx.closePath(); ctx.fillStyle = mix(band, '#0a0814', 0.6); ctx.fill(); ctx.strokeStyle = inkOf(band); ctx.lineWidth = LINE; ctx.stroke();
+  // 皮膚：自下顎到胸口一片
+  const P = new Path2D(); P.moveTo(N - nw + headTurn, nk - 7); P.bezierCurveTo(N - nw, nk - 3, N - nw - 0.2, nk - 0.6, N - nw - 3.4, top + 1.2); P.lineTo(-sn + 3, top + 4); P.lineTo(-W + 1, vy + 2); P.lineTo(W, vy + 2); P.lineTo(sf - 2, top + 4); P.lineTo(N + nw + 3, top + 1.2); P.bezierCurveTo(N + nw + 0.1, nk - 0.6, N + nw - 0.1, nk - 3, N + nw + headTurn, nk - 7); P.closePath();
+  { const g = ctx.createLinearGradient(N + nw + 1, 0, N - nw - 2, 0); g.addColorStop(0, sk[0]); g.addColorStop(0.45, mix(sk[0], sk[1], 0.75)); g.addColorStop(1, mix(sk[1], sk[2], 0.5)); ctx.fillStyle = g; ctx.fill(P); }
+  ctx.save(); ctx.clip(P);
+  // 下顎落在頸上的影子：有明確形狀，往下淡出
+  { const y = nk - 1; ctx.beginPath(); ctx.moveTo(N - 9, y - 8); ctx.lineTo(N + 9, y - 8); ctx.lineTo(N + nw + 1, y - 0.6); ctx.quadraticCurveTo(N + 0.9, y + 3.6, N - nw - 1, y + 1.4); ctx.closePath(); const g = ctx.createLinearGradient(0, y - 5, 0, y + 3); g.addColorStop(0, mix(sk[2], sk[3], 0.4)); g.addColorStop(1, mix(sk[2], sk[1], 0.2)); ctx.fillStyle = g; ctx.fill(); }
+  taper(ctx, [[N - nw * 0.72, nk - 1], [N - nw * 0.2, nk + 2], [cx - 0.7, top + 2.5]], 0.75, sk[2], 0.85); taper(ctx, [[N + nw * 0.9, nk - 1], [N + nw * 0.7, nk + 2], [cx + 0.6, top + 2.5]], 0.6, sk[2], 0.7);
+  taper(ctx, [[cx - 0.8, top + 2.9], [-1.6, top + 2.2], [-6, top + 1]], 0.7, sk[2], 0.85); taper(ctx, [[cx + 0.8, top + 2.9], [5.6, top + 2.3], [9, top + 1.2]], 0.6, sk[2], 0.7);
+  if (A.open) { taper(ctx, [[cx, top + 6], [cx + 0.2, top + 16], [cx, wy]], 1, sk[2], 0.75); for (const [q, w] of [[[[-6, top + 11], [-1.4, top + 14.6], [cx - 0.3, top + 12.4]], 1.4], [[[cx + 0.3, top + 12.4], [5.6, top + 14.4], [9, top + 11]], 1.3], [[[-2, top + 18], [cx, top + 18.8], [6, top + 18]], 0.8], [[[-2, top + 22], [cx, top + 22.8], [5.6, top + 22]], 0.8]]) taper(ctx, q, w, sk[2], 0.7); if (A.tattoo && hq) for (const q of [[[-3.6, top + 5], [-1.4, top + 11], [-4, top + 17]], [[6.4, top + 5], [8, top + 10], [5.8, top + 16]], [[-1.4, top + 11], [0.4, top + 8], [-0.4, top + 5]]]) taper(ctx, q, 1, A.tattoo, 0.8); }
+  ctx.restore();
+  // 兩片衣襟：螢幕左的先畫，右的壓上去（右衽，y 字形）
+  const wl = [-W, wy + 1.4], wr = [W, wy + 1.4];
+  const eN = A.open ? [L0, [-3.6, top + 4], [-3.4, top + 16], [-1.4, wy + 1.4]] : [L0, [-1.9, top + 4.4], [cx + 0.2, vy], [6, wy + 1.4]], eF = A.open ? [R0, [7.4, top + 4], [7.6, top + 16], [5.6, wy + 1.4]] : [R0, [5.6, top + 4.6], [cx - 0.3, vy + 1.2], [-4.6, wy + 1.4]];
+  const bez = (q) => curve(q.flat(), 12), nE = bez(eN), fE = bez(eF);
+  const sideN = [L0, [-5.6, top - 0.4], [-sn + 1.6, top + 1.7], [-sn - 0.2, top + 5], [-sn + 0.6, top + 12], [-W - 0.8, wy - 9], wl], sideF = [R0, [7, top], [sf - 1, top + 2], [sf + 0.2, top + 5], [sf + (F ? 0.5 : 0), top + 12], [W + 0.6, wy - 9], wr];
+  const pN = shape(sideN, [...nE].reverse()), pF = shape(sideF, [...fE].reverse()), all = shape(sideN, [...sideF].reverse()), fill = lightOn(ctx, c), D = mix(c.dark, '#07060f', 0.35), hi = mix(c.light, '#ffffff', 0.18);
+  const lay = (Q, edge, folds) => {
+    ctx.save(); if (edge === fE) { ctx.clip(all); ctx.save(); ctx.translate(-1.1, 0.9); ctx.fillStyle = 'rgba(8,5,18,.3)'; ctx.fill(Q); ctx.restore(); } ctx.fillStyle = fill; ctx.fill(Q); ctx.clip(Q); for (const [q, w, a, h] of folds) taper(ctx, q, w, h ? hi : D, a);
+    // 領緣
+    const b = F ? 2.7 : 3.1, e = edge.map(([x, y]) => [x, y]); ctx.lineCap = 'butt'; for (const [w, col] of [[b * 2 + 0.9, inkOf(band)], [b * 2, band]]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); smooth(ctx, e); ctx.stroke(); }
+    if (hq) { const s = edge === nE ? -1 : 1; for (const [d, w, col] of [[0.45, 0.42, m.light], [b - 0.55, 0.42, m.fill]]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); smooth(ctx, e.map(([x, y]) => [x + s * d * 0.94, y + d * 0.3])); ctx.stroke(); } }
+    ctx.restore(); ctx.strokeStyle = inkOf(A.main); ctx.lineWidth = LINE; ctx.stroke(Q);
+  };
+  // 中衣：貼著頸的白領，在外袍之前畫好，只從交領的開口露出來
+  if (!A.open) { ctx.save(); ctx.clip(P); for (const [edge, s] of [[nE, 1], [fE, -1]]) for (const [d, w, col] of [[1.5, 2.3, mix(A.inner, '#3a3448', 0.5)], [1.35, 1.7, mix(A.inner, '#ffffff', 0.45)]]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); smooth(ctx, edge.map(([x, y]) => [x + s * d, y - 0.3])); ctx.stroke(); } ctx.restore(); }
+  lay(pN, nE, [[[[-sn + 1.6, top + 6], [-sn + 3, top + 14], [-W + 1, wy]], 3.6, 0.42], [[[-7.4, top + 4], [-6.8, top + 14], [-3, wy]], 1.6, 0.4], [[[-5.6, top + 2], [-5.8, top + 9], [-4.6, top + 16]], 1, 0.4, 1]]);
+  lay(pF, fE, [[[[sf - 1.4, top + 8], [W + 0.6, top + 17], [W - 0.4, wy]], 2.4, 0.4], [[[sf - 3.4, top + 5], [5.8, top + 16], [0.6, wy]], 1.6, 0.42], [[[sf - 5, top + 12], [4, top + 20], [-1.4, wy]], 1.1, 0.4], [[[7.6, top + 2.6], [8.2, top + 8], [6.6, top + 14]], 1.5, 0.55, 1], ...(F ? [[[[3.4, top + 14.6], [6.4, top + 16.4], [sf - 0.6, top + 13.4]], 1.8, 0.4]] : [])]);
+  if (A.emblem && hq && !(A.shoulder >= 2)) { ctx.save(); ctx.translate(-sn + 4.6, top + 10); ctx.strokeStyle = m.light; ctx.lineWidth = 0.4; ctx.globalAlpha *= 0.8; ctx.beginPath(); ctx.arc(0, 0, 2.1, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, -2.1); ctx.bezierCurveTo(2, -1.2, -2, 1.2, 0, 2.1); ctx.stroke(); ctx.restore(); }
+  return all;
+}
+
+// 束腰：弧面，正中隨身體側轉偏右
+function belt(ctx, A, wy, W) {
+  const m = metal(A.gold), b = tone(A.belt || mix(A.main, '#0a0b12', 0.45)), s = A.female ? 0.54 : 0.66, x = 2.6, P = new Path2D(); P.moveTo(-W - 0.1, wy - 4.6); P.quadraticCurveTo(0.6, wy - 1.8, W + 0.1, wy - 4.9); P.lineTo(W + 0.5, wy + 1.8); P.quadraticCurveTo(0.6, wy + 4.8, -W - 0.5, wy + 2); P.closePath();
+  const g = ctx.createLinearGradient(W, 0, -W, 0); g.addColorStop(0, b.fill); g.addColorStop(0.28, b.light); g.addColorStop(0.6, b.fill); g.addColorStop(1, b.dark); ctx.fillStyle = g; ctx.fill(P); ctx.save(); ctx.clip(P); for (const [y, w, c] of [[-4.2, 1.1, m.fill], [2, 1.1, m.fill], [-1.1, 0.35, m.dark]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(-W - 0.6, wy + y); ctx.quadraticCurveTo(0.6, wy + y + 2.9, W + 0.6, wy + y - 0.2); ctx.stroke(); } ctx.restore(); ctx.strokeStyle = inkOf(A.belt || A.main); ctx.lineWidth = LINE; ctx.stroke(P);
+  // 扣：雲頭圓牌
+  ctx.save(); ctx.translate(x, wy - 0.1); ctx.scale(s, s); plate(ctx, (q) => { q.moveTo(0, -5); q.bezierCurveTo(1.6, -3.4, 3.6, -5, 5, -3.2); q.bezierCurveTo(6.6, -1.6, 6.6, 1.6, 5, 3.2); q.bezierCurveTo(3.6, 5, 1.6, 3.4, 0, 5); q.bezierCurveTo(-1.6, 3.4, -3.6, 5, -5, 3.2); q.bezierCurveTo(-6.6, 1.6, -6.6, -1.6, -5, -3.2); q.bezierCurveTo(-3.6, -5, -1.6, -3.4, 0, -5); q.closePath(); }, m, 5, -5, -4, 5, 0); ctx.strokeStyle = inkOf(A.gold); ctx.lineWidth = LINE / s; ctx.stroke(); ctx.strokeStyle = m.dark; ctx.lineWidth = 0.4; ctx.beginPath(); ctx.arc(0, 0, 3, 0, TAU); ctx.stroke(); gem(ctx, 0, 0, 1.9, A.gem || '#58d8c0'); ctx.restore();
+}
+
+Object.defineProperty(__exports, "inkOf", { enumerable: true, get: () => inkOf });
+Object.defineProperty(__exports, "lightOn", { enumerable: true, get: () => lightOn });
+Object.defineProperty(__exports, "hand", { enumerable: true, get: () => hand });
+Object.defineProperty(__exports, "elbowOf", { enumerable: true, get: () => elbowOf });
+Object.defineProperty(__exports, "arm", { enumerable: true, get: () => arm });
+Object.defineProperty(__exports, "pauldron", { enumerable: true, get: () => pauldron });
+Object.defineProperty(__exports, "torso", { enumerable: true, get: () => torso });
+Object.defineProperty(__exports, "belt", { enumerable: true, get: () => belt });
 };
 __defs["gfx/face.js"] = function (__exports, __require) {
 // 仙俠面容：四分之三側臉，面向右。座標以臉為準：原點在臉中央，下巴在 y=56、顱頂在 y=-62，臉寬約 80。
@@ -96918,6 +97040,7 @@ function drawFace(ctx, f, blink = 0) {
   // 瀏海落在額上的影子：就是瀏海自己的形狀往下錯開一點
   if (f.style !== 'bald' && f.hat !== 'helmet') { ctx.globalAlpha = 0.3; ctx.translate(1.2, 3.6); const S = { dark: lo, fill: lo, light: lo, tip: lo, shine: lo }; for (const [p, w] of fringe(f)) lock(ctx, curve(p, 11), w, S, { hq: false, root: 0.5 }); }
   ctx.restore();
+  ctx.beginPath(); outline(ctx, F); ctx.strokeStyle = rgba(mix(deep, '#3a1c20', 0.35), 0.62); ctx.lineWidth = 1.3; ctx.stroke(); // 與身體同一套勾線
   // 鼻：遠側一道極淡的鼻梁線，鼻尖下一抹影
   taper(ctx, pts([3.4, -3], [3.9, 6], [4.5, 14], [4.4, 19.4]), F ? 1.1 : 1.6, lo, F ? 0.45 : 0.62); if (!F) for (const s of [-1, 1]) soft(ctx, px(s * 25), 30, 10, lo, 0.26, 0.6, s * 0.5); taper(ctx, pts([0.4, 2], [0.7, 10], [0.8, 17.4]), 2, '#ffffff', 0.7);
   taper(ctx, pts([-4, 21.4], [-1.6, 23.4], [1, 24], [4.2, 21.8]), 1.3, mix(lo, deep, 0.4), 0.85); for (const s of [-1, 1]) taper(ctx, pts([s * 4.6, 18.6], [s * 6, 20.6], [s * 5, 22.4]), 0.9, lo, 0.8); soft(ctx, px(0), 26, 5, lo, 0.4, 1.4);
@@ -96980,7 +97103,9 @@ function drawCrown(ctx, f) {
     for (const [x, y, r] of [[-22, -74, 13], [2, -82, 15]]) lock(ctx, curve([x - 8, y + 12, x - r, y - r, x + r, y - r, x + 8, y + 10]), r * 1.25, hairTone(f.hair), { root: 1 });
     taper(ctx, [[-52, -58], [-14, -74], [26, -84]], 3.4, m.light); for (const [x, y, s] of [[20, -78, 1], [-34, -64, 0.8]]) { for (let i = 0; i < 5; i++) { ctx.save(); ctx.translate(x, y); ctx.rotate(i * TAU / 5); ctx.fillStyle = f.flower || '#f3c3d4'; ctx.beginPath(); ctx.ellipse(0, -6 * s, 3.6 * s, 6 * s, 0, 0, TAU); ctx.fill(); ctx.restore(); } gem(ctx, x, y, 2.8 * s, m.light); }
     for (const [x, y] of [[-40, -58], [-34, -56]]) { ctx.strokeStyle = m.light; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 1, y + 26); ctx.stroke(); gem(ctx, x - 1, y + 27, 2.4, f.gem || '#7fd8ff'); }
-  } else if (f.crown === 'cord') { ctx.strokeStyle = f.cord || '#c8d6e6'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-30, -66); ctx.quadraticCurveTo(-22, -78, -10, -78); ctx.stroke(); }
+  } else if (f.crown === 'cord') { // 布帶束髻
+    const c = f.cord || '#c8d6e6'; for (const q of [[-18, -78, -34, -84, -44, -66, -58, -58], [-18, -76, -30, -74, -36, -56, -48, -44]]) lock(ctx, curve(q, 8), 7, { dark: mix(c, '#101828', 0.45), fill: c, light: mix(c, '#ffffff', 0.3), shine: '#ffffff' }, { hq: false, root: 0.8 });
+    lock(ctx, curve([-10, -62, -20, -82, -8, -100, 6, -88]), 25, hairTone(f.hair), { root: 0.3 }); for (const [w, k] of [[8, mix(c, '#101828', 0.55)], [6, c]]) { ctx.strokeStyle = k; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-22, -78); ctx.quadraticCurveTo(-10, -71, 1, -78); ctx.stroke(); } }
   if (f.band) { taper(ctx, curve([-33, -28, -14, -42, 18, -46, 38, -32], 9), 5, m.fill); taper(ctx, curve([-33, -29, -14, -43, 18, -47, 38, -33], 9), 1.6, m.hi, 0.9); gem(ctx, 14, -42, 4.6, f.gem || '#58d8c0'); }
   if (f.horns) for (const s of [-1, 1]) { const x = s < 0 ? -22 : 24; lock(ctx, curve([x, -58, x + s * 18, -78, x + s * 26, -104, x + s * 8, -132]), 15, { dark: '#120a10', fill: '#3a2430', light: f.horns, shine: '#ffe0c0', tip: f.horns }, { root: 1 }); }
 }
@@ -97113,7 +97238,7 @@ const LOOK_ATTIRE = {
     back(ctx, { cr }) { const c = tone('#7a5c34'); cloth(ctx, curve([-26, -84 + cr, -28, -74, -26, -62, -22, -50]), curve([-6, -86 + cr, -4, -74, -4, -62, -6, -50]), c, { folds: [[0.3, 0.06, 0.5], [0.5, 0.06, 0.5], [0.7, 0.06, 0.5]], trim: { color: '#a8894e', w: 1, sides: 'LRB' }, tip: 2 }); for (const [x, l, a] of [[-22, 14, -0.35], [-16, 18, -0.05], [-11, 13, 0.25]]) { petal(ctx, x, -83 + cr, a, l, 3.4, '#6fa05a'); petal(ctx, x, -83 + cr, a + 0.5, l * 0.6, 2.4, '#8fbf6a'); } },
     prop(ctx, { x, y, t }) { ctx.strokeStyle = '#3a2614'; ctx.lineWidth = 2.8; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - 1, -1); ctx.lineTo(x + 1, y - 36); ctx.quadraticCurveTo(x + 2, y - 50, x + 10, y - 46); ctx.quadraticCurveTo(x + 13, y - 42, x + 9, y - 39); ctx.stroke(); ctx.strokeStyle = '#8a6438'; ctx.lineWidth = 1.2; ctx.stroke(); const gx = x + 11, gy = y - 28 + sin(t * 0.0019634954); const g = metal('#c89448'); plate(ctx, (c) => { c.moveTo(gx - 1, gy - 9); c.bezierCurveTo(gx - 4, gy - 5, gx - 2, gy - 2, gx - 4.6, gy + 1); c.bezierCurveTo(gx - 6, gy + 7, gx + 6, gy + 7, gx + 4.6, gy + 1); c.bezierCurveTo(gx + 2, gy - 2, gx + 4, gy - 5, gx + 1, gy - 9); c.closePath(); }, g, gx - 4, gy - 6, gx + 4, gy + 6, 0.3); } },
   // 曲魂：高大煉屍，鐵甲鎖鏈，額貼符紙
-  quhun: { mood: 'dull', gesture: 'menace', main: '#1e2234', inner: '#4a4a66', trim: '#6a5f94', gold: '#8d93a8', plateTone: '#4a5068', hair: '#14141e', eye: '#b8a8ff', skin: 'jade', style: 'loose', crown: 'none', talisman: true, hat: null, sleeves: 'bracer', shoulder: 2, bulk: 1.42, tabard: '#2c2848', cape: '#171626', glow: '#a08cff', gem: '#9a7cff', wild: true, hairLen: 0.7, veins: '#3a4a6a', lip: '#4a4456',
+  quhun: { headBig: 1.12, mood: 'dull', gesture: 'menace', main: '#1e2234', inner: '#4a4a66', trim: '#6a5f94', gold: '#8d93a8', plateTone: '#4a5068', hair: '#14141e', eye: '#b8a8ff', skin: 'jade', style: 'loose', crown: 'none', talisman: true, hat: null, sleeves: 'bracer', shoulder: 2, bulk: 1.42, tabard: '#2c2848', cape: '#171626', glow: '#a08cff', gem: '#9a7cff', wild: true, hairLen: 0.7, veins: '#3a4a6a', lip: '#4a4456',
     front(ctx, { t, top, wy }) { const m = metal('#a8b0c0'); for (const [x0, y0, x1, y1, d] of [[-14, top + 6, 13, top + 10, 15], [-15, wy + 1, 15, wy + 2, 14]]) for (let i = 0; i <= 13; i++) { const k = i / 13, x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k + sin(k * PI) * d + sin(t * 0.0019634954 + k * 4) * 0.5; ctx.save(); ctx.translate(x, y); ctx.rotate(cos(k * PI) * 0.8 + (i % 2 ? 0.5 : -0.3)); ctx.strokeStyle = m.dark; ctx.lineWidth = 1.7; ctx.beginPath(); ctx.ellipse(0, 0, 2.1, 1.25, 0, 0, TAU); ctx.stroke(); ctx.strokeStyle = m.light; ctx.lineWidth = 0.9; ctx.stroke(); ctx.restore(); } } },
   // 李化元：黃楓谷長老，手執拂塵
   lihuayuan: { mood: 'sage', gesture: 'hold', main: '#1b3a5c', inner: '#e6ebf0', trim: '#6fa4d0', gold: '#d2ae62', hair: '#dcdfe8', brow: '#cfd2dc', eye: '#4a7aa8', age: true, beard: 2, style: 'loose', crown: 'high', gem: '#5fb8ff', sleeves: 'wide', tabard: '#e8eef4', cape: '#24507c', glow: '#8fc8ff', fancy: true, emblem: true,

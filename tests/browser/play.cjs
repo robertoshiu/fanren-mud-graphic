@@ -197,7 +197,8 @@ const T = {
         window.FANREN_CLIENT.send('east', true);
         await new Promise((q) => setTimeout(q, 500));
         window.FANREN_CLIENT.send('kill 青竹野犬', true);
-        for (let i = 0; i < 100 && !seen.some((e) => e.ally); i++) await new Promise((q) => setTimeout(q, 100));
+        // 野犬可能在曲魂出手前就倒下；沒等到就再打一場
+        for (let i = 1; i <= 160 && !seen.some((e) => e.ally); i++) { await new Promise((q) => setTimeout(q, 100)); if (i % 40 === 0) window.FANREN_CLIENT.send('kill 青竹野犬', true); }
         const real = seen.find((e) => e.ally);
         const who = stage.view.actors.find((a) => a.ref === real?.from)?.name;
         // 六位同伴同時協戰

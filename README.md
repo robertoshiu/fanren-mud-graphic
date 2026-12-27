@@ -41,7 +41,7 @@ gfx/                    圖形層（不匯入引擎）
   stage.js              場景橫幅與戰鬥舞台；battle.js 戰鬥時間軸；fightlog.js 戰鬥文字合併
   landscape.js ink.js   多層山水與筆法；biomes.js 地標與地貌登錄；biomes-*.js 各地貌
   moves.js              招式編排：依武功類別與招名決定兵器、架式與分段動作
-  figures.js            姿態與體型分派；figures-xian.js、face.js 人物；beasts.js、creatures.js 生物；effects.js 招式與靈根特效；particles.js 天氣、靈氣、火花
+  figures.js            姿態與體型分派；figures-xian.js、anatomy.js、face.js 人物；beasts.js、creatures.js 生物；effects.js 招式與靈根特效；particles.js 天氣、靈氣、火花
   map-skin.js           斜角地圖與浮空島總覽（SVG）
   map-motifs.js         地圖的地貌配色與小景物
   map-isles.js          43 座浮空島各自的島形與地標
@@ -100,7 +100,7 @@ dist/                    建置輸出 dist/fanren-three-realms-graphic.html
 - 打法由招名判斷（例如「掌」推出掌印、「符」飛出黃符），看不出來的普攻輪替使用。顏色只代表靈根屬性，沒有屬性時用各類兵器的本色。
 - 戰鬥時舞台加高（桌機約 35%、手機約 26% 視窗高），結束 7 秒後收回；人物分前後兩排，頂端只留主角與目前對手的血條，其他敵人的血量在腳下。
 - 新增招式：在 `gfx/moves.js` 加影格與招名對應，在 `gfx/effects.js` 的 `CUTS` 加軌跡；用 `node tools/effect-sheet.cjs <資料夾>` 產出總表檢查。
-- 人物：`gfx/figures-xian.js`（身體、衣袍、飄髮）、`gfx/face.js`（五官、髮、冠）、`gfx/cloth.js`（布片、髮束、金屬等共用筆法）。造型規格在 `gfx/attire.js`（依身分與境界）與 `gfx/attire-looks.js`（十二位要角）；改規格就能換裝，不必動畫法。神情（`mood`，見 `face.js` 的 `MOODS`）與站姿（`gesture`，見 `figures-xian.js` 的 `GESTURES`）也在規格裡；飄動的頻率一律用 3.2 秒週期的整數倍，待機才能首尾相接。
+- 人物：`gfx/figures-xian.js`（姿態、裙襬、飄髮與疊放順序）、`gfx/anatomy.js`（頸、胸、肩、袖、手：皮膚與衣袖都是整片，共用一個光源與一套勾線，衣襟一律右衽）、`gfx/face.js`（五官、髮、冠）、`gfx/cloth.js`（布片、髮束、金屬等共用筆法）。造型規格在 `gfx/attire.js`（依身分與境界）與 `gfx/attire-looks.js`（十二位要角）；改規格就能換裝，不必動畫法。神情（`mood`，見 `face.js` 的 `MOODS`）與站姿（`gesture`，見 `figures-xian.js` 的 `GESTURES`）也在規格裡；飄動的頻率一律用 3.2 秒週期的整數倍，待機才能首尾相接。
 - 生物：`gfx/creatures.js` 的 `RULES` 決定物種，四足獸與飛禽畫在 `gfx/beasts.js`，其餘在 `DRAW`。物品圖示在 `gfx/items.js`。用 `node tools/cast-sheet.cjs <資料夾>`、`node tools/look-sheet.cjs <資料夾>` 檢查。
 - 效能：人物細節多，`gfx/finish.js` 把畫好的影格存起來重複使用，補畫交給背景執行緒（`gfx/atelier.js`）；瀏覽器不支援時自動改在主畫面作畫。
 - 天空、雲海、浮空仙山在 `gfx/scenery.js`；立繪卡在 `gfx/card.js`。
