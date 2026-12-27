@@ -1,0 +1,7 @@
+{
+  "name": "fanren-online",
+  "private": true,
+  "type": "module",
+  "description": "線上版的原畫繪圖層。離線單檔不使用，根目錄維持零相依",
+  "devDependencies": { "esbuild": "0.25.0", "three": "0.188.0" }
+}

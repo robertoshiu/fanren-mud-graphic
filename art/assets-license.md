@@ -19,4 +19,17 @@
 | `B.hero.*`、`C.hero.*` | 以 `hero_c` 為參考圖重繪 | 同階段零人物 | `B_hero`、`C_hero` |
 | `cliff.normal.webp`、`cliff.depth.webp`、`fx/*` | 同階段零 | 同階段零 | — |
 
+## 階段二（`online/assets/`）
+
+| 素材 | 製作方式 | 模型或工具與授權 | 種子與提示詞 |
+| --- | --- | --- | --- |
+| `scenes/cliff.webp`、`scenes/yard.webp` | 自製 Blender 草模（`luori_wide.py`、`qixuan_yard.py`）重繪後放大 | FLUX.2 [klein] 4B（Apache 2.0）；Real-ESRGAN（BSD-3） | `art/jobs/phase2-final.json` 的 `s_cliff2`、`s_yard2` |
+| `scenes/*.normal.webp`、`*.depth.webp` | 由同一草模算出 | Blender 5.3.1 | — |
+| `cast/*` 待機 | 文字產圖；男主角以階段一人物為參考 | FLUX.2 [klein] 4B；BiRefNet lite（MIT） | `phase2-cast.json`；`youth`、`maid` 用 `phase2-final.json` |
+| `cast/*` 動作 | 以各自待機圖為參考重繪 | 同上 | 劍招用 `phase2-final.json`，獸類與曲魂用 `phase2-cast.json` |
+| `cast/*.n.webp` | 由深度推算 | Depth Anything V2 Small（Apache 2.0） | — |
+| `fx/*.json` | 程式自製 | Effekseer 1.80.8（MIT） | `art/effekseer/strikes.py` |
+
+程式相依：Three.js 0.188.0（MIT）、esbuild 0.25.0（MIT，僅建置用）。
+
 未使用任何既有動畫、漫畫或遊戲圖像作為參考。

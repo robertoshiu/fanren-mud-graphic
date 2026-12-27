@@ -16,6 +16,18 @@ npm start           # 本地多人伺服器：HTTP http://127.0.0.1:8088/ ／ Te
 - 本地多人版：`npm start` 後開 `http://127.0.0.1:8088/`（WS／`web` ESM 直載），或 `telnet 127.0.0.1 4010` 以純文字模式進入同一個世界。
 - GitHub Pages：`.github/workflows/pages.yml` 於 push 時跑檢核／測試／打包並部署 `dist/fanren-three-realms-graphic.html`（複製為 `index.html`）。
 
+## 線上版（水墨原畫，製作中）
+
+在同一個遊戲上加掛原畫繪圖層（`online/`），目前有原畫的是七玄門外院與落日峰試煉崖；其他房間、以及不支援 WebGL 2 的裝置，沿用原本畫面。離線單檔不含這一層。
+
+```bash
+cd online && npm install && cd ..
+node tools/build-online.mjs        # 輸出 .work/online/，需用網頁伺服器開啟
+node tests/browser/online.cjs      # 實際開局、走路、戰鬥、手機與退路檢查
+```
+
+素材製作流程見 `art/README.md`，來源與授權見 `art/assets-license.md`。
+
 ## 引擎同步
 
 `core/`、`web/save-guard.js`、`web/save-ui.js`、`tools/pure-text.mjs` 一律由文字版複製，**不要在這裡修改**：

@@ -19,7 +19,7 @@ const STEPS = 16; // 一招分成幾格身形
 export function createBattle({ settings, sparks }) {
   const S = {
     on: false, fightId: null, seq: -1, foes: [], units: new Map(),
-    queue: [], lag: 0, now: 0, floats: [], cuts: [], banner: null, shakeT: 0, stop: 0, shapeOf: null, focus: null, ending: 0, onEnd: null, onUpdate: null, onAct: null, onSound: null, hold: 0,
+    queue: [], lag: 0, now: 0, floats: [], cuts: [], banner: null, shakeT: 0, stop: 0, shapeOf: null, focus: null, ending: 0, onEnd: null, onUpdate: null, onAct: null, onSound: null, cutSkin: null, hold: 0,
   };
   const unit = (ref) => {
     let u = S.units.get(ref);
@@ -197,7 +197,9 @@ export function createBattle({ settings, sparks }) {
     drawTrails(ctx) { for (const u of S.units.values()) if (u.trail.length > 1) drawTrail(ctx, u.trail, u.color || '#eef4f7', TRAIL_MS); },
     draw(ctx, x, y, size, w, h) {
       for (const c of S.cuts) if (c.t > 0 || c.e.swords) {
-        const st = S.stance(c.e.from), dir = Math.sign(x(c.e.to) - x(c.e.from)) || 1, [hx, hy] = handAt(st.pose);
+        const st = S.stance(c.e.from), dir = Math.sign(x(c.e.to) - x(c.e.from)) || 1; // 線上版的原畫特效接手這一招時，不再畫程式刀光
+        if (S.cutSkin?.(c, dir, x, y, size)) continue;
+        const [hx, hy] = handAt(st.pose);
         c.dx = st.dx;
         c.hand = c.arm ? [x(c.e.from) + st.dx + (dir * hx * size) / 100, y(c.e.from) + (hy * size) / 100] : null;
         drawCut(ctx, c, x, y, size);

@@ -1,0 +1,161 @@
+[
+ {
+  "id": "i_hero_idle",
+  "w": 640,
+  "h": 1024,
+  "seed": 5,
+  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: robes built from rich wet ink washes with soft dry-brush texture and believable cloth weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. Repaint this young cultivator. Same face, topknot, pose, small jade-green gourd bottle and single jade-green sword, but his layered hemp robe is now deep indigo-black and slate ink wash with a pale grey inner collar, clearly darker than the background; simple black cloth shoes with white socks. Collar closing to the right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps.",
+  "ref": [
+   "../../.work/paint/hero_c.png"
+  ]
+ },
+ {
+  "id": "i_dog_idle",
+  "w": 896,
+  "h": 640,
+  "seed": 4,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game. A lean wild mountain dog demon beast with bristling moss-green and ink-black fur, a ridge of stiff bamboo-leaf shaped hair along the spine, bared teeth, amber eyes, low wary stance on four legs, correct canine anatomy with one tail. Wet ink washes with dry-brush fur strokes. Side view facing right, entire animal visible with margin, even soft light, no cast shadow, plain flat light grey background. No text."
+ },
+ {
+  "id": "i_wolf_idle",
+  "w": 896,
+  "h": 640,
+  "seed": 8,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game. A large grey-blue wolf demon beast with thick shaggy mane fading to pale ink at the belly, scarred muzzle, cold pale eyes, standing tall and alert on four legs, correct wolf anatomy with one bushy tail. Wet ink washes with dry-brush fur strokes. Side view facing right, entire animal visible with margin, even soft light, no cast shadow, plain flat light grey background. No text."
+ },
+ {
+  "id": "i_quhun_idle",
+  "w": 640,
+  "h": 1024,
+  "seed": 6,
+  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: robes built from rich wet ink washes with soft dry-brush texture and believable cloth weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A tall broad-shouldered silent corpse puppet warrior from an ancient Chinese legend, ashen grey-blue skin, long loose black hair, blank pale eyes, stern dignified face, wearing a heavy tattered black and dark violet robe with iron shoulder plates and iron chains wrapped across the chest, iron bracers, bare hands with dark nails, standing heavily in three-quarter view facing right, arms slightly away from the body. Solemn, not gory. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
+ },
+ {
+  "id": "i_wang_idle",
+  "w": 640,
+  "h": 1024,
+  "seed": 9,
+  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: robes built from rich wet ink washes with soft dry-brush texture and believable cloth weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. The dignified master of a martial sect, a sturdy man in his fifties with a neat black and grey beard, sharp brows, hair in a high topknot with a bronze crown, wearing a formal layered pine-green and black robe with bronze trim and a wide leather belt, a sheathed straight sword held at his left side, standing upright in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
+ },
+ {
+  "id": "i_youth_idle",
+  "w": 640,
+  "h": 1024,
+  "seed": 12,
+  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: robes built from rich wet ink washes with soft dry-brush texture and believable cloth weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A young male outer disciple of a martial sect, alert friendly face, hair in a simple topknot tied with grey cloth, plain grey-green short martial robe over dark trousers with cloth leg wraps, cloth belt, straight sword held in the right hand pointing down, standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
+ },
+ {
+  "id": "i_maid_idle",
+  "w": 640,
+  "h": 1024,
+  "seed": 14,
+  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: robes built from rich wet ink washes with soft dry-brush texture and believable cloth weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A young woman cultivator of a martial sect, calm composed face, long black hair in a modest half-up bun with a wooden pin, wearing a modest high-collared layered grey-white and pale teal hanfu robe with wide sleeves and long skirt, cloth sash, straight sword held in the right hand pointing down, standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
+ },
+ {
+  "id": "i_hera_idle",
+  "w": 640,
+  "h": 1024,
+  "seed": 16,
+  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: robes built from rich wet ink washes with soft dry-brush texture and believable cloth weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A young wandering woman cultivator, plain determined face with careful eyes, long black hair in a high ponytail with a wooden pin, wearing a modest layered deep indigo-black hemp robe with wide sleeves, long skirt, pale grey inner collar, cloth sash with a small jade-green gourd bottle, black cloth shoes, single slender jade-green sword held in the right hand pointing down, standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
+ },
+ {
+  "id": "i_hero_ready",
+  "w": 768,
+  "h": 960,
+  "seed": 21,
+  "prompt": "The same man now winds up for a sword cut: weight on the back leg, torso twisted, both arms raising the single jade-green sword high behind his right shoulder, robe and hair swinging, eyes fixed to the right. Keep exactly the same person, face, hairstyle, clothing design, colours and painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps.",
+  "ref": [
+   "../../.work/paint/i_hero_idle.png"
+  ]
+ },
+ {
+  "id": "i_hero_strike",
+  "w": 1024,
+  "h": 832,
+  "seed": 22,
+  "prompt": "The same man now in a dynamic deep forward lunge towards the right at the end of a sweeping sword cut, front knee bent, back leg stretched, right arm fully extended to the right holding the single jade-green sword, left hand behind in a sword-finger gesture, long sleeves, skirt and hair streaming back to the left. Keep exactly the same person, face, hairstyle, clothing design, colours and painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps.",
+  "ref": [
+   "../../.work/paint/i_hero_idle.png"
+  ]
+ },
+ {
+  "id": "i_dog_strike",
+  "w": 1024,
+  "h": 704,
+  "seed": 23,
+  "prompt": "The same beast now leaping forward to the right in mid-air attack, forelegs stretched out with claws, jaws open, hind legs pushing off, fur streaming back. Keep exactly the same animal, colours and painting style as the reference image. Side view facing right, entire animal visible with margin, even soft light, no cast shadow, plain flat light grey background. No text.",
+  "ref": [
+   "../../.work/paint/i_dog_idle.png"
+  ]
+ },
+ {
+  "id": "i_wolf_strike",
+  "w": 1024,
+  "h": 704,
+  "seed": 24,
+  "prompt": "The same beast now leaping forward to the right in mid-air attack, forelegs stretched out with claws, jaws open, hind legs pushing off, mane streaming back. Keep exactly the same animal, colours and painting style as the reference image. Side view facing right, entire animal visible with margin, even soft light, no cast shadow, plain flat light grey background. No text.",
+  "ref": [
+   "../../.work/paint/i_wolf_idle.png"
+  ]
+ },
+ {
+  "id": "i_quhun_strike",
+  "w": 1024,
+  "h": 896,
+  "seed": 25,
+  "prompt": "The same corpse puppet warrior now strides forward to the right throwing a heavy straight punch with his right fist fully extended to the right, chains and robe swinging back. Keep exactly the same person, face, hairstyle, clothing design, colours and painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps.",
+  "ref": [
+   "../../.work/paint/i_quhun_idle.png"
+  ]
+ },
+ {
+  "id": "i_hera_ready",
+  "w": 768,
+  "h": 960,
+  "seed": 26,
+  "prompt": "The same woman now winds up for a sword cut: weight on the back leg, torso twisted, both arms raising the single jade-green sword high behind her right shoulder, robe and hair swinging, eyes fixed to the right. Keep exactly the same person, face, hairstyle, clothing design, colours and painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps.",
+  "ref": [
+   "../../.work/paint/i_hera_idle.png"
+  ]
+ },
+ {
+  "id": "i_hera_strike",
+  "w": 1024,
+  "h": 832,
+  "seed": 27,
+  "prompt": "The same woman now in a dynamic deep forward lunge towards the right at the end of a sweeping sword cut, front knee bent, back leg stretched, right arm fully extended to the right holding the single jade-green sword, long sleeves, skirt and hair streaming back to the left. Keep exactly the same person, face, hairstyle, clothing design, colours and painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps.",
+  "ref": [
+   "../../.work/paint/i_hera_idle.png"
+  ]
+ },
+ {
+  "id": "i_wang_strike",
+  "w": 1024,
+  "h": 896,
+  "seed": 28,
+  "prompt": "The same man now in a powerful forward lunge towards the right at the end of a sword cut, right arm fully extended to the right holding one straight steel sword, robe streaming back to the left. Keep exactly the same person, face, hairstyle, clothing design, colours and painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps.",
+  "ref": [
+   "../../.work/paint/i_wang_idle.png"
+  ]
+ },
+ {
+  "id": "i_youth_strike",
+  "w": 1024,
+  "h": 896,
+  "seed": 29,
+  "prompt": "The same young man now in a forward lunge towards the right at the end of a sword cut, right arm fully extended to the right holding one straight steel sword, robe streaming back to the left. Keep exactly the same person, face, hairstyle, clothing design, colours and painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps.",
+  "ref": [
+   "../../.work/paint/i_youth_idle.png"
+  ]
+ },
+ {
+  "id": "i_maid_strike",
+  "w": 1024,
+  "h": 896,
+  "seed": 30,
+  "prompt": "The same young woman now in a forward lunge towards the right at the end of a sword cut, right arm fully extended to the right holding one straight steel sword, sleeves and skirt streaming back to the left. Keep exactly the same person, face, hairstyle, clothing design, colours and painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps.",
+  "ref": [
+   "../../.work/paint/i_maid_idle.png"
+  ]
+ }
+]

@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.png': 'image/png', '.webp': 'image/webp', '.ktx2': 'image/ktx2', '.json': 'application/json' };
-const OPEN = ['lab', 'vendor', 'assets'].map((d) => path.join(ROOT, d) + path.sep);
+const OPEN = ['lab', 'vendor', 'online'].map((d) => path.join(ROOT, d) + path.sep);
 export const serve = (port = 0) => new Promise((resolve) => {
   const s = http.createServer(async (q, r) => {
     let f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));

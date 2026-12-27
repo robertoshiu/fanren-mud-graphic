@@ -1,12 +1,12 @@
 <!DOCTYPE html><meta charset="utf-8"><body style="margin:0;background:#1b2333;display:flex;flex-wrap:wrap;gap:1px">
 <script src="/vendor/effekseer/effekseer.min.js"></script>
 <script type="module">
-import { createEffects } from './effects.js';
+import { createEffects } from '../../online/effects.js';
 const persp = (fov, a, n, f) => { const t = 1 / Math.tan(fov * Math.PI / 360); return new Float32Array([t / a, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]); };
 window.sheet = async (name, frames) => {
   const fx = await createEffects({ wasm: '/vendor/effekseer/effekseer.wasm', width: 320, height: 200 });
   fx.camera(persp(30, 1.6, 0.1, 100), new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -20, 1]));
-  await fx.load('x', `assets/fx/${name}.efk`); await new Promise((r) => setTimeout(r, 300)); fx.play('x', 0, 0, 0);
+  await fx.load('x', `../../online/assets/fx/${name}.json`); await new Promise((r) => setTimeout(r, 300)); fx.play('x', 0, 0, 0);
   const out = []; let t = 0;
   for (const f of frames) {
     while (t < f) { fx.step(1); t++; }

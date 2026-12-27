@@ -1,0 +1,59 @@
+// 線上版實測：開局 → 走到試煉崖 → 打一場，全程用真的遊戲。需先 node tools/build-online.mjs。
+// 用法：node tests/browser/online.cjs [desk|phone|fallback|webgpu|same …]　SHOT=前綴 可存截圖
+const { chromium, devices } = require('playwright');
+const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
+const SITE = path.join(__dirname, '../../.work/online'), TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.webp': 'image/webp', '.png': 'image/png', '.json': 'application/json' };
+const GPU = ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader', '--enable-features=Vulkan', '--use-vulkan=swiftshader', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
+let bad = 0; const ok = (n, v, x = '') => { console.log(v ? 'PASS' : 'FAIL', n, x); if (!v) bad++; };
+// 軟體繪圖很慢：截圖前先讓原畫層停住，拍完再繼續
+const hold = (p, v) => p.evaluate((x) => { const G = window.FANREN_GFX, V = G.stage.view; if (window.FANREN_ART) window.FANREN_ART.painter.paused = x; if (x) { cancelAnimationFrame(V.raf); V.raf = 1; } else { V.raf = 0; G.settings.set('volume', G.settings.get('volume') === 0.6 ? 0.61 : 0.6); } }, v);
+const shot = async (p, n) => { if (!process.env.SHOT) return; await hold(p, true); await p.waitForTimeout(500); await p.screenshot({ path: `${process.env.SHOT}-${n}.png`, timeout: 15000 }).catch((e) => console.log('截圖略過', n, e.message.split('\n')[0])); await hold(p, false); };
+let base, block = null;
+async function open(b, ctx, q = '?gl=1') {
+  const c = await b.newContext(ctx), p = await c.newPage(); p.setDefaultTimeout(20000); p.errs = [];
+  p.on('pageerror', (e) => p.errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/fonts\.|ERR_/.test(m.text())) p.errs.push(m.text().slice(0, 200)); });
+  if (block) await p.route(block, (r) => r.abort());
+  await p.goto(base + q); await p.waitForTimeout(500);
+  await p.fill('#login-id', 'hanli'); await p.fill('#create-name', '韓立測試'); await p.click('#btn-ascend');
+  await p.waitForFunction(() => document.querySelector('#who-name').textContent.includes('韓立')); return p;
+}
+const run = async (p, t, ms = 300) => { await p.fill('#cmd', t); await p.press('#cmd', 'Enter'); await p.waitForTimeout(ms); };
+const on = (p) => p.waitForFunction(() => window.FANREN_ART?.layer.on && window.FANREN_ART.painter.stat.frames > 3, null, { timeout: 40000 }).then(() => true, () => false);
+const heights = (p) => p.evaluate(() => ({ out: document.querySelector('#out').clientHeight / innerHeight, stage: document.querySelector('.gfx-stage').clientHeight, over: document.documentElement.scrollWidth > innerWidth }));
+
+const T = {
+  async desk(b) {
+    const p = await open(b, { viewport: { width: 1280, height: 800 } });
+    ok('開局房間換成原畫', await on(p)); await p.waitForTimeout(900);
+    const h = await heights(p); ok('文字區不低於 40%、沒有水平溢出', h.out >= 0.40 && !h.over, `${Math.round(h.out * 100)}%`);
+    ok('名牌都在、可點', await p.locator('.gfx-actor').count() >= 1 && await p.evaluate(() => [...document.querySelectorAll('.gfx-actor')].every((e) => e.offsetWidth >= 44)));
+    await shot(p, 'yard');
+    await p.click('.gfx-exit:has-text("東")'); await p.waitForFunction(() => /試煉崖/.test(document.querySelector('.gfx-title').textContent)); await p.waitForTimeout(1800);
+    ok('走到試煉崖仍是原畫', await on(p)); await shot(p, 'cliff');
+    await run(p, 'kill 青竹野犬', 0); await p.waitForFunction(() => window.FANREN_GFX.stage.battle.on); ok('戰鬥照常開始', true);
+    const seen = new Set(); let slash = false; for (let i = 0; i < 24; i++) { const s = await p.evaluate(() => { const g = window.FANREN_GFX.stage, u = g.battle.unit('me'); return { pose: u.pose, up: window.FANREN_ART.painter.stat.uploads || 0, on: g.battle.on }; }); seen.add(s.pose); if (s.up > 0 && !slash) { slash = true; await shot(p, 'fight'); } if (!s.on) break; await p.waitForTimeout(260); }
+    ok('主角有出招動作、特效有播放', seen.has('attack') && slash, [...seen].join('、'));
+    const f = await heights(p); ok('戰鬥時文字區不低於 28%', f.out >= 0.28, `${Math.round(f.out * 100)}%`);
+    await p.click('.gfx-fold').catch(() => {}); await p.waitForTimeout(300); ok('可以收合場景', (await heights(p)).stage === 0);
+    await p.click('.who-btn'); await p.waitForTimeout(300); ok('點頭像看原畫立繪', await p.isVisible('.paint-card canvas')); await shot(p, 'card'); await p.keyboard.press('Escape');
+    ok('沒有錯誤', p.errs.length === 0, p.errs.slice(0, 2).join('｜'));
+  },
+  async phone(b) {
+    const { deviceScaleFactor, ...d } = devices['iPhone 13']; const p = await open(b, d); ok('手機：原畫顯示', await on(p)); await p.waitForTimeout(800);
+    const h = await heights(p); ok('手機：文字區不低於 40%、沒有水平溢出', h.out >= 0.40 && !h.over, `${Math.round(h.out * 100)}%`); await shot(p, 'phone');
+    ok('手機：沒有錯誤', p.errs.length === 0, p.errs.slice(0, 2).join('｜'));
+  },
+  // 素材抓不到時，遊戲照常，用原本畫面
+  async fallback(b) {
+    block = /assets\/scenes/; const p = await open(b, { viewport: { width: 1000, height: 700 } }); block = null; await p.waitForTimeout(2500);
+    ok('素材載入失敗：沿用原本畫面', await p.evaluate(() => !document.body.classList.contains('gfx-painted') && window.FANREN_GFX.stage.view.stats.frames > 0 && !window.FANREN_GFX.failed));
+    await run(p, 'east'); ok('素材載入失敗：遊戲照常', /試煉崖/.test(await p.textContent('.gfx-title')));
+  },
+  async webgpu(b) { const p = await open(b, { viewport: { width: 900, height: 600 } }, ''); ok('WebGPU：原畫顯示', await on(p), await p.evaluate(() => window.FANREN_ART?.painter.stat.backend)); ok('WebGPU：沒有錯誤', p.errs.length === 0, p.errs.slice(0, 2).join('｜')); },
+};
+(async () => {
+  const s = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(SITE, u === '/' ? 'index.html' : u); if (!f.startsWith(SITE) || !fs.existsSync(f)) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', TYPE[path.extname(f)] || 'application/octet-stream'); return r.end(fs.readFileSync(f)); });
+  await new Promise((r) => { s.listen(0, '127.0.0.1', r); }); base = `http://127.0.0.1:${s.address().port}/`;
+  const pick = process.argv.slice(2); for (const k of pick.length ? pick : Object.keys(T)) { const b = await chromium.launch({ args: GPU }); try { await T[k](b); } catch (e) { ok(`${k}：執行`, false, e.message.slice(0, 300)); } await b.close(); }
+  s.close(); process.exitCode = bad ? 1 : 0;
+})();

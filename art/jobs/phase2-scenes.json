@@ -1,0 +1,22 @@
+[
+ {
+  "id": "s_cliff",
+  "w": 1024,
+  "h": 640,
+  "seed": 42,
+  "ref": [
+   "../../.work/cliff2/beauty.png"
+  ],
+  "prompt": "Repaint this 3D blockout. Keep exactly the same composition, camera angle and object silhouettes as the reference. Refined Chinese ink wash landscape blended with thick gouache for a cinematic xianxia game: foreground objects solid and richly textured with dry-brush ink and muted mineral colour, middle distance in softer washes, far distance dissolving into pale wet ink and blank misty rice paper. Restrained palette of ink black, slate, warm grey and touches of ochre and moss. The lower part of the picture is open empty ground with quiet texture. Even soft light, no cast shadows. No people, no writing, no letters, no seal stamps, no border. A high mountain ledge of cracked weathered flagstone with moss and sparse grass, one gnarled ancient pine on a boulder at left, smaller pine at right, towering vertical granite pillars rising out of a sea of clouds, exactly one single plain blank stone slab on low steps at right."
+ },
+ {
+  "id": "s_yard",
+  "w": 1024,
+  "h": 640,
+  "seed": 42,
+  "ref": [
+   "../../.work/yard/beauty.png"
+  ],
+  "prompt": "Repaint this 3D blockout. Keep exactly the same composition, camera angle and object silhouettes as the reference. Refined Chinese ink wash landscape blended with thick gouache for a cinematic xianxia game: foreground objects solid and richly textured with dry-brush ink and muted mineral colour, middle distance in softer washes, far distance dissolving into pale wet ink and blank misty rice paper. Restrained palette of ink black, slate, warm grey and touches of ochre and moss. The lower part of the picture is open empty ground with quiet texture. Even soft light, no cast shadows. No people, no writing, no letters, no seal stamps, no border. The rammed earth training yard of an ancient Chinese martial sect at dawn: a two-tier hall with dark tiled upturned eaves, faded vermilion wooden columns, stone platform and steps, a blank wooden board above the door, two red lanterns, a tiled timber gate and whitewashed walls at left, rows of stone lifting weights, a wooden rack with some missing red name tags, rows of worn wooden training posts and a weapon rack at right, old pines behind the walls, worn stone path."
+ }
+]

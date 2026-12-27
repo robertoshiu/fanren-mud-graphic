@@ -1,0 +1,126 @@
+[
+ {
+  "id": "s_cliff2",
+  "w": 1024,
+  "h": 640,
+  "seed": 77,
+  "ref": [
+   "../../.work/cliff2/beauty.png"
+  ],
+  "prompt": "Repaint this 3D blockout. Keep exactly the same composition, camera angle and object silhouettes as the reference. Refined Chinese ink wash landscape blended with thick gouache for a cinematic xianxia game: foreground objects solid and richly textured with dry-brush ink and muted mineral colour, middle distance in softer washes, far distance dissolving into pale wet ink and blank misty rice paper. Restrained palette of ink black, slate, warm grey and touches of ochre and moss. The lower part of the picture is open empty ground with quiet texture. Even soft light, no cast shadows. No people, no writing, no letters, no seal stamps, no border. A broad flat mountain top whose level ground stretches continuously from the pillars all the way down to the bottom of the picture, thin moss, sparse grass and a few flat embedded stones on bare earth, no wall, no ledge face, no terrace, no stairs in the foreground, one gnarled ancient pine on a boulder at left, smaller pine at right, towering vertical granite pillars rising out of a sea of clouds, exactly one single plain blank stone slab on low steps at right."
+ },
+ {
+  "id": "s_yard2",
+  "w": 1024,
+  "h": 640,
+  "seed": 78,
+  "ref": [
+   "../../.work/yard/beauty.png"
+  ],
+  "prompt": "Repaint this 3D blockout. Keep exactly the same composition, camera angle and object silhouettes as the reference. Refined Chinese ink wash landscape blended with thick gouache for a cinematic xianxia game: foreground objects solid and richly textured with dry-brush ink and muted mineral colour, middle distance in softer washes, far distance dissolving into pale wet ink and blank misty rice paper. Restrained palette of ink black, slate, warm grey and touches of ochre and moss. The lower part of the picture is open empty ground with quiet texture. Even soft light, no cast shadows. No people, no writing, no letters, no seal stamps, no border. The rammed earth training yard of an ancient Chinese martial sect at dawn: a two-tier hall with dark tiled upturned eaves, faded vermilion wooden columns, stone platform and steps, a blank wooden board above the door, two red lanterns, a tiled timber gate and whitewashed walls at left, three neat rows of small solid square carved stone blocks with a stone handle on top, a wooden rack with some missing red name tags, rows of worn wooden training posts and a weapon rack at right, old pines behind the walls, worn stone path. Ancient setting only, no metal bars, no wheels, no modern objects."
+ },
+ {
+  "id": "s_cliff",
+  "w": 1024,
+  "h": 640,
+  "seed": 42,
+  "ref": [
+   "../../.work/cliff2/beauty.png"
+  ],
+  "prompt": "Repaint this 3D blockout. Keep exactly the same composition, camera angle and object silhouettes as the reference. Refined Chinese ink wash landscape blended with thick gouache for a cinematic xianxia game: foreground objects solid and richly textured with dry-brush ink and muted mineral colour, middle distance in softer washes, far distance dissolving into pale wet ink and blank misty rice paper. Restrained palette of ink black, slate, warm grey and touches of ochre and moss. The lower part of the picture is open empty ground with quiet texture. Even soft light, no cast shadows. No people, no writing, no letters, no seal stamps, no border. A high mountain ledge of cracked weathered flagstone with moss and sparse grass, one gnarled ancient pine on a boulder at left, smaller pine at right, towering vertical granite pillars rising out of a sea of clouds, exactly one single plain blank stone slab on low steps at right."
+ },
+ {
+  "id": "s_yard",
+  "w": 1024,
+  "h": 640,
+  "seed": 42,
+  "ref": [
+   "../../.work/yard/beauty.png"
+  ],
+  "prompt": "Repaint this 3D blockout. Keep exactly the same composition, camera angle and object silhouettes as the reference. Refined Chinese ink wash landscape blended with thick gouache for a cinematic xianxia game: foreground objects solid and richly textured with dry-brush ink and muted mineral colour, middle distance in softer washes, far distance dissolving into pale wet ink and blank misty rice paper. Restrained palette of ink black, slate, warm grey and touches of ochre and moss. The lower part of the picture is open empty ground with quiet texture. Even soft light, no cast shadows. No people, no writing, no letters, no seal stamps, no border. The rammed earth training yard of an ancient Chinese martial sect at dawn: a two-tier hall with dark tiled upturned eaves, faded vermilion wooden columns, stone platform and steps, a blank wooden board above the door, two red lanterns, a tiled timber gate and whitewashed walls at left, rows of stone lifting weights, a wooden rack with some missing red name tags, rows of worn wooden training posts and a weapon rack at right, old pines behind the walls, worn stone path."
+ },
+ {
+  "id": "i_hero_ready",
+  "w": 768,
+  "h": 960,
+  "seed": 51,
+  "prompt": "The same person now winds up for a sword cut: weight on the bent back leg, body coiled, right hand gripping the hilt of the single jade-green sword drawn back beside the right shoulder with the whole blade pointing up and backwards to the left, left hand empty and extended forward to the right in a sword-finger gesture, robe and hair swinging, eyes fixed to the right. Only one hand touches the sword. Keep exactly the same person, face, hairstyle, clothing design, colours and painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with wide empty margin on every side. No text.",
+  "ref": [
+   "../../.work/paint/i_hero_idle.png"
+  ]
+ },
+ {
+  "id": "i_hero_strike",
+  "w": 1152,
+  "h": 768,
+  "seed": 52,
+  "prompt": "The same person now in a dynamic forward lunge towards the right at the end of a sweeping sword cut, front knee bent, back leg stretched, right arm extended to the right holding the hilt of the single short jade-green sword, the complete blade and its tip clearly visible inside the picture with empty space beyond it, left hand behind in a sword-finger gesture, sleeves, skirt and hair streaming back to the left. Keep exactly the same person, face, hairstyle, clothing design, colours and painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with wide empty margin on every side. No text.",
+  "ref": [
+   "../../.work/paint/i_hero_idle.png"
+  ]
+ },
+ {
+  "id": "i_youth_idle",
+  "w": 640,
+  "h": 1024,
+  "seed": 53,
+  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: robes built from rich wet ink washes with soft dry-brush texture and believable cloth weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A young male outer disciple of a martial sect, alert friendly face, hair in a simple topknot tied with grey cloth, plain grey-green short martial robe over dark trousers with cloth leg wraps, cloth belt, standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps. Both hands empty and relaxed, exactly one straight sword sheathed and strapped across the back with only its hilt visible above the shoulder, no other weapon."
+ },
+ {
+  "id": "i_maid_idle",
+  "w": 640,
+  "h": 1024,
+  "seed": 54,
+  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: robes built from rich wet ink washes with soft dry-brush texture and believable cloth weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A young woman cultivator of a martial sect, calm composed face, long black hair in a modest half-up bun with a wooden pin, wearing a modest high-collared layered grey-white and pale teal hanfu robe with wide sleeves and long skirt, cloth sash, standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps. Both hands empty and relaxed, exactly one straight sword sheathed and strapped across the back with only its hilt visible above the shoulder, no other weapon."
+ },
+ {
+  "id": "i_hera_ready",
+  "w": 768,
+  "h": 960,
+  "seed": 55,
+  "prompt": "The same person now winds up for a sword cut: weight on the bent back leg, body coiled, right hand gripping the hilt of the single jade-green sword drawn back beside the right shoulder with the whole blade pointing up and backwards to the left, left hand empty and extended forward to the right in a sword-finger gesture, robe and hair swinging, eyes fixed to the right. Only one hand touches the sword. Keep exactly the same person, face, hairstyle, clothing design, colours and painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with wide empty margin on every side. No text.",
+  "ref": [
+   "../../.work/paint/i_hera_idle.png"
+  ]
+ },
+ {
+  "id": "i_hera_strike",
+  "w": 1152,
+  "h": 768,
+  "seed": 56,
+  "prompt": "The same person now in a dynamic forward lunge towards the right at the end of a sweeping sword cut, front knee bent, back leg stretched, right arm extended to the right holding the hilt of the single short jade-green sword, the complete blade and its tip clearly visible inside the picture with empty space beyond it, left hand behind in a sword-finger gesture, sleeves, skirt and hair streaming back to the left. Keep exactly the same person, face, hairstyle, clothing design, colours and painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with wide empty margin on every side. No text.",
+  "ref": [
+   "../../.work/paint/i_hera_idle.png"
+  ]
+ },
+ {
+  "id": "i_wang_strike",
+  "w": 1152,
+  "h": 768,
+  "seed": 57,
+  "prompt": "The same person now in a dynamic forward lunge towards the right at the end of a sweeping sword cut, front knee bent, back leg stretched, right arm extended to the right holding the hilt of the single short steel sword, the complete blade and its tip clearly visible inside the picture with empty space beyond it, left hand behind in a sword-finger gesture, sleeves, skirt and hair streaming back to the left. Keep exactly the same person, face, hairstyle, clothing design, colours and painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with wide empty margin on every side. No text.",
+  "ref": [
+   "../../.work/paint/i_wang_idle.png"
+  ]
+ },
+ {
+  "id": "i_youth_strike",
+  "w": 1152,
+  "h": 768,
+  "seed": 58,
+  "prompt": "The same person now in a dynamic forward lunge towards the right at the end of a sweeping sword cut, front knee bent, back leg stretched, right arm extended to the right holding the hilt of the single short steel sword, the complete blade and its tip clearly visible inside the picture with empty space beyond it, left hand behind in a sword-finger gesture, sleeves, skirt and hair streaming back to the left. Keep exactly the same person, face, hairstyle, clothing design, colours and painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with wide empty margin on every side. No text.",
+  "ref": [
+   "../../.work/paint/i_youth_idle.png"
+  ]
+ },
+ {
+  "id": "i_maid_strike",
+  "w": 1152,
+  "h": 768,
+  "seed": 59,
+  "prompt": "The same person now in a dynamic forward lunge towards the right at the end of a sweeping sword cut, front knee bent, back leg stretched, right arm extended to the right holding the hilt of the single short steel sword, the complete blade and its tip clearly visible inside the picture with empty space beyond it, left hand behind in a sword-finger gesture, sleeves, skirt and hair streaming back to the left. Keep exactly the same person, face, hairstyle, clothing design, colours and painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with wide empty margin on every side. No text.",
+  "ref": [
+   "../../.work/paint/i_maid_idle.png"
+  ]
+ }
+]
