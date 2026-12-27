@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image
 SRC, OUT, SEG, DEP = sys.argv[1:5]; ONLY = set(sys.argv[5:]); HERE = os.path.dirname(os.path.abspath(__file__)); os.makedirs(OUT, exist_ok=True)
 book = os.path.join(OUT, 'cast.json'); data = json.load(open(book)) if os.path.exists(book) else {}
-FLIP = {'hero_hurt', 'hera_hurt', 'youth_hurt', 'maid_hurt'}       # 原畫方向畫反的，鏡射成朝右受擊
+FLIP = {'hero_hurt', 'elder_hurt', 'daoist_hurt', 'child_hurt', 'lady_hurt', 'demon_hurt', 'hera_hurt', 'youth_hurt', 'maid_hurt'}       # 原畫方向畫反的，鏡射成朝右受擊
 SKIP = {'wang_ready', 'youth_ready', 'maid_ready'}  # 多畫了一把劍，改以格擋姿勢起手
 for f in sorted(os.listdir(SRC)):
     if not (f.startswith('i_') and f.endswith('.png')): continue

@@ -115,7 +115,7 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
       const c = shade(base, n, at, float(0.30)).mul(smoothstep(0.0, 0.10, uv().y).mul(0.3).add(0.7)).add(U.sun.mul(rim).mul(0.26));
       // 倒下後化墨：由碎斑吃掉身形，邊緣留一圈濃墨
       const speck = texture(noise, uv().mul(vec2(1.6, 1.3))).r.mul(0.75).add(texture(noise, uv().mul(5)).b.mul(0.25)), cut = u.gone.mul(1.25).sub(0.12), stay = mix(float(1), smoothstep(cut, cut.add(0.10), speck), smoothstep(0.0, 0.05, u.gone)), edge = smoothstep(cut.add(0.26), cut.add(0.06), speck).mul(smoothstep(0.0, 0.08, u.gone));
-      return vec4(mix(mix(c, vec3(0.05, 0.06, 0.08), max(u.ghost, edge)), vec3(1.15, 1.08, 1.0), u.flash), s.a.mul(u.a).mul(stay));
+      return vec4(mix(mix(c, vec3(0.05, 0.06, 0.08), max(u.ghost, edge)), mix(vec3(1.15, 1.08, 1.0), vec3(0.62, 0.10, 0.06), U.ink), u.flash), s.a.mul(u.a).mul(stay));
     })();
     // 身體不是一塊板子：以腳為根彎曲，下襬與長髮依慣性落後，彎越多頭越低
     m.positionNode = Fn(() => {

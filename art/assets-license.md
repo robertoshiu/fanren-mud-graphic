@@ -30,6 +30,15 @@
 | `cast/*.n.webp` | 由深度推算 | Depth Anything V2 Small（Apache 2.0） | — |
 | `fx/*.json` | 程式自製 | Effekseer 1.80.8（MIT） | `art/effekseer/strikes.py` |
 
+## 階段二修訂（`online/assets/`）
+
+| 素材 | 製作方式 | 模型或工具與授權 | 種子與提示詞 |
+| --- | --- | --- | --- |
+| `scenes/{town,grove,cave,steppe,water,altar}.*` | 自製 Blender 草模（`zone_sets.py`）重繪後放大；渡口、陣台各手修一處瑕疵 | FLUX.2 [klein] 4B（Apache 2.0）；Real-ESRGAN（BSD-3） | `art/jobs/zones.json`；竹林、洞窟用 `z_grove2`、`z_cave2` |
+| `cast/*` 受擊、格擋、倒地、起手、躍劈、施法、行走 | 以各自待機圖為參考重繪；`hero.hurt` 用 `i_hero_hurt2` 並去除多餘劍刃 | FLUX.2 [klein] 4B；BiRefNet lite（MIT） | `art/jobs/motion.json`、`zones.json` |
+| 其餘人物與生物 | 文字產圖，動作以各自待機圖為參考 | 同上 | `art/jobs/zones.json` |
+| `fx/{stab,hit,parry,dust}.json` | 程式自製 | Effekseer 1.80.8（MIT） | `art/effekseer/strikes.py` |
+
 程式相依：Three.js 0.188.0（MIT）、esbuild 0.25.0（MIT，僅建置用）。
 
 未使用任何既有動畫、漫畫或遊戲圖像作為參考。
