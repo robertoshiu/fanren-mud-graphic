@@ -146,7 +146,7 @@ export function figureColors(P, wash, { hostile = false, flash = 0, lit = null, 
   const w = (c) => (flash ? mix(c, '#ffffff', flash) : c);
   const glow = (c, k) => (lit ? mix(c, lit.color, lit.k * k) : c);
   return {
-    lit, light2: { amb: P.night ? '#16264e' : (P.low || '#dfe6e6'), ambA: P.night ? 0.2 : 0.05, foot: P.night ? 0.5 : 0.36, lit, flash, spark, rim: lit && lit.k > 0.3 ? mix(lit.color, '#ffffff', 0.35) : P.night ? '#a8c8ff' : '#fff2cf', rimA: P.night ? 0.8 : 0.7 }, fill: w(glow(base, 0.22)), dark: w(mix(base, '#04060b', 0.55)), light: w(glow(mix(base, wash, 0.42), 0.6)),
+    lit, light2: { amb: P.night ? '#16264e' : (P.low || '#dfe6e6'), ambA: P.night ? 0.13 : 0.03, foot: P.night ? 0.5 : 0.36, lit, flash, spark, rim: lit && lit.k > 0.3 ? mix(lit.color, '#ffffff', 0.35) : P.night ? '#a8c8ff' : '#fff2cf', rimA: P.night ? 0.8 : 0.7 }, fill: w(glow(base, 0.22)), dark: w(mix(base, '#04060b', 0.55)), light: w(glow(mix(base, wash, 0.42), 0.6)),
     wash: w(wash), washHex: wash, rim: rgba(w(glow(mix(wash, P.night ? '#bcd0f0' : '#fff3d6', 0.45), 0.85)), P.night ? 0.95 : 0.7),
     skin: w(glow(P.night ? '#c9b59c' : '#e2cbaa', 0.22)), hair: w('#0a0d14'), gold: w('#d9b56d'), steel: w(P.night ? '#c5d6ea' : '#e8eef2'),
     eye: hostile ? '#ff7a5c' : '#ffe3a0',

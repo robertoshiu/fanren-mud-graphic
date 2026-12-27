@@ -38,9 +38,9 @@ export function render(L, box, k, side, hq, paint) {
   if (L.lit) { g = x.createLinearGradient(X(side * 34), 0, X(-side * 26), 0); g.addColorStop(0, rgba(L.lit.color, 0.42 * L.lit.k)); g.addColorStop(0.45, rgba(L.lit.color, 0.1 * L.lit.k)); g.addColorStop(1, rgba(L.lit.color, 0)); x.fillStyle = g; x.fillRect(0, 0, w, h); }
   // 受光邊：剪影減去位移後的自己，只留一道細邊
   if (hq && L.rim) {
-    edge ||= newCanvas(w, h); edge.width = w; edge.height = h; const e = edge.getContext('2d'), off = Math.max(1, k * 0.7) * side;
+    edge ||= newCanvas(w, h); edge.width = w; edge.height = h; const e = edge.getContext('2d'), off = Math.min(2.2, Math.max(1, k * 0.5)) * side;
     e.drawImage(c, 0, 0); e.globalCompositeOperation = 'source-in'; e.fillStyle = L.rim; e.fillRect(0, 0, w, h);
-    e.globalCompositeOperation = 'destination-out'; e.drawImage(c, -off, Math.max(0.6, k * 0.35));
+    e.globalCompositeOperation = 'destination-out'; e.drawImage(c, -off, Math.min(1.2, Math.max(0.6, k * 0.3)));
     x.globalAlpha = L.rimA ?? 0.85; x.drawImage(edge, 0, 0);
   }
   return c;

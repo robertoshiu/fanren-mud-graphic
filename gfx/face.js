@@ -4,118 +4,132 @@ import { mix, rgba } from './util.js';
 import { curve, gem, hairTone, lock, metal, plate, smooth, taper } from './cloth.js';
 
 const TAU = Math.PI * 2;
-const SKINS = { fair: ['#ffeee2', '#f6d2c0', '#d59a8c', '#8f5a58'], warm: ['#f8dcc2', '#e6b796', '#b87e66', '#744638'], pale: ['#eef0ee', '#cfd5d6', '#98a3ad', '#5e6a7a'], jade: ['#c9dccb', '#9fbca6', '#6a8a78', '#3c564c'], ash: ['#d6c8d8', '#a994b2', '#76607f', '#463650'] };
+// [受光, 本色, 暗部, 深部]：都帶血色，暗部偏暖，不用灰
+const SKINS = { fair: ['#fff1e6', '#fbdccb', '#e8ad98', '#a8604f'], warm: ['#fde6cf', '#f1c8a6', '#d09a78', '#86523c'], pale: ['#fdf0ec', '#f3d9d4', '#d9a7a6', '#93585e'], jade: ['#dfe8d4', '#bccfb4', '#86a088', '#48624f'], ash: ['#f9e6e1', '#e9c8c3', '#c29392', '#764a50'] };
 export const skinOf = (k) => SKINS[k] || SKINS.fair;
 
+// 立體基準：五官都在「正臉」座標裡左右對稱地定位，再一起轉到側面。YAW 是側轉的角度
+const YAW = 0.24, R = 45, AXIS = R * Math.sin(YAW) * 0.55;
+const px = (x) => R * Math.sin(Math.asin(Math.max(-0.98, Math.min(0.98, x / R))) + YAW) - AXIS;
+const squeeze = (x) => (px(x + 1) - px(x - 1)) / 2; // 該處的橫向透視縮放
+const at = (x, y) => [px(x), y];
+const pts = (...q) => q.map(([x, y]) => at(x, y));
+
 const outline = (c, F) => {
-  // 微側的正臉：右側是遠側，顴骨柔和收向小巧的下巴
-  c.moveTo(-37, -30); c.bezierCurveTo(-30, -62, 30, -64, 38, -30);
-  c.bezierCurveTo(40, -18, 38.5, -8, 37.5, 0); c.bezierCurveTo(38, 12, 36, 22, F ? 31 : 32, F ? 31 : 33);
-  c.bezierCurveTo(F ? 25 : 27, F ? 42 : 45, F ? 17 : 19, F ? 53 : 55, F ? 9 : 9.5, F ? 55 : 58); c.bezierCurveTo(F ? 3 : 1, F ? 55 : 58, F ? -13 : -15, F ? 44 : 48, F ? -25 : -27, F ? 30 : 33);
-  c.bezierCurveTo(-34, 20, -38, 2, -37, -30); c.closePath();
+  // 額 → 遠側（右）眉骨、顴、頰 → 下巴 → 近側下顎 → 耳前
+  c.moveTo(-36, -18); c.bezierCurveTo(-37, -58, 37, -58, 36.4, -18);
+  c.bezierCurveTo(36.6, -10, 35, -5, 35, 1); c.bezierCurveTo(35.8, 9, 35, 17, 32.6, 24);
+  if (F) { c.bezierCurveTo(29.4, 34, 21, 45, 14, 50); c.bezierCurveTo(9.6, 53.2, 2.6, 53.4, -2, 50.4); c.bezierCurveTo(-11.6, 44.2, -24, 35.6, -29.4, 22); } else { c.bezierCurveTo(30.6, 34, 26, 43.4, 18.4, 50.2); c.bezierCurveTo(12.6, 55.6, 1, 56, -5.4, 51.4); c.bezierCurveTo(-15.6, 45, -27.6, 37.6, -31.8, 22); }
+  c.bezierCurveTo(-34, 13, -35.6, -2, -36, -18); c.closePath();
 };
-// 神情：lid 上眼瞼垂下多少（0 睜、1 閉）、brow 眉尾揚起、knit 蹙眉、smile 嘴角、open 張口、gaze 視線
+// 神情：lid 上瞼垂下（0 睜、1 閉）、brow 眉尾揚起、knit 眉頭下壓、smile 嘴角、open 張口
 export const MOODS = {
-  calm: { lid: 0.2, brow: 0.3, knit: 0, smile: 0.35 }, gentle: { lid: 0.24, brow: -0.2, knit: -0.4, smile: 0.7 }, cold: { lid: 0.4, brow: 0.5, knit: 0.35, smile: -0.12 },
-  proud: { lid: 0.34, brow: 0.9, knit: 0.1, smile: 0.75, smirk: 1 }, fierce: { lid: 0.12, brow: 1.2, knit: 1, smile: -0.35, open: 0.25 }, merry: { lid: 0.72, brow: -0.1, knit: -0.5, smile: 1.1, open: 0.5 }, sly: { lid: 0.42, brow: 0.7, knit: 0.5, smile: 0.9, smirk: 1 }, dull: { lid: 0.46, brow: -0.6, knit: 0.2, smile: -0.4 }, sage: { lid: 0.44, brow: -0.3, knit: -0.2, smile: 0.5 },
+  calm: { lid: 0.12, brow: 0.2, knit: 0, smile: 0.6 }, gentle: { lid: 0.16, brow: 0.15, knit: -0.05, smile: 0.95 }, cold: { lid: 0.26, brow: 0.35, knit: 0.25, smile: 0 },
+  proud: { lid: 0.22, brow: 0.55, knit: 0.05, smile: 0.9 }, fierce: { lid: 0.08, brow: 0.8, knit: 0.75, smile: -0.25 }, merry: { lid: 0.3, brow: 0.05, knit: -0.45, smile: 1, open: 0.45 }, sly: { lid: 0.28, brow: 0.45, knit: 0.12, smile: 1.1 }, dull: { lid: 0.38, brow: -0.3, knit: 0.1, smile: -0.2 }, sage: { lid: 0.3, brow: 0, knit: -0.05, smile: 0.9 },
 };
 const mood = (f) => (f.moodNow ||= MOODS[f.mood] || MOODS.calm);
+const soft = (ctx, x, y, r, c, a, sx = 1, rot = 0) => { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sx, 1); const q = ctx.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, rgba(c, a)); q.addColorStop(0.5, rgba(c, a * 0.5)); q.addColorStop(1, rgba(c, 0)); ctx.fillStyle = q; ctx.fillRect(-r, -r, r * 2, r * 2); ctx.restore(); };
 
-// 眼：大瞳貼著上瞼，只在兩側露一點眼白；上瞼垂多少決定神情
-function eyeAt(ctx, cx, cy, w, f, far, blink) {
-  const M = mood(f), F = f.female, W = w / 2, H = w * (F ? 0.58 : 0.43) * (f.age ? 0.8 : 1), lid = blink >= 1 ? 1 : Math.min(1, M.lid + blink), s = far ? 1 : -1, up = (F ? 1.6 : 2.4) + M.brow * 0.7; // s：眼尾方向
+// 眼：左右眼是同一個形狀鏡射，再依透視縮放寬度。s 為眼尾方向（-1 近側、1 遠側）
+function eyeAt(ctx, s, f, blink) {
+  const M = mood(f), F = f.female, X = 17.4, cx = px(s * X), cy = 5, W = (F ? 9.7 : 9.3) * squeeze(s * X), H = (F ? 10.8 : 8) * (f.age ? 0.86 : 1), lid = Math.min(1, M.lid + blink), shut = lid > 0.93;
   ctx.save(); ctx.translate(cx, cy); ctx.scale(s, 1); // 之後 +x 一律是眼尾
-  const topY = -H * 0.62 + lid * H * 0.98, yo = -up, yi = 1.6; // 眼尾、眼頭高度
-  const upper = (c, dy = 0) => { c.moveTo(-W, yi + dy); c.bezierCurveTo(-W * 0.62, topY * 1.18 + dy, W * 0.34, topY * 1.3 - 0.4 + dy, W, yo * (1 - lid * 0.5) + dy); };
-  const lowY = H * 0.42, shutY = lid > 0.94;
-  soft(ctx, 0, -H * 0.55, w * 0.62, '#b0606a', 0.3, 1.1); // 眼窩
-  if (!shutY) {
-    ctx.save(); ctx.beginPath(); upper(ctx); ctx.bezierCurveTo(W * 0.66, lowY * 0.9, -W * 0.42, lowY * 1.35, -W, yi); ctx.closePath(); ctx.clip();
-    const g0 = ctx.createLinearGradient(0, topY, 0, lowY); g0.addColorStop(0, '#d9ccd6'); g0.addColorStop(0.4, '#f7f1f2'); g0.addColorStop(1, '#fdf8f6'); ctx.fillStyle = g0; ctx.fillRect(-w, -w, w * 2, w * 2);
-    const r = H * (F ? 0.62 : 0.68), gx = (f.gaze ?? 0.4) * s * W * 0.2, ix = gx - W * 0.04, iy = -H * 0.1;
-    const g = ctx.createLinearGradient(0, iy - r, 0, iy + r); g.addColorStop(0, mix(f.eye, '#05040c', 0.82)); g.addColorStop(0.42, mix(f.eye, '#0a0a18', 0.28)); g.addColorStop(0.8, mix(f.eye, '#ffffff', 0.34)); g.addColorStop(1, mix(f.eye, '#ffffff', 0.62));
-    ctx.fillStyle = mix(f.eye, '#05040c', 0.8); ctx.beginPath(); ctx.ellipse(ix, iy, r * 0.93, r * 1.06, 0, 0, TAU); ctx.fill(); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(ix, iy, r * 0.82, r * 0.95, 0, 0, TAU); ctx.fill();
-    ctx.fillStyle = '#0a0812'; ctx.beginPath(); ctx.ellipse(ix, iy - r * 0.04, r * 0.36, r * 0.46, 0, 0, TAU); ctx.fill();
-    ctx.globalAlpha = 0.8; ctx.fillStyle = mix(f.eye, '#ffffff', 0.72); ctx.beginPath(); ctx.ellipse(ix, iy + r * 0.62, r * 0.46, r * 0.2, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
-    ctx.fillStyle = 'rgba(60,36,64,.36)'; ctx.beginPath(); upper(ctx, 0); ctx.lineTo(W, topY + H * 0.34); ctx.quadraticCurveTo(0, topY + H * 0.52, -W, yi + H * 0.1); ctx.closePath(); ctx.fill(); // 瞼影
-    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(ix - r * 0.34 * s, iy - r * 0.3, r * 0.27, r * 0.33, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(ix + r * 0.36 * s, iy + r * 0.34, r * 0.13, 0, TAU); ctx.fill(); // 眼神光
+  const top = -H * 0.6 + lid * H * 0.92, low = H * 0.47, yi = 1.1, yo = -1.2 - M.brow * 0.5; // 眼頭略低、眼尾略高
+  const upper = (c) => { c.moveTo(-W, yi); c.bezierCurveTo(-W * 0.66, top * 1.05, -W * 0.12, top * 1.36, W * 0.3, top * 1.2); c.quadraticCurveTo(W * 0.78, top * 0.86, W, yo); };
+  const lower = (c) => { c.bezierCurveTo(W * 0.7, low * 0.92, W * 0.1, low * 1.32, -W * 0.44, low * 0.96); c.quadraticCurveTo(-W * 0.8, low * 0.62, -W, yi); };
+  soft(ctx, W * 0.1, -H * 0.5, W * 1.25, skinOf(f.skin)[2], 0.4, 1.1); // 眼窩
+  if (!shut) {
+    ctx.save(); ctx.beginPath(); upper(ctx); lower(ctx); ctx.closePath(); ctx.clip();
+    ctx.fillStyle = '#fffaf6'; ctx.fillRect(-W - 2, -H, W * 2 + 4, H * 2);
+    const r = H * (F ? 0.62 : 0.68), ix = (f.gaze ?? 0.3) * s * 1.1 - 0.2, iy = -H * 0.14 + lid * H * 0.12, dark = mix(f.eye, '#120c18', 0.72);
+    ctx.fillStyle = dark; ctx.beginPath(); ctx.ellipse(ix, iy, r * 0.94, r * 1.04, 0, 0, TAU); ctx.fill();
+    const g = ctx.createLinearGradient(0, iy - r, 0, iy + r); g.addColorStop(0, dark); g.addColorStop(0.45, f.eye); g.addColorStop(1, mix(f.eye, '#ffffff', 0.55)); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(ix, iy, r * 0.8, r * 0.9, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#150e18'; ctx.beginPath(); ctx.ellipse(ix, iy - r * 0.02, r * 0.36, r * 0.42, 0, 0, TAU); ctx.fill();
+    { const q = ctx.createLinearGradient(0, top, 0, top + H * 0.5); q.addColorStop(0, 'rgba(96,52,60,.42)'); q.addColorStop(1, 'rgba(96,52,60,0)'); ctx.fillStyle = q; ctx.fillRect(-W, -H, W * 2, H * 2); } // 上瞼的落影
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(ix - r * 0.3 * s, iy - r * 0.34, r * 0.26, r * 0.3, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.arc(ix + r * 0.3 * s, iy + r * 0.4, r * 0.13, 0, TAU); ctx.fill();
     ctx.restore();
   }
-  // 上睫：由細到粗，眼尾輕挑
-  const lashY = shutY ? H * 0.34 : 0; ctx.fillStyle = f.lash || '#1f141c'; ctx.beginPath();
-  if (shutY) { ctx.moveTo(-W, yi); ctx.quadraticCurveTo(0, yi + H * 0.62, W + 2, yo * 0.2); ctx.quadraticCurveTo(0, yi + H * 0.3, -W, yi); } else { upper(ctx); ctx.lineTo(W + (F ? 3.4 : 2.4), yo * (1 - lid * 0.5) - (F ? 2 : 1.2)); ctx.bezierCurveTo(W * 0.4, topY * 1.3 - (F ? 3.4 : 2.7), -W * 0.5, topY * 1.18 - 1.5, -W, yi); }
+  const ink = f.lash || '#33202a'; ctx.fillStyle = ink; ctx.beginPath();
+  if (shut) { ctx.moveTo(-W, yi); ctx.quadraticCurveTo(W * 0.1, yi + H * 0.5, W + 1, yo + 1); ctx.quadraticCurveTo(W * 0.1, yi + H * 0.26, -W, yi); } else { const th = F ? 2.5 : 2.1; upper(ctx); ctx.lineTo(W + (F ? 2.6 : 1.7), yo - (F ? 1.7 : 0.9)); ctx.bezierCurveTo(W * 0.8, top * 0.92 - th * 0.8, W * 0.34, top * 1.22 - th, -W * 0.1, top * 1.34 - th * 0.72); ctx.quadraticCurveTo(-W * 0.66, top * 1.08 - th * 0.3, -W, yi); }
   ctx.fill();
-  if (F) for (const q of [0.72, 0.98]) taper(ctx, [[W * q, (yo * (1 - lid * 0.5)) * q + lashY], [W * q + 2, yo * q - 1.6 + lashY], [W * q + 3.6, yo * q - 3.8 + lashY]], 1.2, '#1f141c');
-  // 雙眼皮與下睫
-  ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(128,70,74,.55)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(-W * 0.7, topY * 0.9 - 2.6); ctx.bezierCurveTo(-W * 0.2, topY * 1.3 - 4.2, W * 0.5, topY * 1.25 - 3.6, W * 1.05, yo - 2.8); ctx.stroke();
-  if (!shutY) { ctx.strokeStyle = 'rgba(110,58,62,.5)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(-W * 0.3, lowY * 1.02); ctx.quadraticCurveTo(W * 0.5, lowY * 1.02, W * 0.98, yo * 0.1); ctx.stroke(); }
-  // 眉：眉頭近鼻、眉尾上揚
-  const by = -H * 0.62 - (F ? 7.4 : 4.6) + lid * 1.6 + (far ? 0.4 : 0), kn = M.knit * 2.6, br = M.brow * 2.2, bc = f.brow || mix(f.hair, '#2a1c22', 0.45), bw = F ? 2.3 : 3.7;
-  taper(ctx, [[-W * 0.98, by + 1.2 + kn], [-W * 0.4, by - 0.8 + kn * 0.4], [W * 0.42, by - 2.6 - br * 0.6], [W * 1.24, by + 0.4 - br]], bw, bc, 0.95); taper(ctx, [[-W * 0.98, by + 1.2 + kn], [-W * 0.6, by + kn * 0.6], [-W * 0.1, by - 1.4]], bw * 0.8, bc, 0.7);
+  if (F && !shut) taper(ctx, [[W * 0.7, top * 0.8], [W + 0.6, top * 0.72 - 1], [W + 2.4, top * 0.8 - 2.6]], 1.1, ink);
+  ctx.lineCap = 'round'; if (!shut) { ctx.strokeStyle = rgba(skinOf(f.skin)[3], 0.55); ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(-W * 0.72, top * 0.9 - 2); ctx.bezierCurveTo(-W * 0.2, top * 1.3 - 3.2, W * 0.5, top * 1.24 - 3.3, W * 1.04, yo - 2.7); ctx.stroke(); ctx.strokeStyle = rgba(ink, 0.42); ctx.lineWidth = 0.65; ctx.beginPath(); ctx.moveTo(-W * 0.1, low * 1.16); ctx.quadraticCurveTo(W * 0.6, low * 1.02, W * 0.96, yo + 0.6); ctx.stroke(); } // 雙眼皮、下睫
+  // 眉：與眼同軸，眉頭在眼頭上方
+  const y0 = -H * 0.6 - (F ? 6.2 : 3.7) + M.knit * 1.6, y1 = -H * 0.6 - (F ? 8.4 : 6.6) - M.brow * 0.7, y2 = -H * 0.6 - (F ? 5.4 : 4.4) - M.brow * 1.4, bc = f.brow || mix(f.hair, '#3a2830', 0.4), bw = F ? 1.9 : 3.7;
+  taper(ctx, [[-W * 1.02, y0], [-W * 0.3, (y0 + y1) / 2 - 0.4], [W * 0.46, y1], [W * 1.3, y2]], bw, bc, 0.92); taper(ctx, [[-W * 1.06, y0 + 0.5], [-W * 0.7, y0 - 0.3], [W * 0.1, (y0 + y1) / 2 - 0.2]], bw * 0.7, bc, 0.45);
   ctx.restore();
 }
-const soft = (ctx, x, y, r, c, a, sx = 1, rot = 0) => { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sx, 1); const q = ctx.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, rgba(c, a)); q.addColorStop(1, rgba(c, 0)); ctx.fillStyle = q; ctx.fillRect(-r, -r, r * 2, r * 2); ctx.restore(); };
 
 // f：{ female, skin, hair, eye, brow, mood, gaze, lip, mark, age, beard, mask, talisman }；blink 0 睜、1 閉
 export function drawFace(ctx, f, blink = 0) {
-  const [hi, mid, lo, deep] = skinOf(f.skin), F = f.female, H = hairTone(f.hair), M = mood(f), shade = mix(lo, '#7a4a78', 0.25);
-  // 耳
-  ctx.fillStyle = mid; ctx.beginPath(); ctx.moveTo(-34, -6); ctx.bezierCurveTo(f.elf ? -50 : -44, f.elf ? -32 : -16, -47, 10, -33, 18); ctx.closePath(); ctx.fill(); taper(ctx, [[-37, -5], [-41, 1], [-37, 9]], 1.6, lo, 0.8);
-  // 臉：暖亮的底，近側壓一塊柔和而有形狀的影
-  const g = ctx.createLinearGradient(32, -30, -34, 42); g.addColorStop(0, mix(hi, '#ffffff', 0.25)); g.addColorStop(0.55, hi); g.addColorStop(1, mix(hi, mid, 0.75)); ctx.fillStyle = g; ctx.beginPath(); outline(ctx, F); ctx.fill();
-  ctx.save(); ctx.beginPath(); outline(ctx, F); ctx.clip();
-  ctx.fillStyle = rgba(shade, 0.34); ctx.beginPath(); ctx.moveTo(-40, -34); ctx.bezierCurveTo(-25, -10, -31, 8, -24, 22); ctx.bezierCurveTo(-18, 36, -4, 45, 6, 60); ctx.lineTo(-44, 60); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = rgba(shade, 0.42); ctx.beginPath(); ctx.moveTo(-40, -60); ctx.lineTo(42, -60); ctx.lineTo(40, -19); ctx.quadraticCurveTo(31, -26, 27, -18); ctx.quadraticCurveTo(20, -30, 13, -22); ctx.quadraticCurveTo(0, -31, -9, -17); ctx.quadraticCurveTo(-20, -25, -40, -4); ctx.closePath(); ctx.fill(); // 瀏海的落影
-  soft(ctx, -17, 22, 13, '#e8706a', F ? 0.34 : 0.13, 1.35); soft(ctx, 29, 21, 10, '#e8706a', F ? 0.32 : 0.12, 1.1); soft(ctx, 10, 49, 8, '#ffffff', 0.34, 1.3); soft(ctx, 15, 2, 6, '#ffffff', 0.3, 0.6);
-  if (F) for (const x of [-20, -16, -12, 27, 31]) taper(ctx, [[x + 1.4, 18.5], [x, 21], [x - 1.4, 23.4]], 0.8, '#d8605c', 0.4);
+  const [hi, mid, lo, deep] = skinOf(f.skin), F = f.female, H = hairTone(f.hair), M = mood(f);
+  // 耳（多半被鬢髮遮住）
+  ctx.fillStyle = mid; ctx.beginPath(); ctx.moveTo(-34, -6); ctx.bezierCurveTo(-42, f.elf ? -30 : -14, -44, 8, -33, 15); ctx.closePath(); ctx.fill(); taper(ctx, [[-36.5, -4], [-39.6, 1], [-36, 8]], 1.3, lo, 0.8);
+  // 臉：整體受光均勻，只在輪廓邊與顎下柔和轉暗
+  ctx.save(); ctx.beginPath(); outline(ctx, F); ctx.fillStyle = hi; ctx.fill(); ctx.clip();
+  const g = ctx.createLinearGradient(-38, 10, 38, -6); g.addColorStop(0, rgba(mid, 0.95)); g.addColorStop(0.34, rgba(mid, 0.25)); g.addColorStop(0.75, rgba(mid, 0)); g.addColorStop(1, rgba(mid, 0.5)); ctx.fillStyle = g; ctx.fillRect(-50, -70, 100, 140);
+  soft(ctx, -38, 22, 24, lo, 0.42, 0.8, 0.4); soft(ctx, px(0), 62, 20, lo, 0.5, 1.7); soft(ctx, px(0), -44, 26, lo, 0.42, 2); // 顎、下巴、髮際
+  for (const s of [-1, 1]) soft(ctx, px(s * 21), 21, 11, '#f2857a', F ? 0.3 : 0.09, 1.3 * squeeze(s * 21)); // 血色
+  soft(ctx, px(0), -20, 14, '#ffffff', 0.35, 1.3); soft(ctx, px(1), 47, 6, '#ffffff', 0.3, 1.3);
+  // 瀏海落在額上的影子：就是瀏海自己的形狀往下錯開一點
+  if (f.style !== 'bald' && f.hat !== 'helmet') { ctx.globalAlpha = 0.3; ctx.translate(1.2, 3.6); const S = { dark: lo, fill: lo, light: lo, tip: lo, shine: lo }; for (const [p, w] of fringe(f)) lock(ctx, curve(p, 11), w, S, { hq: false, root: 0.5 }); }
   ctx.restore();
-  // 鼻：只點鼻尖與鼻翼的影
-  taper(ctx, [[8.4, 21.6], [11.4, 23.8], [15.4, 22.4]], 1.7, shade, 0.85); taper(ctx, [[14.6, 9], [15.6, 15], [16.2, 19.4]], 1.6, '#ffffff', 0.7); taper(ctx, [[8.6, 6], [8.4, 11], [9.4, 16]], 1.3, shade, 0.3);
-  // 口：嘴角決定情緒
-  const mx = 10.4, my = F ? 36 : 37.4, mw = F ? 6.4 : 7.8, c0 = M.smile * 2.6, cL = my - c0 * (M.smirk ? 0.25 : 1), cR = my - c0 * (M.smirk ? 1.5 : 1), dip = my + M.smile * 1.5, lip = f.lip || (F ? '#d8585e' : mix(lo, '#a83c48', 0.4)), op = M.open || 0;
-  if (op) { ctx.fillStyle = '#6a2230'; ctx.beginPath(); ctx.moveTo(mx - mw, cL); ctx.quadraticCurveTo(mx, dip - 0.6, mx + mw, cR); ctx.quadraticCurveTo(mx, dip + op * 10, mx - mw, cL); ctx.fill(); ctx.fillStyle = '#fbf6f2'; ctx.beginPath(); ctx.moveTo(mx - mw * 0.8, cL + 0.5); ctx.quadraticCurveTo(mx, dip, mx + mw * 0.8, cR + 0.5); ctx.quadraticCurveTo(mx, dip + 2.4, mx - mw * 0.8, cL + 0.5); ctx.fill(); }
-  else if (F) { ctx.fillStyle = lip; ctx.beginPath(); ctx.moveTo(mx - mw * 0.86, cL + 0.2); ctx.quadraticCurveTo(mx - 2.4, my - 3.2, mx, my - 1.7); ctx.quadraticCurveTo(mx + 2.4, my - 3.2, mx + mw * 0.86, cR + 0.2); ctx.quadraticCurveTo(mx + 1, dip + 5, mx - mw * 0.86, cL + 0.2); ctx.fill(); soft(ctx, mx + 0.6, dip + 1.6, 2.4, '#ffffff', 0.7, 1.4); }
-  taper(ctx, [[mx - mw, cL], [mx - mw * 0.4, dip - 0.2], [mx + mw * 0.3, dip - 0.2], [mx + mw, cR]], F ? 1.2 : 1.7, mix(deep, '#4a1420', 0.5), 0.95);
-  if (!F && !op) { taper(ctx, [[mx - 3.4, dip + 3.6], [mx, dip + 4.4], [mx + 3.4, dip + 3.4]], 1.3, shade, 0.6); }
-  if (f.age) for (const q of [[[-27, 9], [-31, 12], [-34, 17]], [[-26, 12], [-29, 16], [-30, 21]], [[0, 25], [-3.4, 31], [-3, 37]], [[20.4, 25], [23.4, 31], [22.6, 36]]]) taper(ctx, q, 1.3, shade, 0.7);
-  eyeAt(ctx, -12.5, 5.6, 23, f, false, blink); eyeAt(ctx, 24, 5.4, F ? 18.5 : 18, f, true, blink);
-  if (f.mark) { ctx.save(); ctx.translate(9.5, -24); ctx.fillStyle = f.mark; ctx.shadowColor = f.mark; ctx.shadowBlur = 6; for (const [r, s] of [[0, 1], [-0.75, 0.62], [0.75, 0.62]]) { ctx.save(); ctx.rotate(r); ctx.beginPath(); ctx.moveTo(0, 4.4); ctx.quadraticCurveTo(-2.4, -1, 0, -8.4 * s); ctx.quadraticCurveTo(2.4, -1, 0, 4.4); ctx.fill(); ctx.restore(); } ctx.restore(); }
-  if (f.veins) for (const q of [[[-33, 28], [-26, 19], [-30, 9]], [[-26, 38], [-17, 31], [-21, 23]], [[34, 26], [30, 19], [33, 11]]]) taper(ctx, q, 1.7, f.veins, 0.85);
-  // 鬍鬚：自下巴柔順垂下
-  if (f.beard) { const W = f.beard === 2, D = (p, w, o) => lock(ctx, curve(p, 9), w, H, { root: 0.3, ...o });
-    if (W) for (const [x, X, l, w] of [[-20, -22, 70, 13], [28, 30, 70, 12], [-12, -15, 86, 16], [23, 24, 88, 15], [-3, -8, 104, 18], [16, 17, 106, 18], [7, 3, 126, 22], [1, -3, 98, 13], [12, 11, 114, 14]]) D([x, 53 - Math.abs(x - 8) * 0.55, x - 2 + (X - x) * 0.3, 64, X + 6, l - 22, X, l], w, { root: 0.1 }); else D([10, 47, 10, 55, 9, 62, 5, 71], 8);
-    for (const s of [-1, 1]) D([mx + s * 1.6, 31.4, mx + s * 9, 30, mx + s * 14, 38, mx + s * (W ? 15 : 13), W ? 60 : 45], W ? 5 : 2.8); }
-  if (f.mask) { ctx.fillStyle = f.mask; ctx.beginPath(); ctx.moveTo(-37, 14); ctx.quadraticCurveTo(4, 24, 37.6, 14); ctx.bezierCurveTo(37, 32, 26, 48, 18, 55); ctx.quadraticCurveTo(9, 62, 2, 57); ctx.bezierCurveTo(-16, 48, -32, 38, -37, 14); ctx.fill(); for (const q of [[[-29, 20], [-8, 32], [6, 50]], [[34, 20], [24, 34], [13, 46]], [[-24, 32], [-10, 42], [2, 54]]]) taper(ctx, q, 2.6, '#000000', 0.32); taper(ctx, [[-35, 15.6], [4, 25], [36, 15.6]], 1.7, '#ffffff', 0.35); }
+  // 鼻：遠側一道極淡的鼻梁線，鼻尖下一抹影
+  taper(ctx, pts([3.4, -3], [3.9, 6], [4.5, 14], [4.4, 19.4]), F ? 1.1 : 1.6, lo, F ? 0.45 : 0.62); if (!F) for (const s of [-1, 1]) soft(ctx, px(s * 25), 30, 10, lo, 0.26, 0.6, s * 0.5); taper(ctx, pts([0.4, 2], [0.7, 10], [0.8, 17.4]), 2, '#ffffff', 0.7);
+  taper(ctx, pts([-4, 21.4], [-1.6, 23.4], [1, 24], [4.2, 21.8]), 1.3, mix(lo, deep, 0.4), 0.85); for (const s of [-1, 1]) taper(ctx, pts([s * 4.6, 18.6], [s * 6, 20.6], [s * 5, 22.4]), 0.9, lo, 0.8); soft(ctx, px(0), 26, 5, lo, 0.4, 1.4);
+  // 口：左右同高，由同一條曲線決定
+  const mw = F ? 7.6 : 8.6, my = F ? 35.4 : 37, up = M.smile * 2.1, dip = M.smile * 1.1, op = M.open || 0, lip = f.lip || (F ? '#dd6a6c' : mix(mid, '#b8655c', 0.45)), line = mix(deep, '#5a2028', 0.55);
+  const [xl, xc, xr] = [px(-mw), px(0), px(mw)], yc = my + dip, ye = my - up;
+  if (op) { ctx.fillStyle = '#7c2f36'; ctx.beginPath(); ctx.moveTo(xl, ye); ctx.quadraticCurveTo(xc, yc - 0.4, xr, ye); ctx.quadraticCurveTo(xc, yc + op * 13, xl, ye); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(xl + 1.2, ye + 0.4); ctx.quadraticCurveTo(xc, yc, xr - 1.2, ye + 0.4); ctx.quadraticCurveTo(xc, yc + 3.4, xl + 1.2, ye + 0.4); ctx.fill(); } else {
+    ctx.globalAlpha = F ? 0.9 : 0.4; ctx.fillStyle = lip; ctx.beginPath(); ctx.moveTo(xl + 0.2, ye); ctx.quadraticCurveTo(px(-3), my - 2.5, px(-1), my - 1.9); ctx.quadraticCurveTo(xc, my - 1.3, px(1), my - 1.9); ctx.quadraticCurveTo(px(3), my - 2.5, xr - 0.2, ye); ctx.quadraticCurveTo(px(4.6), yc + (F ? 3.7 : 3.2), xc, yc + (F ? 3.7 : 3.2)); ctx.quadraticCurveTo(px(-4.6), yc + (F ? 3.7 : 3.2), xl + 0.2, ye); ctx.fill(); ctx.globalAlpha = 1; soft(ctx, xc, yc + 2.2, 2.4, '#ffffff', F ? 0.6 : 0.25, 1.5); }
+  taper(ctx, curve([xl, ye, px(-mw * 0.4), yc + 0.3, px(mw * 0.4), yc + 0.3, xr, ye], 8), F ? 1 : 1.25, line, 0.95);
+  soft(ctx, xc, yc + (F ? 7.4 : 7.2), 4.4, lo, 0.5, 1.6);
+  if (f.age) for (const s of [-1, 1]) { taper(ctx, pts([s * 28, 6], [s * 31, 9], [s * 33, 14]), 1, lo, 0.8); taper(ctx, pts([s * 9.6, 22], [s * 12.4, 28], [s * 12.6, 34]), 1.2, lo, 0.75); }
+  eyeAt(ctx, -1, f, blink); eyeAt(ctx, 1, f, blink);
+  if (f.mark) { ctx.save(); ctx.translate(px(0), -21); ctx.fillStyle = f.mark; for (const [r, q] of [[0, 1], [-0.7, 0.62], [0.7, 0.62]]) { ctx.save(); ctx.rotate(r); ctx.beginPath(); ctx.moveTo(0, 3.6); ctx.quadraticCurveTo(-2, -1, 0, -7 * q); ctx.quadraticCurveTo(2, -1, 0, 3.6); ctx.fill(); ctx.restore(); } ctx.restore(); }
+  if (f.veins) for (const s of [-1, 1]) for (const q of [[[31, 25], [26, 18], [29, 10]], [[25, 34], [19, 28], [22, 20]]]) taper(ctx, q.map(([x, y]) => at(s * x, y)), 1.2, f.veins, 0.6);
+  // 鬍鬚：左右對稱生長
+  if (f.beard) { const W2 = f.beard === 2, D = (p, w, o) => lock(ctx, curve(p, 9), w, H, { root: 0.1, ...o }), c = px(0);
+    if (W2) for (const [x, l, w] of [[-20, 70, 12], [20, 70, 12], [-14, 86, 15], [14, 86, 15], [-7.5, 102, 17], [7.5, 102, 17], [0, 120, 20], [-4, 96, 12], [4, 108, 13]]) D([px(x), 52 - Math.abs(x) * 0.62, c + x * 1.05, 64, c + x * 0.7, l - 20, c + x * 0.35 - 2, l], w); else D([c, 47, c + 0.6, 55, c, 62, c - 1, 70], 7.4);
+    for (const s of [-1, 1]) D([px(s * 1.4), 30.6, px(s * 7), 29.4, px(s * 11), 35, px(s * 12), W2 ? 56 : 43], W2 ? 4.6 : 2.4); }
+  if (f.mask) { ctx.save(); ctx.beginPath(); outline(ctx, F); ctx.clip(); ctx.fillStyle = f.mask; ctx.beginPath(); ctx.moveTo(-40, 15); ctx.quadraticCurveTo(px(0), 22, 40, 15); ctx.lineTo(40, 62); ctx.lineTo(-40, 62); ctx.closePath(); ctx.fill(); for (const q of [[[-30, 20], [-10, 32], [4, 50]], [[34, 20], [24, 34], [12, 48]]]) taper(ctx, q, 2.4, '#000000', 0.26); taper(ctx, [[-36, 16], [px(0), 21.6], [36, 16]], 1.6, '#ffffff', 0.4); ctx.restore(); }
 }
 
-// 前髮：中分垂瀏海，兩側長鬢甩出弧度。style：tail 高馬尾、loose 半披、bald 光頭
+// 瀏海：自中分線往兩側自然垂落。[曲線, 寬]
+function fringe(f) {
+  const F = f.female, o = px(0) + 3.5, e = F ? 12 : 5, L = [];
+  // 兩道主束沿額角撥開、貼著太陽穴收尾；裡側各一縷較短，中間只留一兩根碎髮
+  L.push([[o, -58, o - 17, -60, -33, -40, -35, e], 17], [[o + 1, -58, o + 15, -59, 36, -40, 36.6, e], 14]);
+  L.push([[o - 1, -58, o - 9, -52, -25, -42, -31, -7], 11], [[o + 2, -58, o + 9, -52, 28, -42, 33, -8], 9]);
+  L.push([[o - 1, -57, o - 5, -49, o - 12, -40, o - 21, -18], 7.4], [[o + 2, -57, o + 6, -49, o + 12, -40, o + 18, -21], 6]);
+  L.push(f.wild ? [[o, -57, o + 1, -44, o - 9, -32, o - 6, -11], 4.6] : [[o, -57, o - 1, -47, o - 8, -38, o - 10, -24], 3.6]);
+  if (f.wild) L.push([[o + 1, -57, o + 4, -46, o + 10, -34, o + 7, -17], 3.8]);
+  return L;
+}
+// 前髮。style：tail 高馬尾、loose 半披、bald 光頭
 export function drawHairFront(ctx, f) {
   const H = hairTone(f.hair), F = f.female, style = f.style || 'tail';
-  if (style === 'bald') { const [hi, mid] = skinOf(f.skin); const g = ctx.createRadialGradient(10, -50, 2, 0, -30, 50); g.addColorStop(0, '#ffffff'); g.addColorStop(0.3, hi); g.addColorStop(1, mid); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-38, -14); ctx.bezierCurveTo(-47, -76, 44, -80, 39, -18); ctx.bezierCurveTo(26, -24, -20, -26, -38, -14); ctx.fill(); ctx.fillStyle = '#8c4a36'; for (const [x, y] of [[0, -56], [10, -58], [20, -56], [5, -49], [15, -49]]) { ctx.beginPath(); ctx.arc(x, y, 1.7, 0, TAU); ctx.fill(); } return; }
-  const L = (p, w, o) => lock(ctx, curve(p, 11), w, H, { root: 0.5, ...o });
-  // 顱頂蓬起的髮量
-  const g = ctx.createLinearGradient(24, -84, -36, 6); g.addColorStop(0, H.light); g.addColorStop(0.32, H.fill); g.addColorStop(1, H.dark); ctx.fillStyle = g;
-  ctx.beginPath(); ctx.moveTo(-37, 24); ctx.bezierCurveTo(-62, -14, -58, -84, 4, -87); ctx.bezierCurveTo(48, -86, 53, -44, 43, 2); ctx.bezierCurveTo(41, -18, 38, -34, 17, -48); ctx.bezierCurveTo(-4, -46, -26, -34, -31, -8); ctx.quadraticCurveTo(-34, 8, -37, 24); ctx.fill();
-  for (let i = 0; i < 12; i++) { const u = i / 11, x0 = 18, y0 = -50; const a = -2.95 + u * 2.7, R = 42 + Math.sin(u * 3) * 5; taper(ctx, curve([x0, y0, x0 + Math.cos(a) * R * 0.4 - 4, y0 - 24 + Math.sin(a) * 6, x0 + Math.cos(a) * R - 16, y0 + Math.sin(a) * 14 - 8, x0 + Math.cos(a) * R * 1.05 - 18, y0 + 14 + (1 - Math.abs(u - 0.5) * 2) * -34], 8), 2 + (i % 3), i % 2 ? H.dark : H.shine, i % 2 ? 0.5 : 0.3); }
-  taper(ctx, curve([36, -58, 14, -80, -20, -74, -42, -40], 9), 9, H.shine, 0.22);
-  // 瀏海：自分線往兩側撥開，髮尾翹起
-  const T = f.bangs || 0; // 不同人的分線與濃密
-  L([19, -57, 36, -60, 49, -34, 41, F ? 22 : 12], 15); L([17, -58, 30, -48, 38, -30, 29, -9], 9);
-  L([18, -58, -6, -62, -34, -44, -31, F ? 6 : -2], 17); L([18, -58, 2, -54, -17, -38, -20, -13], 10); L([18, -57, 11, -46, 1, -32, 3, -14], T ? 9 : 6);
-  if (f.wild) { L([16, -60, 20, -40, 17, -24, 9, -8], 7); L([8, -80, 26, -104, 50, -90, 56, -66], 8); L([-8, -80, -30, -106, -56, -90, -66, -60], 9); L([22, -56, 40, -44, 52, -20, 56, -2], 5); }
-  // 長鬢：近側一大束貼著臉頰甩向前，再兩縷細絲
-  const sl = f.side ?? (F ? 128 : 104);
-  L([-30, -40, -50, 8, -20, sl * 0.55, -40, sl], 15, { root: 0 }); L([-34, -28, -44, 20, -30, sl * 0.45, -24, sl * 0.78], 7, { root: 0 }); L([-37, -20, -54, 14, -46, sl * 0.4, -58, sl * 0.66], 5, { root: 0 });
-  L([39, -42, 52, 2, 34, 36, 45, sl * 0.72], 9, { root: 0 }); L([42, -30, 50, 10, 43, 30, 53, sl * 0.5], 4.4, { root: 0 });
+  if (style === 'bald') { const [hi, mid] = skinOf(f.skin); const g = ctx.createRadialGradient(8, -46, 2, 0, -24, 48); g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, hi); g.addColorStop(1, mid); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-36.4, -14); ctx.bezierCurveTo(-42, -74, 42, -74, 36.6, -14); ctx.bezierCurveTo(26, -20, -26, -20, -36.4, -14); ctx.fill(); ctx.fillStyle = '#b06a50'; for (const x of [-9, 0, 9]) for (const y of [-52, -45]) { ctx.beginPath(); ctx.arc(px(x), y, 1.4, 0, TAU); ctx.fill(); } return; }
+  const L = (p, w, o) => lock(ctx, curve(p, 12), w, H, { root: 0.5, ...o }), o = px(0) + 3;
+  // 顱頂：飽滿的弧，髮際線沿著額角
+  const g = ctx.createLinearGradient(18, -80, -30, 4); g.addColorStop(0, H.light); g.addColorStop(0.34, H.fill); g.addColorStop(1, H.dark); ctx.fillStyle = g;
+  ctx.beginPath(); ctx.moveTo(-35, 18); ctx.bezierCurveTo(-50, -14, -49, -78, 3, -80); ctx.bezierCurveTo(48, -78, 47, -30, 38, 4); ctx.bezierCurveTo(37, -14, 33, -34, o + 1, -47); ctx.bezierCurveTo(-20, -40, -30, -24, -33, -4); ctx.quadraticCurveTo(-34, 8, -35, 18); ctx.fill();
+  for (let i = 0; i < 13; i++) { const u = i / 12, a = Math.PI * (1.04 + u * 0.94), rx = 40, ry = 29; taper(ctx, curve([o, -50, o + Math.cos(a) * rx * 0.4, -52 + Math.sin(a) * ry * 0.72, Math.cos(a) * rx * 0.85, -46 + Math.sin(a) * ry, Math.cos(a) * rx, -34 + Math.sin(a) * ry * 0.7 + (Math.abs(u - 0.5) * 2) ** 3 * 16], 8), 1.6 + (i % 3) * 0.7, i % 2 ? H.dark : H.shine, i % 2 ? 0.42 : 0.28); }
+  taper(ctx, curve([-30, -48, -14, -72, 18, -72, 34, -46], 10), 7, H.shine, 0.2); // 天使圈
+  for (const [p, w] of fringe(f)) L(p, w);
+  if (f.wild) { L([o - 8, -76, -20, -96, -38, -88, -46, -66], 7, { root: 0 }); L([o + 8, -76, 26, -94, 42, -84, 48, -62], 6, { root: 0 }); }
+  // 鬢髮：貼著兩頰順下，尾端微捲
+  const sl = f.side ?? (F ? 122 : 98);
+  L([-33, -28, -43, 6, -31, sl * 0.55, -38, sl], 12, { root: 0 }); L([-35, -20, -45, 14, -38, sl * 0.45, -29, sl * 0.8], 6, { root: 0 }); L([36, -28, 45, 4, 36, 38, 42, sl * 0.72], 8, { root: 0 }); L([38, -16, 46, 10, 41, 30, 48, sl * 0.52], 4, { root: 0 });
 }
 // 束髮冠、簪、額飾
 export function drawCrown(ctx, f) {
   const m = metal(f.gold || '#d9b25c');
   if (f.crown === 'guan') { // 束髮冠：髻外一只鏤金冠，長簪橫貫
-    lock(ctx, curve([-12, -66, -14, -84, -6, -98, 4, -92]), 26, hairTone(f.hair), { root: 1 });
+    lock(ctx, curve([-10, -60, -15, -82, -6, -98, 4, -92]), 26, hairTone(f.hair), { root: 0.2 });
     plate(ctx, (c) => { c.moveTo(-25, -70); c.quadraticCurveTo(-9, -80, 9, -73); c.lineTo(8, -88); c.quadraticCurveTo(14, -94, 7, -102); c.quadraticCurveTo(-2, -98, -7, -112); c.quadraticCurveTo(-13, -98, -23, -100); c.quadraticCurveTo(-28, -92, -23, -86); c.closePath(); }, m, -26, -100, 12, -72, 1); gem(ctx, -8, -86, 4.4, f.gem || '#58d8c0'); taper(ctx, [[-50, -76], [-10, -82], [34, -90]], 4, m.light); gem(ctx, 35, -90, 3, f.gem || '#58d8c0');
   } else if (f.crown === 'high') { // 尊者高冠
-    lock(ctx, curve([-14, -66, -16, -84, -6, -96, 4, -90]), 28, hairTone(f.hair), { root: 1 });
+    lock(ctx, curve([-12, -60, -16, -82, -6, -96, 4, -90]), 28, hairTone(f.hair), { root: 0.2 });
     plate(ctx, (c) => { c.moveTo(-26, -70); c.quadraticCurveTo(-8, -80, 12, -72); c.lineTo(15, -96); c.quadraticCurveTo(24, -112, 12, -128); c.quadraticCurveTo(8, -118, -4, -140); c.quadraticCurveTo(-14, -118, -24, -124); c.quadraticCurveTo(-34, -108, -25, -94); c.closePath(); }, m, -30, -130, 16, -72, 1); taper(ctx, [[-24, -95], [-6, -101], [15, -97]], 2.4, m.dark); taper(ctx, [[-4, -134], [-5, -116], [-5, -104]], 2, m.dark); gem(ctx, -5, -86, 5, f.gem || '#e0504a');
     taper(ctx, [[-58, -72], [-8, -82], [44, -92]], 4.6, m.light); gem(ctx, 45, -92, 3.4, f.gem || '#e0504a'); for (const s of [-1, 1]) taper(ctx, curve([s * 14 - 6, -126, s * 30 - 6, -128, s * 40 - 6, -104, s * 30 - 6, -70], 8), 3, m.fill);
   } else if (f.crown === 'pins') { // 步搖
