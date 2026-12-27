@@ -1,12 +1,13 @@
 // 完稿與影格庫。
 //  人物細節多，不能每格重畫：先在離屏畫布畫好一格（含環境色、腳下暗部、近處光源、受光邊），之後反覆貼用。
-//  待機是一段來回的循環，只存幾格，相鄰兩格交疊淡接；出招的姿態先取整，同一招第二次起就不必再畫。
+//  待機是一圈首尾相接的動作，存二十格，相鄰兩格淡接；大圖（立繪、開場）不存，由背景連續作畫；出招的姿態先取整，同一招第二次起就不必再畫。
 import { mix, newCanvas, rgba } from './util.js';
 
 export const BOX = { x: -98, y: -152, w: 198, h: 168 }; // 以身高 100 為單位的範圍
 const WIDE = { x: -132, y: -152, w: 266, h: 168 }; // 跨步、前傾時衣襬與飄帶甩得更遠
 export const boxOf = (p) => (p.step > 0.45 || p.lean > 0.12 || p.hop > 0.1 ? WIDE : BOX);
-const LOOP = 8, HALF = 2600; // 循環影格數、單程毫秒
+const PERIOD = 3200; // 待機一圈的毫秒數；飄動的頻率都是它的整數倍，首尾相接
+const FRAMES = 20; // 一圈存幾格
 const MAX_K = 6.5; // 每單位最多幾個像素
 
 const store = new Map(); // 鍵 → 畫布；依使用先後排序
@@ -14,7 +15,7 @@ let pixels = 0, spent = 0, limit = 22e6;
 let made = 0, cost = 0;
 export const spriteStats = () => ({ count: store.size, mpx: +(pixels / 1e6).toFixed(1), made, atelier: !!atelier, avg: +(cost / Math.max(1, made)).toFixed(1) });
 // 每格開始時呼叫：重新計算這一格能花多少時間補畫
-export function newBudget(small) { spent = 0; owed = Math.max(0, owed - 1); limit = small ? 12e6 : 36e6; }
+export function newBudget(small) { spent = 0; owed = Math.max(0, owed - 1); limit = small ? 14e6 : 44e6; }
 // 一格最多補畫一張；剛畫完一張貴的，接下來幾格先不補（手機降速時尤其要緊）
 let owed = 0;
 
@@ -47,11 +48,11 @@ export function render(L, box, k, side, hq, paint) {
 
 // 背景作畫：把還沒有的影格交出去，畫好前先用上一格
 let atelier = null, onReady = null;
-const pending = new Set();
+const pending = new Set(), live = new Map();
 export function useAtelier(w) {
   atelier = w;
   const quit = (why) => { console.warn('[gfx] 背景作畫停用，改在主畫面作畫', why); atelier = null; pending.clear(); w.terminate(); };
-  w.onmessage = ({ data }) => { pending.delete(data.key); if (data.err) { quit(data.err); return; } if (store.has(data.key)) data.b.close(); else { keep(data.key, data.b); made++; } onReady?.(); };
+  w.onmessage = ({ data }) => { pending.delete(data.key); if (data.err) { quit(data.err); return; } const L = live.get(data.key); if (L) { const o = last.get(L.ref); live.delete(data.key); last.set(L.ref, [data.b, L.box, L.who, L.k]); if (o && o[0] !== data.b && o[4]) o[0].close?.(); last.get(L.ref)[4] = true; } else if (store.has(data.key)) data.b.close(); else { keep(data.key, data.b); made++; } onReady?.(); };
   w.onerror = (e) => { e.preventDefault?.(); quit(e.message); };
 }
 export const spritesReady = (fn) => { onReady = fn; };
@@ -65,23 +66,30 @@ export function show(ctx, L, o, paint) {
   const side = (L.side || 1) * o.dir, box = o.box, light = `${L.amb}${L.ambA}${L.lit ? L.lit.color + L.lit.k.toFixed(2) : ''}|${side}`;
   let pose = ''; for (const q in o.pose) pose += `${Math.round(o.pose[q] * 14)},`;
   const base = `${o.id}|${k}|${light}|${pose}`;
-  const frames = k > 3 ? 14 : LOOP; // 大圖的淡接看得出來，多存幾格
+  const frames = k > 2.4 ? 16 : FRAMES;
   const get = (n) => {
     const key = `${base}|${n}`; let c = touch(key);
     if (c) return c;
-    const old = last.get(o.ref), spare = !o.sync && old && old[2] === o.who && old[3] > k * 0.6, at = 900 + (n / (frames - 1)) * HALF, hq = o.hq && (o.loop || !!atelier);
+    const old = last.get(o.ref), spare = !o.sync && old && old[2] === o.who && old[3] > k * 0.6, at = 900 + (n / frames) * PERIOD, hq = o.hq && (o.loop || !!atelier);
     if (atelier && spare) { if (!pending.has(key) && pending.size < 10) { pending.add(key); atelier.postMessage({ key, L: { amb: L.amb, ambA: L.ambA, foot: L.foot, lit: L.lit, rim: L.rim, rimA: L.rimA }, box, k, side, hq, at, job: o.job }); } return null; }
     if ((spent > 0 || owed > 0) && spare) return null;
     const t0 = performance.now(); c = render(L, box, k, side, hq, (x) => paint(x, at)); { const d = performance.now() - t0; spent += d; cost += d; made++; if (d > 4) owed = Math.min(4, Math.round(d / 5)); }
     keep(key, c); return c;
   };
   const put = (c, b) => ctx.drawImage(c, b.x, b.y, b.w, b.h);
-  // 來回循環的位置；出招中的人衣襬隨姿態擺動，不必再疊時間
-  const u = o.loop ? (o.t % (HALF * 2)) / HALF : 0.4, v = o.loop ? (u > 1 ? 2 - u : u) * (frames - 1) : 3, i = Math.floor(v), f = v - i, a = get(i);
+  // 大圖連續作畫：畫好一張換一張，永遠是真的在動
+  if (atelier && o.loop && k > 3.2) {
+    const old = last.get(o.ref), key = `~${base}`;
+    if (old && old[2] === o.who && Math.abs(old[3] - k) < 0.01) {
+      if (!pending.has(key)) { pending.add(key); live.set(key, { ref: o.ref, box, who: o.who, k }); atelier.postMessage({ key, L: { amb: L.amb, ambA: L.ambA, foot: L.foot, lit: L.lit, rim: L.rim, rimA: L.rimA }, box, k, side, hq: o.hq, at: 900 + (o.t % PERIOD), job: o.job }); }
+      put(old[0], old[1]); return;
+    }
+  }
+  const v = o.loop ? ((((o.t % PERIOD) + PERIOD) % PERIOD) / PERIOD) * frames : 0, i = Math.floor(v) % frames, f = v - Math.floor(v), a = get(i);
   // 受擊與招式的閃光：同一格再疊亮一次，不另存版本
   const shine = (c, b) => { const s = Math.min(1, (L.flash || 0) * 1.1 + (L.spark || 0) * 0.4); if (s < 0.03) return; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= s; put(c, b); ctx.restore(); };
   if (!a) { const q = last.get(o.ref); put(q[0], q[1]); shine(q[0], q[1]); return; }
   put(a, box); last.set(o.ref, [a, box, o.who, k]); if (last.size > 40) last.delete(last.keys().next().value);
-  if (f > 0.02 && i + 1 < frames) { const b = get(i + 1); if (b) { const g = ctx.globalAlpha; ctx.globalAlpha = g * f; put(b, box); ctx.globalAlpha = g; } }
+  if (o.loop && f > 0.02) { const b = get((i + 1) % frames); if (b) { const g = ctx.globalAlpha; ctx.globalAlpha = g * f; put(b, box); ctx.globalAlpha = g; } }
   shine(a, box);
 }

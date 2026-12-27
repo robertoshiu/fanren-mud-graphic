@@ -19,7 +19,7 @@ const MUZ = { canine: [1.72, 0.06, 0.32], feline: [1.12, 0.2, 0.5], bear: [1.38,
 
 export function quadruped(ctx, C, p, k, o) {
   const t = o.t || 0, hq = (o.u || 2) >= 1.2, L = k.len / 2, cr = p.crouch * k.h * 0.2, st = p.step * k.len * 0.2, up = p.lean * k.len * 0.3, y = -k.h + cr, d = k.deep, s = k.skull, w = k.leg, glow = k.glow;
-  const hx = L + k.neck * 0.75 + p.lean * k.len * 0.14, hy = y - k.rise - up + p.head * s * 0.8 + sin(t * 0.0025) * 0.7, wag = p.wing * 12 + sin(t * 0.003) * 2, hump = k.hump || 0, M = k.mane ? pelt(k.mane) : { ...C, tip: glow || C.light };
+  const hx = L + k.neck * 0.75 + p.lean * k.len * 0.14, hy = y - k.rise - up + p.head * s * 0.8 + sin(t * 0.0019634954) * 0.7, wag = p.wing * 12 + sin(t * 0.0039269908) * 2, hump = k.hump || 0, M = k.mane ? pelt(k.mane) : { ...C, tip: glow || C.light };
   // 尾
   const tx = -L + 3, ty = y + d * 0.22;
   if (k.tail === 'plume') { const n = (k.tails || 1) * (hq ? 4 : 2), far = k.tails ? 50 : 36, sp = k.tails ? 80 : 26; for (let i = 0; i < n; i++) { const v = n > 1 ? i / (n - 1) - 0.5 : 0; lock(ctx, wind(curve([tx + 7, ty + 4 + v * 4, tx - 12, ty + 6 + v * sp * 0.3 - wag, tx - far * 0.62, ty - 8 + v * sp * 0.8 - wag * 1.4, tx - far + abs(v) * 12, ty - 20 + v * sp - wag * 1.8], 8), t, i, 2.6), k.tails ? 12 : 11, { ...C, tip: glow || C.shine }, { hq, root: 0.4 }); } }
@@ -44,7 +44,7 @@ export function quadruped(ctx, C, p, k, o) {
   ctx.restore();
   fore(st * 1.25, false); hind(-st * 0.7 + 2, false);
   // 靈紋
-  if (glow) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const a = 0.6 + 0.25 * sin(t * 0.003); for (const q of [[[L * 0.72, y + d * 0.74], [L * 0.44, y + d * 0.44], [L * 0.62, y + d * 0.1]], [[L * 0.4, y + d * 0.62], [L * 0.2, y + d * 0.32], [L * 0.34, y]], [[-L * 0.4, y + d * 0.74], [-L * 0.74, y + d * 0.46], [-L * 0.54, y + d * 0.08]], [[-L * 0.66, y + d * 0.8], [-L * 0.9, y + d * 0.52], [-L * 0.76, y + d * 0.2]]]) { taper(ctx, q, 4, glow, a * 0.4); taper(ctx, q, 1.2, mix(glow, '#ffffff', 0.55), a); } ctx.restore(); }
+  if (glow) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const a = 0.6 + 0.25 * sin(t * 0.0039269908); for (const q of [[[L * 0.72, y + d * 0.74], [L * 0.44, y + d * 0.44], [L * 0.62, y + d * 0.1]], [[L * 0.4, y + d * 0.62], [L * 0.2, y + d * 0.32], [L * 0.34, y]], [[-L * 0.4, y + d * 0.74], [-L * 0.74, y + d * 0.46], [-L * 0.54, y + d * 0.08]], [[-L * 0.66, y + d * 0.8], [-L * 0.9, y + d * 0.52], [-L * 0.76, y + d * 0.2]]]) { taper(ctx, q, 4, glow, a * 0.4); taper(ctx, q, 1.2, mix(glow, '#ffffff', 0.55), a); } ctx.restore(); }
   // 頸背長鬃
   if (k.crest) { const n = hq ? 13 : 6; for (let i = n - 1; i >= 0; i--) { const v = i / (n - 1), q = top[Math.round(v * (top.length - 1) * k.crest)], l = lerp(1, 0.6, v) * (k.crestLen || 1); lock(ctx, wind(curve([q[0] + 3, q[1] + 4, q[0] - 3, q[1] - 7 * l, q[0] - 12 * l, q[1] - 10 * l - p.lean * 6, q[0] - 21 * l - p.wing * 5, q[1] - 5 * l], 7), t, i * 0.5, 2), 7 * l, M, { hq, root: 0.35 }); } }
   // 胸毛
@@ -70,7 +70,7 @@ export function quadruped(ctx, C, p, k, o) {
   if (k.mark && glow) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; soft(ctx, 0.24, -0.66, 0.3, 0.3, glow, 0.8); taper(ctx, [[0.1, -0.86], [0.24, -0.64], [0.4, -0.52]], 0.13, '#ffffff'); ctx.restore(); }
   ear(-0.34, -0.7, false); if (k.horn) horn(ctx, k.horn, false);
   if (k.trunk) { const q = curve([0.7, 0.2, 1.5, 0.3 - p.arm * 0.4, 0.95, 1.7 - p.arm * 1.4, 1.75, 2.2 - p.arm * 2.2], 8); limb(ctx, q, [0.95, 0.66, 0.4, 0.3], C); for (let i = 1; i < 7; i++) taper(ctx, [[q[i][0] - 0.3, q[i][1]], [q[i][0], q[i][1] + 0.08], [q[i][0] + 0.3, q[i][1]]], 0.07, C.deep, 0.7); for (const d of [0.2, 0]) lock(ctx, curve([0.5 + d, 0.42, 1 + d, 1, 1.6 + d, 1, 2 + d, 0.4], 6), 0.3, hairTone('#efe4c8'), { root: 1 }); }
-  if (k.ear === 'flap') { const e = sin(t * 0.002) * 0.05; ctx.fillStyle = C.fill; ctx.beginPath(); ctx.moveTo(-0.1, -0.7); ctx.bezierCurveTo(-1.1, -1 + e, -1.7, 0.2, -1.1 + e, 1.2); ctx.bezierCurveTo(-0.6, 1.3, -0.1, 0.6, -0.1, -0.7); ctx.fill(); soft(ctx, -0.75, 0.2, 0.5, 0.7, C.deep, 0.5); }
+  if (k.ear === 'flap') { const e = sin(t * 0.0019634954) * 0.05; ctx.fillStyle = C.fill; ctx.beginPath(); ctx.moveTo(-0.1, -0.7); ctx.bezierCurveTo(-1.1, -1 + e, -1.7, 0.2, -1.1 + e, 1.2); ctx.bezierCurveTo(-0.6, 1.3, -0.1, 0.6, -0.1, -0.7); ctx.fill(); soft(ctx, -0.75, 0.2, 0.5, 0.7, C.deep, 0.5); }
   if (k.whisker) for (const m of [-1, 1]) taper(ctx, wind(curve([mz - 0.1, my + 0.1, mz + 0.5, my + 0.1 * m, mz + 0.4, my + 0.9, mz + 1, my + 1 + m * 0.2], 8), t, m, 0.16), 0.09, '#f0d890');
   ctx.restore();
 }
@@ -78,7 +78,7 @@ function horn(ctx, kind, far) { const m = kind === 'antler' ? metal('#e0b85c') :
 
 // 飛禽：層層覆羽的雙翼、長尾、利喙。kind：raptor、crow、phoenix
 export function fowl(ctx, C, p, o, kind) {
-  const t = o.t || 0, hq = (o.u || 2) >= 1.2, ph = kind === 'phoenix', small = kind === 'crow' ? 0.74 : 1, y0 = -56 - p.lean * 10 + sin(t * 0.003) * 2, f = lerp(0.5, 1.12, p.wing) + sin(t * 0.0045) * 0.16, glow = o.glow || C.shine;
+  const t = o.t || 0, hq = (o.u || 2) >= 1.2, ph = kind === 'phoenix', small = kind === 'crow' ? 0.74 : 1, y0 = -56 - p.lean * 10 + sin(t * 0.0039269908) * 2, f = lerp(0.5, 1.12, p.wing) + sin(t * 0.0039269908) * 0.16, glow = o.glow || C.shine;
   ctx.save(); ctx.translate(0, y0 * (1 - small) * 0.9); ctx.scale(small, small); const y = y0, hot = ph ? pelt('#f0b04a') : C;
   // 尾
   const n = ph ? 7 : 5; for (let i = 0; i < n; i++) { const v = i / (n - 1) - 0.5; if (ph) { const q = wind(curve([-14, y + 6, -40, y + 2 + v * 20, -56, y + 26 + v * 40, -82 + abs(v) * 20, y + 22 + v * 66], 11), t, i, 5); lock(ctx, q, 8, { ...(i % 2 ? hot : C), tip: '#ffe29a' }, { hq, root: 0.4 }); const [x, Y] = q[9]; soft(ctx, x, Y, 9, 9, '#ffd27a', 0.6); gem(ctx, x, Y, 2.4, '#3fd0b0'); } else lock(ctx, curve([-14, y + 6, -26, y + 8 + v * 6, -38, y + 11 + v * 14, -50 + abs(v) * 6, y + 13 + v * 22], 6), 7, { ...C, tip: C.light }, { hq, root: 0.7 }); }
@@ -94,5 +94,29 @@ export function fowl(ctx, C, p, o, kind) {
   for (let i = 0; i < (ph ? 6 : 3); i++) { const q = wind(curve([hx - 1, hy - 4, hx - 8, hy - (ph ? 16 : 6) + i * 2, hx - 14 - i * 2, hy - (ph ? 22 : 8) + i * 4, hx - (ph ? 24 : 16) - i * 2, hy - (ph ? 18 : 4) + i * 5], 6), t, i, 1.6); lock(ctx, q, 4, ph ? { ...hot, tip: '#fff0b0' } : { ...C, tip: glow }, { hq, root: 0.4 }); if (ph) gem(ctx, ...q[q.length - 1], 1.5, '#3fd0b0'); }
   plate(ctx, (c) => { c.moveTo(hx + 5.6, hy - 4); c.quadraticCurveTo(hx + 13, hy - 5, hx + (ph ? 17 : 16), hy + (ph ? 0 : 3)); if (!ph) c.quadraticCurveTo(hx + 16, hy + 7, hx + 13.4, hy + 7.4); c.quadraticCurveTo(hx + 12, hy + 3, hx + 6, hy + 3.4); c.closePath(); }, metal(kind === 'crow' ? '#4a4a58' : '#e8b040'), hx + 6, hy - 4, hx + 12, hy + 6, 0.3);
   soft(ctx, hx + 3, hy - 1.6, 5, 4, o.glow || '#ffb04a', 0.5); ctx.fillStyle = '#0a070c'; ctx.beginPath(); ctx.ellipse(hx + 3, hy - 1.6, 2.6, 1.7, 0.25, 0, TAU); ctx.fill(); ctx.fillStyle = '#ffdc80'; ctx.beginPath(); ctx.arc(hx + 3.3, hy - 1.6, 1.3, 0, TAU); ctx.fill(); ctx.fillStyle = '#0a070c'; ctx.beginPath(); ctx.arc(hx + 3.5, hy - 1.6, 0.6, 0, TAU); ctx.fill(); taper(ctx, [[hx - 1, hy - 4], [hx + 3, hy - 4.4], [hx + 7, hy - 2]], 1.6, C.deep);
+  ctx.restore();
+}
+
+// 蛇：身軀盤繞、昂首吐信，背有鱗紋、腹有橫板
+export function serpentine(ctx, C, p, o) {
+  const t = o.t || 0, hq = (o.u || 2) >= 1.2, W = 0.0019634954, rise = 44 + p.lean * 16 - p.crouch * 12, reach = 8 + p.arm * 28, sw = sin(t * W) * 2.4, glow = o.glow || C.shine;
+  const coil = (cx, cy, rx, ry, a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => { const a = lerp(a0, a1, i / n); return [cx + cos(a) * rx, cy + sin(a) * ry]; });
+  // 由尾到頭：地上兩圈，再昂起
+  const path = spline([[-58 + sin(t * W * 2) * 3, -3], [-46, -8], ...coil(-14, -9, 32, 7.4, PI * 1.05, PI * 2.02, 6), ...coil(-10, -10, 27, 7, 0.02, PI * 0.98, 5), [-32, -20], [-12, -25], [8 + sw * 0.3, -26], [15 + sw * 0.6, -34], [7 + sw + reach * 0.2, -26 - rise * 0.42], [6 + sw + reach * 0.6, -28 - rise * 0.78], [15 + sw + reach, -30 - rise]], 5), n = path.length - 1;
+  const w = path.map((_, i) => { const v = i / n; return v < 0.3 ? lerp(1.6, 10.5, v / 0.3) : v < 0.72 ? lerp(10.5, 13, (v - 0.3) / 0.42) : v < 0.9 ? lerp(13, 11, (v - 0.72) / 0.18) : lerp(11, 8.6, (v - 0.9) / 0.1); });
+  const seg = (a, b) => { for (let i = a; i < b; i++) { const [x, y] = path[i], [X, Y] = path[i + 1], l = Math.hypot(X - x, Y - y) || 1, nx = -(Y - y) / l, ny = (X - x) / l, r = w[i] / 2, up = ny < 0 ? 1 : -1; const g = ctx.createLinearGradient(x + nx * r * up, y + ny * r * up, x - nx * r * up, y - ny * r * up); g.addColorStop(0, C.light); g.addColorStop(0.34, C.fill); g.addColorStop(0.72, C.dark); g.addColorStop(1, C.deep); ctx.strokeStyle = g; ctx.lineWidth = w[i]; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(X, Y); ctx.stroke(); } };
+  const mark = (a, b) => { if (!hq) return; for (let i = a; i < b; i += 1) { const [x, y] = path[i], [X, Y] = path[min(n, i + 1)], l = Math.hypot(X - x, Y - y) || 1, tx = (X - x) / l, ty = (Y - y) / l, nx = -ty, ny = tx, up = ny < 0 ? 1 : -1, r = w[i] / 2; if (i % 3 === 0) taper(ctx, [[x - tx * 2 + nx * r * up * 0.96, y - ty * 2 + ny * r * up * 0.96], [x + nx * r * up * 0.3, y + ny * r * up * 0.3], [x + tx * 2.6 + nx * r * up * 0.92, y + ty * 2.6 + ny * r * up * 0.92]], 2.6, C.deep, 0.75); for (const k of [0.62, 0.22, -0.18]) { ctx.strokeStyle = rgba(C.shine, 0.3); ctx.lineWidth = 0.55; ctx.beginPath(); ctx.arc(x + nx * r * k * up, y + ny * r * k * up, 1.5, 0, PI * 1.2); ctx.stroke(); } if (i > n * 0.7) taper(ctx, [[x - nx * r * up * 0.96, y - ny * r * up * 0.96], [x - nx * r * up * 0.55 + tx * 0.5, y - ny * r * up * 0.55 + ty * 0.5], [x - nx * r * up * 0.3, y - ny * r * up * 0.3]], 1.5, mix(C.light, '#f2e8c8', 0.7), 0.85); } };
+  const cut = Math.round(n * 0.44); seg(0, cut); mark(0, cut); soft(ctx, -10, -6, 36, 8, '#03040a', 0.45); seg(cut, n); mark(cut, n);
+  // 頸側張開的皮褶
+  const [hx, hy] = path[n], [ax, ay] = path[n - 6];
+  for (const s of [-1, 1]) { ctx.fillStyle = s < 0 ? C.dark : C.fill; ctx.beginPath(); ctx.moveTo(hx - 2, hy + 2); ctx.bezierCurveTo(hx + s * 11 - 3, hy + 6, ax + s * 13, ay - 2, ax + s * 3, ay + 9); ctx.quadraticCurveTo(ax, ay, hx - 2, hy + 2); ctx.fill(); if (hq) for (const k of [0.3, 0.6]) taper(ctx, [[hx - 2, hy + 4], [hx + s * 8 * k, lerp(hy, ay, 0.5)], [ax + s * 6 * k, ay + 6]], 1, C.shine, 0.4); }
+  // 蛇首
+  const jaw = 0.12 + max(0, p.arm - 0.2) * 0.6; ctx.save(); ctx.translate(hx, hy - 1); ctx.rotate(0.1 + p.head * 0.35 + sin(t * W + 1) * 0.05);
+  const flick = max(0, sin(t * W * 3)); if (flick > 0.15 || jaw > 0.3) { const l = 9 * max(flick, jaw); for (const s of [-1, 1]) taper(ctx, [[12, 2.6], [15 + l * 0.6, 3], [16 + l, 3 + s * 2.6]], 1.1, '#e8485a'); }
+  ctx.save(); ctx.translate(-1, 2.6); ctx.rotate(jaw); ctx.fillStyle = C.dark; ctx.beginPath(); ctx.moveTo(-5, 0); ctx.quadraticCurveTo(6, -0.8, 13.6, 0.6); ctx.quadraticCurveTo(12, 3.6, 2, 4.4); ctx.quadraticCurveTo(-4, 4, -5, 0); ctx.fill(); if (jaw > 0.25) { ctx.fillStyle = '#a8344a'; ctx.beginPath(); ctx.moveTo(-3, 0); ctx.lineTo(12, 0.8); ctx.lineTo(0, 2.6); ctx.fill(); } ctx.restore();
+  for (const x of [9.4, 11.4]) taper(ctx, [[x, 2], [x + 0.2, 4.6], [x - 0.6, 7]], 1.4, '#fff8e8');
+  { const g = ctx.createLinearGradient(2, -8, -2, 5); g.addColorStop(0, C.light); g.addColorStop(0.5, C.fill); g.addColorStop(1, C.dark); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-9, 1); ctx.bezierCurveTo(-10, -7, -3, -9.6, 3, -7.4); ctx.quadraticCurveTo(10, -5.6, 14.6, -1); ctx.quadraticCurveTo(16, 1.6, 13.6, 2.8); ctx.quadraticCurveTo(4, 4.4, -4, 4.6); ctx.quadraticCurveTo(-8.6, 4.6, -9, 1); ctx.fill(); }
+  taper(ctx, [[-1, -7.2], [5, -6.4], [10.6, -3.2]], 2.2, C.deep, 0.8); soft(ctx, 5, -2.8, 6, 5, glow, 0.7); ctx.fillStyle = mix(glow, '#ffffff', 0.3); ctx.beginPath(); ctx.moveTo(1.8, -3.4); ctx.quadraticCurveTo(5, -6, 8.4, -2.2); ctx.quadraticCurveTo(5, -1, 1.8, -3.4); ctx.fill(); ctx.fillStyle = '#0a070c'; ctx.beginPath(); ctx.ellipse(5.3, -3.1, 0.6, 1.6, -0.1, 0, TAU); ctx.fill(); ctx.fillStyle = '#120a10'; ctx.beginPath(); ctx.arc(13, -0.6, 0.6, 0, TAU); ctx.fill(); taper(ctx, [[-6, 2.8], [4, 2.6], [13.6, 1.6]], 0.8, C.deep, 0.9);
+  if (hq) for (let i = 0; i < 9; i++) { ctx.strokeStyle = rgba(C.shine, 0.35); ctx.lineWidth = 0.5; ctx.beginPath(); ctx.arc(-6 + (i % 5) * 2.4, -5 + ((i * 3) % 4) * 1.6, 1.2, 0.2, 2.8); ctx.stroke(); }
   ctx.restore();
 }

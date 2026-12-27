@@ -61,7 +61,7 @@ export function strip(mid, w0, w1, bulge = 0) {
   return [L, R];
 }
 // 飄帶與髮尾的風：越靠末端擺幅越大
-export const wind = (pts, t, k, amp) => pts.map(([x, y], i) => { const v = i / (pts.length - 1); return [x + Math.sin(t * 0.0019 + k + v * 3.1) * amp * v * 0.5, y + Math.sin(t * 0.0024 + k * 1.7 + v * 4.2) * amp * v]; });
+export const wind = (pts, t, k, amp) => pts.map(([x, y], i) => { const v = i / (pts.length - 1); return [x + Math.sin(t * 0.0019634954 + k + v * 3.1) * amp * v * 0.5, y + Math.sin(t * 0.0019634954 + k * 1.7 + v * 4.2) * amp * v]; });
 
 // 一束頭髮：中線＋寬度，尾端收尖；帶一道亮絲與暗絲
 export function lock(ctx, mid, w, c, { hq = true, shine = 0.5, root = 0.7 } = {}) {

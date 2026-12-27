@@ -2,7 +2,7 @@
 // 座標：原點在腳底、面向右、人形約 100 單位高。呼叫端負責平移、縮放與左右翻轉。
 import { lerp, mix, rgba } from './util.js';
 import { body, rim } from './brush.js';
-import { drawXian } from './figures-xian.js';
+import { drawXian, GESTURES } from './figures-xian.js';
 import { attireOf } from './attire.js';
 import { atelierOn, boxOf, show } from './finish.js';
 import { REACH } from './brush.js';
@@ -183,7 +183,7 @@ export function painter({ a, C, pose, o }) {
   return (x, t) => { if (!kind.species || !drawCreature(x, C, pose, { ...o, t }, kind.species)) kind.draw(x, C, pose, { ...o, t }); };
 }
 // 在 (x, y) 畫一個人物；size 為人形高度（像素），dir 1 朝右、-1 朝左
-export function drawFigure(ctx, a, { x, y, size, dir = 1, pose = POSES.idle, colors, alpha = 1, rot = 0, t = 0, shadow = true, shade = null, max = 0, trace = null, loop = true, sync = false }) {
+export function drawFigure(ctx, a, { x, y, size, dir = 1, pose = POSES.idle, colors, alpha = 1, rot = 0, t = 0, shadow = true, shade = null, max = 0, trace = null, loop = true, sync = false, gesture = null }) {
   const s = (size / 100) * (RANK_SCALE[a.rank] || 1);
   if (shadow) {
     ctx.save();
@@ -197,16 +197,19 @@ export function drawFigure(ctx, a, { x, y, size, dir = 1, pose = POSES.idle, col
   ctx.globalAlpha *= alpha;
   const spin = Math.cos((pose.turn || 0) * Math.PI); // 轉身以左右壓扁再翻面表現
   ctx.translate(x, y - (pose.hop || 0) * size); ctx.rotate(rot); ctx.scale(s * dir * (Math.abs(spin) < 0.18 ? 0.18 * (spin < 0 ? -1 : 1) : spin), s);
+  const standing = pose === POSES.idle; // 平時站著：用各人自己的站姿
   if (pose === POSES.idle && REST_AIM[a.weapon] != null) pose = { ...pose, aim: REST_AIM[a.weapon] };
   const T = t + (a.phase || 0) * 500, kind = kindOf(a), human = kind.human || !!a.look, face = dir * (spin < 0 ? -1 : 1);
   const L = { ...colors.light2, side: shade && shade.dx > 0 ? -1 : 1 }, m = ctx.getTransform(), px = Math.hypot(m.c, m.d), hq = px >= 1.1;
   const A = human ? attireOf(a) : null, o = { name: a.name, out: a.out, female: a.female, weapon: a.weapon, u: px, hostile: a.hostile };
+  const stance = !A || !(standing || gesture) ? '' : gesture || (['staff', 'spear'].includes(a.weapon) && !A.prop ? 'staff' : A.gesture || 'aloof');
+  if (stance) o.gesture = GESTURES[stance];
   if (A && A.headScale > 1.1) ctx.scale(0.74, 0.74);
   if (trace && human) trail(ctx, pose, a.weapon, trace);
-  ctx.scale(1, 1 + Math.sin(T * 0.0021) * 0.009); // 呼吸
+  if (!human) ctx.scale(1, 1 + Math.sin(T * 0.0019635) * 0.014); // 走獸的呼吸；人物的呼吸畫在胸口
   // 姿態裡的離地與轉身由外層處理，不必分開存
   const { hop, turn, go, fade, ...body } = pose;
   const job = { a: { shape: a.shape, name: a.name, look: a.look, female: a.female, tier: a.tier, kind: a.kind, rank: a.rank }, C: human ? null : { ...colors, lit: null, light2: null }, pose, o };
-  show(ctx, L, { id: `${human ? A.id : `${a.shape}|${a.name}|${colors.washHex}`}|${a.weapon || ''}|${a.out ? 1 : 0}|${a.female ? 1 : 0}`, who: human ? A.id : `${a.shape}|${a.name}`, ref: a.ref || a.name, max, pose: body, t: T, loop, sync, dir: face, box: boxOf(pose), hq, job }, painter(job));
+  show(ctx, L, { id: `${human ? A.id : `${a.shape}|${a.name}|${colors.washHex}`}|${a.weapon || ''}|${a.out ? 1 : 0}|${a.female ? 1 : 0}|${stance}`, who: human ? A.id : `${a.shape}|${a.name}`, ref: a.ref || a.name, max, pose: body, t: T, loop, sync, dir: face, box: boxOf(pose), hq, job }, painter(job));
   ctx.restore();
 }

@@ -7,6 +7,9 @@ import { ICON_KINDS, iconOf } from '../gfx/items.js';
 import { pickLights } from '../gfx/lights.js';
 import { auraOf } from '../gfx/boss.js';
 import { BEDS, mixOf } from '../gfx/sound.js';
+import { attireOf } from '../gfx/attire.js';
+import { GESTURES } from '../gfx/figures-xian.js';
+import { MOODS } from '../gfx/face.js';
 import { createSettings } from '../gfx/settings.js';
 
 test('名字說得出的生物畫成該物種，人與傀儡不套用', () => {
@@ -39,4 +42,11 @@ test('首領氣焰依名號取色；聲音預設關閉，每種地貌都有環�
   assert.equal(createSettings({ getItem: () => null, setItem() {} }).get('sound'), false);
   for (const biome of ['mountain', 'sect', 'town', 'grove', 'water', 'cave', 'demon', 'altar', 'ice', 'steppe', 'void', 'volcano']) { const m = mixOf({ biome }, { weather: 'clear' }); assert.ok(Object.keys(m).length && Object.keys(m).every((k) => BEDS[k]), biome); }
   assert.ok(mixOf({ biome: 'grove' }, { weather: 'rain' }).rain > 0 && !mixOf({ biome: 'cave', indoor: true }, { weather: 'rain' }).rain);
+});
+test('每個人都有自己的神情與站姿，同行不會全部一樣', () => {
+  const seen = new Set();
+  for (const name of ['散修茶寮掌櫃', '越國驛卒', '大禪寺老僧', '碧眼老祖', '太靈藥童', '古渡水匪', '黑風島船夫', '萬魔宗魔修', '玄黑甲屍', '接引執事', '丹爐匠', '玄冥子', '雪蓮仙子', '張鐵', '李白遠', '沈丹青', '王青石', '趙無極']) { const A = attireOf({ name, shape: 'human' }); assert.ok(MOODS[A.mood] && GESTURES[A.gesture], name); seen.add(`${A.mood}|${A.gesture}`); }
+  assert.ok(seen.size >= 10, `只有 ${seen.size} 種組合`);
+  for (const look of ['hanli', 'nangongwan', 'quhun', 'yuancha', 'baohua']) { const A = attireOf({ name: look, look }); assert.ok(MOODS[A.mood] && GESTURES[A.gesture], look); }
+  for (const tier of [0, 1, 2, 3, 4]) assert.ok(GESTURES[attireOf({ name: '主角', kind: 'player', tier }).gesture]);
 });
