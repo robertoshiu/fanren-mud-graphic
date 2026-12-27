@@ -1,0 +1,8 @@
+{
+  "name": "fanren-gfx-lab",
+  "private": true,
+  "type": "module",
+  "description": "線上版畫面試作，與離線單檔分開；離線單檔維持零相依",
+  "scripts": { "start": "node serve.mjs", "check": "node phase0/check.cjs" },
+  "devDependencies": { "three": "0.188.0" }
+}

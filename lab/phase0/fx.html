@@ -1,0 +1,19 @@
+<!DOCTYPE html><meta charset="utf-8"><body style="margin:0;background:#1b2333;display:flex;flex-wrap:wrap;gap:1px">
+<script src="/vendor/effekseer/effekseer.min.js"></script>
+<script type="module">
+import { createEffects } from './effects.js';
+const persp = (fov, a, n, f) => { const t = 1 / Math.tan(fov * Math.PI / 360); return new Float32Array([t / a, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]); };
+window.sheet = async (name, frames) => {
+  const fx = await createEffects({ wasm: '/vendor/effekseer/effekseer.wasm', width: 320, height: 200 });
+  fx.camera(persp(30, 1.6, 0.1, 100), new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -20, 1]));
+  await fx.load('x', `assets/fx/${name}.efk`); await new Promise((r) => setTimeout(r, 300)); fx.play('x', 0, 0, 0);
+  const out = []; let t = 0;
+  for (const f of frames) {
+    while (t < f) { fx.step(1); t++; }
+    const c = document.createElement('canvas'); c.width = 320; c.height = 200; const x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#1b2333'; x.fillRect(0, 0, 320, 200); x.globalCompositeOperation = 'lighter'; x.drawImage(fx.canvas, 0, 0);
+    const d = x.getImageData(0, 0, 320, 200).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 1] > 70) n++;
+    out.push((n / 640).toFixed(1)); x.globalCompositeOperation = 'source-over'; x.fillStyle = '#fff'; x.fillText(`${f} 格`, 6, 14); document.body.append(c);
+  }
+  return out;
+};
+</script>

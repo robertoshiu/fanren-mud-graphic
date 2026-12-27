@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>階段零試作｜落日峰試煉崖</title>
+<style>
+html,body{margin:0;height:100%;background:#0b0f1a;color:#eee;font:14px system-ui,"Noto Sans TC",sans-serif;overflow:hidden}
+#view{position:fixed;inset:0;width:100%;height:100%}
+#bar{position:fixed;left:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#0b0f1ad9;border:1px solid #c9a75a66;border-radius:12px;padding:8px 12px}
+#bar button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid #c9a75a88;background:#18233c;color:#f6e7c1;font:inherit;cursor:pointer}
+#bar button:focus-visible{outline:2px solid #ffe6a3}
+#info{color:#b8c2d8}
+</style>
+<script type="importmap">{"imports":{"three":"/lab/node_modules/three/build/three.webgpu.js","three/webgpu":"/lab/node_modules/three/build/three.webgpu.js","three/tsl":"/lab/node_modules/three/build/three.tsl.js","three/addons/":"/lab/node_modules/three/examples/jsm/"}}</script>
+<script src="/vendor/effekseer/effekseer.min.js"></script>
+<canvas id="view" aria-hidden="true"></canvas>
+<div id="bar"><button id="slash">出劍</button><button id="time">換時辰</button><span id="info" role="status">載入中…</span></div>
+<script type="module" src="main.js"></script>
+</html>
