@@ -1,5 +1,5 @@
 // 線上版實測：開局 → 走到試煉崖 → 打一場，全程用真的遊戲。需先 node tools/build-online.mjs。
-// 用法：node tests/browser/online.cjs [desk|phone|fallback|webgpu|same …]　SHOT=前綴 可存截圖
+// 用法：node tests/browser/online.cjs [desk|phone|tour|fallback|webgpu …]　SHOT=前綴 可存截圖
 const { chromium, devices } = require('playwright');
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
 const SITE = path.join(__dirname, '../../.work/online'), TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.webp': 'image/webp', '.png': 'image/png', '.json': 'application/json' };
@@ -42,6 +42,22 @@ const T = {
     const { deviceScaleFactor, ...d } = devices['iPhone 13']; const p = await open(b, d); ok('手機：原畫顯示', await on(p)); await p.waitForTimeout(800);
     const h = await heights(p); ok('手機：文字區不低於 40%、沒有水平溢出', h.out >= 0.40 && !h.over, `${Math.round(h.out * 100)}%`); await shot(p, 'phone');
     ok('手機：沒有錯誤', p.errs.length === 0, p.errs.slice(0, 2).join('｜'));
+  },
+  // 沿真實出口走遍開局區各種地貌：每間都要是原畫，而且沒有一個人退回程式人偶
+  async tour(b) {
+    const { createWorld } = await import('../../core/fanren-index.js'), w = await createWorld({}), zone = 'w-renjie-jingzhou/', start = `${zone}qixuan-outer-court`;
+    const p = await open(b, { viewport: { width: 900, height: 600 } }); await on(p); const seen = new Map(); let at = start;
+    const look = () => p.evaluate(() => { const S = window.FANREN_GFX.stage, V = S.view, L = window.FANREN_ART.layer; return { id: V.room.id, biome: V.scene.biome, art: L.on, puppet: V.actors.filter((a) => !L.figure(a, a.ref)).map((a) => a.name), n: V.actors.length }; });
+    const path = (from) => { const q = [[from, []]], been = new Set([from]); while (q.length) { const [id, way] = q.shift(), key = w.rooms.get(id); if (way.length && !visited.has(id)) return [id, way]; for (const [d, to] of Object.entries(key.exits)) if (typeof to === 'string' && to.startsWith(zone) && w.rooms.get(to) && !been.has(to) && !shut.has(`${id}>${d}`)) { been.add(to); q.push([to, [...way, d]]); } } return null; };
+    const visited = new Set([start]), shut = new Set(); let bad_ = [], people = 0; const t0 = Date.now();
+    while (Date.now() - t0 < 50000) {
+      const next = path(at); if (!next) break; let moved = true;
+      for (const d of next[1]) { await p.evaluate((x) => window.FANREN_CLIENT.send(x), d); await p.waitForTimeout(120); const now = (await look()).id; if (now === at) { shut.add(`${at}>${d}`); moved = false; break; } at = now; }
+      if (!moved) continue; visited.add(at); await on(p); const s = await look(); people += s.n; seen.set(s.biome, (seen.get(s.biome) || 0) + 1); if (!s.art || s.puppet.length) bad_.push(`${s.id}${s.art ? '' : '(無原畫)'}${s.puppet}`);
+      if (process.env.SHOT && seen.get(s.biome) === 1) { await p.waitForTimeout(900); await shot(p, `tour-${s.biome}`); }
+    }
+    ok(`走過 ${visited.size} 間房、${people} 個人物，全部是原畫`, visited.size > 8 && bad_.length === 0, bad_.slice(0, 5).join('、') || [...seen].map((x) => x.join('×')).join(' '));
+    ok('走遍開局區：沒有錯誤', p.errs.length === 0, p.errs.slice(0, 2).join('｜'));
   },
   // 素材抓不到時，遊戲照常，用原本畫面
   async fallback(b) {

@@ -20,13 +20,17 @@ async function start() {
   const stride = () => { if (!walk) return null; const e = (performance.now() - walk.t0) / WALK; if (e >= 1) { walk = null; return null; } return { ...walk, e: e * e * (3 - 2 * e) }; };
 
   // 原畫還在路上：先鋪一張宣紙，不讓舊的程式人偶閃現；等太久或抓不到才退回原本畫法
-  const paper = Object.assign(document.createElement('div'), { className: 'paint-wait', textContent: '研墨中' }); stage.root.prepend(paper); let timer = 0, gave = false;
-  const pending = (on) => { if (gave) return; stage.root.classList.toggle('painting', on); clearTimeout(timer); if (on) timer = setTimeout(() => { stage.root.classList.remove('painting'); }, 9000); };
-  painter.onFail = () => { gave = true; clearTimeout(timer); stage.root.classList.remove('painting'); };
+  const paper = Object.assign(document.createElement('div'), { className: 'paint-wait', textContent: '研墨中' }); stage.root.prepend(paper); let timer = 0, since = 0, gave = false; const PATIENCE = 25000;
+  const pending = (on) => {
+    if (!on || gave) { since = 0; clearTimeout(timer); stage.root.classList.remove('painting'); return; }
+    if (!since) { since = performance.now(); timer = setTimeout(() => stage.root.classList.remove('painting'), PATIENCE); }
+    stage.root.classList.toggle('painting', performance.now() - since < PATIENCE);
+  };
+  painter.onFail = () => { gave = true; pending(false); };
 
   const layer = {
     on: false, painter, fallMs: FALL_MS,
-    leave(dir) { walk = dir && !stage.settings?.still ? { dx: dir[0], dy: dir[1], t0: performance.now(), pending: true } : null; },
+    leave(dir) { walk = dir && !stage.settings?.still ? { dx: dir[0], dy: dir[1], t0: performance.now() } : null; },
     walking() { const g = stride(); return g ? { shift: g.dx * (1 - g.e), enter: g.dx ? 1 : g.e, dir: g.dx < 0 ? -1 : 1 } : null; },
     // 這間房有原畫、而且已經下載好，才切過去；還沒好就先用原本畫法，好了再換
     sync(r, scene, actors) {
@@ -38,7 +42,8 @@ async function start() {
       return ok;
     },
     off() { canvas.hidden = true; },
-    figure(a, ref) { const id = castOf(a, ref); if (!id || !painter.has(id)) return null; 
+    figure(a, ref) { const id = castOf(a, ref); if (!id) return null;
+      if (!painter.has(id)) { painter.warm(id); if (gave) return null; } // 剛加入的人原畫還沒到：先不畫，寧可晚一拍也不閃出程式人偶
       // 同一種妖獸：大小與前後各有不同，不像複製貼上（依代號決定，每次都一樣）
       const n = a.shape === 'beast' ? [...String(ref)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) : 0, vary = n ? ((n >> 3) % 21 - 10) / 100 : 0;
       const scale = (a.rank === 'boss' ? 1.14 : a.rank === 'elite' ? 1.06 : 1) * (1 + vary); return { id, scale, tall: scale * CAST[id].tall + CAST[id].fly, dye: ref === 'me' || a.look || a.rank === 'boss' ? null : dyeOf(a.name), near: n ? ((n >> 9) % 9) / 100 : 0 };
@@ -90,7 +95,7 @@ async function start() {
     },
   };
   // 目前這間房備妥後，再趁空檔抓其他場景，走過去時就不必等
-  painter.onReady = () => { stage.avatar(); if (!layer.on) stage.syncArt(); if (layer.on) (window.requestIdleCallback || setTimeout)(() => { const next = ARTS.find((s) => !painter.sceneImage(s)); if (next) painter.preload(next); }); };
+  painter.onReady = () => { stage.avatar(); if (!layer.on) stage.syncArt(); if (layer.on) (window.requestIdleCallback || setTimeout)(() => ARTS.find((s) => painter.preload(s))); };
   stage.usePainter(layer);
   window.FANREN_ART = { layer, painter };
 }

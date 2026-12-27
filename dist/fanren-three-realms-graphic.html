@@ -97749,7 +97749,7 @@ function createStage({ client, settings, sound = null }) {
 
   function snapshot(walk) {
     V.slide = null;
-    if (V.art?.on) return; // 原畫場景自己溶接
+    if (V.art?.on) { V.art.leave(walk); if (walk) for (const d of [60, 240, 420]) setTimeout(() => sound?.play('step'), d); return; } // 原畫場景自己平移或溶接
     if (!V.land || settings.still || !visible()) return;
     if (walk) { V.noMe = true; draw(); V.noMe = false; }
     const c = document.createElement('canvas');
@@ -97914,7 +97914,8 @@ function createStage({ client, settings, sound = null }) {
   function drawActor(a, ref, x, o = {}) {
     if (V.art?.on) {
       const cel = V.art.figure(a, ref);
-      if (cel) { cels.push({ ...cel, pose: o.ghost ? 'idle' : battle.on ? actOf(ref) : 'idle', x, y: battle.on ? battleY(ref) : groundY(), size: (o.size ? Math.min(o.size, figure()) : figure()) * cel.scale, dir: o.dir || 1, alpha: o.alpha, rot: o.rot, flash: o.flash, hop: o.pose?.hop, phase: a.phase, ghost: o.shadow === false, order: cels.length * 0.1 }); return; }
+      if (o.shadow === false && cel) return; // 閃身殘影由原畫層自己處理
+      if (cel) { cels.push({ ...cel, ref, u: battle.on ? battle.unit(ref) : null, fighting: battle.on, beast: a.shape !== 'human' && !a.look, x, y: battle.on ? battleY(ref) : groundY(), size: (o.size ? Math.min(o.size, figure()) : figure()) * cel.scale, dir: o.dir || 1, alpha: o.enter ?? 1, flash: o.flash, order: cels.length * 0.2 }); return; }
     }
     const wash = o.wash || hashWash(a);
     const { lit, shade, spark } = lights.at(battle.on ? battleX(ref) : x);
@@ -97922,14 +97923,14 @@ function createStage({ client, settings, sound = null }) {
   }
   const player = () => ({ shape: 'human', kind: 'player', name: V.me?.name || '你', tier: V.me?.tier || 0, female: V.me?.female, weapon: V.me?.weapon ?? 'sword', phase: 0 });
 
-  function usePainter(art) { V.art = art; syncArt(); battle.cutSkin = art ? (c, dir, x, y, size) => V.art?.on && art.cut(c, dir, x, y, size, V) : null; wake(); }
+  function usePainter(art) { V.art = art; syncArt(); battle.cutSkin = art ? (c, dir, x, y, size) => V.art?.on && art.cut(c, dir, x, y, size, V) : null; battle.onLand = art ? (c, x, y, size, dir) => (V.art?.on ? art.land(c, x, y, size, dir) : false) : null; wake(); }
   function syncArt() {
     const a = V.art; if (!a) return;
     let on = false;
     try { on = settings.level !== 'text' && a.sync(V.room, V.scene, V.actors); } catch (e) { console.error('[gfx] 原畫層停用', e); V.art = null; battle.cutSkin = null; a.off?.(); }
+    battle.fallMs = on ? a.fallMs : 620; battle.endMs = on ? a.fallMs * 0.9 : 700;
     if (a.on !== on) { a.on = on; root.classList.toggle('painted', on); document.body.classList.toggle('gfx-painted', on); V.old = V.slide = null; V.fade = 1; measure(); layout(); }
   }
-  const actOf = (ref) => { const u = battle.unit(ref), k = clamp(u.poseT / u.poseLen, 0, 1); return u.pose === 'attack' && k < 1 ? (k < 0.32 ? 'ready' : k < 0.80 ? 'strike' : 'idle') : (u.pose === 'hurt' && k < 1) || u.falling ? 'hurt' : 'idle'; };
   let cels = []; // 本格要交給原畫層的人物
   function drawArt() {
     const { w, h, dpr } = V;
@@ -97941,8 +97942,9 @@ function createStage({ client, settings, sound = null }) {
       const all = [...allies().map((a) => [a, a.ref, 1]), ...foesNow().map((f) => [f, f.ref, -1]), [player(), 'me', 1]], layerOf = ([, ref]) => (battle.stance(ref).striking ? 4 : 0) + (ref === 'me' ? 2 : spotOf(ref)[1] ? 0 : 1);
       all.map((c) => [layerOf(c), c]).sort((p, q) => p[0] - q[0]).forEach(([, c]) => fighter(...c));
     } else {
-      V.actors.slice(0, spots().length).forEach((a, i) => { const x = spotX(i); drawActor({ ...a, phase: i * 1.9, weapon: carried(a) }, a.ref, x, { dir: x > meX() ? -1 : 1 }); });
-      drawActor(player(), 'me', meX(), { wash: WASH.player });
+      const go = V.art.walking(V.t);
+      V.actors.slice(0, spots().length).forEach((a, i) => { const x = spotX(i); drawActor({ ...a, phase: i * 1.9, weapon: carried(a) }, a.ref, x + (go ? go.shift * w : 0), { dir: x > meX() ? -1 : 1, enter: go ? go.enter : 1 }); });
+      drawActor(player(), 'me', meX(), { wash: WASH.player, dir: go?.dir || 1 });
     }
     const [sx, sy] = battle.on ? battle.shake() : [0, 0];
     V.art.render({ V, figures: cels, sky: V.sky, dim: battle.on ? battle.dim() * 0.7 : 0, shake: [sx, sy], still: settings.still, look: V.px });
@@ -98068,7 +98070,7 @@ function createStage({ client, settings, sound = null }) {
       ctx.globalAlpha = alpha; ctx.drawImage(halo(wash), x - dir * s.dodge * size * 0.3 - gr, battleY(ref) - size * (0.5 + (s.pose.hop || 0)) - gr, gr * 2, gr * 2); ctx.globalAlpha = 1;
     }
     const trace = s.striking && !settings.still && !V.art?.on ? (c, x0, y0, x1, y1) => { const m = c.getTransform(), at = (px, py) => [(m.a * px + m.c * py + m.e) / V.dpr, (m.b * px + m.d * py + m.f) / V.dpr]; const [p0, p1] = [at(x0, y0), at(x1, y1)]; u.trail.push({ t: 0, x0: p0[0], y0: p0[1], x1: p1[0], y1: p1[1] }); } : null;
-    drawActor(who, ref, x - dir * s.dodge * size * 0.3 - dir * (1 - s.enter) * 40, { dir, size, pose: s.pose, loop: s.steady, alpha: alpha * (1 - s.fade), rot: -dir * s.fall * 1.2, flash: s.flash * 0.5, wash, trace });
+    drawActor(who, ref, x - dir * s.dodge * size * 0.3 - dir * (1 - s.enter) * 40, { enter: s.enter, dir, size, pose: s.pose, loop: s.steady, alpha: alpha * (1 - s.fade), rot: -dir * s.fall * 1.2, flash: s.flash * 0.5, wash, trace });
   }
 
   function frame(ts) {
@@ -98182,7 +98184,7 @@ function createStage({ client, settings, sound = null }) {
   settings.onChange(() => { applyOpen(); wake(); });
 
   return {
-    root, battle, view: V, usePainter, syncArt, avatar,
+    root, battle, settings, view: V, usePainter, syncArt, avatar,
     applyOpen,
     setRoom(d) {
       const moved = d.scene && d.scene.seed !== V.scene?.seed;
@@ -102588,7 +102590,7 @@ const STEPS = 16; // 一招分成幾格身形
 function createBattle({ settings, sparks }) {
   const S = {
     on: false, fightId: null, seq: -1, foes: [], units: new Map(),
-    queue: [], lag: 0, now: 0, floats: [], cuts: [], banner: null, shakeT: 0, stop: 0, shapeOf: null, focus: null, ending: 0, onEnd: null, onUpdate: null, onAct: null, onSound: null, cutSkin: null, hold: 0,
+    queue: [], lag: 0, now: 0, floats: [], cuts: [], banner: null, shakeT: 0, stop: 0, shapeOf: null, focus: null, ending: 0, onEnd: null, onUpdate: null, onAct: null, onSound: null, cutSkin: null, onLand: null, fallMs: 620, endMs: 700, hold: 0,
   };
   const unit = (ref) => {
     let u = S.units.get(ref);
@@ -102650,22 +102652,23 @@ function createBattle({ settings, sparks }) {
     const to = unit(e.to);
     const [tx, ty] = [x(e.to), y(e.to)];
     const dir = Math.sign(tx - x(e.from)) || 1;
+    const inked = S.onLand?.(c, tx, ty, size, dir); // 線上版：命中的特效交給原畫層
     S.onSound?.(e.result === 'hit' ? 'hit' : e.result === 'parry' ? 'parry' : 'dodge', { big: e.big || e.crit, ally: e.ally });
     if (e.result === 'hit') {
       to.hp = e.left;
       Object.assign(to, { pose: 'hurt', poseT: 0, poseLen: 260, flash: settings.flash ? 1 : 0, knock: dir * (e.big ? 16 : 8) });
       S.floats.push({ ref: e.to, text: `${e.n > 1 ? `×${e.n} ` : ''}${e.dmg}`, t: 0, color: e.to === 'me' ? '#ff8a78' : e.big || e.crit ? GOLD : '#f4f1e6', size: e.big || e.crit ? 23 : 16, ...(e.ally ? spread() : { dy: 0 }) });
-      if (e.to !== 'me' || e.big) sparks.burst(tx, ty - size * 0.5, '#ffe9b8', e.big ? 16 : 6, { dir, shape: 'dot', speed: 150 });
+      if (!inked && (e.to !== 'me' || e.big)) sparks.burst(tx, ty - size * 0.5, '#ffe9b8', e.big ? 16 : 6, { dir, shape: 'dot', speed: 150 });
       const shaped = e.el && sparkOf(e.el) !== 'dot';
-      sparks.burst(tx - (shaped ? dir * size * 0.12 : 0), ty - size * 0.55, c.color, e.big ? (shaped ? 24 : 34) : shaped ? 9 : 12, { dir: shaped ? dir * 0.2 : dir, shape: sparkOf(e.el), speed: e.big ? 220 : 130 });
+      if (!inked) sparks.burst(tx - (shaped ? dir * size * 0.12 : 0), ty - size * 0.55, c.color, e.big ? (shaped ? 24 : 34) : shaped ? 9 : 12, { dir: shaped ? dir * 0.2 : dir, shape: sparkOf(e.el), speed: e.big ? 220 : 130 });
       if (e.big && settings.shake) S.shakeT = 260;
       if (e.big || (MOVES[c.move]?.heavy && !e.ally)) S.stop = e.big ? 80 : 45; // 打中的一瞬略頓，重招才有份量
     } else {
       const parry = e.result === 'parry';
       S.floats.push({ ref: e.to, text: parry ? '架' : '閃', t: 0, color: parry ? '#ffe6a6' : '#bfe6f5', size: 16, dy: 0 });
       if (parry) Object.assign(to, to.pose === 'attack' && to.poseT < to.poseLen ? {} : { pose: 'parry', poseT: 0, poseLen: 320, lunge: 0 });
-      if (parry) sparks.burst(tx - dir * size * 0.2, ty - size * 0.6, '#ffe6a6', 14, { speed: 170 });
-      else Object.assign(to, { dodge: 1 });
+      if (!parry) Object.assign(to, { dodge: 1 });
+      else if (!inked) sparks.burst(tx - dir * size * 0.2, ty - size * 0.6, '#ffe6a6', 14, { speed: 170 });
     }
   }
 
@@ -102713,7 +102716,7 @@ function createBattle({ settings, sparks }) {
         u.flash = Math.max(0, (u.flash || 0) - dt / 160);
         u.knock = (u.knock || 0) * Math.exp(-dt / 120);
         u.dodge = Math.max(0, (u.dodge || 0) - dt / 320);
-        if (u.falling && u.falling < 1) u.falling = Math.min(1, u.falling + dt / 620);
+        if (u.falling && u.falling < 1) u.falling = Math.min(1, u.falling + dt / S.fallMs);
       }
       for (let i = S.cuts.length - 1; i >= 0; i--) {
         const c = S.cuts[i];
@@ -102799,7 +102802,7 @@ function createBattle({ settings, sparks }) {
     skip() { posed = null; S.hold = 0; for (const e of S.queue.splice(0)) if (e.t === 'end') finish(e); else settle(e); S.cuts.length = 0; S.floats.length = 0; S.banner = null; S.stop = 0; for (const u of S.units.values()) { u.shown = u.hp; u.trail.length = 0; } },
   });
 
-  function finish() { S.ending = 700; }
+  function finish() { S.ending = S.endMs; }
 }
 
 const topOf = (a) => (LOOK_HEIGHT[a?.look] || heightOf(a) || HEIGHT[a?.shape] || 1) * (RANK_SCALE[a?.rank] || 1);

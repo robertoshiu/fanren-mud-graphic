@@ -45,11 +45,21 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
     return files.get(f);
   };
   const ready = new Map(); // 已可使用的場景與人物
+  const used = new Map(), group = (key) => key.split('.')[0], fetched = new Set(); let swept = 0;
   const need = (key, list) => {
+    used.set(group(key), performance.now());
     if (ready.has(key)) return ready.get(key);
     ready.set(key, null);
     Promise.all(list.map(([f, s]) => get(f, s))).then((t) => { ready.set(key, t); api.onReady?.(key); }, () => { setTimeout(() => ready.delete(key), 4000); api.onFail?.(key); });
     return null;
+  };
+  // 只留最近用到的 3 張場景、9 套人物在顯示卡上，其餘釋放；再遇到時從瀏覽器快取取回
+  const sweep = (now) => {
+    if (now - swept < 3000) return; swept = now;
+    for (const [head, keep] of [['s:', 3], ['c:', 9]]) {
+      const old = [...used].filter(([g]) => g.startsWith(head)).sort((p, q) => q[1] - p[1]).slice(keep).filter(([, at]) => now - at > 15000);
+      for (const [g] of old) { used.delete(g); for (const [key, set] of ready) if (set && group(key) === g) { ready.delete(key); for (const t of set) { t.dispose(); for (const [f, q] of files) q.then((x) => { if (x === t) files.delete(f); }, () => {}); } } }
+    }
   };
   const sceneSet = (id) => need(`s:${id}`, [[`scenes/${id}.webp`, true], [`scenes/${id}.normal.webp`], [`scenes/${id}.depth.webp`]]);
   const poseSet = (id, pose) => need(`c:${id}.${pose}`, [[`cast/${id}.${pose}.webp`, true], [`cast/${id}.${pose}.n.webp`]]);
@@ -153,7 +163,8 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
   const api = {
     stat, fxReady, onReady: null, catalog,
     // 預先下載：這一房與相鄰房
-    preload: (id) => { if (id) sceneSet(id); },
+    // 先放進瀏覽器快取，不佔顯示記憶體
+    preload: (id) => { if (!id || fetched.has(id)) return false; fetched.add(id); for (const e of ['', '.normal', '.depth']) fetch(`${base}scenes/${id}${e}.webp`).then((r) => r.blob()).catch(() => {}); return true; },
     has: (id, pose = 'idle') => !!(catalog.cast[id]?.poses[pose] && ready.get(`c:${id}.${pose}`)),
     sceneReady: (id) => !!sceneSet(id),
     image: (id) => ready.get(`c:${id}.idle`)?.[0].image || null,
@@ -190,6 +201,7 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
       punchV += (-punch * 420 - punchV * 26) * dt / 1000; punch += punchV * dt / 1000; const z = 1 + Math.max(-0.02, punch); cam.zoom = z; cam.position.x = punchAt.x * (1 - 1 / z); cam.position.y = punchAt.y * (1 - 1 / z); cam.updateProjectionMatrix();
       if (fx?.step(dt / 16.667)) { fxTex.needsUpdate = true; stat.uploads = (stat.uploads || 0) + 1; }
       post.render(); stat.frames++; stat.ms += performance.now() - t0;
+      sweep(performance.now()); stat.held = ready.size;
     },
     // 特效：位置用舞台像素，大小以人物高度為準
     play(name, px, py, size, { dir = 1, scale = 1, color, glow = 1, rot = 0 } = {}) {

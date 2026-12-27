@@ -1,5 +1,151 @@
 [
  {
+  "id": "z_grove2",
+  "w": 1024,
+  "h": 640,
+  "seed": 162,
+  "ref": [
+   "../../.work/z_grove/beauty.png"
+  ],
+  "prompt": "Repaint this 3D blockout. Keep exactly the same composition, camera angle and object silhouettes as the reference. Refined Chinese ink wash landscape blended with thick gouache for a cinematic xianxia game: foreground objects solid and richly textured with dry-brush ink and muted mineral colour, middle distance in softer washes, far distance dissolving into pale wet ink and blank misty rice paper. Restrained palette of ink black, slate, warm grey and touches of ochre and moss. The lower part of the picture is open empty ground with quiet texture. Even soft light, no cast shadows. No people, no animals, no writing, no letters, no seal stamps, no border, ancient setting only, no modern objects. A secluded herb garden in a misty bamboo valley: tall green bamboo on both sides, a small distant herb bed beside the hut, a low bamboo fence, a small thatched physician's hut, mossy boulders, sparse grass. The whole lower half is only low grass and bare earth with nothing standing on it, no plant boxes, no bushes in front. The painting fills the whole picture right up to all four edges and corners, no white border, no torn paper edge, no vignette."
+ },
+ {
+  "id": "z_cave2",
+  "w": 1024,
+  "h": 640,
+  "seed": 163,
+  "ref": [
+   "../../.work/z_cave/beauty.png"
+  ],
+  "prompt": "Repaint this 3D blockout. Keep exactly the same composition, camera angle and object silhouettes as the reference. Refined Chinese ink wash landscape blended with thick gouache for a cinematic xianxia game: foreground objects solid and richly textured with dry-brush ink and muted mineral colour, middle distance in softer washes, far distance dissolving into pale wet ink . Restrained palette of ink black, slate, warm grey and touches of ochre and moss. The lower part of the picture is open empty ground with quiet texture. Even soft light, no cast shadows. No people, no animals, no writing, no letters, no seal stamps, no border, ancient setting only, no modern objects. The inside of a cultivator's stone cave: dark folded rock walls, hanging stalactites, a stepped stone dais with a round bronze alchemy cauldron glowing faintly, two stone oil lamps with warm flames, damp uneven rock floor. Deep ink shadows, the only warm colour comes from the lamps. The painting fills the whole picture right up to all four edges and corners, no white border, no torn paper edge, no vignette. Dark stone fills the bottom of the picture."
+ },
+ {
+  "id": "i_guard_idle",
+  "w": 576,
+  "h": 896,
+  "seed": 301,
+  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: clothing built from rich wet ink washes with soft dry-brush texture and believable weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A sturdy ancient Chinese town guard in his thirties, stern face, short beard, dark lamellar armour over a dull blue tunic, simple iron helmet, cloth leg wraps, holding one long spear upright in his right hand. Standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
+ },
+ {
+  "id": "i_robber_idle",
+  "w": 576,
+  "h": 896,
+  "seed": 302,
+  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: clothing built from rich wet ink washes with soft dry-brush texture and believable weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A rough ancient Chinese highway bandit, scarred face with a dark cloth mask over nose and mouth, ragged charcoal jacket with fur collar, wide sash, wrapped forearms, holding one broad single-edged sabre low in his right hand. Standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
+ },
+ {
+  "id": "i_merchant_idle",
+  "w": 576,
+  "h": 896,
+  "seed": 411,
+  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: clothing built from rich wet ink washes with soft dry-brush texture and believable weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A stout prosperous ancient Chinese shopkeeper in his fifties, round friendly shrewd face, thin moustache, long loose brown silk robe with a wide dark sash around a round belly and a dark sleeveless overcoat, black soft cloth cap, both hands clasped politely in front of his chest inside wide sleeves. Strictly traditional ancient Chinese clothing with crossed overlapping collars tied by sashes; absolutely no buttons, no pockets, no waistcoat, no shirt collar, nothing modern or western. Standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
+ },
+ {
+  "id": "i_elder_idle",
+  "w": 576,
+  "h": 896,
+  "seed": 304,
+  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: clothing built from rich wet ink washes with soft dry-brush texture and believable weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A lean ancient Chinese cultivator elder with long white hair and a long white beard, deep-set wise eyes, plain layered ash-white and slate robe, one tall gnarled wooden staff in his right hand. Standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
+ },
+ {
+  "id": "i_daoist_idle",
+  "w": 576,
+  "h": 896,
+  "seed": 414,
+  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: clothing built from rich wet ink washes with soft dry-brush texture and believable weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A middle-aged Daoist priest, calm severe face, thin black beard, hair in a topknot with a lotus crown, layered dark grey and black Daoist robe with wide sleeves, holding one fly-whisk in his left hand: a short dark wooden handle with a long thick tail of white horsehair draped over his forearm; right hand empty. Strictly traditional ancient Chinese clothing with crossed overlapping collars tied by sashes; absolutely no buttons, no pockets, no waistcoat, no shirt collar, nothing modern or western. Standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
+ },
+ {
+  "id": "i_child_idle",
+  "w": 576,
+  "h": 896,
+  "seed": 412,
+  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: clothing built from rich wet ink washes with soft dry-brush texture and believable weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A twelve year old apprentice boy in ancient China, lively honest face, hair tied in two small buns, modest patched moss-green hemp tunic with crossed collar tied at the waist by a rope belt, loose trousers, straw sandals, a small bamboo herb basket on his back. Realistic painted face, not a cartoon. Strictly traditional ancient Chinese clothing with crossed overlapping collars tied by sashes; absolutely no buttons, no pockets, no waistcoat, no shirt collar, nothing modern or western. Standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
+ },
+ {
+  "id": "i_lady_idle",
+  "w": 576,
+  "h": 896,
+  "seed": 413,
+  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: clothing built from rich wet ink washes with soft dry-brush texture and believable weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A dignified ancient Chinese noblewoman in her thirties, composed gentle face, elaborate modest hair bun with jade pins, modest layered deep plum-red outer robe with pale jade trim over an ivory long skirt, broad flowing sleeves, long embroidered sash hanging down, hands folded inside her sleeves. Rich plum and jade colours. Strictly traditional ancient Chinese clothing with crossed overlapping collars tied by sashes; absolutely no buttons, no pockets, no waistcoat, no shirt collar, nothing modern or western. Standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
+ },
+ {
+  "id": "i_demon_idle",
+  "w": 576,
+  "h": 896,
+  "seed": 308,
+  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: clothing built from rich wet ink washes with soft dry-brush texture and believable weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A sinister demonic cultivator, gaunt pale face, two short curved dark horns, long loose black hair with a dark red streak, high-collared black and dark crimson robe with ragged hem, clawed pale hands, faint black smoke at the hem. Standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
+ },
+ {
+  "id": "i_mojuren_idle",
+  "w": 576,
+  "h": 896,
+  "seed": 309,
+  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: clothing built from rich wet ink washes with soft dry-brush texture and believable weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A cunning elderly physician of ancient China, thin hollow-cheeked face, narrow calculating eyes, grey goatee, grey hair in a cloth wrap, layered faded brown and olive robe, wooden medicine box on a strap, one thin walking cane in his right hand. Standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
+ },
+ {
+  "id": "i_rabbit_idle",
+  "w": 768,
+  "h": 576,
+  "seed": 334,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A plump grey spirit hare with alert ears and mischievous eyes, sitting ready to bolt. Side view facing right, entire creature visible with margin, even soft light, no cast shadow, plain flat light grey background. No text."
+ },
+ {
+  "id": "i_monkey_idle",
+  "w": 768,
+  "h": 576,
+  "seed": 335,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A scruffy brown mountain monkey with a pale face and long tail, crouching with a cheeky snarl. Side view facing right, entire creature visible with margin, even soft light, no cast shadow, plain flat light grey background. No text."
+ },
+ {
+  "id": "i_boar_idle",
+  "w": 768,
+  "h": 576,
+  "seed": 336,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A heavy bristled black wild boar with curved tusks, head lowered. Side view facing right, entire creature visible with margin, even soft light, no cast shadow, plain flat light grey background. No text."
+ },
+ {
+  "id": "i_weasel_idle",
+  "w": 768,
+  "h": 576,
+  "seed": 337,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A slender yellow-brown weasel with a long body and bushy tail, standing alert. Side view facing right, entire creature visible with margin, even soft light, no cast shadow, plain flat light grey background. No text."
+ },
+ {
+  "id": "i_snake_idle",
+  "w": 768,
+  "h": 576,
+  "seed": 338,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A thick emerald-green bamboo viper coiled on the ground with its head raised in an S shape, tongue out. Side view facing right, entire creature visible with margin, even soft light, no cast shadow, plain flat light grey background. No text."
+ },
+ {
+  "id": "i_bee_idle",
+  "w": 768,
+  "h": 576,
+  "seed": 339,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A giant spirit bee the size of a cat, golden and black banded furry body, four translucent veined wings spread in flight, long stinger. Side view facing right, entire creature visible with margin, even soft light, no cast shadow, plain flat light grey background. No text."
+ },
+ {
+  "id": "i_lizard_idle",
+  "w": 768,
+  "h": 576,
+  "seed": 340,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A large grey-brown lizard armoured with rough stone-like plates, low wide stance, thick tail. Side view facing right, entire creature visible with margin, even soft light, no cast shadow, plain flat light grey background. No text."
+ },
+ {
+  "id": "i_golem_idle",
+  "w": 768,
+  "h": 576,
+  "seed": 341,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A squat ancient guardian golem built of cracked mossy stone blocks, glowing dull amber eyes, huge fists, standing in three-quarter view. Side view facing right, entire creature visible with margin, even soft light, no cast shadow, plain flat light grey background. No text."
+ },
+ {
+  "id": "i_bat_idle",
+  "w": 768,
+  "h": 576,
+  "seed": 342,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A large dark purple-brown cave bat demon in flight with leathery wings spread wide, red eyes, sharp fangs. Side view facing right, entire creature visible with margin, even soft light, no cast shadow, plain flat light grey background. No text."
+ },
+ {
   "id": "i_hero_hurt2",
   "w": 704,
   "h": 768,
@@ -69,69 +215,6 @@
    "../../.work/z_altar/beauty.png"
   ],
   "prompt": "Repaint this 3D blockout. Keep exactly the same composition, camera angle and object silhouettes as the reference. Refined Chinese ink wash landscape blended with thick gouache for a cinematic xianxia game: foreground objects solid and richly textured with dry-brush ink and muted mineral colour, middle distance in softer washes, far distance dissolving into pale wet ink and blank misty rice paper. Restrained palette of ink black, slate, warm grey and touches of ochre and moss. The lower part of the picture is open empty ground with quiet texture. Even soft light, no cast shadows. No people, no animals, no writing, no letters, no seal stamps, no border, ancient setting only, no modern objects. An ancient stone teleportation platform in the mountains: a round tiered stone dais with weathered carved pillars around concentric engraved rings, broad stone steps, two bronze braziers with small flames on plinths, cracked flagstones, tall pillars of rock fading into mist."
- },
- {
-  "id": "i_guard_idle",
-  "w": 576,
-  "h": 896,
-  "seed": 301,
-  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: clothing built from rich wet ink washes with soft dry-brush texture and believable weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A sturdy ancient Chinese town guard in his thirties, stern face, short beard, dark lamellar armour over a dull blue tunic, simple iron helmet, cloth leg wraps, holding one long spear upright in his right hand. Standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
- },
- {
-  "id": "i_robber_idle",
-  "w": 576,
-  "h": 896,
-  "seed": 302,
-  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: clothing built from rich wet ink washes with soft dry-brush texture and believable weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A rough ancient Chinese highway bandit, scarred face with a dark cloth mask over nose and mouth, ragged charcoal jacket with fur collar, wide sash, wrapped forearms, holding one broad single-edged sabre low in his right hand. Standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
- },
- {
-  "id": "i_merchant_idle",
-  "w": 576,
-  "h": 896,
-  "seed": 303,
-  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: clothing built from rich wet ink washes with soft dry-brush texture and believable weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A stout prosperous ancient Chinese shopkeeper in his fifties, round friendly shrewd face, thin moustache, brown silk robe with dark waistcoat, black cloth cap, one hand stroking his moustache, the other holding a small abacus. Standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
- },
- {
-  "id": "i_elder_idle",
-  "w": 576,
-  "h": 896,
-  "seed": 304,
-  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: clothing built from rich wet ink washes with soft dry-brush texture and believable weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A lean ancient Chinese cultivator elder with long white hair and a long white beard, deep-set wise eyes, plain layered ash-white and slate robe, one tall gnarled wooden staff in his right hand. Standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
- },
- {
-  "id": "i_daoist_idle",
-  "w": 576,
-  "h": 896,
-  "seed": 305,
-  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: clothing built from rich wet ink washes with soft dry-brush texture and believable weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A middle-aged Daoist priest, calm severe face, thin black beard, hair in a topknot with a lotus crown, layered dark grey and black Daoist robe with wide sleeves, one white horsehair whisk resting on his left arm. Standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
- },
- {
-  "id": "i_child_idle",
-  "w": 576,
-  "h": 896,
-  "seed": 306,
-  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: clothing built from rich wet ink washes with soft dry-brush texture and believable weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A twelve year old apprentice boy in ancient China, lively honest face, hair tied in two small buns, modest patched grey-green cotton jacket and trousers, straw sandals, a small bamboo herb basket on his back. Standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
- },
- {
-  "id": "i_lady_idle",
-  "w": 576,
-  "h": 896,
-  "seed": 307,
-  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: clothing built from rich wet ink washes with soft dry-brush texture and believable weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A dignified ancient Chinese noblewoman in her thirties, composed gentle face, elaborate modest hair bun with jade pins, modest layered plum and grey silk robes with wide sleeves and long skirt, hands folded inside her sleeves. Standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
- },
- {
-  "id": "i_demon_idle",
-  "w": 576,
-  "h": 896,
-  "seed": 308,
-  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: clothing built from rich wet ink washes with soft dry-brush texture and believable weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A sinister demonic cultivator, gaunt pale face, two short curved dark horns, long loose black hair with a dark red streak, high-collared black and dark crimson robe with ragged hem, clawed pale hands, faint black smoke at the hem. Standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
- },
- {
-  "id": "i_mojuren_idle",
-  "w": 576,
-  "h": 896,
-  "seed": 309,
-  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: clothing built from rich wet ink washes with soft dry-brush texture and believable weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A cunning elderly physician of ancient China, thin hollow-cheeked face, narrow calculating eyes, grey goatee, grey hair in a cloth wrap, layered faded brown and olive robe, wooden medicine box on a strap, one thin walking cane in his right hand. Standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
  },
  {
   "id": "i_guard_strike",
@@ -396,69 +479,6 @@
    "../../.work/paint/i_mojuren_idle.png"
   ],
   "refmax": 704
- },
- {
-  "id": "i_rabbit_idle",
-  "w": 768,
-  "h": 576,
-  "seed": 334,
-  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A plump grey spirit hare with alert ears and mischievous eyes, sitting ready to bolt. Side view facing right, entire creature visible with margin, even soft light, no cast shadow, plain flat light grey background. No text."
- },
- {
-  "id": "i_monkey_idle",
-  "w": 768,
-  "h": 576,
-  "seed": 335,
-  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A scruffy brown mountain monkey with a pale face and long tail, crouching with a cheeky snarl. Side view facing right, entire creature visible with margin, even soft light, no cast shadow, plain flat light grey background. No text."
- },
- {
-  "id": "i_boar_idle",
-  "w": 768,
-  "h": 576,
-  "seed": 336,
-  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A heavy bristled black wild boar with curved tusks, head lowered. Side view facing right, entire creature visible with margin, even soft light, no cast shadow, plain flat light grey background. No text."
- },
- {
-  "id": "i_weasel_idle",
-  "w": 768,
-  "h": 576,
-  "seed": 337,
-  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A slender yellow-brown weasel with a long body and bushy tail, standing alert. Side view facing right, entire creature visible with margin, even soft light, no cast shadow, plain flat light grey background. No text."
- },
- {
-  "id": "i_snake_idle",
-  "w": 768,
-  "h": 576,
-  "seed": 338,
-  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A thick emerald-green bamboo viper coiled on the ground with its head raised in an S shape, tongue out. Side view facing right, entire creature visible with margin, even soft light, no cast shadow, plain flat light grey background. No text."
- },
- {
-  "id": "i_bee_idle",
-  "w": 768,
-  "h": 576,
-  "seed": 339,
-  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A giant spirit bee the size of a cat, golden and black banded furry body, four translucent veined wings spread in flight, long stinger. Side view facing right, entire creature visible with margin, even soft light, no cast shadow, plain flat light grey background. No text."
- },
- {
-  "id": "i_lizard_idle",
-  "w": 768,
-  "h": 576,
-  "seed": 340,
-  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A large grey-brown lizard armoured with rough stone-like plates, low wide stance, thick tail. Side view facing right, entire creature visible with margin, even soft light, no cast shadow, plain flat light grey background. No text."
- },
- {
-  "id": "i_golem_idle",
-  "w": 768,
-  "h": 576,
-  "seed": 341,
-  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A squat ancient guardian golem built of cracked mossy stone blocks, glowing dull amber eyes, huge fists, standing in three-quarter view. Side view facing right, entire creature visible with margin, even soft light, no cast shadow, plain flat light grey background. No text."
- },
- {
-  "id": "i_bat_idle",
-  "w": 768,
-  "h": 576,
-  "seed": 342,
-  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A large dark purple-brown cave bat demon in flight with leathery wings spread wide, red eyes, sharp fangs. Side view facing right, entire creature visible with margin, even soft light, no cast shadow, plain flat light grey background. No text."
  },
  {
   "id": "i_rabbit_strike",
