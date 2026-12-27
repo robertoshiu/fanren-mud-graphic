@@ -4,7 +4,7 @@ import { lerp, mix, newCanvas, rgba } from './util.js';
 import { weapon } from './brush.js';
 import { cloth, curve, gem, hairTone, lock, metal, plate, smooth, strip, taper, tone, wind } from './cloth.js';
 import { arm, belt, elbowOf, hand, pauldron, torso } from './anatomy.js';
-import { drawCrown, drawFace, drawHairFront, skinOf } from './face.js';
+import { drawCrown, drawFace, drawHairFront, setDetail, skinOf } from './face.js';
 
 const TAU = Math.PI * 2;
 const { sin, cos, max, min, PI } = Math;
@@ -14,8 +14,8 @@ const HB = { x: -72, y: -152, w: 144, h: 276 }; // 面容圖的範圍（面容�
 const heads = new Map();
 
 // 整顆頭（面容座標）。大圖直接描，小圖才先存成圖
-function paintHead(x, A, blink) {
-  drawFace(x, A, blink); if (!A.hat || A.hat === 'scarf') drawHairFront(x, A); else if (A.hat !== 'helmet') drawHairFront(x, { ...A, wild: false });
+function paintHead(x, A, blink, fine = true) {
+  setDetail(fine); drawFace(x, A, blink); if (!A.hat || A.hat === 'scarf') drawHairFront(x, A); else if (A.hat !== 'helmet') drawHairFront(x, { ...A, wild: false });
   drawCrown(x, A); if (A.hat) hat(x, A);
 }
 function headSprite(A, u, blink) {
@@ -25,7 +25,7 @@ function headSprite(A, u, blink) {
   const s = q * HEAD * (q < 3 ? 1.6 : 1);
   c = newCanvas(Math.ceil(HB.w * s), Math.ceil(HB.h * s));
   const x = c.getContext('2d'); x.scale(s, s); x.translate(-HB.x, -HB.y); x.lineJoin = 'round';
-  paintHead(x, A, blink);
+  paintHead(x, A, blink, s > 0.62); // 小圖不畫看不見的髮絲
   if (heads.size > 160) heads.clear();
   heads.set(key, c);
   return c;
@@ -109,7 +109,7 @@ export function drawXian(ctx, A, p, o) {
   if (!g?.behind) arm(ctx, A, S0, [ox, oy], t, true, hq, g ? g.nearHand || 'rest' : pole ? 'grip' : 'seal', g?.nearTurn, false, chest);
   if (A.shoulder) { const q = B * (F ? 0.72 : 0.86); pauldron(ctx, A, [S1[0] + 1.9, S1[1] - 0.6], elbowOf(S1, [hx, hy], 1, B, g?.tuck), 1, q, 0.8); pauldron(ctx, A, [S0[0] - 1.8, S0[1] - 0.6], g?.behind ? [S0[0] - 5, S0[1] + 16] : elbowOf(S0, [ox, oy], -1, B), -1, q); }
   // 兩綹長鬢自耳後落到胸前，把頭與肩連成一體
-  if (A.style !== 'bald' && A.hat !== 'helmet' && !A.short) { const L = A.style === 'loose' || F ? 1.25 : 1; for (const [x, a, b, l, w] of [[-4.2, -6.2, -5, 25, 2.3], [-3.8, -5, -6.6, 20, 1.5], ...(L > 1 ? [[4.7, 6.4, 6.2, 21, 1.9]] : [])]) { const q = wind(curve([hx0 + x * 0.45, hy0 - 2, hx0 + a, hy0 + 4, hx0 + b + 1, hy0 + 14, hx0 + b, hy0 + l * L], 10), t, x, 0.8); ctx.save(); ctx.translate(-0.6, 0.6); taper(ctx, q.slice(4), w * 0.8, '#0a0612', 0.3); ctx.restore(); lock(ctx, q, w, H, { hq, root: 0.5 }); } }
+  if (A.style !== 'bald' && A.hat !== 'helmet' && !A.short && !A.vis.up) { const L = A.style === 'loose' || F ? 1.25 : 1; for (const [x, a, b, l, w] of [[-4.2, -6.2, -5, 25, 2.3], [-3.8, -5, -6.6, 20, 1.5], ...(L > 1 ? [[4.7, 6.4, 6.2, 21, 1.9]] : [])]) { const q = wind(curve([hx0 + x * 0.45, hy0 - 2, hx0 + a, hy0 + 4, hx0 + b + 1, hy0 + 14, hx0 + b, hy0 + l * L], 10), t, x, 0.8); ctx.save(); ctx.translate(-0.6, 0.6); taper(ctx, q.slice(4), w * 0.8, '#0a0612', 0.3); ctx.restore(); lock(ctx, q, w, H, { hq, root: 0.5 }); } }
   // 頭
   const beat = (((t - 900) % 3200) + 3200) % 3200, blink = beat > 2500 && beat < 2760 ? (beat < 2570 || beat > 2690 ? 0.55 : 1) : 0, spr = u > 3 ? null : headSprite(A, u, o.still ? 0 : blink); // 頭只轉動、不受身體的斜切影響：先找出頸在畫面上的位置，再回到沒有變形的座標作畫
   { const M = ctx.getTransform(), I = base0.inverse(), q = I.multiply(M), nx = hx0 - 0.6, ny = hy0 + 7.6, X = q.a * nx + q.c * ny + q.e, Y = q.b * nx + q.d * ny + q.f; ctx.save(); ctx.setTransform(base0); ctx.translate(X, Y); ctx.rotate(hang + bend * 0.6 + p.lean * 0.35); ctx.translate(0.6, -7.6); const k = HEAD * (A.headScale || 1) * (A.headBig || 1); // headScale 是孩童比例（連身高一起縮），headBig 只放大頭

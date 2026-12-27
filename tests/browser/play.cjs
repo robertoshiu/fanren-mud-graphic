@@ -113,8 +113,8 @@ const T = {
     ok('文字停在最新一行', stick);
     await p.click('.gfx-fold'); await p.waitForTimeout(300);
     ok('可收合，文字區變大', (await heights(p)).stage === 0 && (await heights(p)).out > 0.75);
-    await p.click('.gfx-fold'); await p.waitForTimeout(400);
-    ok('可展開，畫面恢復', (await colors(p)) > 40);
+    await p.click('.gfx-fold'); let seen = 0; for (let i = 0; i < 10 && seen <= 40; i++) { await p.waitForTimeout(300); seen = await colors(p); }
+    ok('可展開，畫面恢復', seen > 40, seen);
     await p.click('#tab-more'); await p.click('#tab-cave'); await p.waitForTimeout(400);
     ok('洞府分頁有內容', /洞府/.test(await p.textContent('#tp-cave')));
     await run(p, 'save'); ok('存檔成功', /存檔完畢/.test(await out(p)));

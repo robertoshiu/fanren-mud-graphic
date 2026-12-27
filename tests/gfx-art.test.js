@@ -10,6 +10,7 @@ import { BEDS, mixOf } from '../gfx/sound.js';
 import { attireOf } from '../gfx/attire.js';
 import { GESTURES } from '../gfx/figures-xian.js';
 import { MOODS } from '../gfx/face.js';
+import { VISAGES } from '../gfx/visage.js';
 import { createSettings } from '../gfx/settings.js';
 
 test('名字說得出的生物畫成該物種，人與傀儡不套用', () => {
@@ -67,4 +68,15 @@ test('影格庫滿了淘汰舊影格時，不銷毀還有人在用的那一張',
     draw('舊識', 2); // 回來時新姿態還沒畫好，先用舊的頂著
     assert.equal(jobs.length, 1);
   } finally { globalThis.document = had; }
+});
+
+test('臉有辨識度：要角一人一張臉，魔、鬼、屍不套人臉，同行不撞臉', () => {
+  const face = (a) => attireOf({ shape: 'human', ...a }).vis;
+  const looks = ['hanli', 'nangongwan', 'mojuren', 'quhun', 'lihuayuan', 'xiangzhili', 'yuancha', 'yinyue', 'ziling', 'dayan', 'baohua', 'maliang'];
+  for (const look of looks) { assert.ok(VISAGES[look], look); assert.equal(face({ name: look, look }).key, look); }
+  for (const [name, kinds] of [['血骨魔君', ['demon', 'void']], ['血影魔尊', ['demon', 'void']], ['夜叉鬼將', ['demon']], ['陰冥渡口鬼卒', ['void']], ['玄黑甲屍', ['void']], ['官道運糧屍傀', ['dead']], ['妖林遊屍', ['dead']]]) assert.ok(kinds.includes(face({ name }).kind), `${name} ${face({ name }).kind}`);
+  for (const name of ['衛青羽', '玄冥子', '善屍', '王青石', '鬼靈門死士']) assert.ok(['human', 'slit'].includes(face({ name }).kind), name);
+  // 兩百個普通名字：五官組合幾乎不重複，同一個名字每次都一樣
+  const sign = (v) => [v.key, v.fringe, v.nk, v.bk, v.whisk, v.hairdo, v.tone, Math.round(v.eh), Math.round(v.jaw / 3)].join();
+  for (const female of [false, true]) { const seen = new Set(); for (let i = 0; i < 200; i++) seen.add(sign(face({ name: `${'趙錢孫李周吳鄭王馮陳'[i % 10]}${'青明玉遠山'[(i / 10 | 0) % 5]}${'石月川松'[i / 50 | 0]}`, female }))); assert.ok(seen.size >= 190, `${female ? '女' : '男'} ${seen.size}`); }
 });

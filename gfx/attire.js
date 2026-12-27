@@ -2,6 +2,7 @@
 import { mix, rgba } from './util.js';
 import { outfitOf } from './wardrobe.js';
 import { LOOK_ATTIRE } from './attire-looks.js';
+import { visageOf } from './visage.js';
 
 // 主角五個境界：布衣 → 青衫 → 玄甲 → 紫金 → 白金仙尊
 const HERO = [
@@ -44,6 +45,14 @@ export function attireOf(a) {
     }
     if (f.role === 'monk') A.hair = '#e8e4e0';
   }
+  { const f = outfitOf(a), v = A.vis = visageOf(a, f.role, f.h), n = (k, l) => l[(f.h >>> k) % l.length];
+    // 魔、鬼、屍的膚色與瞳色跟著骨相走
+    if (!a.look) { const s = { lord: ['blood', 'slate', 'blood'], lord2: ['dusk', 'slate'], lord3: ['bone', 'lead'], ghoul: ['bone', 'dusk', 'moss'], yaksha: ['blood', 'slate', 'moss'], wraith: ['spirit'], zombie: ['moss', 'bone'], puppet: ['bone', 'moss'], ironcorpse: ['lead'], beastkin: ['ash', 'warm'], temptress: ['pale', 'dusk'] }[v.key]; if (s) A.skin = n(5, s); if (['lord', 'lord2', 'lord3', 'yaksha'].includes(v.key)) { A.eye = n(8, ['#ffb02a', '#ff4a2a', '#ffe04a']); A.tattoo = A.skin === 'blood' ? '#2a0812' : n(3, ['#c0203a', '#3a0a2a', '#7a1ad0']); } if (v.key === 'wraith') { A.eye = '#9fe8ff'; A.hair = n(4, ['#dfe8f0', '#12141c']); } if (v.key === 'ironcorpse') A.eye = '#ff5a3a'; if (f.role === 'corpse') { A.lip = null; A.talisman = v.key === 'zombie'; if (v.key === 'ghoul') { A.hat = null; A.crown = 'none'; A.wild = true; A.hair = n(6, ['#d8d6cc', '#2a2024', '#6a2020']); } if (v.key === 'ironcorpse') { A.hat = null; A.crown = 'none'; A.shoulder = 2; A.plateTone = '#5a646c'; } if (v.key === 'puppet') { A.hat = null; A.crown = 'none'; } } }
+  }
+  if (A.vis.tone) A.skin = A.vis.tone;
+  if (A.vis.hairdo && !A.hat && A.style !== 'bald' && ['pins', 'guan', 'cord'].includes(A.crown)) { A.band = A.vis.hairdo === 'band'; A.crown = A.band ? 'cord' : A.vis.hairdo; }
+  if (A.vis.grow && !A.beard) { A.beard = 1; A.vis.whisk = A.vis.grow; }
+  if (A.hat === 'helmet') { const k = A.vis.cheek * 10 | 0; A.plume ||= ['#b8332c', '#2f5fa8', '#d8d4c8', '#2c2a34', '#3f8a5a', '#c88a2a'][k % 6]; A.steel ||= ['#9fb0c2', '#c0a878', '#5a6472', '#a8b4b8'][(k >> 2) % 4]; }
   A.id = key; A.gold ||= '#d2ae62'; A.trim ||= '#9ab0c8'; A.name = a.name;
   if (cache.size > 400) cache.clear();
   cache.set(key, A);
