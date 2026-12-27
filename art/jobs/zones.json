@@ -114,15 +114,15 @@
   "id": "i_snake_idle",
   "w": 768,
   "h": 576,
-  "seed": 338,
-  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A thick emerald-green bamboo viper coiled on the ground with its head raised in an S shape, tongue out. Side view facing right, entire creature visible with margin, even soft light, no cast shadow, plain flat light grey background. No text."
+  "seed": 432,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A thick emerald-green pit viper snake, side view facing right, body lying in loose overlapping coils covered in fine smooth scales, neck raised in an S shape, triangular head, tongue flicking out. Natural supple reptile body, pale yellow-green belly. Entire creature visible with margin, even soft light, plain flat light grey background. No text."
  },
  {
   "id": "i_bee_idle",
   "w": 768,
   "h": 576,
-  "seed": 339,
-  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A giant spirit bee the size of a cat, golden and black banded furry body, four translucent veined wings spread in flight, long stinger. Side view facing right, entire creature visible with margin, even soft light, no cast shadow, plain flat light grey background. No text."
+  "seed": 431,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A single giant honeybee insect hovering in mid-air, side view facing right: large compound insect eyes, two bent antennae, fuzzy golden thorax, black and gold banded abdomen ending in a long sharp stinger, six thin jointed insect legs dangling, translucent veined wings raised. Anatomically a real bee, nothing mammal-like. Not touching any ground. Entire creature visible with margin, even soft light, plain flat light grey background. No text."
  },
  {
   "id": "i_lizard_idle",
@@ -135,26 +135,15 @@
   "id": "i_golem_idle",
   "w": 768,
   "h": 576,
-  "seed": 341,
-  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A squat ancient guardian golem built of cracked mossy stone blocks, glowing dull amber eyes, huge fists, standing in three-quarter view. Side view facing right, entire creature visible with margin, even soft light, no cast shadow, plain flat light grey background. No text."
+  "seed": 434,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A towering ancient stone guardian statue come to life, three-quarter view facing right: body assembled from heavy rectangular weathered granite blocks with deep gaps between them, flat angular carved stone mask for a face with two narrow slits of amber light, broad shoulders, massive square stone fists, moss and thin ink cracks. Menacing, architectural, clearly made of masonry, not an animal. Entire creature visible with margin, even soft light, plain flat light grey background. No text."
  },
  {
   "id": "i_bat_idle",
   "w": 768,
   "h": 576,
-  "seed": 342,
-  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A large dark purple-brown cave bat demon in flight with leathery wings spread wide, red eyes, sharp fangs. Side view facing right, entire creature visible with margin, even soft light, no cast shadow, plain flat light grey background. No text."
- },
- {
-  "id": "i_hero_hurt2",
-  "w": 704,
-  "h": 768,
-  "seed": 777,
-  "ref": [
-   "../../.work/paint/i_hero_idle.png"
-  ],
-  "refmax": 704,
-  "prompt": "Fighting pose: the character has just been struck hard from the right and recoils: upper body bent sharply backwards and twisted away to the left, head thrown back with a pained grimace, front foot lifted off the ground, left arm flung up, right hand low holding exactly one jade-green sword, no scabbard, no second sword, no knife, left hand empty, robe, sleeves and hair whipping forward to the right. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood."
+  "seed": 433,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A single large bat hovering in mid-air, facing right in three-quarter view: small furry dark purple-brown body, two long leathery wings spread wide open to both sides, big pointed ears, red eyes, short snout with sharp fangs, two small clawed feet tucked under. A real bat, no tail, no four legs, not a dragon. Not touching any ground. Entire creature visible with margin, even soft light, plain flat light grey background. No text."
  },
  {
   "id": "z_town",
@@ -215,6 +204,17 @@
    "../../.work/z_altar/beauty.png"
   ],
   "prompt": "Repaint this 3D blockout. Keep exactly the same composition, camera angle and object silhouettes as the reference. Refined Chinese ink wash landscape blended with thick gouache for a cinematic xianxia game: foreground objects solid and richly textured with dry-brush ink and muted mineral colour, middle distance in softer washes, far distance dissolving into pale wet ink and blank misty rice paper. Restrained palette of ink black, slate, warm grey and touches of ochre and moss. The lower part of the picture is open empty ground with quiet texture. Even soft light, no cast shadows. No people, no animals, no writing, no letters, no seal stamps, no border, ancient setting only, no modern objects. An ancient stone teleportation platform in the mountains: a round tiered stone dais with weathered carved pillars around concentric engraved rings, broad stone steps, two bronze braziers with small flames on plinths, cracked flagstones, tall pillars of rock fading into mist."
+ },
+ {
+  "id": "i_hero_hurt2",
+  "w": 704,
+  "h": 768,
+  "seed": 777,
+  "ref": [
+   "../../.work/paint/i_hero_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "Fighting pose: the character has just been struck hard from the right and recoils: upper body bent sharply backwards and twisted away to the left, head thrown back with a pained grimace, front foot lifted off the ground, left arm flung up, right hand low holding exactly one jade-green sword, no scabbard, no second sword, no knife, left hand empty, robe, sleeves and hair whipping forward to the right. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood."
  },
  {
   "id": "i_guard_strike",
@@ -595,7 +595,7 @@
   "w": 832,
   "h": 576,
   "seed": 353,
-  "prompt": "The same creature dives to the right with its abdomen curled forward and the stinger thrust out. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
+  "prompt": "The same creature in mid-air, no ground, dives to the right with its abdomen curled forward and the stinger thrust out. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
   "ref": [
    "../../.work/paint/i_bee_idle.png"
   ],
@@ -661,7 +661,7 @@
   "w": 832,
   "h": 576,
   "seed": 359,
-  "prompt": "The same creature swoops to the right with claws and fangs forward, wings swept back. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
+  "prompt": "The same creature in mid-air, no ground, swoops to the right with claws and fangs forward, wings swept back. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
   "ref": [
    "../../.work/paint/i_bat_idle.png"
   ],
@@ -675,6 +675,35 @@
   "prompt": "The same creature lies defeated on the ground on its side, limp, eyes closed. Seen from the side at ground level. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
   "ref": [
    "../../.work/paint/i_bat_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_hawk_idle",
+  "w": 768,
+  "h": 576,
+  "seed": 441,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A single fierce spirit hawk hovering in mid-air, facing right in three-quarter view: slate-blue and ochre feathers with inky tips, two broad feathered wings raised and spread, hooked beak, golden eyes, talons hanging ready. Not touching any ground. Entire creature visible with margin, even soft light, plain flat light grey background. No text."
+ },
+ {
+  "id": "i_hawk_strike",
+  "w": 832,
+  "h": 576,
+  "seed": 442,
+  "prompt": "The same creature in mid-air, no ground, swoops to the right with both talons thrust forward, beak open, wings swept back. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_hawk_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_hawk_down",
+  "w": 768,
+  "h": 448,
+  "seed": 443,
+  "prompt": "The same creature lies defeated on the ground on its side, limp, eyes closed. Seen from the side at ground level. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_hawk_idle.png"
   ],
   "refmax": 704
  }

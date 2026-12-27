@@ -12,4 +12,16 @@
 | 5 特效 | `python art/effekseer/slash.py <資料夾>`，再用 Linux 版 Effekseer：`Effekseer -cui -in slash.efkproj -e slash.efk`（需系統套件 `libopengl0`） |
 | 6 檢查 | `cd lab && npm install`，再 `node phase0/check.cjs`、`node phase1/build.mjs && node phase1/check.cjs [截圖資料夾] [desk｜phone｜webgpu]` |
 
+線上版（階段二起）：
+
+| 步驟 | 指令 |
+| --- | --- |
+| 地貌草模 | `python art/blender/zone_sets.py <town｜grove｜cave｜steppe｜water｜altar> .work/z_town 1024 640 6` |
+| 批次繪製（可中斷，重跑會略過已完成的） | `python art/tools/paint.py <模型資料夾> art/jobs/zones.json .work/paint` |
+| 人物切圖、量測比例 | 定案原圖放 `.work/ready/i_<誰>_<姿勢>.png`，執行 `python art/tools/cast.py .work/ready online/assets/cast <birefnet.onnx> <depth.onnx>`，自動更新 `online/cast.gen.js` |
+| 命中特效 | `python art/effekseer/strikes.py online/assets/fx <Effekseer>` |
+| 檢查動作是否連貫 | `node tests/browser/film.cjs 輸出.jpg <duel｜kill｜guard> 起始毫秒 間隔毫秒 格數` |
+
+姿勢名稱：`idle` 站立、`ready` 起手、`strike` 出招、`chop` 躍劈、`cast` 施法、`guard` 格擋、`hurt` 受擊、`down` 倒地、`walk` 行走。缺的姿勢會自動用最接近的代替，不必每人畫滿。
+
 規則：底圖用均勻天光，不烘日照；提示詞寫明不要文字；人物提示詞寫明不要描邊線。

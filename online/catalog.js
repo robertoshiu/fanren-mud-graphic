@@ -26,7 +26,7 @@ export const ROOM_IDS = Object.keys(ROOMS);
 const KIND = {
   hero: [1, 'sword'], hera: [0.97, 'sword'], quhun: [1.08, 'fist'], wang: [1.03, 'sword'], youth: [1, 'sword'], maid: [0.95, 'sword'],
   guard: [1.04, 'spear'], robber: [1.01, 'sword'], merchant: [0.96, 'fist'], elder: [0.97, 'spear'], daoist: [1.01, 'palm'], child: [0.74, 'fist'], lady: [0.97, 'palm'], demon: [1.06, 'claw'], mojuren: [0.96, 'palm'],
-  dog: [0.56, 'claw'], wolf: [0.70, 'claw'], rabbit: [0.30, 'claw'], monkey: [0.52, 'claw'], boar: [0.58, 'claw'], weasel: [0.34, 'claw'], snake: [0.52, 'claw'], bee: [0.40, 'claw', 0.42], lizard: [0.44, 'claw'], golem: [1.12, 'fist'], bat: [0.50, 'claw', 0.48],
+  dog: [0.56, 'claw'], wolf: [0.70, 'claw'], rabbit: [0.30, 'claw'], monkey: [0.52, 'claw'], boar: [0.58, 'claw'], weasel: [0.34, 'claw'], snake: [0.52, 'claw'], bee: [0.40, 'claw', 0.42], lizard: [0.44, 'claw'], golem: [1.12, 'fist'], bat: [0.50, 'claw', 0.48], hawk: [0.50, 'claw', 0.44],
 };
 export const CAST = Object.fromEntries(Object.entries(KIND).filter(([id]) => MEASURED[id]).map(([id, [tall, arm, fly = 0]]) => [id, {
   arm, fly, tall, face: MEASURED[id].face,
@@ -36,7 +36,7 @@ export const EFFECTS = ['slash', 'stab', 'heavy', 'claw', 'fist', 'hit', 'parry'
 
 const first = (...ids) => ids.find((id) => CAST[id]) || null;
 const BEASTS = [[/兔|鼠|松鼠/, 'rabbit'], [/猴|猿|狒|猩/, 'monkey'], [/豬|彘|牛|犀|象|鹿|羊|馬/, 'boar'], [/鼬|貂|狐|獾|貓/, 'weasel'], [/蜥|鱷|龜|蟾|鱗|甲|龍|蛟|螭/, 'lizard'], [/犬|狗|獒/, 'dog']];
-const SHAPES = { bird: 'bat', serpent: 'snake', insect: 'bee', golem: 'golem', spirit: 'demon' };
+const SHAPES = { bird: 'hawk', serpent: 'snake', insect: 'bee', golem: 'golem', spirit: 'demon' };
 const ROLES = [[/(?<!善|惡|自我)屍|僵/, 'quhun'], [/童|小兒|幼/, 'child'], [/匪|劫|盜|賊|潑皮|扒手|刀客|刀手|響馬|刺客|水匪/, 'robber'], [/(?<!^)衛|將|卒|兵(?!.*(?:坊|掌櫃))|騎|統領|武師|護院|巡|驛/, 'guard'], [/掌櫃|商|販|店|拍賣|行商|管事|管家|掮客|匠/, 'merchant'], [/魔|煞|鬼|妖|邪|血/, 'demon'], [/老|祖|翁|叟|伯|尊者|太上|真君|天君|醫/, 'elder'], [/道人|真人|上人|散修|和尚|僧|禪|執事|教習|先生/, 'daoist']];
 
 // 引擎送來的人物 → 原畫代號。先看專屬，再看身分；同一個名字每次都是同一套
@@ -46,9 +46,10 @@ export function castOf(a, ref) {
   if (a.look === 'quhun') return first('quhun');
   if (a.look === 'mojuren') return first('mojuren', 'elder', 'youth');
   if (name === '王絕楚') return first('wang', 'youth');
-  if (a.shape && a.shape !== 'human' && !a.look) return a.shape === 'beast' ? first(BEASTS.find(([re]) => re.test(name))?.[1], 'wolf') : first(SHAPES[a.shape], 'wolf');
+  if (/蝠/.test(name)) return first('bat', 'wolf');
+  if (a.shape && a.shape !== 'human' && !a.look) return a.shape === 'beast' ? first(BEASTS.find(([re]) => re.test(name))?.[1], 'wolf') : first(SHAPES[a.shape], a.shape === 'bird' ? 'bat' : null, 'wolf');
   const role = ROLES.find(([re]) => re.test(name))?.[1];
-  if (a.female) return role === 'quhun' ? first('quhun') : /夫人|娘|仙子|宮主|聖女|仙姑|掌櫃|婆/.test(name) || a.look ? first('lady', 'maid') : first('maid');
+  if (a.female || /(?:仙子|夫人|侍女|姑)$/.test(name)) return role === 'quhun' ? first('quhun') : /夫人|娘|仙子|宮主|聖女|仙姑|掌櫃|婆/.test(name) || a.look ? first('lady', 'maid') : first('maid');
   return first(role, 'youth');
 }
 // 同一套原畫的不同人：衣色略有冷暖深淺差異
