@@ -1,5 +1,6 @@
 // 線上版的原畫繪圖層：場景與人物用 Three.js 畫在底下的畫布，其餘（名牌、血條、天氣、招名、傷害數字）仍由 gfx/stage.js 負責。
 // 只接收「這一格要畫什麼」，不認得遊戲規則；任何錯誤都回報給舞台，舞台改用原本的畫法。
+import { PACK } from './cast.pack.js';
 import * as THREE from 'three/webgpu';
 import { Fn, pass, texture, uniform, uv, vec2, vec3, vec4, float, mix, smoothstep, max, dot, normalize, pow, sin, time, screenUV, screenCoordinate, saturate, luminance, positionLocal } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
@@ -50,7 +51,7 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
     used.set(group(key), performance.now());
     if (ready.has(key)) return ready.get(key);
     ready.set(key, null);
-    Promise.all(list.map(([f, s]) => get(f, s))).then((t) => { ready.set(key, t); api.onReady?.(key); if (key.endsWith('.idle')) setTimeout(() => api.warm(key.slice(2, -5)), 200); }, () => { setTimeout(() => ready.delete(key), 4000); api.onFail?.(key); });
+    Promise.all(list.map(([f, s]) => get(f, s))).then((t) => { ready.set(key, t); api.onReady?.(key); }, () => { setTimeout(() => ready.delete(key), 4000); api.onFail?.(key); });
     return null;
   };
   // 只留最近用到的 3 張場景、9 套人物在顯示卡上，其餘釋放；再遇到時從瀏覽器快取取回
@@ -58,11 +59,25 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
     if (now - swept < 3000) return; swept = now;
     for (const [head, keep] of [['s:', 3], ['c:', 9]]) {
       const old = [...used].filter(([g]) => g.startsWith(head)).sort((p, q) => q[1] - p[1]).slice(keep).filter(([, at]) => now - at > 15000);
-      for (const [g] of old) { used.delete(g); for (const [key, set] of ready) if (set && group(key) === g) { ready.delete(key); for (const t of set) { t.dispose(); for (const [f, q] of files) q.then((x) => { if (x === t) files.delete(f); }, () => {}); } } }
+      for (const [g] of old) { used.delete(g); for (const [key, set] of ready) if (set && group(key) === g) { ready.delete(key); for (const t of set) { t.dispose(); t.image?.close?.(); for (const [f, q] of files) q.then((x) => { if (x === t) files.delete(f); }, () => {}); } } }
     }
   };
   const sceneSet = (id) => need(`s:${id}`, [[`scenes/${id}.webp`, true], [`scenes/${id}.normal.webp`], [`scenes/${id}.depth.webp`]]);
-  const poseSet = (id, pose) => need(`c:${id}.${pose}`, [[`cast/${id}.${pose}.webp`, true], [`cast/${id}.${pose}.n.webp`]]);
+  // 人物：站姿一檔、其餘動作一檔；每檔上半是顏色、下半是法線，載入後依 PACK 切開。透明處的底色要保留，所以不做預乘
+  const slice = async (img, x, y, w, h, srgb) => {
+    const t = new THREE.Texture(await createImageBitmap(img, x, y, w, h, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }));
+    t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; return t;
+  };
+  const poseSet = (id, pose) => {
+    const key = `c:${id}.${pose}`; used.set(group(key), performance.now()); if (ready.has(key)) return ready.get(key);
+    const part = pose === 'idle' ? 'idle' : 'moves', all = Object.keys(PACK[id] || {}).filter((p) => (p === 'idle') === (part === 'idle')), keys = all.map((p) => `c:${id}.${p}`); keys.forEach((k) => ready.set(k, null)); if (!all.includes(pose)) { ready.set(key, null); return null; }
+    (async () => {
+      const img = new Image(); img.src = `${base}cast/${id}.${part}.webp`; await img.decode();
+      const sets = await Promise.all(all.map((p) => { const [x, ny, w, h] = PACK[id][p]; return Promise.all([slice(img, x, 0, w, h, true), slice(img, x, ny, w, h, false)]); }));
+      sets.forEach((s, i) => ready.set(keys[i], s)); stat.loaded++; api.onReady?.(keys[0]); if (part === 'idle') setTimeout(() => api.warm(id), 200);
+    })().catch(() => { setTimeout(() => keys.forEach((k) => ready.delete(k)), 4000); api.onFail?.(key); });
+    return null;
+  };
 
   // ---------- 著色 ----------
   const v3 = (...n) => uniform(new THREE.Vector3(...n)), num = (n = 0) => uniform(n);
@@ -107,7 +122,7 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
     const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
     m.colorNode = Fn(() => {
       const loose = smoothstep(0.72, 0.12, uv().y), sway = sin(U.t.mul(1.5).add(uv().y.mul(5)).add(u.phase)).mul(0.0045).add(sin(U.t.mul(0.7).add(u.phase)).mul(0.003)).mul(loose).mul(u.wind);
-      const p = vec2(uv().x.sub(0.5).mul(u.dir).add(0.5).add(sway), uv().y), s = T.c.sample(p), r = T.n.sample(p).rgb.mul(2).sub(1), n = vec3(r.x.mul(u.dir), r.yz);
+      const p = vec2(uv().x.sub(0.5).mul(u.dir).add(0.5).add(sway), uv().y), q = vec2(p.x, p.y.oneMinus()), s = T.c.sample(q), r = T.n.sample(q).rgb.mul(2).sub(1), n = vec3(r.x.mul(u.dir), r.yz); // 切開的圖由上往下存
       const at = vec2(uv().x.sub(0.5).mul(u.at.z).add(u.at.x), uv().y.mul(u.at.w).add(u.at.y));
       const rim = pow(saturate(float(1).sub(n.z)), 2.2).mul(saturate(dot(normalize(vec3(n.xy, 0.2)), U.dir).add(0.2)));
       // 換衣色時避開膚色（偏紅而亮的地方）

@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ARTS, CAST, castOf, dyeOf, EFFECTS, ROOM_IDS, sceneOf } from '../online/catalog.js';
 import { createMotion } from '../online/motion.js';
+import { PACK } from '../online/cast.pack.js';
 import { createWorld } from '../core/fanren-index.js';
 import { shapeOf } from '../core/content/shapes.js';
 import { lookOf } from '../core/content/looks.js';
@@ -27,7 +28,7 @@ test('世界裡每一位人物與生物都有原畫，不再出現程式人偶',
 });
 test('每張場景、每個姿勢、每種特效的檔案都在', () => {
   for (const art of ARTS) for (const e of ['.webp', '.normal.webp', '.depth.webp']) assert.ok(has(`scenes/${art}${e}`), art + e);
-  for (const [id, c] of Object.entries(CAST)) for (const p of Object.keys(c.poses)) for (const e of ['.webp', '.n.webp']) assert.ok(has(`cast/${id}.${p}${e}`), `${id}.${p}${e}`);
+  for (const [id, c] of Object.entries(CAST)) { assert.ok(has(`cast/${id}.idle.webp`) && has(`cast/${id}.moves.webp`), id); assert.deepEqual(Object.keys(PACK[id]).sort(), Object.keys(c.poses).sort(), `${id} 的合併檔與量測資料不一致`); }
   for (const e of EFFECTS) assert.ok(JSON.parse(fs.readFileSync(path.join(DIR, `fx/${e}.json`), 'utf8')).efk, e);
 });
 test('人物對應：主角分男女，身分對得上', () => {

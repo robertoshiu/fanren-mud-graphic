@@ -62,4 +62,4 @@ for who, ps in data.items():
 if os.path.exists(os.path.join(OUT, '.flip.png')): os.remove(os.path.join(OUT, '.flip.png'))
 json.dump(data, open(book, 'w'), indent=1, ensure_ascii=False)
 js = ',\n'.join('  %s: { face: %s, poses: { %s } }' % (w, json.dumps(ps.get('face')), ', '.join('%s: [%s, %s, %s]' % (p, q.get('h', 1), q['foot'], q['span']) for p, q in ps.items() if p != 'face')) for w, ps in sorted(data.items()))
-open(os.path.join(OUT, '..', '..', 'cast.gen.js'), 'w', encoding='utf-8').write('// 由 art/tools/cast.py 產生，請勿手改。每個姿勢：[相對站姿的高度, 腳底中心在圖寬的位置, 腳距]\nexport const MEASURED = {\n' + js + '\n};\n')
+open(os.path.join(HERE, '..', '..', 'online', 'cast.gen.js'), 'w', encoding='utf-8').write('// 由 art/tools/cast.py 產生，請勿手改。每個姿勢：[相對站姿的高度, 腳底中心在圖寬的位置, 腳距]\nexport const MEASURED = {\n' + js + '\n};\n')

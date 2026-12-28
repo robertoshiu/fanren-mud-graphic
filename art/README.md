@@ -18,7 +18,8 @@
 | --- | --- |
 | 地貌草模 | `python art/blender/zone_sets.py <town｜grove｜cave｜steppe｜water｜altar> .work/z_town 1024 640 6` |
 | 批次繪製（可中斷，重跑會略過已完成的） | `python art/tools/paint.py <模型資料夾> art/jobs/zones.json .work/paint` |
-| 人物切圖、量測比例 | 定案原圖放 `.work/ready/i_<誰>_<姿勢>.png`，執行 `python art/tools/cast.py .work/ready online/assets/cast <birefnet.onnx> <depth.onnx>`，自動更新 `online/cast.gen.js` |
+| 人物切圖、量測比例 | 定案原圖放 `.work/ready/i_<誰>_<姿勢>.png`，執行 `YUNET=<yunet.onnx> python art/tools/cast.py .work/ready art/cast <birefnet.onnx> <depth.onnx>`，自動更新 `online/cast.gen.js` |
+| 合併成遊戲用檔 | `python art/tools/pack.py art/cast online/assets/cast online/cast.pack.js`（每人兩檔：站姿、其他動作） |
 | 命中特效 | `python art/effekseer/strikes.py online/assets/fx <Effekseer>` |
 | 檢查動作是否連貫 | `node tests/browser/film.cjs 輸出.jpg <duel｜kill｜guard> 起始毫秒 間隔毫秒 格數` |
 
