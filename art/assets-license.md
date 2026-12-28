@@ -39,6 +39,17 @@
 | 其餘人物與生物 | 文字產圖，動作以各自待機圖為參考 | 同上 | `art/jobs/zones.json` |
 | `fx/{stab,hit,parry,dust}.json` | 程式自製 | Effekseer 1.80.8（MIT） | `art/effekseer/strikes.py` |
 
+## 階段三第一批
+
+| 素材 | 製作方式 | 模型或工具與授權 | 種子與提示詞 |
+| --- | --- | --- | --- |
+| `title/*.webp` | 以主角站姿為參考繪製後放大；仙界一張另做頭飾修正 | FLUX.2 [klein] 4B（Apache 2.0）；Real-ESRGAN（BSD-3） | `art/jobs/wave1.json` 的 `t_renjie`、`t_lingjie`、`t_xianjie3` |
+| `title/*.depth.webp` | 由原畫推算 | Depth Anything V2 Small（Apache 2.0） | — |
+| `scenes/{ice,volcano,demon,void,hall,sea,steppe,water}.*` | 自製 Blender 草模重繪後放大 | 同階段二 | `wave1.json`；大殿、草原、渡口、星海用編號 2 的版本 |
+| 新增人物與生物、重畫姿勢 | 人物動作以站姿為參考；獸類出招只用文字 | FLUX.2 [klein] 4B；BiRefNet lite（MIT） | `wave1.json`、`review.json` |
+
+量測工具：YuNet 人臉偵測（MIT），只用於校準比例，不隨遊戲發行。
+
 程式相依：Three.js 0.188.0（MIT）、esbuild 0.25.0（MIT，僅建置用）。
 
 未使用任何既有動畫、漫畫或遊戲圖像作為參考。
