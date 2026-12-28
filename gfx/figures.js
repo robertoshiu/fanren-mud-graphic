@@ -189,7 +189,9 @@ export const setSkin = (f) => { skin = f; };
 // 在 (x, y) 畫一個人物；size 為人形高度（像素），dir 1 朝右、-1 朝左
 export function drawFigure(ctx, a, opt) {
   const r = skin ? skin(ctx, a, opt) : globalThis.FANREN_PAINTED ? 'wait' : false;
-  return r || drawInk(ctx, a, opt);
+  if (r) return r;
+  if (globalThis.FANREN_PAINTED) globalThis.FANREN_PAINTED.ink = (globalThis.FANREN_PAINTED.ink || 0) + 1; // 線上版應該永遠是 0，測試會查
+  drawInk(ctx, a, opt); return false;
 }
 function drawInk(ctx, a, { x, y, size, dir = 1, pose = POSES.idle, colors, alpha = 1, rot = 0, t = 0, shadow = true, shade = null, max = 0, trace = null, loop = true, sync = false, gesture = null, view = null }) {
   const s = (size / 100) * (RANK_SCALE[a.rank] || 1);

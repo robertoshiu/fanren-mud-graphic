@@ -7,6 +7,8 @@ import { build as page } from './bundle.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), SRC = path.join(ROOT, 'online'), OUT = path.resolve(process.argv[2] || path.join(ROOT, '.work/online'));
 const { build } = await import(pathToFileURL(path.join(SRC, 'node_modules/esbuild/lib/main.js')).href);
 
+const done = (await fs.readdir(path.join(SRC, 'assets/scenes'))).filter((f) => /^\w+\.webp$/.test(f)).map((f) => f.slice(0, -5)).sort();
+await fs.writeFile(path.join(SRC, 'scenes.gen.js'), `// 由 tools/build-online.mjs 產生：已畫好的場景\nexport const PAINTED = ${JSON.stringify(done)};\n`);
 await fs.rm(OUT, { recursive: true, force: true }); await fs.mkdir(OUT, { recursive: true });
 await build({ entryPoints: [path.join(SRC, 'main.js')], outfile: path.join(OUT, 'online.js'), bundle: true, format: 'esm', minify: true, target: 'es2022', legalComments: 'eof', charset: 'utf8', logLevel: 'warning' });
 await fs.copyFile(path.join(SRC, 'online.css'), path.join(OUT, 'online.css'));

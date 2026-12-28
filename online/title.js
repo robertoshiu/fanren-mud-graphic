@@ -1,20 +1,21 @@
 // 登入頁主視覺：三界各一張原畫。依深度圖做視差，流霧、飛塵與天光緩緩移動；換界時以墨色化開。
 // 頁面一開始就有靜態原畫；這裡只負責讓它活起來，沒有 WebGL 也不影響。
 const REALMS = ['renjie', 'lingjie', 'xianjie'];
-const FOCUS = { renjie: 0.74, lingjie: 0.74, xianjie: 0.74 };   // 直式畫面以人物為中心
+const FOCUS = { renjie: 0.69, lingjie: 0.69, xianjie: 0.69 };   // 直式畫面以人物為中心
 const VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
 const FS = `precision mediump float;varying vec2 v;uniform sampler2D A,B,Da,Db;uniform float k,t,ar,fa,fb,slim;uniform vec2 look;uniform vec3 mist;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fog(vec2 p){return n(p)*.55+n(p*2.1+3.)*.3+n(p*4.3+7.)*.15;}
-vec2 fit(float f){float s=ar*.6;vec2 q=v-.5;q/=1.035+.012*sin(t*.11);return s<1.?vec2(clamp(f,s*.5,1.-s*.5)+q.x*s,q.y+.5):vec2(q.x+.5,.5+q.y/s);}
+vec2 fit(float f){float s=ar*.6;vec2 q=v-.5;if(slim>.5){float g=.76;return vec2(clamp(f,s*.5/g,1.-s*.5/g)+q.x*s/g,min(v.y/g,.985));}q/=1.035+.012*sin(t*.11);return s<1.?vec2(clamp(f,s*.5,1.-s*.5)+q.x*s,q.y+.5):vec2(q.x+.5,.5+q.y/s);}
 vec4 pic(sampler2D C,sampler2D D,float f){vec2 u=fit(f);float d=texture2D(D,u).r;u-=look*vec2(.016,.008)*(d-.35);d=texture2D(D,u).r;return vec4(texture2D(C,u).rgb,d);}
 void main(){vec4 c=pic(A,Da,fa);if(k<1.){vec4 b=pic(B,Db,fb);float e=n(v*vec2(ar,1.)*5.)*.7+n(v*vec2(ar,1.)*17.)*.3;float m=smoothstep(e-.12,e+.12,k*1.24-.12);c=mix(b,c,m);c.rgb*=1.-.75*(1.-abs(m*2.-1.))*step(.01,k);}
 float far=1.-c.a;vec2 w=vec2(v.x*ar,v.y);float f=fog(w*vec2(1.5,3.2)+vec2(t*.045,t*.008))*fog(w*vec2(.8,2.)-vec2(t*.028,0.)+4.);
 c.rgb=mix(c.rgb,mist,clamp(f*1.7*far*smoothstep(.95,.25,v.y),0.,.5));
 c.rgb+=mist*.05*sin(t*.35+v.x*3.)*far;
 vec2 g=w*vec2(9.,9.)+vec2(t*.16,t*.10);vec2 gi=floor(g),gf=fract(g)-.5;float r=h(gi);vec2 o=vec2(h(gi+3.)-.5,h(gi+9.)-.5)*.6;float s=smoothstep(.045,.0,length(gf-o))*step(.80,r)*(.5+.5*sin(t*1.4+r*40.));c.rgb+=mist*s*.8;
-float dark=slim>.5?smoothstep(.62,.05,v.y)*.72:max(smoothstep(.62,.02,v.x)*.62,smoothstep(.34,.0,v.y)*.72);c.rgb*=1.-dark;gl_FragColor=vec4(c.rgb,1.);}`;
+if(slim>.5){vec3 up=(texture2D(A,vec2(.35,.97)).rgb+texture2D(A,vec2(.55,.95)).rgb+texture2D(A,vec2(.9,.97)).rgb)/3.;c.rgb=mix(c.rgb,mix(up,mist,.12),smoothstep(.70,.79,v.y));}
+float dark=slim>.5?max(smoothstep(.40,.05,v.y)*.72,smoothstep(.55,.95,v.y)*.55):max(smoothstep(.62,.02,v.x)*.62,smoothstep(.34,.0,v.y)*.72);c.rgb*=1.-dark;gl_FragColor=vec4(c.rgb,1.);}`;
 const MIST = { renjie: [0.96, 0.88, 0.76], lingjie: [0.62, 0.60, 0.92], xianjie: [1.0, 0.93, 0.76] };
 
 export function startTitle({ base, still }) {

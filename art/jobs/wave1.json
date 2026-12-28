@@ -22,15 +22,15 @@
   "prompt": "A cultivator stands on a broken stone platform among floating rock islands at night, one glowing jade-green sword hovering beside him. The same man as in the reference image, same face and topknot, now older and wearing a richer layered dark teal and violet robe with silver borders and a long cape. Cinematic key art, widescreen, epic depth: refined Chinese ink wash landscape blended with thick gouache, wet ink mist, dry-brush rock texture, restrained mineral colour, dramatic soft light. The man stands full-length in the right third of the picture, large, about two thirds of the picture height, in three-quarter view, robes and hair moving in the wind. The left half is open misty space with only distant pale mountains. The painting fills the whole picture to all four edges. No other people. No text, no letters, no seal stamps, no border, no logo. Huge pale violet moon behind drifting clouds, waterfalls falling from floating islands into the abyss, strange giant ancient trees, faint violet and teal spiritual light."
  },
  {
-  "id": "t_xianjie",
+  "id": "t_xianjie2",
   "w": 1280,
   "h": 768,
-  "seed": 903,
+  "seed": 913,
   "ref": [
    "../../.work/paint/i_hero_idle.png"
   ],
   "refmax": 704,
-  "prompt": "An immortal stands on white jade steps above endless golden clouds, several slender jade-green flying swords fanned out behind him. The same man as in the reference image, same face, now with a white jade crown and layered white, ivory and pale gold robes with long floating ribbons. Cinematic key art, widescreen, epic depth: refined Chinese ink wash landscape blended with thick gouache, wet ink mist, dry-brush rock texture, restrained mineral colour, dramatic soft light. The man stands full-length in the right third of the picture, large, about two thirds of the picture height, in three-quarter view, robes and hair moving in the wind. The left half is open misty space with only distant pale mountains. The painting fills the whole picture to all four edges. No other people. No text, no letters, no seal stamps, no border, no logo. Vast celestial palaces with upturned roofs rising out of radiant golden and pearl clouds, soft light beams, distant bronze bells."
+  "prompt": "An immortal stands on white jade steps above endless golden clouds, several slender jade-green flying swords fanned out behind him. The same man as in the reference image, same face, now with his hair in a topknot held by one small smooth cylindrical white jade hair cap with a horizontal jade pin, the traditional scholar style, no spikes, no western crown, and layered white, ivory and pale gold robes with long floating ribbons. Cinematic key art, widescreen, epic depth: refined Chinese ink wash landscape blended with thick gouache, wet ink mist, dry-brush rock texture, restrained mineral colour, dramatic soft light. The man stands full-length in the right third of the picture, large, about two thirds of the picture height, in three-quarter view, robes and hair moving in the wind. The left half is open misty space with only distant pale mountains. The painting fills the whole picture to all four edges. No other people. No text, no letters, no seal stamps, no border, no logo. Vast celestial palaces with upturned roofs rising out of radiant golden and pearl clouds, soft light beams, distant bronze bells."
  },
  {
   "id": "i_hanli_idle",

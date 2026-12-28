@@ -1,5 +1,5 @@
 // 線上版實測：開局 → 走到試煉崖 → 打一場，全程用真的遊戲。需先 node tools/build-online.mjs。
-// 用法：node tests/browser/online.cjs [desk|phone|tour|fallback|webgpu …]　SHOT=前綴 可存截圖
+// 用法：node tests/browser/online.cjs [desk|phone|hud|tour|fallback|webgpu …]　SHOT=前綴 可存截圖
 const { chromium, devices } = require('playwright');
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
 const SITE = path.join(__dirname, '../../.work/online'), TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.webp': 'image/webp', '.png': 'image/png', '.json': 'application/json' };
@@ -60,6 +60,22 @@ const T = {
     }
     ok(`走過 ${visited.size} 間房、${people} 個人物，全部是原畫`, visited.size > 8 && bad_.length === 0, bad_.slice(0, 5).join('、') || [...seen].map((x) => x.join('×')).join(' '));
     ok('走遍開局區：沒有錯誤', p.errs.length === 0, p.errs.slice(0, 2).join('｜'));
+  },
+  // 從登入到首領登場、立繪、突破儀式，不得畫出任何一個程式人偶
+  async hud(b) {
+    const c = await b.newContext({ viewport: { width: 1100, height: 720 } }), p = await c.newPage(); p.setDefaultTimeout(30000); p.errs = []; p.on('pageerror', (e) => p.errs.push(e.message));
+    await p.route(/assets\/cast/, async (r) => { await new Promise((f) => { setTimeout(f, 900); }); r.continue().catch(() => {}); }); // 模擬慢網路，抓載入中的空檔
+    await p.goto(`${base}?gl=1`); await p.waitForTimeout(1500); ok('登入頁是原畫主視覺', await p.evaluate(() => { const i = document.querySelector('.title-art img'); return !!i && i.naturalWidth > 1000 && document.querySelectorAll('canvas.gfx-opening').length === 0; }));
+    if (process.env.SHOT) await p.screenshot({ path: `${process.env.SHOT}-login.png` }).catch(() => {});
+    await p.fill('#login-id', 'hanli'); await p.fill('#create-name', '韓立測試'); await p.evaluate(() => document.querySelector('#btn-ascend').click()); await on(p);
+    const pic = () => p.evaluate(() => [...document.querySelectorAll('.who-face, .gfx-bar .face')].map((e) => !!e.dataset.art));
+    await p.waitForFunction(() => document.querySelector('.who-face')?.dataset.art); ok('側欄頭像是原畫', true);
+    await p.evaluate(() => { const S = window.FANREN_GFX.stage; S.combat({ v: 1, fightId: 'boss1', seq: 1, foes: [{ ref: '@9', name: '奪舍墨居仁', title: '七玄門神手谷', look: 'mojuren', shape: 'human', rank: 'boss', hostile: true, hp: 80, level: 38 }], events: [{ t: 'start' }, { t: 'attack', from: 'me', to: '@9', cat: 'sword', skill: '試招', result: 'hit', dmg: 9, left: 70 }] }); });
+    await p.waitForTimeout(1700); if (process.env.SHOT) { await hold(p, true); await p.waitForTimeout(300); await p.screenshot({ path: `${process.env.SHOT}-boss.png` }).catch(() => {}); await hold(p, false); }
+    await p.waitForFunction(() => { const f = [...document.querySelectorAll('.gfx-bar .face')]; return f.length >= 2 && f.every((e) => e.dataset.art); }).then(() => ok('雙方血條頭像都是原畫', true), async () => ok('雙方血條頭像都是原畫', false, JSON.stringify(await pic())));
+    await p.click('.who-btn'); await p.waitForTimeout(1200); ok('立繪可開啟', await p.isVisible('.paint-card canvas')); if (process.env.SHOT) await p.screenshot({ path: `${process.env.SHOT}-card.png` }).catch(() => {}); await p.keyboard.press('Escape');
+    await p.evaluate(() => window.FANREN_GFX.ceremony.play?.({ kind: 'breakthrough', result: 'ok', from: '凡人', to: '練氣一層', ascend: true })).catch(() => {}); await p.waitForTimeout(1200);
+    const ink = await p.evaluate(() => window.FANREN_PAINTED?.ink || 0); ok('全程沒有畫出程式人偶', ink === 0, `次數 ${ink}`); ok('登入與介面：沒有錯誤', p.errs.length === 0, p.errs.slice(0, 2).join('｜'));
   },
   // 素材抓不到時，遊戲照常，用原本畫面
   async fallback(b) {

@@ -1,5 +1,6 @@
 // 原畫目錄：哪個房間用哪張場景、哪個人用哪套原畫。量測值在 cast.gen.js，由工具產生。
 import { MEASURED } from './cast.gen.js';
+import { PAINTED } from './scenes.gen.js';
 
 // ---------- 場景 ----------
 // 有專屬原畫的房間；其餘依地貌取通用場景，同地貌以房號左右鏡射、錯開取景
@@ -10,7 +11,9 @@ const BIOME = {
 };
 const TONE = { blood: [1.18, 0.78, 0.78], ice: [0.86, 1.02, 1.22], fire: [1.26, 0.90, 0.70] };
 const HALL = /府|閣|軒|苑|齋|館|祠|殿|堂|院|樓/;
-export const ARTS = ['yard', 'cliff', 'town', 'grove', 'cave', 'steppe', 'water', 'altar', 'ice', 'volcano', 'demon', 'void', 'hall', 'sea'];
+// 還沒畫好的場景，先用相近的加染色頂著
+const STAND_IN = { ice: ['cliff', [0.86, 1.02, 1.22]], volcano: ['cave', [1.42, 0.80, 0.56]], demon: ['altar', [0.74, 0.40, 0.42]], void: ['altar', [0.42, 0.45, 0.80]], hall: ['yard', null], sea: ['water', null] };
+export const ARTS = ['yard', 'cliff', 'town', 'grove', 'cave', 'steppe', 'water', 'altar', 'ice', 'volcano', 'demon', 'void', 'hall', 'sea'].filter((n) => PAINTED.includes(n));
 const GRAND = /主殿|大殿|正殿|宮|山門|金闕|天門|廣場|聖殿|仙殿/, SEA = /海|島|洋|礁|潮|舟|帆|碼頭/;
 // 同地貌有多張時：名字說得明白的優先，其餘依房號分配
 const pickArt = (room, scene, arts, n) => { const name = room.name || ''; if (arts.length < 2) return arts[0]; if (arts[1] === 'hall') return GRAND.test(name) || n % 3 === 0 ? 'hall' : arts[0]; if (arts[1] === 'sea') return SEA.test(name) || n % 3 === 0 ? 'sea' : arts[0]; return arts[(n >> 2) % arts.length]; };
@@ -19,7 +22,7 @@ export function sceneOf(room, scene) {
   if (ROOMS[room.id]) return { ...ROOMS[room.id], indoor: scene.indoor };
   const b = scene.biome === 'town' && HALL.test(room.name || '') ? BIOME.sect : BIOME[scene.biome]; if (!b) return null;
   const n = Number(scene.seed) || 0;
-  const art = pickArt(room, scene, b.art, n); return { art, mirror: n % 2 === 1, focus: ((n >> 1) % 7 - 3) * 0.035, tint: TONE[scene.tone] || null, indoor: scene.indoor || art === 'cave' };
+  const want = pickArt(room, scene, b.art, n), [art, wash] = PAINTED.includes(want) ? [want, null] : STAND_IN[want]; return { art, mirror: n % 2 === 1, focus: ((n >> 1) % 7 - 3) * 0.035, tint: wash || TONE[scene.tone] || null, indoor: scene.indoor || art === 'cave' };
 }
 export const ROOM_IDS = Object.keys(ROOMS);
 
