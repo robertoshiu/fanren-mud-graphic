@@ -78,15 +78,15 @@
   "id": "i_ziling_idle",
   "w": 576,
   "h": 896,
-  "seed": 1006,
-  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: clothing built from rich wet ink washes with soft dry-brush texture and believable weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. An alluring yet dignified woman cultivator, refined face with a mysterious half smile, black hair in an elaborate high bun with violet gem pins, layered deep violet and black robes embroidered with pale flowers, long sleeves, a dark coiled whip at her belt. Strictly traditional ancient Chinese clothing with crossed overlapping collars tied by sashes, fully covering and modest; no buttons, nothing modern. Standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
+  "seed": 2103,
+  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: clothing built from rich wet ink washes with soft dry-brush texture and believable weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. An alluring yet dignified woman cultivator, refined face with a mysterious half smile, black hair half up with violet gem pins and the rest falling long down her back, an open flowing deep violet outer robe over a pale lilac cross-collared inner robe and a wide full pleated ivory skirt, broad silk sash with long hanging ribbon ends, a dark coiled whip at her side. Chinese hanfu silhouette, not a kimono. Strictly traditional ancient Chinese clothing with crossed overlapping collars tied by sashes, fully covering and modest; no buttons, nothing modern. Standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
  },
  {
   "id": "i_dayan_idle",
   "w": 576,
   "h": 896,
-  "seed": 1007,
-  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: clothing built from rich wet ink washes with soft dry-brush texture and believable weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. The translucent spirit remnant of an ancient puppet master: a thin elderly scholar with a long narrow face, long white beard and high square scholar's hat, layered pale teal robe fading into mist below the knees, faint teal glow, several thin glowing threads hanging from his fingertips. Strictly traditional ancient Chinese clothing with crossed overlapping collars tied by sashes, fully covering and modest; no buttons, nothing modern. Standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
+  "seed": 2101,
+  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: clothing built from rich wet ink washes with soft dry-brush texture and believable weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. The translucent spirit remnant of an ancient puppet master: a thin elderly scholar with a long narrow face, long white beard, white hair in a topknot under a small soft black cloth scholar's headwrap with two short tails hanging behind, no brimmed hat, layered pale teal robe fading into mist below the knees, faint teal glow, several thin glowing threads hanging from his fingertips. Strictly traditional ancient Chinese clothing with crossed overlapping collars tied by sashes, fully covering and modest; no buttons, nothing modern. Standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
  },
  {
   "id": "i_baohua_idle",
@@ -113,8 +113,8 @@
   "id": "i_xianren_idle",
   "w": 576,
   "h": 896,
-  "seed": 1011,
-  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: clothing built from rich wet ink washes with soft dry-brush texture and believable weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A lofty immortal lord, ageless handsome man with a short neat black beard, tall white jade crown, layered white and pale gold robes with wide sleeves and faint cloud patterns, long translucent ribbon floating around his arms, one white jade tablet in his left hand. Strictly traditional ancient Chinese clothing with crossed overlapping collars tied by sashes, fully covering and modest; no buttons, nothing modern. Standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
+  "seed": 2102,
+  "prompt": "Refined Chinese ink wash and gouache character painting for a cinematic xianxia game: clothing built from rich wet ink washes with soft dry-brush texture and believable weight, muted mineral colour, face and hands painted delicately and naturally, thin varied ink contour only where forms turn, no heavy cartoon outline, not anime. A lofty immortal lord, ageless handsome man with a short neat black beard, hair in a high topknot held by a small smooth cylindrical white jade hair cap with a horizontal jade pin, no spikes, no western crown, layered white and pale gold robes with wide sleeves and faint cloud patterns, long translucent ribbon floating around his arms, one white jade tablet in his left hand. Strictly traditional ancient Chinese clothing with crossed overlapping collars tied by sashes, fully covering and modest; no buttons, nothing modern. Standing in three-quarter view facing right. Even soft light, no cast shadow, plain flat light grey background, entire figure visible from head to shoes with margin. No text, no seal stamps."
  },
  {
   "id": "i_xiannv_idle",
@@ -854,5 +854,25 @@
    "../../.work/paint/i_qilin_idle.png"
   ],
   "refmax": 704
+ },
+ {
+  "id": "t_xianjie3",
+  "w": 1280,
+  "h": 768,
+  "seed": 921,
+  "ref": [
+   "../../.work/paint/t_xianjie.png"
+  ],
+  "prompt": "Keep exactly the same picture, composition, man, face, robes, flying swords, palaces and golden clouds, same ink wash painting. Only change the headwear: remove the spiky silver crown completely. The man's black hair is tied up in a plain neat topknot on top of the head with one slim horizontal white jade hairpin, long loose hair still flowing behind. No crown, no hat, no cap. No text."
+ },
+ {
+  "id": "z_sea2",
+  "w": 1024,
+  "h": 640,
+  "seed": 1231,
+  "ref": [
+   "../../.work/z_sea/beauty.png"
+  ],
+  "prompt": "Repaint this 3D blockout. Keep exactly the same composition, camera angle and object silhouettes as the reference. Refined Chinese ink wash landscape blended with thick gouache for a cinematic xianxia game: foreground objects solid and richly textured with dry-brush ink and muted mineral colour, middle distance in softer washes, far distance dissolving into pale wet ink. The lower part of the picture is open empty ground with quiet texture and nothing standing on it. The painting fills the whole picture right up to all four edges and corners, no white border, no torn paper edge, no vignette. Even soft light, no cast shadows. No people, no animals, no writing, no letters, no seal stamps, no border, ancient setting only, no modern objects. A rocky island shore under a pale misty dusk sky: the whole lower half of the picture is dry flat pale sand and weathered flat rock from the left edge to the right edge, the calm jade-green sea begins only behind it in the middle distance. Dark wave-worn reefs left and right, a small wooden pavilion on a rock, an old Chinese junk with stiff ribbed batten sails and a high stern at anchor, many small steep islands fading into sea mist. No waves in the foreground."
  }
 ]
