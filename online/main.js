@@ -1,6 +1,7 @@
 // 線上版入口：把原畫繪圖層掛到舞台上。載入失敗、不支援或中途出錯時，遊戲維持原本畫面。
 import { createPainter } from './painter.js';
 import { createMotion, FALL_MS } from './motion.js';
+import { startTitle } from './title.js';
 import { ARTS, CAST, castOf, dyeOf, EFFECTS, sceneOf } from './catalog.js';
 
 const Q = new URLSearchParams(location.search), base = new URL('.', import.meta.url).href;
@@ -60,19 +61,19 @@ async function start() {
     face(c, a, ref, px) {
       const id = castOf(a, ref), img = id && painter.image(id); if (!img) { if (id) painter.warm(id); return false; }
       const n = Math.round(px * Math.min(2, devicePixelRatio || 1)), key = `${id}|${n}`; if (c.dataset.art === key) return true;
-      c.dataset.art = key; c.width = c.height = n; const x = c.getContext('2d'), [fx, fy, fs] = CAST[id].face, H = img.height, s = fs * H;
+      c.dataset.art = key; delete c.dataset.k; c.width = c.height = n; const x = c.getContext('2d'), [fx, fy, fs] = CAST[id].face, H = img.height, s = fs * H;
       const g = x.createRadialGradient(n * 0.5, n * 0.4, 0, n * 0.5, n * 0.5, n * 0.75); g.addColorStop(0, '#e6e4db'); g.addColorStop(1, '#9fa3a2'); x.fillStyle = g; x.fillRect(0, 0, n, n);
       x.imageSmoothingQuality = 'high'; x.drawImage(img, fx * H - s / 2, fy * H - s / 2, s, s, 0, 0, n, n); return true;
     },
     // 立繪：整張人物放在所在場景前
     card(a, ref) {
-      const id = castOf(a, ref), img = id && painter.image(id); if (!img) return false;
+      const id = castOf(a, ref); let img = id && painter.image(id); if (!id || (!img && gave)) return false; if (!img) painter.warm(id);
       const d = document.createElement('dialog'), c = document.createElement('canvas'), h = document.createElement('h2'), s = document.createElement('p'), b = document.createElement('button'), back = painter.sceneImage(room?.art || 'yard');
       d.className = 'paint-card'; h.textContent = a.name || '你'; s.textContent = [a.title, a.level ? `Lv${a.level}` : ''].filter(Boolean).join('　'); b.type = 'button'; b.textContent = '關閉'; b.onclick = () => d.close();
       c.width = 720; c.height = 960; c.setAttribute('role', 'img'); c.setAttribute('aria-label', `${h.textContent}的立繪`); const x = c.getContext('2d'); x.fillStyle = '#dcdbd3'; x.fillRect(0, 0, 720, 960);
       if (back) { x.globalAlpha = 0.42; const k = 960 / back.height * 1.25; x.drawImage(back, 360 - back.width * k * 0.52, -60, back.width * k, back.height * k); x.globalAlpha = 1; }
-      const k = Math.min(880 / img.height, 680 / img.width); x.imageSmoothingQuality = 'high'; x.drawImage(img, 360 - img.width * k / 2, 930 - img.height * k, img.width * k, img.height * k);
-      d.append(c, h, s, b); d.addEventListener('click', (e) => { if (e.target === d) d.close(); }); d.addEventListener('close', () => d.remove()); document.body.append(d); d.showModal(); return true;
+      const paint = () => { img = painter.image(id); if (!img) { if (d.isConnected) setTimeout(paint, 200); return; } const k = Math.min(880 / img.height, 680 / img.width); x.imageSmoothingQuality = 'high'; x.drawImage(img, 360 - img.width * k / 2, 930 - img.height * k, img.width * k, img.height * k); };
+      d.append(c, h, s, b); d.addEventListener('click', (e) => { if (e.target === d) d.close(); }); d.addEventListener('close', () => d.remove()); document.body.append(d); d.showModal(); paint(); return true;
     },
     // 出手的特效：在刀光該出現的那一刻播一次。回傳 true 表示不必再畫程式刀光
     cut(c, dir, x, y, size) {
@@ -97,6 +98,16 @@ async function start() {
   // 目前這間房備妥後，再趁空檔抓其他場景，走過去時就不必等
   painter.onReady = () => { stage.avatar(); if (!layer.on) stage.syncArt(); if (layer.on) (window.requestIdleCallback || setTimeout)(() => ARTS.find((s) => painter.preload(s))); };
   stage.usePainter(layer);
+  // 場景以外的人物（頭像、立繪、首領登場、儀式）一律用原畫；圖沒到先留白
+  stage.setSkin((ctx, a, { x, y, size, dir = 1, alpha = 1, rot = 0, pose, shadow = true }) => {
+    const id = castOf(a, a.kind === 'player' ? 'me' : a.ref || '@'); if (!id) return false;
+    const img = painter.image(id); if (!img) { painter.warm(id); return gave ? false : 'wait'; }
+    const c = CAST[id], H = size * c.tall, W = H * img.width / img.height;
+    if (shadow) { ctx.save(); ctx.globalAlpha *= 0.32 * alpha; ctx.fillStyle = '#04060b'; ctx.beginPath(); ctx.ellipse(x, y + 1, W * 0.34, size * 0.035, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+    ctx.save(); ctx.globalAlpha *= alpha; ctx.imageSmoothingQuality = 'high'; ctx.translate(x, y - ((pose?.hop || 0) + c.fly) * size); ctx.rotate(rot); ctx.scale(dir, 1); ctx.drawImage(img, -c.poses.idle.foot * W, -H, W, H); ctx.restore(); return true;
+  });
+  stage.avatar();
   window.FANREN_ART = { layer, painter };
 }
-start().catch((e) => { console.error('[online] 原畫層無法啟動，沿用原本畫面', e); document.querySelector('.paint-canvas')?.remove(); });
+startTitle({ base, still: stage?.settings?.still });
+start().catch((e) => { console.error('[online] 原畫層無法啟動，沿用原本畫面', e); document.querySelector('.paint-canvas')?.remove(); window.FANREN_PAINTED = null; stage?.avatar(); });

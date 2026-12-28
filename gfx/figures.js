@@ -182,8 +182,16 @@ export function painter({ a, C, pose, o }) {
   if (kind.human || a.look) { const A = attireOf(a); return (x, t) => drawXian(x, A, pose, { ...o, t }); }
   return (x, t) => { if (!kind.species || !drawCreature(x, C, pose, { ...o, t }, kind.species)) kind.draw(x, C, pose, { ...o, t }); };
 }
+// 線上版由原畫接手所有人物：登入頁、頭像、立繪、首領登場、儀式都經過這裡。
+// skin 回傳 true 已畫好、'wait' 圖還在路上（先留白）、false 沒有原畫。原畫層啟動前 FANREN_PAINTED 為真，也先留白。
+let skin = null;
+export const setSkin = (f) => { skin = f; };
 // 在 (x, y) 畫一個人物；size 為人形高度（像素），dir 1 朝右、-1 朝左
-export function drawFigure(ctx, a, { x, y, size, dir = 1, pose = POSES.idle, colors, alpha = 1, rot = 0, t = 0, shadow = true, shade = null, max = 0, trace = null, loop = true, sync = false, gesture = null, view = null }) {
+export function drawFigure(ctx, a, opt) {
+  const r = skin ? skin(ctx, a, opt) : globalThis.FANREN_PAINTED ? 'wait' : false;
+  return r || drawInk(ctx, a, opt);
+}
+function drawInk(ctx, a, { x, y, size, dir = 1, pose = POSES.idle, colors, alpha = 1, rot = 0, t = 0, shadow = true, shade = null, max = 0, trace = null, loop = true, sync = false, gesture = null, view = null }) {
   const s = (size / 100) * (RANK_SCALE[a.rank] || 1);
   if (shadow) {
     ctx.save();

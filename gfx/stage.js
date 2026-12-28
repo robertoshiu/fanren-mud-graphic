@@ -1,7 +1,7 @@
 // 舞台：場景橫幅與戰鬥舞台共用同一塊畫布。名牌、血條、出口用 DOM 疊上，點擊等同點文字中的同一個連結。
 import { clamp, ease, el, lerp, rgba, rng } from './util.js';
 import { ELEMENTS, GOLD } from './palette.js';
-import { drawFigure, figureColors, POSES, RANK_SCALE } from './figures.js';
+import { drawFigure, figureColors, POSES, RANK_SCALE, setSkin } from './figures.js';
 import { GROUND, MARGIN, paintLandscape, PARALLAX } from './landscape.js';
 import { createSparks, createWeather } from './particles.js';
 import { createBattle, topOf } from './battle.js';
@@ -469,7 +469,7 @@ export function createStage({ client, settings, sound = null }) {
 
   // 側欄名字前的頭像，與場景裡的主角同一身打扮
   const face = el('canvas', { class: 'who-face', 'aria-hidden': 'true' });
-    function avatar() { if (V.me?.name) portrait(face, player(), 'me', 58); }
+    function avatar() { if (V.me?.name) portrait(face, player(), 'me', 58); if (battle.on) drawBars(); }
   // 立繪：點自己的頭像，或場景人物選單裡的「立繪」
   const cards = createCards({ settings });
   const faceBtn = el('button', { type: 'button', class: 'who-btn', 'aria-label': '看自己的立繪', title: '立繪' }, face);
@@ -547,7 +547,7 @@ export function createStage({ client, settings, sound = null }) {
   settings.onChange(() => { applyOpen(); wake(); });
 
   return {
-    root, battle, settings, view: V, usePainter, syncArt, avatar,
+    root, battle, settings, view: V, setSkin, usePainter, syncArt, avatar,
     applyOpen,
     setRoom(d) {
       const moved = d.scene && d.scene.seed !== V.scene?.seed;

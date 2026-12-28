@@ -15,9 +15,11 @@ await fs.cp(path.join(SRC, 'assets'), path.join(OUT, 'assets'), { recursive: tru
 
 let { page: html } = await page();
 const put = (from, to) => { if (!html.includes(from)) throw new Error(`插入失敗：找不到 ${from}`); html = html.replace(from, () => to); };
-put('</head>', '<link rel="stylesheet" href="online.css">\n</head>');
+// 開場主視覺直接寫在頁面裡，第一眼就是原畫；原畫層啟動前，程式人偶一律留白
+put('</head>', '<link rel="preload" as="image" href="assets/title/renjie.webp">\n<link rel="stylesheet" href="online.css">\n<script>window.FANREN_PAINTED = /[?&]classic/.test(location.search) ? null : { title: true };</script>\n</head>');
+put('<canvas class="stage-canvas" id="sky-canvas" aria-hidden="true"></canvas>', '<canvas class="stage-canvas" id="sky-canvas" aria-hidden="true"></canvas><div class="gfx-opening title-art" aria-hidden="true"><img src="assets/title/renjie.webp" alt=""></div>');
 const end = html.lastIndexOf('</body>'); if (end < 0) throw new Error('找不到 </body>');
-html = `${html.slice(0, end)}<script src="effekseer/effekseer.min.js"></script>\n<script type="module" src="online.js"></script>\n${html.slice(end)}`;
+html = `${html.slice(0, end)}<script src="effekseer/effekseer.min.js"></script>\n<script type="module" src="online.js" onerror="window.FANREN_PAINTED=null;window.FANREN_GFX&&window.FANREN_GFX.reopen()"></script>\n${html.slice(end)}`;
 await fs.writeFile(path.join(OUT, 'index.html'), html);
 
 const rows = []; for (const f of await fs.readdir(OUT, { recursive: true, withFileTypes: true })) if (f.isFile()) rows.push([path.relative(OUT, path.join(f.parentPath, f.name)), (await fs.stat(path.join(f.parentPath, f.name))).size]);

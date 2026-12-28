@@ -97427,7 +97427,7 @@ function start(client) {
   let opening = null;
   const open1 = () => { try { opening = createOpening({ settings }); } catch (e) { console.error('[gfx] 開場畫無法顯示', e); document.querySelector('.gfx-opening')?.remove(); window.FANREN_LOGIN?.sky.start(); } };
   if (window.FANREN_LOGIN) open1(); else document.addEventListener('DOMContentLoaded', open1, { once: true });
-  window.FANREN_GFX = { sprites: spriteStats, settings, stage, sound, get opening() { return opening; }, ceremony, showcase, get failed() { return failed; } };
+  window.FANREN_GFX = { reopen: open1, sprites: spriteStats, settings, stage, sound, get opening() { return opening; }, ceremony, showcase, get failed() { return failed; } };
 }
 
 function detectQuality(stage, settings, client) {
@@ -97673,7 +97673,7 @@ Object.defineProperty(__exports, "createSettings", { enumerable: true, get: () =
 __defs["gfx/stage.js"] = function (__exports, __require) {
 const { clamp, ease, el, lerp, rgba, rng } = __require("gfx/util.js");
 const { ELEMENTS, GOLD } = __require("gfx/palette.js");
-const { drawFigure, figureColors, POSES, RANK_SCALE } = __require("gfx/figures.js");
+const { drawFigure, figureColors, POSES, RANK_SCALE, setSkin } = __require("gfx/figures.js");
 const { GROUND, MARGIN, paintLandscape, PARALLAX } = __require("gfx/landscape.js");
 const { createSparks, createWeather } = __require("gfx/particles.js");
 const { createBattle, topOf } = __require("gfx/battle.js");
@@ -98111,7 +98111,7 @@ function createStage({ client, settings, sound = null }) {
   }
 
   const face = el('canvas', { class: 'who-face', 'aria-hidden': 'true' });
-    function avatar() { if (V.me?.name) portrait(face, player(), 'me', 58); }
+    function avatar() { if (V.me?.name) portrait(face, player(), 'me', 58); if (battle.on) drawBars(); }
   const cards = createCards({ settings });
   const faceBtn = el('button', { type: 'button', class: 'who-btn', 'aria-label': '看自己的立繪', title: '立繪' }, face);
   document.querySelector('.panel.who')?.prepend(faceBtn);
@@ -98184,7 +98184,7 @@ function createStage({ client, settings, sound = null }) {
   settings.onChange(() => { applyOpen(); wake(); });
 
   return {
-    root, battle, settings, view: V, usePainter, syncArt, avatar,
+    root, battle, settings, view: V, setSkin, usePainter, syncArt, avatar,
     applyOpen,
     setRoom(d) {
       const moved = d.scene && d.scene.seed !== V.scene?.seed;
@@ -98426,7 +98426,13 @@ function painter({ a, C, pose, o }) {
   if (kind.human || a.look) { const A = attireOf(a); return (x, t) => drawXian(x, A, pose, { ...o, t }); }
   return (x, t) => { if (!kind.species || !drawCreature(x, C, pose, { ...o, t }, kind.species)) kind.draw(x, C, pose, { ...o, t }); };
 }
-function drawFigure(ctx, a, { x, y, size, dir = 1, pose = POSES.idle, colors, alpha = 1, rot = 0, t = 0, shadow = true, shade = null, max = 0, trace = null, loop = true, sync = false, gesture = null, view = null }) {
+let skin = null;
+const setSkin = (f) => { skin = f; };
+function drawFigure(ctx, a, opt) {
+  const r = skin ? skin(ctx, a, opt) : globalThis.FANREN_PAINTED ? 'wait' : false;
+  return r || drawInk(ctx, a, opt);
+}
+function drawInk(ctx, a, { x, y, size, dir = 1, pose = POSES.idle, colors, alpha = 1, rot = 0, t = 0, shadow = true, shade = null, max = 0, trace = null, loop = true, sync = false, gesture = null, view = null }) {
   const s = (size / 100) * (RANK_SCALE[a.rank] || 1);
   if (shadow) {
     ctx.save();
@@ -98463,6 +98469,7 @@ Object.defineProperty(__exports, "RANK_SCALE", { enumerable: true, get: () => RA
 Object.defineProperty(__exports, "figureColors", { enumerable: true, get: () => figureColors });
 Object.defineProperty(__exports, "heightOf", { enumerable: true, get: () => heightOf });
 Object.defineProperty(__exports, "painter", { enumerable: true, get: () => painter });
+Object.defineProperty(__exports, "setSkin", { enumerable: true, get: () => setSkin });
 Object.defineProperty(__exports, "drawFigure", { enumerable: true, get: () => drawFigure });
 };
 __defs["gfx/brush.js"] = function (__exports, __require) {
@@ -103241,13 +103248,13 @@ function paintPortrait(canvas, a, wash, px) {
   const dpr = Math.min(2, window.devicePixelRatio || 1), n = Math.round(px * dpr);
   const key = JSON.stringify([a.name, a.shape, a.look, a.female, a.tier, a.hostile, wash, n]);
   if (canvas.dataset.k === key) return;
-  canvas.dataset.k = key; canvas.width = canvas.height = n; canvas.style.width = canvas.style.height = `${px}px`;
+  canvas.dataset.k = key; delete canvas.dataset.art; canvas.width = canvas.height = n; canvas.style.width = canvas.style.height = `${px}px`;
   const x = canvas.getContext('2d'), r = n / 2;
   x.beginPath(); x.arc(r, r, r - dpr, 0, Math.PI * 2); x.save(); x.clip();
   const g = x.createRadialGradient(r, r * 0.8, 0, r, r, r * 1.2); g.addColorStop(0, mix(wash, '#1a2a2a', 0.45)); g.addColorStop(1, '#0c1413'); x.fillStyle = g; x.fillRect(0, 0, n, n);
   const human = (a.shape || 'human') === 'human' || a.look, tall = topOf({ ...a, rank: null });
   const size = human ? n * 3.5 : (n * 0.72) / Math.max(0.72, tall), y = human ? n * 0.52 + size * 0.88 : r + (size * tall) / 2;
-  drawFigure(x, { ...a, rank: null, weapon: null, arm: null }, { x: r - (human ? n * 0.02 : n * 0.06), y, size, pose, colors: figureColors(DAY, wash, { hostile: a.hostile }), t: 0, shadow: false, sync: true, loop: false });
+  if (drawFigure(x, { ...a, rank: null, weapon: null, arm: null }, { x: r - (human ? n * 0.02 : n * 0.06), y, size, pose, colors: figureColors(DAY, wash, { hostile: a.hostile }), t: 0, shadow: false, sync: true, loop: false }) === 'wait') delete canvas.dataset.k; // 原畫未到，下次再畫
   x.restore();
   x.strokeStyle = a.hostile ? '#c26a52' : '#c9a75c'; x.lineWidth = 1.6 * dpr; x.stroke();
   x.beginPath(); x.arc(r, r, r - 3.4 * dpr, 0, Math.PI * 2); x.strokeStyle = rgba('#f4e3b4', 0.25); x.lineWidth = dpr * 0.8; x.stroke();
@@ -103446,6 +103453,7 @@ function createOpening({ settings }) {
   const login = window.FANREN_LOGIN;
   if (!login?.stage || settings.level === 'text' || login.stage.classList.contains('is-entered')) return null;
   const { stage, sky } = login;
+  if (globalThis.FANREN_PAINTED?.title) { sky.stop(); return null; } // 線上版自己放主視覺
   const canvas = el('canvas', { class: 'gfx-opening', 'aria-hidden': 'true' });
   const ctx = canvas.getContext('2d');
   const ambience = createAmbience(), lights = createLights();

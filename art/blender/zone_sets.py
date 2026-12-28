@@ -111,4 +111,99 @@ def altar():
     for a in [(-13, 26, -8, 4, 20, 3), (13, 28, -8, 4.4, 22, 4)]: peak(f'mid{a[5]}', *a[:5], M['far1'], 2, a[5])
     for a in [(-26, 56, -10, 10, 27, 5), (0, 66, -10, 10, 30, 7), (26, 58, -10, 11, 28, 6)]: peak(f'far{a[5]}', *a[:5], M['far2'], 3, a[5], 90)
 
+# ---------- 量產第一批 ----------
+def spire(x, y, h, r, m, layer, lean=0, n=7):
+    """尖錐：多面、歪斜，用於冰晶、魔岩。"""
+    V, F = [], []; K = 7
+    for j in range(K + 1):
+        t = j / K; rr = r * (1 - t) ** .8 * (1 + .18 * math.sin(t * 9 + x))
+        for i in range(n): a = i / n * math.tau + t * .3; V.append((x + lean * h * t * t + math.cos(a) * rr * (1 + .2 * math.sin(i * 2.3 + x)), y + math.sin(a) * rr, h * t - .2))
+    for j in range(K):
+        for i in range(n): F.append((j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i))
+    return obj('spire', V, F, M[m], layer, False)
+def dead(x, y, h, layer, s=1):
+    pts = [Vector((x + s * .25 * h * (k / 7) ** 1.6 + .08 * math.sin(k * 1.7 + x), y, h * k / 7)) for k in range(8)]; tube(pts, [.17 * (1 - .8 * k / 7) for k in range(8)], M['bark'], layer, 8)
+    for k in range(3, 7):
+        q, d = pts[k], (-1) ** k; tube([q, q + Vector((d * .5, .1, .35)), q + Vector((d * (.9 + .2 * R.random()), .1, .55 + .4 * R.random()))], [.07, .045, .012], M['bark'], layer, 6)
+def gate(x, y, w, h, m, layer, horn=0):
+    for s in (-1, 1): box(x + s * w / 2, y, 0, .8, .8, h, m, layer, .05); box(x + s * w / 2, y, 0, 1.15, 1.15, .5, m, layer, .05)
+    box(x, y, h, w + 2.0, .9, .55, m, layer, .06); box(x, y, h - 1.0, w + .4, .5, .36, m, layer, .04)
+    if horn:
+        for s in (-1, 1): tube([Vector((x + s * (w / 2 + .9), y, h + .4)), Vector((x + s * (w / 2 + 1.7), y, h + .9)), Vector((x + s * (w / 2 + 2.0), y, h + 2.0))], [.32, .22, .03], M[m], layer, 9)
+def fars(list_, m='far2', layer=3):
+    for x, y, z, r, h, s in list_: peak(f'far{s}', x, y, z, r, h, M[m], layer, s, 90)
+
+def ice():
+    plain('wall', .16, f=.4)
+    for s in (-1, 1):
+        for k in range(7): spire(s * R.uniform(5.4, 11), R.uniform(3, 13), R.uniform(2.0, 6.4), R.uniform(.45, 1.1), 'far1', 1 if k < 3 else 2, s * R.uniform(-.05, .16))
+        for k in range(8): spire(s * R.uniform(4.8, 9), R.uniform(1.8, 8), R.uniform(.5, 1.5), R.uniform(.15, .35), 'far1', 1, s * .1)
+    for x, h in ((-3.4, 3.4), (-1.4, 4.6), (1.4, 4.6), (3.4, 3.4)): box(x, 13, 0, .5, .5, h, 'stone', 1, .03); box(x, 13, 0, .9, 1.2, .8, 'stone', 1, .05)   # 三間石牌坊
+    for x, z, w in ((0, 3.7, 3.4), (-2.4, 2.6, 2.4), (2.4, 2.6, 2.4)): box(x, 13, z, w, .34, .8, 'stone', 1, .03); roof(x, 13, z + .85, w + 1.0, 1.7, .8, 1, .35, .6)
+    boulder(-1.6, 13.5, .1, 1.1, M['wall'], 1, 4); boulder(4.0, 12.6, .0, .9, M['wall'], 1, 9)
+    dead(-6.6, 4.4, 4.2, 1, 1); dead(7.4, 6.8, 3.6, 1, -1)
+    fars([(-20, 44, -6, 9, 20, 5), (-4, 58, -6, 10, 24, 7), (15, 48, -6, 9, 22, 6), (30, 60, -6, 12, 24, 8)])
+def volcano():
+    plain('earth', .22, f=.6)
+    for s in (-1, 1):
+        for k in range(26): x, y = s * R.uniform(5.2, 11), R.uniform(3.4, 13); h = max(.4, (abs(x) - 4.4) * R.uniform(.5, .95)); post(x, y, -.2, .42, h, 'iron', 1 if y < 7 else 2, 6)
+    for xs in ([(-1, 26), (.6, 18), (-.8, 13), (1.6, 9.6), (4.2, 7.4), (7.5, 6.2)], [(-1, 26), (-3, 19), (-3.4, 14), (-5.6, 10.4), (-9, 8.6)]):
+        V, F = [], []
+        for k, (x, y) in enumerate(xs): w = .35 + .28 * k / 2; V += [(x - w, y, .30), (x + w, y - .2, .30)]
+        for k in range(len(xs) - 1): F.append((2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2))
+        obj('lava', V, F, M['lamp'], 1)
+    bpy.ops.mesh.primitive_cone_add(vertices=90, radius1=26, radius2=3.4, depth=19, location=(-1, 62, 5)); o = bpy.context.object
+    for v in o.data.vertices: v.co.x += 1.6 * fbm(v.co, .12, 4); v.co.z += 1.2 * fbm(v.co, .2, 3)
+    o.data.materials.append(M['far1']); o.pass_index = 3; bpy.ops.object.shade_smooth()
+    boulder(-6.0, 1.6, -.1, 1.0, M['rock'], 1, 3); boulder(6.8, 2.4, -.1, 1.2, M['rock'], 1, 6); dead(8.8, 4.6, 3.6, 1, -1)
+    fars([(-28, 52, -8, 11, 16, 5), (28, 50, -8, 11, 17, 6)])
+def demon():
+    plain('rock2', .20, f=.6)
+    for s in (-1, 1):
+        for k in range(8): spire(s * R.uniform(5.6, 12), R.uniform(3.4, 14), R.uniform(3.2, 8.5), R.uniform(.6, 1.3), 'iron', 1 if k < 3 else 2, -s * R.uniform(.05, .22), 9)
+    gate(0, 13.5, 5.0, 5.2, 'iron', 1, 1)
+    for q in range(4): box(0, 11.4 + q * .5, q * .28, 7 - q * .8, .55, .3, 'stone', 1, .03)
+    roof(0, 13.5, 5.8, 7.6, 2.6, 1.3, 1, .9, .5)
+    for x, y in ((-4.8, 8.4), (4.9, 8.8), (-8.0, 7)): post(x, y, 0, .07, 5.0, 'wood', 1); box(x + .55, y, 2.3, 1.0, .05, 2.4, 'red', 1, .01)
+    dead(-6.6, 3.4, 4.4, 1, 1); dead(7.2, 4.2, 4.0, 1, -1); boulder(-4.9, 2.0, -.1, .7, M['rock'], 1, 3); boulder(5.6, 1.8, -.1, .8, M['rock'], 1, 8)
+    fars([(-18, 42, -8, 7, 24, 5), (0, 60, -8, 9, 24, 7), (18, 44, -8, 7, 26, 6)])
+def void():
+    plain('wall', .05, y0=-8.2, y1=9.5, f=.5)
+    def isle(x, y, z, r, s, layer=2):
+        boulder(x, y, z - r * .5, r, M['rock'], layer, s); bpy.ops.mesh.primitive_cylinder_add(radius=r * .92, depth=.22, vertices=9, location=(x, y, z)); o = bpy.context.object; o.data.materials.append(M['stone']); o.pass_index = layer
+    for x, y, z, r, s in ((-8.5, 14, 2.6, 2.1, 2), (8.8, 15, 3.6, 2.4, 3), (-4.6, 24, 6.8, 2.2, 4), (6.2, 28, 8.6, 2.6, 5), (-14, 26, 7.8, 2.6, 6), (15, 30, 4.4, 3.0, 7), (-11, 10, .2, 1.1, 8), (11.5, 11, .8, 1.2, 9)): isle(x, y, z, r, s)
+    bpy.ops.mesh.primitive_torus_add(major_radius=3.0, minor_radius=.38, major_segments=60, minor_segments=8, location=(0, 13, 3.1), rotation=(math.pi / 2, 0, 0)); o = bpy.context.object; o.data.materials.append(M['stone']); o.pass_index = 1
+    for q in range(3): box(0, 11.2 + q * .55, q * .26, 6 - q * .9, .7, .28, 'stone', 1, .03)
+    for x, h in ((-6.4, 2.6), (-5.0, 1.4), (6.0, 3.3), (7.2, 1.2)): post(x, 8.6, 0, .36, h, 'stone', 1, 18)
+    box(-8.5, 14, 2.7, .8, .8, 2.0, 'stone', 2); box(8.8, 15, 3.7, 1.2, .6, 2.6, 'wall', 2); boulder(-6.0, 2.2, 0, .5, M['stone'], 1, 3); boulder(6.6, 2.0, 0, .6, M['stone'], 1, 5)
+def hall():
+    plain('stone', .02)
+    for r in range(13):
+        for c in range(-6, 7): box(c * 1.7 + (r % 2) * .85, -6.5 + r * 1.25, 0, 1.64, 1.2, .05, 'stone', 1, .02)
+    for q in range(9): box(0, 10.4 + q * .5, q * .22, 9.6 - q * .08, .55, .24, 'stone', 1, .02)
+    box(0, 20.5, 0, 19, 11, 2.0, 'stone', 2, .06); Z = 2.0
+    for k in range(-3, 4): post(k * 2.3, 16.6, Z, .24, 3.5, 'red', 2)
+    box(0, 20, Z, 14, 5.4, 3.5, 'wood', 2); [box(k * 2.3, 17.2, Z, 1.6, .1, 2.9, 'wall', 2) for k in (-2.5, -1.5, -.5, .5, 1.5, 2.5)]
+    roof(0, 19.4, Z + 3.5, 18.5, 9.5, 1.9, 2, 1.0, .7); box(0, 19.8, Z + 5.0, 9, 4, 1.8, 'wood', 2); roof(0, 19.8, Z + 6.8, 13, 7.4, 2.4, 2, 1.0, .6)
+    for s in (-1, 1):
+        for y in (3.6, 8.2): post(s * 6.6, y, 0, .30, .5, 'stone', 1); post(s * 6.6, y, .5, .14, 1.3, 'stone', 1); box(s * 6.6, y, 1.8, .7, .7, .55, 'lamp', 1); roof(s * 6.6, y, 2.35, 1.3, 1.3, .4, 1, .12, .4)
+        post(s * 4.6, 9.0, 0, .55, .9, 'iron', 1, 24); post(s * 4.6, 9.0, .9, .72, .25, 'iron', 1, 24); pine(s * 10.4, 6.0, 0, 5.4, -s * .6, 1, 11 + s)
+    fars([(-19, 44, -6, 8, 25, 5), (0, 62, -6, 9, 29, 7), (20, 46, -6, 8, 26, 6)])
+def sea():
+    plain('earth', .12, edge=lambda x, y, z: z - max(0, y - 4.2 - .9 * math.sin(x * .45 + 1)) * .5); obj('sea', [(-90, 3, -.5), (90, 3, -.5), (90, 120, -.5), (-90, 120, -.5)], [(0, 1, 2, 3)], M['far1'], 2)
+    for x, y, r, s in ((-7.6, 3.6, 1.4, 2), (-9.6, 5.6, 2.0, 3), (-6.0, 6.0, .8, 4), (8.0, 4.4, 1.2, 5), (10.4, 6.6, 2.2, 6), (6.4, 6.8, .7, 7), (-7.2, 11.4, 1.9, 8)): boulder(x, y, -.3, r, M['rock'], 1, s)
+    for a, b in ((-1, -1), (1, -1), (-1, 1), (1, 1)): post(-7.2 + a, 11.4 + b * .8, .9, .09, 2.0, 'red', 1)
+    box(-7.2, 11.4, .8, 2.8, 2.3, .16, 'wood', 1); roof(-7.2, 11.4, 2.9, 3.6, 3.0, 1.2, 1, .2, .7)
+    V, F = [], []
+    for j in range(15):
+        t = j / 14 * 2 - 1; w = 1.3 * (1 - abs(t) ** 2.6) + .06
+        for i in range(9): a = i / 8 * math.pi; V.append((4.6 + t * 4.2, 17 + math.cos(a) * w, -.45 + 1.2 * abs(t) ** 2.6 + .9 - math.sin(a) * 1.1))
+    for j in range(14):
+        for i in range(8): q = j * 9 + i; F.append((q, q + 1, q + 10, q + 9))
+    obj('ship', V, F, M['wood'], 2).modifiers.new('s', 'SOLIDIFY').thickness = .1
+    for x, h, w in ((3.4, 5.4, 2.5), (6.4, 4.4, 2.0)):
+        post(x, 17, 0, .10, h + .5, 'wood', 2)
+        for k in range(6): box(x + .1, 16.9, 1.1 + k * (h - 1) / 6, w * (1 - .06 * k), .06, (h - 1) / 6 - .05, 'wall', 2, .01)
+    fars([(-24, 50, -3, 5, 14, 5), (-9, 72, -4, 6, 16, 8), (15, 62, -3, 5, 18, 6), (31, 66, -4, 7, 19, 7), (3, 92, -4, 5, 14, 9)])
+
 begin(77); globals()[NAME](); finish()

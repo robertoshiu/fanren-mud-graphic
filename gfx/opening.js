@@ -17,6 +17,7 @@ export function createOpening({ settings }) {
   const login = window.FANREN_LOGIN;
   if (!login?.stage || settings.level === 'text' || login.stage.classList.contains('is-entered')) return null;
   const { stage, sky } = login;
+  if (globalThis.FANREN_PAINTED?.title) { sky.stop(); return null; } // 線上版自己放主視覺
   const canvas = el('canvas', { class: 'gfx-opening', 'aria-hidden': 'true' });
   const ctx = canvas.getContext('2d');
   const ambience = createAmbience(), lights = createLights();
