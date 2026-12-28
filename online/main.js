@@ -42,6 +42,7 @@ async function start() {
       if (ok) { measure(); canvas.hidden = false; } else if (!layer.on) canvas.hidden = true;
       return ok;
     },
+    width: (a) => { const id = castOf(a, a.ref), img = id && painter.image(id); return img ? CAST[id].tall * img.width / img.height : 0.4; },
     off() { canvas.hidden = true; },
     figure(a, ref) { const id = castOf(a, ref); if (!id) return null;
       if (!painter.has(id)) { painter.warm(id); if (gave) return null; } // 剛加入的人原畫還沒到：先不畫，寧可晚一拍也不閃出程式人偶

@@ -117,7 +117,17 @@ export function createStage({ client, settings, sound = null }) {
     if (V.w < 360 || V.h < 100) return TINY;
     return centreExits() > 1 ? NARROW_EXITS : NARROW;
   };
-  const spotX = (i) => spots()[i] * V.w;
+  // 站位：線上版的妖獸體寬不一，寬的往外讓，避免遮住旁人
+  const spread = () => {
+    const xs = spots().map((k) => k * V.w), n = Math.min(xs.length, V.actors.length), fs = figure(), half = V.actors.slice(0, n).map((a) => (V.art.width?.(a) || 0.4) * fs * 0.40), me = meX();
+    for (const s of [1, -1]) {
+      const list = [...Array(n).keys()].filter((i) => (xs[i] - me) * s > 0).sort((a, b) => (xs[a] - xs[b]) * s); let edge = me + s * fs * 0.17;
+      for (const i of list) { const lo = edge + s * half[i]; if ((lo - xs[i]) * s > 0) xs[i] = lo; edge = xs[i] + s * half[i]; }
+      const over = s > 0 ? edge - (V.w - 8) : 8 - edge; if (over > 0 && list.length) list.forEach((i, k) => { xs[i] -= s * over * (k + 1) / list.length; }); // 放不下就一起往內擠
+    }
+    return xs;
+  };
+  const spotX = (i) => (V.art?.on ? spread()[i] : spots()[i] * V.w);
   const meX = () => V.w * (battle.on ? (narrow() ? 0.31 : 0.345) : narrow() ? 0.24 : 0.36);
   // 傀儡與道侶在戰鬥中站在主角身後
   // 站位有限時，由最近出手的同伴輪番上場（換下最久沒動的那位）
