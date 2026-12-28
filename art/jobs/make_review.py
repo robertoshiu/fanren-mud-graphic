@@ -7,7 +7,7 @@ sp = importlib.util.spec_from_file_location('w', 'make_wave1.py'); W = importlib
 KEEP, HURT, AN = W.KEEP, W.HURT, W.AN
 IN = " The whole weapon and both of its ends stay completely inside the picture with a wide empty margin."
 J = []; seed = 3000
-RESEED = {'i_snake_strike': 3305, 'i_bee_strike': 3306}
+RESEED = {'i_robber_guard': 3401, 'i_yuancha_guard': 3402, 'i_yinyue_guard': 3403, 'i_snake_strike': 3305, 'i_bee_strike': 3306}
 def add(i, p, w, h, ref=None):
     global seed; seed += 1; d = dict(id=i, w=w, h=h, seed=RESEED.get(i, seed), prompt=p)
     if ref: d.update(ref=[f'../../.work/paint/{ref}.png'], refmax=704)
@@ -42,7 +42,6 @@ add('i_lady_hurt', HURT + " She wears her full long ivory skirt reaching the sho
 add('i_elder_strike', "Fighting pose: the character lunges to the right swinging the long gnarled wooden staff with both hands in a wide arc, both ends of the full-length staff visible, robe and beard streaming." + IN + KEEP, 960, 704, 'i_elder_idle')
 add('i_hanli_strike', "Fighting pose: the character steps forward and points to the right with two fingers of his right hand, left hand behind his back; three slender jade-green flying swords fly side by side in front of his hand, small and short." + IN + KEEP, 1024, 704, 'i_hanli_idle')
 add('i_lihuayuan_strike', "Fighting pose: the character lunges to the right thrusting one straight sword of normal arm length in his right hand, elbow slightly bent, left hand raised behind." + IN + KEEP, 1024, 704, 'i_lihuayuan_idle')
-add('i_hera_chop', "Fighting pose: the character leaps through the air to the right and cuts downward with one jade-green sword held in both hands, hair and robe streaming up." + IN + KEEP, 1024, 768, 'i_hera_idle')
 add('i_robber_idle2', "Keep exactly the same man, face, mask, clothing, standing pose and painting style as the reference image. Only change one thing: he holds exactly one single sabre, in his right hand. His left hand is empty and relaxed. There is no second sabre. Plain flat light grey background. No text.", 576, 896, 'i_robber_idle')
 # 原本沒有出招的人
 add('i_merchant_strike', "Fighting pose: the character lunges clumsily to the right, shoving both palms forward with all his weight, sleeves flying, face red with effort." + KEEP, 832, 704, 'i_merchant_idle')
@@ -51,10 +50,10 @@ add('i_lady_strike', "Fighting pose: the character steps to the right and sweeps
 # 備戰姿勢：交手空檔不再像閒站著
 G = "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, "
 for k, v in {
- 'guard': "holding his single long spear diagonally across the body with both hands, tip pointing up to the right.", 'robber': "holding his single sabre raised in front in his right hand, left hand open for balance.", 'elder': "holding his long gnarled staff diagonally in front with both hands.",
+ 'guard': "holding his single long spear diagonally across the body with both hands, tip pointing up to the right.", 'robber': "right arm bent, holding one single intact broad sabre upright in front of his chest, one straight unbroken blade pointing up, left palm open behind him. Only one blade in the picture.", 'elder': "holding his long gnarled staff diagonally in front with both hands.",
  'daoist': "right hand raised in front with two fingers extended in a spell gesture, horsehair whisk held back in the left hand.", 'demon': "both clawed hands raised in front, fingers curled.", 'mojuren': "left palm raised in front, right hand hidden behind his back.",
  'hanli': "right hand raised in front with two fingers extended in a sword gesture, three slender jade-green flying swords hovering behind.", 'nangongwan': "both palms raised in front in a graceful guard, a faint crescent of pale light between them.", 'lihuayuan': "one straight sword held up in front in his right hand, left hand in a two-finger sword gesture.",
- 'xiangzhili': "swaying like a drunkard, wine gourd raised in the left hand, right fist cocked.", 'yuancha': "one clawed gauntlet raised in front with dark crimson flame, the other drawn back.", 'yinyue': "the single crescent-shaped silver blade held low and forward in her right hand, crouched like a wolf.",
+ 'xiangzhili': "swaying like a drunkard, wine gourd raised in the left hand, right fist cocked.", 'yuancha': "both clawed gauntlets raised in front of his chest, a small dark crimson flame between them. No staff, no torch, no weapon, nothing behind him.", 'yinyue': "crouched like a wolf, one short curved silver sabre held forward in her right hand, left hand open. Only one blade in the picture, nothing behind her, no tail.",
  'ziling': "the long dark whip coiled in her right hand ready to strike, left hand raised.", 'dayan': "both hands raised with thin glowing teal threads stretched between the fingers.", 'baohua': "one hand raised with a flowering green vine curling around the arm.",
  'maliang': "one hand raised palm up with a swirl of red mist above it, the other behind his back, contemptuous look.", 'xianwei': "holding the single long gold-tipped halberd diagonally across the body with both hands.", 'xianren': "one palm raised in front with a soft golden glow, ribbon floating.", 'xiannv': "both hands raised in a graceful spell gesture, ribbons floating, a few white petals.", 'huayao': "both arms raised in front with thorny green vines curling around them."}.items():
     add(f'i_{k}_guard', G + v + IN + KEEP, 704, 768, 'i_robber_idle2' if k == 'robber' else f'i_{k}_idle')

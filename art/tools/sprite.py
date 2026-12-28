@@ -21,6 +21,10 @@ a = run(seg, im, (1024, 1024)); a = 1 / (1 + np.exp(-a)) if a.min() < -.01 or a.
 a = np.clip((np.clip(fit(a, (W, H)), 0, 1) - .06) / .88, 0, 1)
 lab, n = ndi.label(a > .4)                                            # 只留主體，去掉零星碎塊
 if n > 1: size = ndi.sum(a > .4, lab, range(1, n + 1)); keep = ndi.binary_dilation(np.isin(lab, 1 + np.flatnonzero(size > size.max() * .01)), iterations=6); a = a * keep
+q = 26; ramp = np.linspace(0, 1, q) ** 1.3                             # 貼到畫框而被切斷的地方，淡出成筆觸收尾，不留直線切口
+if (a[:, :3] > .5).sum() > 6: a[:, :q] *= ramp
+if (a[:, -3:] > .5).sum() > 6: a[:, -q:] *= ramp[::-1]
+if (a[:3] > .5).sum() > 6: a[:q] *= ramp[:, None]
 k = 14; dw, dh = round(W * .8 / k) * k, round(H * .8 / k) * k
 z = fit(run(dep, im, (dw, dh)), (W, H)); solid = a > .5
 lo, hi = np.percentile(z[solid], [2, 98]); z = np.clip((z - lo) / (hi - lo + 1e-6), 0, 1.2)

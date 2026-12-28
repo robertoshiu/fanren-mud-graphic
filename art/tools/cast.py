@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image
 SRC, OUT, SEG, DEP = sys.argv[1:5]; ONLY = set(sys.argv[5:]); HERE = os.path.dirname(os.path.abspath(__file__)); os.makedirs(OUT, exist_ok=True)
 book = os.path.join(OUT, 'cast.json'); data = json.load(open(book)) if os.path.exists(book) else {}
-FLIP = {'hero_hurt', 'elder_hurt', 'daoist_hurt', 'child_hurt', 'lady_hurt', 'demon_hurt', 'lizard_down', 'hera_hurt', 'youth_hurt', 'maid_hurt'}       # 原畫方向畫反的，鏡射成朝右受擊
+FLIP = {'hero_hurt', 'quhun_hurt', 'elder_hurt', 'daoist_hurt', 'child_hurt', 'lady_hurt', 'demon_hurt', 'lizard_down', 'hera_hurt', 'youth_hurt', 'maid_hurt'}       # 原畫方向畫反的，鏡射成朝右受擊
 SKIP = {'wang_ready', 'youth_ready', 'maid_ready'}  # 多畫了一把劍，改以格擋姿勢起手
 for f in sorted(os.listdir(SRC)):
     if not (f.startswith('i_') and f.endswith('.png')): continue
@@ -55,7 +55,9 @@ for who, ps in data.items():
         if p != 'face' and 'area' in q and 'area' in ps.get('idle', {}):
             q['h'] = round((ps['idle']['area'] / q['area']) ** .5, 3)
             a, b = ps['idle'].get('head'), q.get('head')
-            if a and b and p != 'idle': q['h'] = round(min(1.12, max(.5, (a / b) ** (.5 if p == 'down' else .8) * q['h'] ** (.5 if p == 'down' else .2))), 3)   # 以臉為主，面積微調
+            if a and b and p != 'idle' and ps['idle']['wide'] < .85:
+                A, F = q['h'], a / b                                          # 出招時衣袍與兵器讓剪影偏大、面積法低估；側臉與仰頭讓臉偏高、臉部法低估
+                q['h'] = round(A ** .5 * F ** .5 if p == 'down' else min(1.12, F ** .8 * A ** .2) if F >= A else (A * max(F, .82 * A)) ** .5, 3)
             if p == 'down': q['h'] = round(min(q['h'], 1.25 * max(1, ps['idle']['wide']) / q['wide']), 3)      # 躺平後的長度有上限
 if os.path.exists(os.path.join(OUT, '.flip.png')): os.remove(os.path.join(OUT, '.flip.png'))
 json.dump(data, open(book, 'w'), indent=1, ensure_ascii=False)

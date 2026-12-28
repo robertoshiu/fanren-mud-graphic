@@ -199,21 +199,10 @@
   "refmax": 704
  },
  {
-  "id": "i_hera_chop",
-  "w": 1024,
-  "h": 768,
-  "seed": 3026,
-  "prompt": "Fighting pose: the character leaps through the air to the right and cuts downward with one jade-green sword held in both hands, hair and robe streaming up. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
-  "ref": [
-   "../../.work/paint/i_hera_idle.png"
-  ],
-  "refmax": 704
- },
- {
   "id": "i_robber_idle2",
   "w": 576,
   "h": 896,
-  "seed": 3027,
+  "seed": 3026,
   "prompt": "Keep exactly the same man, face, mask, clothing, standing pose and painting style as the reference image. Only change one thing: he holds exactly one single sabre, in his right hand. His left hand is empty and relaxed. There is no second sabre. Plain flat light grey background. No text.",
   "ref": [
    "../../.work/paint/i_robber_idle.png"
@@ -224,7 +213,7 @@
   "id": "i_merchant_strike",
   "w": 832,
   "h": 704,
-  "seed": 3028,
+  "seed": 3027,
   "prompt": "Fighting pose: the character lunges clumsily to the right, shoving both palms forward with all his weight, sleeves flying, face red with effort. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_merchant_idle.png"
@@ -235,7 +224,7 @@
   "id": "i_child_strike",
   "w": 832,
   "h": 704,
-  "seed": 3029,
+  "seed": 3028,
   "prompt": "Fighting pose: the character lunges to the right swinging one short wooden stick in the right hand, brave shouting face. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_child_idle.png"
@@ -246,7 +235,7 @@
   "id": "i_lady_strike",
   "w": 832,
   "h": 704,
-  "seed": 3030,
+  "seed": 3029,
   "prompt": "Fighting pose: the character steps to the right and sweeps her right palm forward, wide sleeves and long sash streaming, stern eyes, full long skirt. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_lady_idle.png"
@@ -257,7 +246,7 @@
   "id": "i_guard_guard",
   "w": 704,
   "h": 768,
-  "seed": 3031,
+  "seed": 3030,
   "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, holding his single long spear diagonally across the body with both hands, tip pointing up to the right. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_guard_idle.png"
@@ -268,8 +257,8 @@
   "id": "i_robber_guard",
   "w": 704,
   "h": 768,
-  "seed": 3032,
-  "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, holding his single sabre raised in front in his right hand, left hand open for balance. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "seed": 3401,
+  "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, right arm bent, holding one single intact broad sabre upright in front of his chest, one straight unbroken blade pointing up, left palm open behind him. Only one blade in the picture. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_robber_idle2.png"
   ],
@@ -279,7 +268,7 @@
   "id": "i_elder_guard",
   "w": 704,
   "h": 768,
-  "seed": 3033,
+  "seed": 3032,
   "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, holding his long gnarled staff diagonally in front with both hands. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_elder_idle.png"
@@ -290,7 +279,7 @@
   "id": "i_daoist_guard",
   "w": 704,
   "h": 768,
-  "seed": 3034,
+  "seed": 3033,
   "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, right hand raised in front with two fingers extended in a spell gesture, horsehair whisk held back in the left hand. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_daoist_idle.png"
@@ -301,7 +290,7 @@
   "id": "i_demon_guard",
   "w": 704,
   "h": 768,
-  "seed": 3035,
+  "seed": 3034,
   "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, both clawed hands raised in front, fingers curled. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_demon_idle.png"
@@ -312,7 +301,7 @@
   "id": "i_mojuren_guard",
   "w": 704,
   "h": 768,
-  "seed": 3036,
+  "seed": 3035,
   "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, left palm raised in front, right hand hidden behind his back. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_mojuren_idle.png"
@@ -323,7 +312,7 @@
   "id": "i_hanli_guard",
   "w": 704,
   "h": 768,
-  "seed": 3037,
+  "seed": 3036,
   "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, right hand raised in front with two fingers extended in a sword gesture, three slender jade-green flying swords hovering behind. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_hanli_idle.png"
@@ -334,7 +323,7 @@
   "id": "i_nangongwan_guard",
   "w": 704,
   "h": 768,
-  "seed": 3038,
+  "seed": 3037,
   "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, both palms raised in front in a graceful guard, a faint crescent of pale light between them. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_nangongwan_idle.png"
@@ -345,7 +334,7 @@
   "id": "i_lihuayuan_guard",
   "w": 704,
   "h": 768,
-  "seed": 3039,
+  "seed": 3038,
   "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, one straight sword held up in front in his right hand, left hand in a two-finger sword gesture. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_lihuayuan_idle.png"
@@ -356,7 +345,7 @@
   "id": "i_xiangzhili_guard",
   "w": 704,
   "h": 768,
-  "seed": 3040,
+  "seed": 3039,
   "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, swaying like a drunkard, wine gourd raised in the left hand, right fist cocked. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_xiangzhili_idle.png"
@@ -367,8 +356,8 @@
   "id": "i_yuancha_guard",
   "w": 704,
   "h": 768,
-  "seed": 3041,
-  "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, one clawed gauntlet raised in front with dark crimson flame, the other drawn back. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "seed": 3402,
+  "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, both clawed gauntlets raised in front of his chest, a small dark crimson flame between them. No staff, no torch, no weapon, nothing behind him. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_yuancha_idle.png"
   ],
@@ -378,8 +367,8 @@
   "id": "i_yinyue_guard",
   "w": 704,
   "h": 768,
-  "seed": 3042,
-  "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, the single crescent-shaped silver blade held low and forward in her right hand, crouched like a wolf. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "seed": 3403,
+  "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, crouched like a wolf, one short curved silver sabre held forward in her right hand, left hand open. Only one blade in the picture, nothing behind her, no tail. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_yinyue_idle.png"
   ],
@@ -389,7 +378,7 @@
   "id": "i_ziling_guard",
   "w": 704,
   "h": 768,
-  "seed": 3043,
+  "seed": 3042,
   "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, the long dark whip coiled in her right hand ready to strike, left hand raised. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_ziling_idle.png"
@@ -400,7 +389,7 @@
   "id": "i_dayan_guard",
   "w": 704,
   "h": 768,
-  "seed": 3044,
+  "seed": 3043,
   "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, both hands raised with thin glowing teal threads stretched between the fingers. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_dayan_idle.png"
@@ -411,7 +400,7 @@
   "id": "i_baohua_guard",
   "w": 704,
   "h": 768,
-  "seed": 3045,
+  "seed": 3044,
   "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, one hand raised with a flowering green vine curling around the arm. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_baohua_idle.png"
@@ -422,7 +411,7 @@
   "id": "i_maliang_guard",
   "w": 704,
   "h": 768,
-  "seed": 3046,
+  "seed": 3045,
   "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, one hand raised palm up with a swirl of red mist above it, the other behind his back, contemptuous look. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_maliang_idle.png"
@@ -433,7 +422,7 @@
   "id": "i_xianwei_guard",
   "w": 704,
   "h": 768,
-  "seed": 3047,
+  "seed": 3046,
   "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, holding the single long gold-tipped halberd diagonally across the body with both hands. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_xianwei_idle.png"
@@ -444,7 +433,7 @@
   "id": "i_xianren_guard",
   "w": 704,
   "h": 768,
-  "seed": 3048,
+  "seed": 3047,
   "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, one palm raised in front with a soft golden glow, ribbon floating. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_xianren_idle.png"
@@ -455,7 +444,7 @@
   "id": "i_xiannv_guard",
   "w": 704,
   "h": 768,
-  "seed": 3049,
+  "seed": 3048,
   "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, both hands raised in a graceful spell gesture, ribbons floating, a few white petals. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_xiannv_idle.png"
@@ -466,7 +455,7 @@
   "id": "i_huayao_guard",
   "w": 704,
   "h": 768,
-  "seed": 3050,
+  "seed": 3049,
   "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, both arms raised in front with thorny green vines curling around them. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_huayao_idle.png"
