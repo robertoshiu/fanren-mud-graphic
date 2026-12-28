@@ -20,6 +20,11 @@ for f in sorted(os.listdir(SRC)):
     if fresh and f'{who}_{pose}' in FLIP: src = os.path.join(OUT, '.flip.png'); Image.open(os.path.join(SRC, f)).transpose(Image.FLIP_LEFT_RIGHT).save(src)
     if fresh: subprocess.run([sys.executable, os.path.join(HERE, 'sprite.py'), src, dst, SEG, DEP, '768'], check=True, capture_output=True)
     if fresh: os.replace(dst + '.color.webp', dst + '.webp'); os.replace(dst + '.normal.webp', dst + '.n.webp')
+    if fresh and pose == 'strike' and os.path.exists(os.path.join(OUT, f'{who}.idle.webp')) and data.get(who, {}).get('idle', {}).get('wide', 0) > .85:
+        # 獸類出招沒有參考圖，毛色會略偏：把色彩的平均與對比校回站姿（取七成，保留筆觸）
+        s = Image.open(dst + '.webp').convert('RGBA'); g = Image.open(os.path.join(OUT, f'{who}.idle.webp')).convert('RGBA'); sa, ga = (np.asarray(x).astype(np.float32) for x in (s, g)); sm, gm = sa[..., 3] > 230, ga[..., 3] > 230
+        mu, sd, mg, sg = sa[sm][:, :3].mean(0), sa[sm][:, :3].std(0) + 1, ga[gm][:, :3].mean(0), ga[gm][:, :3].std(0) + 1; fix = (sa[..., :3] - mu) * np.clip(sg / sd, .8, 1.25) + mg
+        sa[..., :3] = sa[..., :3] * .3 + fix * .7; Image.fromarray(sa.clip(0, 255).astype(np.uint8), 'RGBA').save(dst + '.webp', quality=92, method=6, exact=True)
     for e in ('.webp', '.n.webp'):                                     # 橫躺的圖很寬：限制像素，省下載與顯示記憶體
         q = Image.open(dst + e)
         if q.width > 1100: q.resize((1100, round(q.height * 1100 / q.width)), Image.LANCZOS).save(dst + e, quality=92, method=6, exact=True)
@@ -32,10 +37,25 @@ for f in sorted(os.listdir(SRC)):
         if human: m = (ys > H * .035) & (ys < H * .125); data[who]['face'] = [round(float(np.median(xs[m]) / H), 3), .090, .175]
         else: m = xs > W * .70; data[who]['face'] = [round(W * .80 / H, 3), round(float(np.median(ys[m]) / H), 3), .56]
     print(who, pose, (W, H), data[who][pose], flush=True)
+# 以臉高校準：同一人每個姿勢的頭要一樣大。剪影面積會被衣袍與兵器影響，只當備援。臉部偵測 YuNet（MIT），躺姿與仰頭先轉正再找
+FACE = os.environ.get('YUNET')
+if FACE:
+    import cv2
+    det = cv2.FaceDetectorYN.create(FACE, '', (320, 320), .5, .3, 50)
+    for who, ps in data.items():
+        for p, q in ps.items():
+            if p == 'face' or 'head' in q or not os.path.exists(os.path.join(OUT, f'{who}.{p}.webp')): continue
+            im = Image.open(os.path.join(OUT, f'{who}.{p}.webp')).convert('RGBA'); flat = Image.new('RGB', im.size, (200, 200, 200)); flat.paste(im, (0, 0), im); best = (0, 0)
+            for r in {'down': (-90, -75, -105), 'hurt': (0, -30, 30, -60, 60)}.get(p, (0,)):
+                a = np.asarray(flat.rotate(r, expand=True, fillcolor=(200, 200, 200)))[:, :, ::-1].copy(); det.setInputSize((a.shape[1], a.shape[0])); f = det.detect(a)[1]
+                for b in (f if f is not None else ()): best = max(best, (float(b[14]), float(b[3])))
+            q['head'] = round(best[1] / im.height, 4) if best[0] > .75 else 0
 for who, ps in data.items():
     for p, q in ps.items():
         if p != 'face' and 'area' in q and 'area' in ps.get('idle', {}):
             q['h'] = round((ps['idle']['area'] / q['area']) ** .5, 3)
+            a, b = ps['idle'].get('head'), q.get('head')
+            if a and b and p != 'idle': q['h'] = round(min(1.12, max(.5, (a / b) ** (.5 if p == 'down' else .8) * q['h'] ** (.5 if p == 'down' else .2))), 3)   # 以臉為主，面積微調
             if p == 'down': q['h'] = round(min(q['h'], 1.25 * max(1, ps['idle']['wide']) / q['wide']), 3)      # 躺平後的長度有上限
 if os.path.exists(os.path.join(OUT, '.flip.png')): os.remove(os.path.join(OUT, '.flip.png'))
 json.dump(data, open(book, 'w'), indent=1, ensure_ascii=False)

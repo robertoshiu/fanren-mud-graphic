@@ -1,0 +1,476 @@
+[
+ {
+  "id": "i_rabbit_strike",
+  "w": 896,
+  "h": 640,
+  "seed": 3001,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A grey spirit hare with white belly, black-tipped long ears and amber eyes in mid-leap attack: body fully stretched in the air, ears streaming back, both powerful hind legs kicking forward to the right. Extreme dynamic action pose, body stretched and off balance, strong diagonal line of motion, facing right. Entire creature visible with wide empty margin, even soft light, no cast shadow, plain flat light grey background. No text, no seal stamps, no blood."
+ },
+ {
+  "id": "i_monkey_strike",
+  "w": 896,
+  "h": 640,
+  "seed": 3002,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A scruffy reddish-brown mountain monkey with a pale face and a long black-ringed tail in mid-leap: flying through the air to the right, both arms stretched forward with claws spread, legs trailing behind, screaming with bared teeth. Extreme dynamic action pose, body stretched and off balance, strong diagonal line of motion, facing right. Entire creature visible with wide empty margin, even soft light, no cast shadow, plain flat light grey background. No text, no seal stamps, no blood."
+ },
+ {
+  "id": "i_boar_strike",
+  "w": 896,
+  "h": 640,
+  "seed": 3003,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A heavy bristled black wild boar with curved tusks charging to the right at full gallop: head lowered almost to the ground, all four legs gathered under the body in the air, bristles raised, small clods of earth kicked up behind. Extreme dynamic action pose, body stretched and off balance, strong diagonal line of motion, facing right. Entire creature visible with wide empty margin, even soft light, no cast shadow, plain flat light grey background. No text, no seal stamps, no blood."
+ },
+ {
+  "id": "i_weasel_strike",
+  "w": 896,
+  "h": 640,
+  "seed": 3004,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A slender golden-yellow weasel with white belly and black-ringed bushy tail in a flying lunge to the right: long body stretched out straight like an arrow, front claws reaching, jaws wide open. Extreme dynamic action pose, body stretched and off balance, strong diagonal line of motion, facing right. Entire creature visible with wide empty margin, even soft light, no cast shadow, plain flat light grey background. No text, no seal stamps, no blood."
+ },
+ {
+  "id": "i_snake_strike",
+  "w": 896,
+  "h": 640,
+  "seed": 3305,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A limbless snake: one single long smooth tube of a body, thick emerald-green scales with pale yellow-green belly, a pit viper with absolutely no legs, no feet, no claws and no arms. It strikes to the right: loose loops of the body lie on the left, the neck shoots forward in a long straight line through the air, head at the far right with jaws gaping wide and two long fangs. Extreme dynamic action pose, body stretched and off balance, strong diagonal line of motion, facing right. Entire creature visible with wide empty margin, even soft light, no cast shadow, plain flat light grey background. No text, no seal stamps, no blood."
+ },
+ {
+  "id": "i_bee_strike",
+  "w": 896,
+  "h": 640,
+  "seed": 3306,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A giant honeybee insect with golden fuzzy thorax, black and gold banded abdomen and four translucent wings, flying steeply downward to the right, head low and wings raised high behind, abdomen arched up over the back ending in a short sharp stinger at the very tip of the tail, six thin insect legs spread. Short antennae. Nothing sticking out of the mouth. Extreme dynamic action pose, body stretched and off balance, strong diagonal line of motion, facing right. Entire creature visible with wide empty margin, even soft light, no cast shadow, plain flat light grey background. No text, no seal stamps, no blood."
+ },
+ {
+  "id": "i_bat_strike",
+  "w": 896,
+  "h": 640,
+  "seed": 3007,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A large dark purple-brown bat swooping down steeply to the right: both leathery wings folded back in a sharp V, small clawed feet thrust forward, big ears flattened, mouth wide open with fangs, red eyes. Extreme dynamic action pose, body stretched and off balance, strong diagonal line of motion, facing right. Entire creature visible with wide empty margin, even soft light, no cast shadow, plain flat light grey background. No text, no seal stamps, no blood."
+ },
+ {
+  "id": "i_hawk_strike",
+  "w": 896,
+  "h": 640,
+  "seed": 3008,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A fierce spirit hawk with slate-blue and ochre feathers and inky wing tips in a diving strike to the right: wings swept high and back, both yellow talons thrust far forward and open, hooked beak open, tail fanned. Extreme dynamic action pose, body stretched and off balance, strong diagonal line of motion, facing right. Entire creature visible with wide empty margin, even soft light, no cast shadow, plain flat light grey background. No text, no seal stamps, no blood."
+ },
+ {
+  "id": "i_lizard_strike",
+  "w": 896,
+  "h": 640,
+  "seed": 3009,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A large grey-brown lizard armoured with rough stone-like plates lunging to the right: front half of the body reared up and thrown forward, jaws gaping, both front claws slashing, thick tail whipped up behind. Extreme dynamic action pose, body stretched and off balance, strong diagonal line of motion, facing right. Entire creature visible with wide empty margin, even soft light, no cast shadow, plain flat light grey background. No text, no seal stamps, no blood."
+ },
+ {
+  "id": "i_golem_strike",
+  "w": 896,
+  "h": 640,
+  "seed": 3010,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A towering ancient stone guardian built of heavy rectangular weathered granite blocks with moss, flat angular carved stone mask face with two narrow slits of amber light, in a huge forward punch to the right: deep lunge, torso twisted, right stone fist far extended at the right side, left fist drawn back behind, stone dust bursting from the joints. Extreme dynamic action pose, body stretched and off balance, strong diagonal line of motion, facing right. Entire creature visible with wide empty margin, even soft light, no cast shadow, plain flat light grey background. No text, no seal stamps, no blood."
+ },
+ {
+  "id": "i_dog_strike",
+  "w": 896,
+  "h": 640,
+  "seed": 3011,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A lean wild hound with dark bamboo-green fur, spiky green mane along the spine and yellow eyes in mid-leap to the right: all four legs off the ground, front claws reaching forward, jaws wide open. Extreme dynamic action pose, body stretched and off balance, strong diagonal line of motion, facing right. Entire creature visible with wide empty margin, even soft light, no cast shadow, plain flat light grey background. No text, no seal stamps, no blood."
+ },
+ {
+  "id": "i_tiger_strike",
+  "w": 896,
+  "h": 640,
+  "seed": 3012,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A powerful spirit tiger with pale silver-white fur and inky black stripes and ice-blue eyes pouncing to the right: huge body stretched in mid-air, front claws spread wide, jaws roaring, tail lashing. Extreme dynamic action pose, body stretched and off balance, strong diagonal line of motion, facing right. Entire creature visible with wide empty margin, even soft light, no cast shadow, plain flat light grey background. No text, no seal stamps, no blood."
+ },
+ {
+  "id": "i_bear_strike",
+  "w": 896,
+  "h": 640,
+  "seed": 3013,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A massive shaggy dark brown bear with a pale chest crescent reared up on its hind legs, leaning forward to the right and swinging one huge clawed front paw, the other paw raised, jaws roaring. Extreme dynamic action pose, body stretched and off balance, strong diagonal line of motion, facing right. Entire creature visible with wide empty margin, even soft light, no cast shadow, plain flat light grey background. No text, no seal stamps, no blood."
+ },
+ {
+  "id": "i_turtle_strike",
+  "w": 896,
+  "h": 640,
+  "seed": 3014,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A huge ancient spirit tortoise with a craggy dark green moss-grown shell stamping forward to the right: front legs raised off the ground, long wrinkled neck shot far forward, beak snapping wide open. Extreme dynamic action pose, body stretched and off balance, strong diagonal line of motion, facing right. Entire creature visible with wide empty margin, even soft light, no cast shadow, plain flat light grey background. No text, no seal stamps, no blood."
+ },
+ {
+  "id": "i_dragon_strike",
+  "w": 896,
+  "h": 640,
+  "seed": 3015,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A river dragon of Chinese legend with dark teal scales, pale belly, whiskers, small antlers and flowing dark mane surging to the right through the air: long serpentine body whipping in a big S wave, head and front claws thrust forward, jaws wide open. Extreme dynamic action pose, body stretched and off balance, strong diagonal line of motion, facing right. Entire creature visible with wide empty margin, even soft light, no cast shadow, plain flat light grey background. No text, no seal stamps, no blood."
+ },
+ {
+  "id": "i_spider_strike",
+  "w": 896,
+  "h": 640,
+  "seed": 3016,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A giant glossy black cave spider with crimson markings and a cluster of red eyes leaping to the right: front four legs raised high and spread, fangs open, hind legs pushing off. Extreme dynamic action pose, body stretched and off balance, strong diagonal line of motion, facing right. Entire creature visible with wide empty margin, even soft light, no cast shadow, plain flat light grey background. No text, no seal stamps, no blood."
+ },
+ {
+  "id": "i_qilin_strike",
+  "w": 896,
+  "h": 640,
+  "seed": 3017,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A majestic fire qilin of Chinese legend, deer-like armoured body with dark red scales, lion-like mane and tail of orange flame, two curved horns, charging to the right in a full bounding leap, head lowered with horns forward, flames streaming far behind. Extreme dynamic action pose, body stretched and off balance, strong diagonal line of motion, facing right. Entire creature visible with wide empty margin, even soft light, no cast shadow, plain flat light grey background. No text, no seal stamps, no blood."
+ },
+ {
+  "id": "i_wraith_strike",
+  "w": 896,
+  "h": 640,
+  "seed": 3018,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A vengeful ghost in tattered translucent grey-blue shrouds with a shadowed hood, hollow glowing pale eyes and long thin clawed hands, swooping low to the right through the air: both arms stretched far forward to grab, mouth open in a scream, shrouds and cold blue mist streaming behind, no legs. Extreme dynamic action pose, body stretched and off balance, strong diagonal line of motion, facing right. Entire creature visible with wide empty margin, even soft light, no cast shadow, plain flat light grey background. No text, no seal stamps, no blood."
+ },
+ {
+  "id": "i_fish_strike",
+  "w": 896,
+  "h": 640,
+  "seed": 3019,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A giant armoured spirit fish with dark slate-blue bony plates, pale belly and torn silk-like fins leaping to the right through the air: body bent like a drawn bow, jaws wide open full of sharp teeth, tail whipping. Extreme dynamic action pose, body stretched and off balance, strong diagonal line of motion, facing right. Entire creature visible with wide empty margin, even soft light, no cast shadow, plain flat light grey background. No text, no seal stamps, no blood."
+ },
+ {
+  "id": "i_quhun_hurt",
+  "w": 704,
+  "h": 768,
+  "seed": 3020,
+  "prompt": "Fighting pose: the character has just been struck hard from the right and recoils: upper body bent sharply backwards and twisted away to the left, head thrown back with a pained grimace, front foot lifted off the ground, both arms flung up, no loose chains, clothes and hair whipping forward to the right. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_quhun_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_youth_hurt",
+  "w": 704,
+  "h": 768,
+  "seed": 3021,
+  "prompt": "Fighting pose: the character has just been struck hard from the right and recoils: upper body bent sharply backwards and twisted away to the left, head thrown back with a pained grimace, front foot lifted off the ground, left arm flung up, clothes and hair whipping forward to the right. Both hands empty, no sword in the hands; the only sword stays sheathed on his back. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_youth_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_lady_hurt",
+  "w": 704,
+  "h": 768,
+  "seed": 3022,
+  "prompt": "Fighting pose: the character has just been struck hard from the right and recoils: upper body bent sharply backwards and twisted away to the left, head thrown back with a pained grimace, front foot lifted off the ground, left arm flung up, clothes and hair whipping forward to the right. She wears her full long ivory skirt reaching the shoes, not trousers. Exactly two arms and two hands. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_lady_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_elder_strike",
+  "w": 960,
+  "h": 704,
+  "seed": 3023,
+  "prompt": "Fighting pose: the character lunges to the right swinging the long gnarled wooden staff with both hands in a wide arc, both ends of the full-length staff visible, robe and beard streaming. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_elder_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_hanli_strike",
+  "w": 1024,
+  "h": 704,
+  "seed": 3024,
+  "prompt": "Fighting pose: the character steps forward and points to the right with two fingers of his right hand, left hand behind his back; three slender jade-green flying swords fly side by side in front of his hand, small and short. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_hanli_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_lihuayuan_strike",
+  "w": 1024,
+  "h": 704,
+  "seed": 3025,
+  "prompt": "Fighting pose: the character lunges to the right thrusting one straight sword of normal arm length in his right hand, elbow slightly bent, left hand raised behind. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_lihuayuan_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_hera_chop",
+  "w": 1024,
+  "h": 768,
+  "seed": 3026,
+  "prompt": "Fighting pose: the character leaps through the air to the right and cuts downward with one jade-green sword held in both hands, hair and robe streaming up. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_hera_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_robber_idle2",
+  "w": 576,
+  "h": 896,
+  "seed": 3027,
+  "prompt": "Keep exactly the same man, face, mask, clothing, standing pose and painting style as the reference image. Only change one thing: he holds exactly one single sabre, in his right hand. His left hand is empty and relaxed. There is no second sabre. Plain flat light grey background. No text.",
+  "ref": [
+   "../../.work/paint/i_robber_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_merchant_strike",
+  "w": 832,
+  "h": 704,
+  "seed": 3028,
+  "prompt": "Fighting pose: the character lunges clumsily to the right, shoving both palms forward with all his weight, sleeves flying, face red with effort. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_merchant_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_child_strike",
+  "w": 832,
+  "h": 704,
+  "seed": 3029,
+  "prompt": "Fighting pose: the character lunges to the right swinging one short wooden stick in the right hand, brave shouting face. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_child_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_lady_strike",
+  "w": 832,
+  "h": 704,
+  "seed": 3030,
+  "prompt": "Fighting pose: the character steps to the right and sweeps her right palm forward, wide sleeves and long sash streaming, stern eyes, full long skirt. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_lady_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_guard_guard",
+  "w": 704,
+  "h": 768,
+  "seed": 3031,
+  "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, holding his single long spear diagonally across the body with both hands, tip pointing up to the right. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_guard_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_robber_guard",
+  "w": 704,
+  "h": 768,
+  "seed": 3032,
+  "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, holding his single sabre raised in front in his right hand, left hand open for balance. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_robber_idle2.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_elder_guard",
+  "w": 704,
+  "h": 768,
+  "seed": 3033,
+  "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, holding his long gnarled staff diagonally in front with both hands. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_elder_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_daoist_guard",
+  "w": 704,
+  "h": 768,
+  "seed": 3034,
+  "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, right hand raised in front with two fingers extended in a spell gesture, horsehair whisk held back in the left hand. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_daoist_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_demon_guard",
+  "w": 704,
+  "h": 768,
+  "seed": 3035,
+  "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, both clawed hands raised in front, fingers curled. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_demon_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_mojuren_guard",
+  "w": 704,
+  "h": 768,
+  "seed": 3036,
+  "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, left palm raised in front, right hand hidden behind his back. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_mojuren_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_hanli_guard",
+  "w": 704,
+  "h": 768,
+  "seed": 3037,
+  "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, right hand raised in front with two fingers extended in a sword gesture, three slender jade-green flying swords hovering behind. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_hanli_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_nangongwan_guard",
+  "w": 704,
+  "h": 768,
+  "seed": 3038,
+  "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, both palms raised in front in a graceful guard, a faint crescent of pale light between them. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_nangongwan_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_lihuayuan_guard",
+  "w": 704,
+  "h": 768,
+  "seed": 3039,
+  "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, one straight sword held up in front in his right hand, left hand in a two-finger sword gesture. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_lihuayuan_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_xiangzhili_guard",
+  "w": 704,
+  "h": 768,
+  "seed": 3040,
+  "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, swaying like a drunkard, wine gourd raised in the left hand, right fist cocked. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_xiangzhili_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_yuancha_guard",
+  "w": 704,
+  "h": 768,
+  "seed": 3041,
+  "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, one clawed gauntlet raised in front with dark crimson flame, the other drawn back. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_yuancha_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_yinyue_guard",
+  "w": 704,
+  "h": 768,
+  "seed": 3042,
+  "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, the single crescent-shaped silver blade held low and forward in her right hand, crouched like a wolf. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_yinyue_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_ziling_guard",
+  "w": 704,
+  "h": 768,
+  "seed": 3043,
+  "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, the long dark whip coiled in her right hand ready to strike, left hand raised. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_ziling_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_dayan_guard",
+  "w": 704,
+  "h": 768,
+  "seed": 3044,
+  "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, both hands raised with thin glowing teal threads stretched between the fingers. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_dayan_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_baohua_guard",
+  "w": 704,
+  "h": 768,
+  "seed": 3045,
+  "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, one hand raised with a flowering green vine curling around the arm. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_baohua_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_maliang_guard",
+  "w": 704,
+  "h": 768,
+  "seed": 3046,
+  "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, one hand raised palm up with a swirl of red mist above it, the other behind his back, contemptuous look. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_maliang_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_xianwei_guard",
+  "w": 704,
+  "h": 768,
+  "seed": 3047,
+  "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, holding the single long gold-tipped halberd diagonally across the body with both hands. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_xianwei_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_xianren_guard",
+  "w": 704,
+  "h": 768,
+  "seed": 3048,
+  "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, one palm raised in front with a soft golden glow, ribbon floating. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_xianren_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_xiannv_guard",
+  "w": 704,
+  "h": 768,
+  "seed": 3049,
+  "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, both hands raised in a graceful spell gesture, ribbons floating, a few white petals. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_xiannv_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_huayao_guard",
+  "w": 704,
+  "h": 768,
+  "seed": 3050,
+  "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, alert fierce eyes, both arms raised in front with thorny green vines curling around them. The whole weapon and both of its ends stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_huayao_idle.png"
+  ],
+  "refmax": 704
+ }
+]

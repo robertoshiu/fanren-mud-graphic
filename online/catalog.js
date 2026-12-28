@@ -33,19 +33,19 @@ const KIND = {
   guard: [1.04, 'spear'], robber: [1.01, 'sword'], merchant: [0.96, 'fist'], elder: [0.97, 'spear'], daoist: [1.01, 'palm'], child: [0.74, 'fist'], lady: [0.97, 'palm'], demon: [1.06, 'claw'], mojuren: [0.96, 'palm'],
   dog: [0.56, 'claw'], wolf: [0.70, 'claw'], rabbit: [0.30, 'claw'], monkey: [0.52, 'claw'], boar: [0.58, 'claw'], weasel: [0.34, 'claw'], snake: [0.52, 'claw'], bee: [0.40, 'claw', 0.42], lizard: [0.44, 'claw'], golem: [1.12, 'fist'], bat: [0.50, 'claw', 0.48], hawk: [0.50, 'claw', 0.44],
   hanli: [1.04, 'spells'], nangongwan: [1, 'palm'], lihuayuan: [1.02, 'sword'], xiangzhili: [0.96, 'fist'], yuancha: [1.12, 'claw'], yinyue: [1, 'sword'], ziling: [0.99, 'whip'], dayan: [1, 'palm', 0.03], baohua: [1.02, 'palm'], maliang: [1.06, 'palm'],
-  xianwei: [1.07, 'spear'], xianren: [1.03, 'palm'], xiannv: [0.99, 'palm'], huayao: [0.98, 'palm'], wraith: [0.92, 'claw', 0.10], tiger: [0.74, 'claw'], bear: [0.86, 'claw'], turtle: [0.66, 'claw'], dragon: [0.86, 'claw'], spider: [0.56, 'claw'], qilin: [0.92, 'claw'],
+  xianwei: [1.07, 'spear'], xianren: [1.03, 'palm'], xiannv: [0.99, 'palm'], huayao: [0.98, 'palm'], wraith: [0.92, 'claw', 0.10], tiger: [0.74, 'claw'], bear: [0.86, 'claw'], turtle: [0.66, 'claw'], dragon: [0.86, 'claw'], spider: [0.56, 'claw'], qilin: [0.92, 'claw'], fish: [0.66, 'claw', 0.16],
 };
 export const CAST = Object.fromEntries(Object.entries(KIND).filter(([id]) => MEASURED[id]).map(([id, [tall, arm, fly = 0]]) => [id, {
   arm, fly, tall, face: MEASURED[id].face,
-  poses: Object.fromEntries(Object.entries(MEASURED[id].poses).map(([p, [h, foot, span]]) => [p, { h: +(tall * Math.min(1.25, Math.max(p === 'down' ? 0.15 : 0.62, h))).toFixed(3), foot: tall < 0.72 && p === 'strike' ? 0.45 : foot, shadow: +Math.min(1.1, Math.max(0.34 * tall, span * tall * h * 1.1)).toFixed(2), lift: p === 'down' ? 0 : fly }])),
+  poses: Object.fromEntries(Object.entries(MEASURED[id].poses).map(([p, [h, foot, span]]) => [p, { h: +(tall * Math.min(1.25, Math.max(p === 'down' ? 0.15 : 0.5, h))).toFixed(3), foot: tall < 0.72 && p === 'strike' ? 0.45 : foot, shadow: +Math.min(1.1, Math.max(0.34 * tall, span * tall * h * 1.1)).toFixed(2), lift: p === 'down' ? 0 : fly }])),
 }]));
 export const EFFECTS = ['slash', 'stab', 'heavy', 'claw', 'fist', 'hit', 'parry', 'dust'];
 
 const first = (...ids) => ids.find((id) => CAST[id]) || null;
-const BEASTS = [[/兔|鼠|松鼠/, 'rabbit'], [/猴|猿|狒|猩/, 'monkey'], [/蛟|龍|螭/, 'dragon'], [/麒麟|狻猊|火獸|炎獸|犼/, 'qilin'], [/虎|豹|獅|貓/, 'tiger'], [/熊|羆/, 'bear'], [/龜|鱉|玄武/, 'turtle'], [/豬|彘|牛|犀|象|鹿|羊|馬/, 'boar'], [/鼬|貂|狐|獾/, 'weasel'], [/蜥|鱷|蟾|鱗|甲/, 'lizard'], [/犬|狗|獒/, 'dog'], [/狼/, 'wolf']];
+const BEASTS = [[/鴉|鷲|鳶|鷹|雕|鵰|鵬|鳥|禽|鶴|雀|梟/, 'hawk'], [/魚|鯊|鯤|鯨|鮫|鱘/, 'fish'], [/兔|鼠|松鼠/, 'rabbit'], [/猴|猿|狒|猩|魈/, 'monkey'], [/蛟|龍|螭/, 'dragon'], [/麒麟|狻猊|火獸|炎獸|犼/, 'qilin'], [/虎|豹|獅|貓/, 'tiger'], [/熊|羆/, 'bear'], [/龜|鱉|玄武/, 'turtle'], [/豬|彘|牛|犀|象|鹿|羊|馬/, 'boar'], [/鼬|貂|狐|獾/, 'weasel'], [/蜥|鱷|蟾|鱗|甲/, 'lizard'], [/犬|狗|獒/, 'dog'], [/狼/, 'wolf']];
 const SERPENTS = [[/蛟|龍|螭/, 'dragon']], INSECTS = [[/蛛|蠍|蜈|蟻|蚣/, 'spider']], SPIRITS = [[/花|藤|樹|木|草|藥|芝|蓮|竹|參/, 'huayao'], [/魔|妖王|煞/, 'demon']];
 const SHAPES = { bird: 'hawk', serpent: 'snake', insect: 'bee', golem: 'golem', spirit: 'wraith' };
-const ROLES = [[/(?:仙|天|神|星|雷|金)(?:庭|宮)?.{0,3}(?:衛|兵|將|卒)|仙獄|天庭.*(?:巡|守)/, 'xianwei'], [/真仙|仙君|仙尊|天尊|道祖|仙帝|仙王|金仙|太乙|大羅|仙官|上仙/, 'xianren'], [/(?<!善|惡|自我)屍|僵/, 'quhun'], [/童|小兒|幼/, 'child'], [/匪|劫|盜|賊|潑皮|扒手|刀客|刀手|響馬|刺客|水匪/, 'robber'], [/(?<!^)衛|將|卒|兵(?!.*(?:坊|掌櫃))|騎|統領|武師|護院|巡|驛/, 'guard'], [/掌櫃|商|販|店|拍賣|行商|管事|管家|掮客|匠/, 'merchant'], [/魔|煞|鬼|妖|邪|血/, 'demon'], [/老|祖|翁|叟|伯|尊者|太上|真君|天君|醫/, 'elder'], [/道人|真人|上人|散修|和尚|僧|禪|執事|教習|先生/, 'daoist']];
+const ROLES = [[/傀/, 'golem'], [/劫修|山賊|劫匪/, 'robber'], [/(?:仙|天|神|星|雷|金)(?:庭|宮)?.{0,3}(?:衛|兵|將|卒)|仙獄|天庭.*(?:巡|守)/, 'xianwei'], [/真仙|仙君|仙尊|天尊|道祖|仙帝|仙王|金仙|太乙|大羅|仙官|上仙/, 'xianren'], [/(?<!善|惡|自我)屍|僵/, 'quhun'], [/童|小兒|幼/, 'child'], [/匪|劫|盜|賊|潑皮|扒手|刀客|刀手|響馬|刺客|水匪/, 'robber'], [/(?<!^)衛|將|卒|兵(?!.*(?:坊|掌櫃))|騎|統領|武師|護院|巡|驛/, 'guard'], [/掌櫃|商|販|店|拍賣|行商|管事|管家|掮客|匠/, 'merchant'], [/魔|煞|鬼|妖|邪|血/, 'demon'], [/老|祖|翁|叟|伯|尊者|太上|真君|天君|醫/, 'elder'], [/道人|真人|上人|散修|和尚|僧|禪|執事|教習|先生/, 'daoist']];
 
 // 引擎送來的人物 → 原畫代號。先看專屬，再看身分；同一個名字每次都是同一套
 export function castOf(a, ref) {

@@ -75,8 +75,10 @@ def cave():
 
 def steppe():
     plain('earth', .28, f=.28); tufts(12000, -15, 15, -6, 14, (.12, .5), .0)
-    for x, y, s in ((-7.8, 9, 1.2), (-4.0, 13.5, 1.0), (7.6, 11, 1.25)):
-        bpy.ops.mesh.primitive_cone_add(vertices=28, radius1=2.2 * s, radius2=.35, depth=2.6 * s, location=(x, y, 1.3 * s)); o = bpy.context.object; o.data.materials.append(M['wall']); o.pass_index = 2; bpy.ops.object.shade_smooth(); box(x + .1, y - 2.0 * s, 0, .8 * s, .3, 1.3 * s, 'wood', 2)
+    for x, y, s in ((-7.8, 9, 1.2), (-3.6, 13.5, 1.05), (7.4, 11, 1.25)):                      # 圓頂氈帳
+        post(x, y, -.1, 2.0 * s, 1.55 * s, 'wall', 2, 40); bpy.ops.mesh.primitive_uv_sphere_add(segments=40, ring_count=20, radius=2.12 * s, location=(x, y, 1.42 * s)); o = bpy.context.object; o.scale.z = .52; o.data.materials.append(M['wall']); o.pass_index = 2; bpy.ops.object.shade_smooth()
+        post(x, y, 2.45 * s, .42 * s, .22, 'red', 2, 20); box(x + .1, y - 2.0 * s, 0, .95 * s, .22, 1.35 * s, 'red', 2, .02)
+        for q in (.55, 1.2): bpy.ops.mesh.primitive_torus_add(major_radius=2.02 * s, minor_radius=.05, major_segments=48, location=(x, y, q * s)); o = bpy.context.object; o.data.materials.append(M['wood']); o.pass_index = 2
     for x, y in ((-5.6, 6.8), (4.6, 7.6), (10.2, 7.2)): post(x, y, 0, .07, 5.2, 'wood', 1); box(x + .75, y, 3.6, 1.4, .05, 1.3, 'lamp', 1, .01)
     for k in range(17): post(-9 + k * 1.15, 16.5, 0, .1, 1.6 + .3 * (k % 2), 'wood', 2)
     boulder(-6.6, 1.5, -.15, .75, M['rock'], 1, 3); boulder(7.6, 2.2, -.2, 1.2, M['rock'], 1, 6); pine(10.6, 5.5, 0, 4.0, -.5, 1, 9)
@@ -94,9 +96,14 @@ def water():
     for j in range(12):
         for i in range(8): q = j * 9 + i; F.append((q, q + 1, q + 10, q + 9))
     obj('boat', V, F, M['wood'], 1).modifiers.new('s', 'SOLIDIFY').thickness = .07
-    for k in range(7): a = k / 6 * math.pi; tube([Vector((-4.3 + d, 9.4 + math.cos(a) * .85, .15 + math.sin(a) * 1.25)) for d in (0, .85, 1.7)], [.04] * 3, M['wood'], 1, 6)
     for s in (-1, 1):
-        for k in range(60): x, y = s * R.uniform(6.5, 13), R.uniform(3.2, 8); post(x, y, -.5, .022, R.uniform(1.6, 3.0), 'grass', 1, 5)
+        V, F = [], []
+        for k in range(150):                                                                    # 蘆葦：彎葉加穗
+            x, y, h, d = s * R.uniform(6.2, 13), R.uniform(3.2, 8), R.uniform(1.3, 2.5), R.uniform(-.5, .5)
+            for b in range(5):
+                a, q, w = R.uniform(-.9, .9), h * R.uniform(.55, 1), .035; n = len(V); V += [(x - w, y, -.4), (x + w, y, -.4), (x + a * .35 + w, y, q * .6), (x + a * .35 - w, y, q * .6), (x + a, y, q)]; F += [(n, n + 1, n + 2, n + 3), (n + 3, n + 2, n + 4)]
+            if k % 3 == 0: n = len(V); V += [(x + d * .3 - .05, y, h), (x + d * .3 + .05, y, h), (x + d * .55, y, h + .55), (x + d * .3 - .13, y, h + .28)]; F.append((n, n + 1, n + 2, n + 3))
+        obj('reed', V, F, M['grass'], 1, False)
     boulder(-7.6, 3.4, -.3, 1.2, M['rock'], 1, 4); boulder(8.4, 2.6, -.3, .9, M['rock'], 1, 8); pine(-9.4, 4.6, .3, 5.6, .6, 1, 21)
     for a in [(-20, 48, -3, 5, 15, 5), (-6, 66, -4, 8, 19, 8), (13, 54, -3, 6, 17, 6), (27, 60, -4, 8, 20, 7)]: peak(f'isle{a[5]}', *a[:5], M['far2'], 3, a[5], 90)
 
@@ -186,7 +193,8 @@ def hall():
     box(0, 20, Z, 14, 5.4, 3.5, 'wood', 2); [box(k * 2.3, 17.2, Z, 1.6, .1, 2.9, 'wall', 2) for k in (-2.5, -1.5, -.5, .5, 1.5, 2.5)]
     roof(0, 19.4, Z + 3.5, 18.5, 9.5, 1.9, 2, 1.0, .7); box(0, 19.8, Z + 5.0, 9, 4, 1.8, 'wood', 2); roof(0, 19.8, Z + 6.8, 13, 7.4, 2.4, 2, 1.0, .6)
     for s in (-1, 1):
-        for y in (3.6, 8.2): post(s * 6.6, y, 0, .30, .5, 'stone', 1); post(s * 6.6, y, .5, .14, 1.3, 'stone', 1); box(s * 6.6, y, 1.8, .7, .7, .55, 'lamp', 1); roof(s * 6.6, y, 2.35, 1.3, 1.3, .4, 1, .12, .4)
+        post(s * 6.4, 8.4, 0, .75, .5, 'stone', 1, 8); post(s * 6.4, 8.4, .5, .30, 5.6, 'stone', 1, 20); box(s * 6.4 + .1, 8.4, 4.9, 2.0, .16, .5, 'stone', 1, .05); post(s * 6.4, 8.4, 6.1, .46, .22, 'stone', 1, 20); boulder(s * 6.4, 8.4, 6.6, .36, M['stone'], 1, 3)   # 華表
+        box(s * 6.2, 3.9, 0, 1.3, 1.7, .8, 'stone', 1, .05); boulder(s * 6.2, 3.9, 1.35, .72, M['stone'], 1, 4); boulder(s * 6.2 - s * .18, 3.5, 2.05, .46, M['stone'], 1, 7)   # 石獅
         post(s * 4.6, 9.0, 0, .55, .9, 'iron', 1, 24); post(s * 4.6, 9.0, .9, .72, .25, 'iron', 1, 24); pine(s * 10.4, 6.0, 0, 5.4, -s * .6, 1, 11 + s)
     fars([(-19, 44, -6, 8, 25, 5), (0, 62, -6, 9, 29, 7), (20, 46, -6, 8, 26, 6)])
 def sea():
