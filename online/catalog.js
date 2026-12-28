@@ -34,10 +34,13 @@ const KIND = {
   dog: [0.56, 'claw'], wolf: [0.70, 'claw'], rabbit: [0.30, 'claw'], monkey: [0.52, 'claw'], boar: [0.58, 'claw'], weasel: [0.34, 'claw'], snake: [0.52, 'claw'], bee: [0.40, 'claw', 0.42], lizard: [0.44, 'claw'], golem: [1.12, 'fist'], bat: [0.50, 'claw', 0.48], hawk: [0.50, 'claw', 0.44],
   hanli: [1.04, 'spells'], nangongwan: [1, 'palm'], lihuayuan: [1.02, 'sword'], xiangzhili: [0.96, 'fist'], yuancha: [1.12, 'claw'], yinyue: [1, 'sword'], ziling: [0.99, 'whip'], dayan: [1, 'palm', 0.03], baohua: [1.02, 'palm'], maliang: [1.06, 'palm'],
   xianwei: [1.07, 'spear'], xianren: [1.03, 'palm'], xiannv: [0.99, 'palm'], huayao: [0.98, 'palm'], wraith: [0.92, 'claw', 0.10], tiger: [0.74, 'claw'], bear: [0.86, 'claw'], turtle: [0.66, 'claw'], dragon: [0.86, 'claw'], spider: [0.56, 'claw'], qilin: [0.92, 'claw'], fish: [0.66, 'claw', 0.16],
+  // 首領（實際大小還會再乘首領倍率）
+  xuangu: [1.02, 'spear'], gumo: [1.24, 'claw'], sishi: [1.04, 'sword'], mulan: [1.05, 'spear'], yuanyan: [1.12, 'palm'], diyuan: [1.26, 'claw'], qingmu: [1.12, 'palm'], liuji: [1.12, 'palm'], mojiang: [1.18, 'sword'], mozhu: [1.18, 'palm'], baize: [1.06, 'palm'], guhuang: [1.18, 'palm'],
+  shuizun: [1.06, 'palm'], yinzun: [1.14, 'palm'], shijin: [1.06, 'sword'], yanzun: [1.08, 'fist'], xuehou: [1.06, 'claw'], huajing: [1.02, 'palm'], dingling: [1.30, 'fist'], hanpo: [0.92, 'claw'], leipeng: [0.98, 'claw', 0.26], mingchong: [1.02, 'claw'], zhuzu: [1.22, 'spear'],
 };
 export const CAST = Object.fromEntries(Object.entries(KIND).filter(([id]) => MEASURED[id]).map(([id, [tall, arm, fly = 0]]) => [id, {
   arm, fly, tall, face: MEASURED[id].face,
-  poses: Object.fromEntries(Object.entries(MEASURED[id].poses).map(([p, [h, foot, span]]) => [p, { h: +(tall * Math.min(1.25, Math.max(p === 'down' ? 0.15 : 0.5, h))).toFixed(3), foot: MEASURED[id].face[2] > 0.5 && p === 'strike' ? 0.45 : foot, shadow: +Math.min(1.1, Math.max(0.34 * tall, span * tall * h * 1.1)).toFixed(2), lift: p === 'down' ? 0 : fly }])),
+  poses: Object.fromEntries(Object.entries(MEASURED[id].poses).map(([p, [h, foot, span]]) => [p, { h: +(tall * Math.min(1.25, Math.max(p === 'down' ? 0.15 : 0.5, h))).toFixed(3), foot: fly ? 0.5 : MEASURED[id].face[2] > 0.5 && p === 'strike' ? 0.45 : foot, shadow: +Math.min(1.1, Math.max(0.34 * tall, span * tall * h * 1.1)).toFixed(2), lift: p === 'down' ? 0 : fly }])),
 }]));
 export const EFFECTS = ['slash', 'stab', 'heavy', 'claw', 'fist', 'hit', 'parry', 'dust'];
 
@@ -47,11 +50,20 @@ const SERPENTS = [[/蛟|龍|螭/, 'dragon']], INSECTS = [[/蛛|蠍|蜈|蟻|蚣/,
 const SHAPES = { bird: 'hawk', serpent: 'snake', insect: 'bee', golem: 'golem', spirit: 'wraith' };
 const ROLES = [[/傀/, 'golem'], [/劫修|山賊|劫匪/, 'robber'], [/(?:仙|天|神|星|雷|金)(?:庭|宮)?.{0,3}(?:衛|兵|將|卒)|仙獄|天庭.*(?:巡|守)/, 'xianwei'], [/真仙|仙君|仙尊|天尊|道祖|仙帝|仙王|金仙|太乙|大羅|仙官|上仙/, 'xianren'], [/(?<!善|惡|自我)屍|僵/, 'quhun'], [/童|小兒|幼/, 'child'], [/匪|劫|盜|賊|潑皮|扒手|刀客|刀手|響馬|刺客|水匪/, 'robber'], [/(?<!^)衛|將|卒|兵(?!.*(?:坊|掌櫃))|騎|統領|武師|護院|巡|驛/, 'guard'], [/掌櫃|商|販|店|拍賣|行商|管事|管家|掮客|匠/, 'merchant'], [/魔|煞|鬼|妖|邪|血/, 'demon'], [/老|祖|翁|叟|伯|尊者|太上|真君|天君|醫/, 'elder'], [/道人|真人|上人|散修|和尚|僧|禪|執事|教習|先生/, 'daoist']];
 
+// 首領：名號 → 專屬造型。先比對全名，再看名號裡的字；只用在首領與菁英，路人不會借用
+const LORDS = [
+  [/^玄骨上人$/, 'xuangu'], [/虛天殿古魔|血焰古魔|上古古魔/, 'gumo'], [/護鼎古靈|鎮庫古傀|銅/, 'dingling'], [/死士|突襲先鋒/, 'sishi'], [/慕蘭法士/, 'mulan'], [/寒魄獸|冰.*獸/, 'hanpo'],
+  [/雷鵬/, 'leipeng'], [/元魘/, 'yuanyan'], [/地淵妖王/, 'diyuan'], [/青木妖王|木族|^鬼木$|靈樹/, 'qingmu'], [/六極/, 'liuji'], [/螟蟲之母|蟲母|蟲后/, 'mingchong'], [/修羅蛛族主|蛛王|蛛后/, 'zhuzu'], [/呼慶雷|魔將|魔帥/, 'mojiang'],
+  [/^魔主$|^魔光$|石空解|魔君|魔皇/, 'mozhu'], [/^白澤$/, 'baize'], [/骨皇|照骨|骨王/, 'guhuang'], [/^馮清水$|水之/, 'shuizun'], [/^陰丞全$|^陰栝$|^陰墟$|冥王/, 'yinzun'], [/^曲鱗$|噬金仙/, 'shijin'], [/^百里炎$|烈火老怪|冷焰老祖|炎尊/, 'yanzun'],
+  [/血滴侯|^血寒$|血光|血燃老祖/, 'xuehou'], [/^花鏡$/, 'huajing'], [/青龍|蜃龍|真龍|騰蛇/, 'dragon'], [/玄武/, 'turtle'],
+];
+
 // 引擎送來的人物 → 原畫代號。先看專屬，再看身分；同一個名字每次都是同一套
 export function castOf(a, ref) {
   if (ref === 'me' || a.kind === 'player') return first(a.female ? 'hera' : 'hero');
   const name = String(a.name || '');
   if (a.look && CAST[a.look]) return a.look;                      // 要角有專屬原畫
+  if (a.rank && !a.look) { const id = LORDS.find(([re]) => re.test(name))?.[1]; if (id && CAST[id]) return id; }
   if (name === '王絕楚') return first('wang', 'youth');
   if (/蝠/.test(name)) return first('bat', 'wolf');
   if (a.shape && a.shape !== 'human' && !a.look) {

@@ -74,7 +74,7 @@ export function createMotion({ has, thud = () => {} }) {
     s.ghosts = s.ghosts.filter((g) => g.t < g.life).slice(-6);
     const one = (o) => ({ id: a.id, dye: a.dye, size: a.size, dir, y: a.y, phase: s.phase, ...o });
     for (const g of s.ghosts) figs.push(one({ pose: g.pose, x: g.x, alpha: g.a * (1 - g.t / g.life) * alpha, hop: g.hop, sx: g.sx, sy: g.sy, bend: g.bend, drag: s.drag, ghost: g.ink, noShadow: true, order: a.order - 0.05 }));
-    figs.push(one({ pose: got, x: a.x + near * a.size * dir + (shake ? Math.sin(clock * 0.09) * a.size * 0.022 * shake : 0), alpha, hop: s.hop, sx: s.sx * reach * (Math.abs(spin) < 0.12 ? 0.12 * Math.sign(spin || 1) : spin), sy: s.sy * (1 - low), bend: s.bend, drag: s.drag, flash: a.flash, gone, order: a.order }));
+    figs.push(one({ pose: got, x: a.x + near * a.size * dir + (shake ? Math.sin(clock * 0.09) * a.size * 0.022 * shake : 0), alpha, hop: s.hop, sx: s.sx * reach * (Math.abs(spin) < 0.12 ? 0.12 * Math.sign(spin || 1) : spin), sy: s.sy * (1 - low), bend: s.bend, drag: s.drag, flash: a.flash, gone, order: a.order, aura: a.aura && !(u?.falling > FALL.stagger) ? a.aura : null, rage: (u?.shown ?? 100) < 30 ? 1 : 0 }));
     return figs;
   }
   return { tick: (dt) => { clock += dt; }, pose, forget: (keep) => { for (const k of all.keys()) if (!keep.has(k)) all.delete(k); }, get clock() { return clock; } };

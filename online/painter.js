@@ -144,6 +144,21 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
   };
   const pool = Array.from({ length: MAX }, makeSprite);
 
+  // 首領氣焰：從腳下往上翻騰的墨煙，白天是染色的墨、夜裡發光；重傷時更盛
+  const makeAura = () => {
+    const u = { c: v3(1, 1, 1), a: num(0), rage: num(0), at: num(0) }, m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
+    m.colorNode = Fn(() => {
+      const p = uv(), x = p.x.sub(0.5).mul(2), t = U.t.mul(mix(float(0.16), float(0.30), u.rage)).add(u.at);
+      const sway = texture(noise, vec2(p.x.mul(0.30).add(u.at), p.y.mul(0.35).sub(t.mul(0.55)))).r.sub(0.5).mul(p.y).mul(0.9), q = vec2(p.x.add(sway), p.y);
+      const n = texture(noise, vec2(q.x.mul(0.60).add(u.at), q.y.mul(0.42).sub(t.mul(0.75)))).r.mul(0.60).add(texture(noise, vec2(q.x.mul(1.45).sub(u.at), q.y.mul(0.90).sub(t.mul(1.5)))).r.mul(0.40));
+      const w = x.add(sway.mul(2.4)), heat = w.mul(w).mul(-3.4).exp().mul(p.y.oneMinus().max(0.0).pow(0.75)).mul(smoothstep(0.0, 0.16, p.y));  // 中心最濃，往外往上散
+      const k = smoothstep(float(0.50).sub(u.rage.mul(0.05)), 0.86, n.mul(0.60).add(heat.mul(0.60)));
+      return vec4(mix(u.c.mul(1.25), mix(u.c, vec3(0.22, 0.22, 0.24), 0.35).mul(0.46), U.ink), k.mul(u.a));
+    })();
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m); mesh.visible = false; mesh.frustumCulled = false; scene.add(mesh); return { mesh, u };
+  };
+  const auras = [makeAura(), makeAura()], hex = (c) => { const n = parseInt(String(c).slice(1), 16); return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255].map((v) => v * v); };
+
   // ---------- 特效 ----------
   let fx = null, fxTex = null, flash = 0, flashColor = [0.5, 0.9, 1];
   const FXW = 1024, FXH = 640, UNIT = 2 * 20 * Math.tan(Math.PI / 12); // 特效空間的可視高度
@@ -213,6 +228,11 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
         const r = f.rot || 0, ox = cx - X(f.x), oy = h * 0.5; s.mesh.position.set(X(f.x) + ox * Math.cos(r) - oy * Math.sin(r), cy + ox * Math.sin(r) + oy * Math.cos(r), 0); s.mesh.rotation.z = r; s.mesh.scale.set(w, h, 1); s.mesh.renderOrder = 4 + (f.order || 0);
         s.u.dir.value = d; s.u.a.value = f.alpha ?? 1; s.u.flash.value = f.flash || 0; s.u.phase.value = f.phase || 0; s.u.dye.value.set(...(f.dye || [1, 1, 1])); s.u.ghost.value = f.ghost ? 1 : 0; s.u.bend.value = (f.bend || 0) * (f.dir || 1); s.u.drag.value = (f.drag || 0) * (f.dir || 1); s.u.wide.value = h / Math.max(w, 1e-6); s.u.gone.value = f.gone || 0; s.u.wind.value = still ? 0 : 1; s.u.at.value.set(cx / ART + 0.5, cy + 0.5, w / ART, h);
         s.shadow.position.set(X(f.x), Y(f.y) + 0.002, 0); s.shadow.scale.set(f.size * F.k * (pose.shadow || 0.5) * (1 - up), f.size * F.k * 0.09, 1); s.shadow.renderOrder = 3; s.sa.value = (f.alpha ?? 1) * Math.max(0, 1 - up * 1.5) * (1 - (f.gone || 0));
+      });
+      const lords = figures.filter((f) => f.aura && catalog.cast[f.id]);
+      auras.forEach((q, i) => {
+        const f = lords[i]; q.mesh.visible = !!f; if (!f) return; const H = f.size * F.k * catalog.cast[f.id].tall, W = H * (1.75 + 0.2 * f.rage), T = H * (1.34 + 0.16 * f.rage);
+        q.u.c.value.set(...hex(f.aura)); q.u.a.value = (0.72 + 0.22 * f.rage) * (f.alpha ?? 1); q.u.rage.value = f.rage; q.u.at.value = i * 0.37; q.mesh.position.set(X(f.x), Y(f.y) + T * 0.47, 0); q.mesh.scale.set(W, T, 1); q.mesh.renderOrder = 3.9 + (f.order || 0);
       });
       // 重擊時鏡頭往落點一推，隨即彈回
       punchV += (-punch * 420 - punchV * 26) * dt / 1000; punch += punchV * dt / 1000; const z = 1 + Math.max(-0.02, punch); cam.zoom = z; cam.position.x = punchAt.x * (1 - 1 / z); cam.position.y = punchAt.y * (1 - 1 / z); cam.updateProjectionMatrix();

@@ -258,7 +258,7 @@ export function createStage({ client, settings, sound = null }) {
     if (V.art?.on) {
       const cel = V.art.figure(a, ref);
       if (o.shadow === false && cel) return; // 閃身殘影由原畫層自己處理
-      if (cel) { cels.push({ ...cel, ref, u: battle.on ? battle.unit(ref) : null, fighting: battle.on, beast: a.shape !== 'human' && !a.look, x, y: battle.on ? battleY(ref) : groundY(), size: (o.size ? Math.min(o.size, figure()) : figure()) * cel.scale, dir: o.dir || 1, alpha: o.enter ?? 1, flash: o.flash, order: cels.length * 0.2 }); return; }
+      if (cel) { cels.push({ ...cel, ref, u: battle.on ? battle.unit(ref) : null, fighting: battle.on, beast: a.shape !== 'human' && !a.look, x, y: battle.on ? battleY(ref) : groundY(), size: (o.size ? Math.min(o.size, figure()) : figure()) * cel.scale, dir: o.dir || 1, alpha: o.enter ?? 1, flash: o.flash, order: cels.length * 0.2, aura: battle.on && a.rank === 'boss' && !settings.lite ? auraOf(a) : null }); return; }
     }
     const wash = o.wash || hashWash(a);
     const { lit, shade, spark } = lights.at(battle.on ? battleX(ref) : x);
