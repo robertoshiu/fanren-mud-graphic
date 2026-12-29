@@ -7,7 +7,10 @@ import { fileURLToPath } from 'node:url';
 import { ARTS, CAST, castOf, dyeOf, EFFECTS, ROOM_IDS, sceneOf } from '../online/catalog.js';
 import { createMotion, settle } from '../online/motion.js';
 import { CODEX } from '../online/codex.gen.js';
-import { iconOf } from '../online/items.js';
+import { iconOf, techOf } from '../online/items.js';
+import { FACES } from '../online/faces.gen.js';
+import { faceOf } from '../online/panels.js';
+import { richData } from './browser/rich.mjs';
 import { ICONS } from '../online/items.gen.js';
 import { createWorld as createGfxWorld } from '../ext/index.js';
 import { auraOf } from '../gfx/boss.js';
@@ -85,6 +88,13 @@ test('每件物品都有原畫圖示，而且看得出差別', () => {
   assert.equal(at('桃木劍', 'weapon'), 'sword_wood'); assert.equal(at('掌天瓶（仙界完整態）', 'armor', 'accessory'), 'bottle_jade'); assert.equal(at('六翼霜蚣卵', 'misc'), 'egg'); assert.equal(at('青竹蜂雲劍', 'weapon'), 'swordset'); assert.equal(at('粗布麻衣', 'armor', 'body'), 'robe_hemp');
   const realms = ['練氣', '築基', '結丹', '元嬰', '化神', '煉虛', '合體', '大乘']; for (const [s, t, q] of [['靈紋法劍', 'weapon', ''], ['玄鐵魔刀', 'weapon', ''], ['靈紋法袍', 'armor', 'body'], ['踏雲法靴', 'armor', 'feet']]) assert.equal(new Set(realms.map((r) => { const k = iconOf(r + s, { type: t, slot: q }); return k.icon + k.tint; })).size, 8, `${s} 各境界要分得出來`);
   assert.deepEqual(iconOf('精鋼劍', { type: 'weapon' }), iconOf('精鋼劍'), '商店沒有標分類，也要認得出來');
+});
+test('分頁圖示：每門武功、每個絕招都有圖；師父、道侶、化身都有頭像', async () => {
+  const w = createGfxWorld({ logger() {} }), S = w.d.skills, skills = Object.values(S.defs || S.all?.() || w.skills || {}).filter((s) => s?.name); assert.ok(skills.length > 500, `只讀到 ${skills.length} 門`);
+  for (const s of skills) { const r = techOf(s.name, s.type === 'special' ? 'art' : 'basic'); assert.ok(ICONS.includes(r.icon) && (!r.badge || ICONS.includes(r.badge)), s.name); }
+  const moves = [...new Set(skills.flatMap((s) => Object.values(s.performs || {}).map((p) => p.name)).filter(Boolean))], plain = moves.filter((n) => techOf(n, 'move').icon === 'slip_jade'); for (const n of moves) assert.ok(ICONS.includes(techOf(n, 'move').icon), n); assert.ok(moves.length > 700 && plain.length / moves.length < 0.03, `${plain.length}/${moves.length} 看不出來`);
+  const { data: d } = await richData(), who = [...d.partner.pool, ...d.sects.sects.flatMap((s) => [...(s.rank1 || []), ...(s.rank2 || [])]), ...d.puppet.choices].map((x) => x.name); assert.ok(who.length > 250 && has('faces.webp')); for (const n of who) assert.ok(faceOf(n), n);
+  assert.deepEqual([...FACES].sort(), Object.keys(CAST).sort(), '頭像圖集要跟著人物更新：python art/tools/faces.py、node tools/faces.mjs'); assert.equal(faceOf('南宮婉').id, 'nangongwan'); assert.equal(faceOf('大衍古傀').id, 'golem');
 });
 test('人物與場景素材不超過規格上限', () => {
   const kb = (d) => fs.readdirSync(path.join(DIR, d)).reduce((n, f) => n + fs.statSync(path.join(DIR, d, f)).size, 0) / 1024;

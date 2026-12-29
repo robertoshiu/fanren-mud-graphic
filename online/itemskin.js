@@ -17,9 +17,10 @@ export async function startItems({ base, gfx }) {
     }
     x.drawImage(src, a, b, CELL, CELL, left, top, size, size);
   };
-  const paint = (canvas, item, px) => {
-    const look = iconOf(item.name, { type: item.type, slot: item.slot }); if (!AT[look.icon]) return false;
-    const dpr = Math.min(3, window.devicePixelRatio || 1), x = canvas.getContext('2d'), [hi, lo, rim] = BACK[item.quality] || BACK.common;
+  const paint = (canvas, item, px) => draw(canvas, iconOf(item.name, { type: item.type, slot: item.slot }), px, item.quality);
+  const draw = (canvas, look, px, quality) => {
+    if (!AT[look.icon]) return false;
+    const dpr = Math.min(3, window.devicePixelRatio || 1), x = canvas.getContext('2d'), [hi, lo, rim] = BACK[quality] || BACK.common;
     canvas.width = canvas.height = Math.round(px * dpr); canvas.style.width = canvas.style.height = `${px}px`; const k = canvas.width; x.imageSmoothingQuality = 'high';
     const g = x.createRadialGradient(k * 0.42, k * 0.34, k * 0.05, k * 0.5, k * 0.5, k * 0.74); g.addColorStop(0, hi); g.addColorStop(1, lo);
     x.beginPath(); x.roundRect(k * 0.02, k * 0.02, k * 0.96, k * 0.96, k * 0.15); x.fillStyle = g; x.fill(); x.lineWidth = Math.max(1, k * 0.028); x.strokeStyle = rim; x.globalAlpha = 0.8; x.stroke(); x.globalAlpha = 1;
@@ -36,5 +37,5 @@ export async function startItems({ base, gfx }) {
     const big = document.createElement('canvas'); big.className = 'pop-ico'; big.setAttribute('aria-hidden', 'true'); if (!paint(big, last, 96)) return; pop.prepend(big);
     const r = pop.getBoundingClientRect(); if (r.bottom > window.innerHeight - 8) pop.style.top = `${Math.max(8, window.innerHeight - 8 - r.height)}px`; // 變高了，別掉出畫面
   });
-  return { paint, count: ICONS.length };
+  return { paint, draw, count: ICONS.length };
 }

@@ -91,3 +91,9 @@ body.items-painted .row.has-ico { grid-template-columns: 50px minmax(0, 1fr); co
 body.items-painted .card.has-ico { padding-left: 72px; min-height: 70px; } body.items-painted .sell-row.has-ico { padding-left: 14px; }
 .pop .pop-ico { flex: none; } .pop:has(.pop-ico) .pop-title { flex: 1 1 calc(100% - 116px); align-self: center; font: 700 18px/1.4 var(--serif); color: #fdf3d8; }
 @media (max-width: 639px) { body.items-painted .row.has-ico { grid-template-columns: 44px minmax(0, 1fr); column-gap: 10px; min-height: 58px; } body.items-painted .card.has-ico { padding-left: 64px; } }
+/* 其他分頁的圖：卡片左側主圖、文字前的小圖 */
+.pico { flex: none; vertical-align: middle; border-radius: 15%; } .pico-face { border-radius: 50%; } :is(b, span, p, .sect-m-info) > .pico { margin-right: 8px; } .mini-chip > .pico, .inv-tabs button > .pico { margin: -3px 6px -3px -4px; }
+.has-pico { position: relative; padding-left: 74px !important; min-height: 72px; } .has-pico > .pico { position: absolute; left: 12px; top: 12px; }
+.not-yet > .pico { filter: grayscale(.85); opacity: .6; }
+.gallery .relic > .pico { width: 72px; height: 72px; } .gallery .relic.locked > .pico { filter: grayscale(.9) brightness(.8); opacity: .6; }
+@media (max-width: 639px) { .has-pico { padding-left: 68px !important; } .has-pico > .pico { left: 10px; } }

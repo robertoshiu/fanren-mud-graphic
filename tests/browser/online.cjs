@@ -1,5 +1,5 @@
 // 線上版實測：開局 → 走到試煉崖 → 打一場，全程用真的遊戲。需先 node tools/build-online.mjs。
-// 用法：node tests/browser/online.cjs [desk|phone|hud|tour|fallback|items|scenes|codex|webgpu …]　SHOT=前綴 可存截圖
+// 用法：node tests/browser/online.cjs [desk|phone|hud|tour|fallback|items|panels|scenes|codex|webgpu …]　SHOT=前綴 可存截圖
 const { chromium, devices } = require('playwright');
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
 const SITE = path.join(__dirname, '../../.work/online'), TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.webp': 'image/webp', '.png': 'image/png', '.json': 'application/json' };
@@ -88,6 +88,14 @@ const T = {
     const p = await open(b, { viewport: { width: 1100, height: 760 } }); await p.waitForFunction(() => window.FANREN_ITEMS, null, { timeout: 20000 }); const cs = await p.evaluate(() => [...document.querySelectorAll('#tp-inv .item-ico')].map((c) => c.dataset.icon || '')); ok('物品：背包全部是原畫', cs.length >= 4 && cs.every(Boolean), cs.join('、'));
     await p.locator('#tp-inv .row.has-ico').first().click(); await p.waitForTimeout(200); ok('物品：點開有大圖，選單在畫面內', await p.evaluate(() => { const q = document.querySelector('#pop'), r = q.getBoundingClientRect(); return !!q.querySelector('.pop-ico') && r.bottom <= innerHeight && r.top >= 0; })); await shot(p, 'items'); ok('物品：沒有錯誤', p.errs.length === 0, p.errs.slice(0, 2).join('｜'));
     block = /items\.webp/; const q = await open(b, { viewport: { width: 1100, height: 760 } }); block = null; await q.waitForTimeout(600); ok('物品：圖檔載入失敗時沿用原本圖示', await q.evaluate(() => { const c = document.querySelector('#tp-inv .item-ico'); return !!c && !c.dataset.icon && c.width > 0; }));
+  },
+  // 其他分頁：注入一名什麼都有的角色，每頁都補上圖，內容與按鈕不變
+  async panels(b) {
+    const { richData } = await import('./rich.mjs'), { data } = await richData(), c = await b.newContext({ viewport: { width: 1200, height: 900 } }), p = await c.newPage(); p.setDefaultTimeout(20000); p.errs = []; p.on('pageerror', (e) => p.errs.push(e.message)); p.on('console', (m) => /分頁圖示/.test(m.text()) && p.errs.push(m.text()));
+    await p.addInitScript(() => { let v; Object.defineProperty(window, 'FANREN_LOCAL', { configurable: true, get: () => v, set(x) { const f = x.connect; v = { ...x, connect: (cb) => { window.__push = cb; return f(cb); } }; } }); });
+    await p.goto(`${base}?gl=1&classic`); await p.waitForTimeout(500); await p.fill('#login-id', 'hanli'); await p.fill('#create-name', '韓立測試'); await p.click('#btn-ascend'); await p.waitForFunction(() => window.FANREN_ITEMS?.panels && window.__push);
+    const n = {}, text = []; for (const [k, d] of Object.entries(data)) { const r = await p.evaluate(([id, v]) => { window.FANREN_CLIENT.openTab(id); const box = document.getElementById(`tp-${id}`); return new Promise((ok) => { setTimeout(() => { window.__push({ t: id, d: v }); /* 等引擎自己的資料先到，再換成測試資料 */ const before = [box.textContent, box.querySelectorAll('button').length].join('|'); setTimeout(() => ok([box.querySelectorAll('.pico').length, before === [box.textContent, box.querySelectorAll('button').length].join('|'), box.scrollWidth <= box.clientWidth + 1]), 60); }, 200); }); }, [k, d]); n[k] = r[0]; if (!r[1] || !r[2]) text.push(k); }
+    const least = { skills: 22, fabao: 20, furnace: 8, gallery: 12, partner: 50, puppet: 9, pocket: 7, sects: 90, cultivate: 3, wuchang: 5 }; ok('分頁：每頁都有圖', Object.entries(least).every(([k, m]) => n[k] >= m), JSON.stringify(n)); ok('分頁：文字與按鈕沒有變、沒有水平溢出', !text.length, text.join('、')); ok('分頁：沒有錯誤', p.errs.length === 0, p.errs.slice(0, 2).join('｜'));
   },
   // 60 張場景逐一切換：都載得起來、沒有錯誤、換景時顯示卡上只留最近幾張
   async scenes(b) {

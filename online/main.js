@@ -4,6 +4,7 @@ import { createMotion, FALL_MS } from './motion.js';
 import { startTitle } from './title.js';
 import { createCodex } from './codex.js';
 import { startItems } from './itemskin.js';
+import { startPanels } from './panels.js';
 import { CAST, castOf, dyeOf, EFFECTS, RAISE, sceneOf } from './catalog.js';
 
 const Q = new URLSearchParams(location.search), base = new URL('.', import.meta.url).href;
@@ -124,5 +125,5 @@ async function start() {
   window.FANREN_ART = { layer, painter, codex };
 }
 startTitle({ base, still: stage?.settings?.still });
-if (window.FANREN_GFX?.setItemSkin) startItems({ base, gfx: window.FANREN_GFX }).then((it) => { window.FANREN_ITEMS = it; }).catch((e) => console.warn('[online] 物品原畫沒有載入，沿用原本圖示', e.message)); // 與場景繪圖層無關，沒有 WebGL 也能用
+if (window.FANREN_GFX?.setItemSkin) startItems({ base, gfx: window.FANREN_GFX }).then(async (it) => { window.FANREN_ITEMS = it; it.panels = await startPanels({ base, items: it }); }).catch((e) => console.warn('[online] 物品原畫沒有載入，沿用原本圖示', e.message)); // 與場景繪圖層無關，沒有 WebGL 也能用
 start().catch((e) => { console.error('[online] 原畫層無法啟動，沿用原本畫面', e); document.querySelector('.paint-canvas')?.remove(); window.FANREN_PAINTED = null; stage?.avatar(); });

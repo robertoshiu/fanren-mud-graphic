@@ -39,6 +39,13 @@ const THINGS = [
   [/仙金|金精/, 'ore_gold'], [/玄鐵|鐵$/, 'ore_iron'], [/劫石|玄煞|黑石/, 'stone_black'], [/暖玉|玄玉|玉$/, 'stone_jade'], [/礦|晶|石|結晶/, gem], [/殘片|碎片|碎塊/, 'shard'], [/米餅/, 'rice_cake'], [/乾糧|餅/, 'bun'], [/仙器|道器|遺寶|法寶/, 'pearl_gold'],
 ];
 
+// 武功：基本功夫配器械，特殊功夫是秘笈封面加徽記，絕招只看招式本身
+const BASIC = [[/內功/, 'lotus'], [/劍/, 'sword_iron'], [/拳|掌/, 'fist_cloth'], [/刀/, 'blade_iron'], [/鞭/, 'whip_rope'], [/杖|棍/, 'rod_iron'], [/輕功/, 'boots_cloth'], [/招架/, 'bracers'], [/魔導|法術/, 'staff_wood'], [/機甲|傀/, 'puppet_core'], [/識字/, 'scroll'], [/醫|丹/, 'pill_bottle'], [/煉器/, 'hammer'], [/陣/, 'disc']];
+const MOVE = [[/劍|蜂/, 'sword_jade'], [/刀|斬|刃|斷|裂|割/, 'blade_gold'], [/矢|刺|針|箭/, 'needle'], [/鞭|鎖|纏|縛|鏈/, 'chain'], [/爪/, 'claw'], [/拳|掌|勁|撼|崩|砸|擊/, 'fist_jade'], [/印|鎮|封/, 'seal_jade'], [/盾|護|障|壁|甲|罡|屏|罩|金身|守|禦|牆/, 'armor_gold'], [/步|遁|閃|瞬|身法|無痕|迷蹤|潛|直上|速|千里/, 'boots_cloud'], [/翅|羽|鵬/, 'wing'], [/雷|電/, 'pearl_gold'], [/冰|寒|霜|雪/, 'crystal_blue'], [/火|炎|焰|焚|熔/, 'flame_red'], [/水|海|浪|波|淵/, 'water_drop'], [/毒|蝕/, 'pearl_dark'], [/血/, 'blood'], [/木|藤|花|柳|春/, 'herb_vine'], [/音|吼|嚎|聲/, 'bell'], [/幻|魂|念|神識|瞳|視|迷|魅/, 'eye'], [/時|歲月|光陰|輪|流轉/, 'wheel_six'], [/陣|圖|獄|域|空/, 'disc'], [/傀|機/, 'puppet_core'], [/蛛|蟲/, 'beetle'], [/獸|妖|龍|蛟|靈猿|龜|鱗|骨/, 'scale'], [/回|養|元|氣|開脈|周天|運功/, 'lotus'], [/法相|法體|化形|化身|真身|變$|三頭|怒相|加身|覆身|無縫|如山|拱衛|卸|合圍|山|頑凶|鎧/, 'armor_gold'], [/影|風|雲|踏|飛|行$|掠|隱|匿|嵐|遊|無形|換|虹|躍|逍遙|生蓮|隨|遮天/, 'boots_cloud'], [/噬|吞|攝|奪|索命|寂滅|絕殺|滅|歸墟|暗|冥|夜/, 'pearl_dark'], [/魔|鬼|陰|煞|屍/, 'flame_ghost'], [/符|咒|令|禁|術|裁決|帝威|因果/, 'talisman'],
+  [/吐納|歸|共鳴|溫|交感|靈脈|引靈|聚靈|借力|斂息|納靈|化生|涅槃|垂靈|合靈|避法|澄清|照靈|鑄靈/, 'lotus'], [/星|斗/, 'chart'], [/陽|日|光|芒|輝/, 'pearl_gold'], [/月/, 'pearl_white'], [/心|惑|辨|識|妄/, 'eye'], [/寶/, 'cauldron'], [/網|絲|牽/, 'silk'], [/潮|湧|澤/, 'water_drop']];
+export function techOf(name, kind = 'art') {
+  const n = String(name || ''); if (kind === 'art') return iconOf(n, { type: 'book' }); return { icon: first(kind === 'basic' ? BASIC : MOVE, n, kind === 'basic' ? 'book_old' : 'slip_jade'), tint: null, badge: null };
+}
 const ALIAS = { armor_dark: ['armor_iron', '#8d4be0'] }; // 魔甲：鐵甲換紫光
 // 回傳 { icon, tint, badge }。type：book／weapon／armor／pill…（引擎的分類），slot：裝備部位
 // 商店的列沒有標分類，從名字猜

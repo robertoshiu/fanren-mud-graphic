@@ -316,3 +316,5 @@ button.primary, .tab[aria-selected="true"], .inv-cats button[aria-selected="true
 .gfx-opening ~ .stage-scroll .stage-title > span[aria-hidden] { background: var(--gild); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; text-shadow: none; filter: drop-shadow(0 4px 10px rgba(3, 8, 24, 0.9)); }
 .gfx-opening ~ .stage-scroll .btn-ascend { background: linear-gradient(180deg, #fff0c0, #e8bc66 48%, #a9742c); border: 1px solid #fff2c8; color: #2a1604; box-shadow: 0 0 34px -8px rgba(255, 214, 130, 0.8), inset 0 0 0 2px rgba(120, 72, 16, 0.35); }
 .gfx-opening ~ .stage-scroll .stage-title small { color: #a8dcff; -webkit-text-fill-color: #bfe6ff; }
+/* 高等級角色的數字較長，欄寬隨內容 */
+.tp .stat { grid-template-columns: auto minmax(0, 1fr) auto; }
