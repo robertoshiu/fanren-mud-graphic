@@ -3,7 +3,7 @@ import { createPainter } from './painter.js';
 import { createMotion, FALL_MS } from './motion.js';
 import { startTitle } from './title.js';
 import { createCodex } from './codex.js';
-import { CAST, castOf, dyeOf, EFFECTS, sceneOf } from './catalog.js';
+import { CAST, castOf, dyeOf, EFFECTS, RAISE, sceneOf } from './catalog.js';
 
 const Q = new URLSearchParams(location.search), base = new URL('.', import.meta.url).href;
 const G = window.FANREN_GFX, stage = G?.stage, column = document.querySelector('.console');
@@ -11,7 +11,7 @@ const G = window.FANREN_GFX, stage = G?.stage, column = document.querySelector('
 async function start() {
   if (!stage || !column || Q.has('classic')) return;
   const canvas = Object.assign(document.createElement('canvas'), { className: 'paint-canvas' }); canvas.setAttribute('aria-hidden', 'true'); canvas.hidden = true; column.prepend(canvas);
-  const painter = await createPainter({ canvas, base: `${base}assets/`, wasm: `${base}effekseer/effekseer.wasm`, forceWebGL: Q.has('gl'), catalog: { cast: CAST, effects: EFFECTS } });
+  const painter = await createPainter({ canvas, base: `${base}assets/`, wasm: `${base}effekseer/effekseer.wasm`, forceWebGL: Q.has('gl'), catalog: { cast: CAST, effects: EFFECTS, raise: RAISE } });
   let room = null, near = [], off = { x: 0, y: 0 }, box = { w: 0, h: 0 };
   const measure = () => { const c = column.getBoundingClientRect(), s = stage.root.getBoundingClientRect(); off = { x: s.left - c.left, y: s.top - c.top }; box = { w: Math.round(c.width), h: Math.round(c.height) }; };
   const ro = new ResizeObserver(measure); ro.observe(column); ro.observe(stage.root);

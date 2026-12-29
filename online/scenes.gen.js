@@ -1,2 +1,2 @@
 // 由 tools/build-online.mjs 產生：已畫好的場景
-export const PAINTED = ["altar","cave","cliff","demon","grove","hall","ice","sea","steppe","town","void","volcano","water","yard"];
+export const PAINTED = ["alchemy","altar","auction","battlefield","bloodaltar","bonefield","cave","citygate","cliff","coral","crypt","demon","demoncity","demonhall","desert","falls","flowers","forge","gate","gorge","greattree","grotto","grove","hall","hallin","harbor","heavengate","herb","ice","icecave","icehall","immcity","inn","jadealtar","jadehall","library","manor","market","mine","nest","outpost","peak","ruin","sea","spring","steppe","storm","styx","swamp","swords","temple","town","vault","void","voidbridge","volcano","warp","water","wildwood","yard"];

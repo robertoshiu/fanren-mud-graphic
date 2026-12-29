@@ -54,6 +54,12 @@
 | --- | --- | --- | --- |
 | 23 套首領、9 位要角的出招 | 站姿以文字產圖；人形動作以站姿為參考；巨獸出招只用文字。造型依遊戲內文字描述原創設計 | FLUX.2 [klein] 4B（Apache 2.0）；BiRefNet lite（MIT）；Depth Anything V2 Small（Apache 2.0） | `art/jobs/boss.json`（由 `make_boss.py` 產生） |
 
+## 階段三第三批（場景）
+
+| 素材 | 製作方式 | 模型或工具與授權 | 種子與提示詞 |
+| --- | --- | --- | --- |
+| 46 張場景 | 自製彩色草圖定構圖，再作畫、放大，由畫反推深度與法線 | 草圖：Blender（GPL，僅工具）；FLUX.2 [klein] 4B（Apache 2.0）；Real-ESRGAN（BSD-3）；Depth Anything V2 Small（Apache 2.0） | `art/jobs/scenes.json`（由 `make_scenes.py` 產生）、`art/blender/scene_sets.py` |
+
 量測工具：YuNet 人臉偵測（MIT），只用於校準比例，不隨遊戲發行。
 
 程式相依：Three.js 0.188.0（MIT）、esbuild 0.25.0（MIT，僅建置用）。

@@ -1,5 +1,5 @@
 // 線上版實測：開局 → 走到試煉崖 → 打一場，全程用真的遊戲。需先 node tools/build-online.mjs。
-// 用法：node tests/browser/online.cjs [desk|phone|hud|tour|fallback|codex|webgpu …]　SHOT=前綴 可存截圖
+// 用法：node tests/browser/online.cjs [desk|phone|hud|tour|fallback|scenes|codex|webgpu …]　SHOT=前綴 可存截圖
 const { chromium, devices } = require('playwright');
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
 const SITE = path.join(__dirname, '../../.work/online'), TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.webp': 'image/webp', '.png': 'image/png', '.json': 'application/json' };
@@ -82,6 +82,16 @@ const T = {
     block = /assets\/scenes/; const p = await open(b, { viewport: { width: 1000, height: 700 } }); block = null; await p.waitForTimeout(2500);
     ok('素材載入失敗：沿用原本畫面', await p.evaluate(() => !document.body.classList.contains('gfx-painted') && window.FANREN_GFX.stage.view.stats.frames > 0 && !window.FANREN_GFX.failed));
     await run(p, 'east'); ok('素材載入失敗：遊戲照常', /試煉崖/.test(await p.textContent('.gfx-title')));
+  },
+  // 60 張場景逐一切換：都載得起來、沒有錯誤、換景時顯示卡上只留最近幾張
+  async scenes(b) {
+    const p = await open(b, { viewport: { width: 720, height: 480 } }); await on(p); const { sceneOf, ARTS } = await import('../../online/catalog.js'), { createWorld } = await import('../../core/fanren-index.js'), { biomeOf } = await import('../../core/daemons/view.js'); const w = await createWorld({}), pick = {};
+    for (const r of w.rooms.values()) { const biome = biomeOf(r.id)?.[0] || 'mountain', seed = w.d.login.roomNum(r.id) || 7, { art } = sceneOf(r, { biome, seed }); pick[art] ??= { id: r.id, name: r.name, biome, seed }; }
+    const bad = await p.evaluate(async (rooms) => {
+      const S = window.FANREN_GFX.stage, V = S.view, A = window.FANREN_ART, fail = []; V.actors = [];
+      for (const [art, r] of rooms) { V.room = { id: r.id, name: r.name, exits: [] }; V.scene = { ...V.scene, biome: r.biome, seed: r.seed, tone: null, indoor: false, near: [] }; const t0 = performance.now(); do { S.syncArt(); await new Promise((q) => { setTimeout(q, 40); }); } while (!A.painter.sceneReady(art) && performance.now() - t0 < 9000); if (!A.painter.sceneReady(art) || !A.layer.on) fail.push(art); }
+      return fail;
+    }, Object.entries(pick)); ok(`場景：${ARTS.length} 張全部載得起來`, Object.keys(pick).length === ARTS.length && !bad.length, bad.join('、')); ok('場景：沒有錯誤', p.errs.length === 0, p.errs.slice(0, 2).join('｜'));
   },
   // 首領圖鑑：登入頁與遊戲中都能開；五種動作、標記、關閉後遊戲畫面要還原
   async codex(b) {

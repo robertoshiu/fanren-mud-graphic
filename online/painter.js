@@ -210,7 +210,7 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
       const dt = Math.min(100, now - (last || now)); last = now; const t0 = performance.now(); if (!still) clock += dt / 1000; U.t.value = clock;
       const set = sceneSet(id), key = `${id}${mirror ? '~' : ''}`;
       if (set && grounds[front].id !== key) {
-        front ^= 1; const g = grounds[front]; [g.T.c.value, g.T.n.value, g.T.d.value] = set; g.id = key; g.flip.value = mirror ? -1 : 1; g.o.value = grounds[front ^ 1].id && !still ? 0 : 1; g.mesh.renderOrder = 1; grounds[front ^ 1].mesh.renderOrder = 0;
+        front ^= 1; const g = grounds[front]; [g.T.c.value, g.T.n.value, g.T.d.value] = set; g.id = key; g.flip.value = mirror ? -1 : 1; g.mesh.position.y = catalog.raise?.[id] || 0; g.o.value = grounds[front ^ 1].id && !still ? 0 : 1; g.mesh.renderOrder = 1; grounds[front ^ 1].mesh.renderOrder = 0;
       }
       const g = grounds[front]; g.o.value = Math.min(1, g.o.value + dt / 520); if (slide) g.o.value = 1;                              // 走路過場：兩張景並排平移
       grounds[front ^ 1].mesh.visible = slide ? !!grounds[front ^ 1].id : g.o.value < 1; g.mesh.visible = true;

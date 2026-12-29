@@ -2451,11 +2451,13 @@ const { createWorld: createCoreWorld, restoreState, World, Session } = __require
 const furnace = __require("ext/daemons/furnace.js").default;
 const furnaceCmds = __require("ext/commands/furnace.js").default;
 const { galleryOf, atlasOf } = __require("ext/daemons/showcase.js");
+const { withNeighbours } = __require("ext/daemons/neighbours.js");
 
 function createWorld(opts = {}) {
   const w = createCoreWorld({ ...opts, pureLingjie: true, lingjie: true });
   w.registerDaemon('furnace', Object.create(furnace));
   w.registerCommands([...furnaceCmds]);
+  w.d.view = withNeighbours(w);
   w.saveFields = ['furnace']; // 隨角色存檔（洞府由引擎存檔）
   w.extraPanels = { furnace: (p) => w.d.furnace.snapshot(p), gallery: (p) => galleryOf(w, p), atlas: (p) => atlasOf(w, p) }; // 介面分頁
   w.config.name = '凡人修仙傳・三界篇';
@@ -92279,6 +92281,21 @@ Object.defineProperty(__exports, "GALLERY", { enumerable: true, get: () => GALLE
 Object.defineProperty(__exports, "galleryOf", { enumerable: true, get: () => galleryOf });
 Object.defineProperty(__exports, "PLANES", { enumerable: true, get: () => PLANES });
 Object.defineProperty(__exports, "atlasOf", { enumerable: true, get: () => atlasOf });
+};
+__defs["ext/daemons/neighbours.js"] = function (__exports, __require) {
+// 場景資料附上隔壁幾間房的地貌與房號：線上版據此只預先下載走得到的場景，不必整包抓。
+const { biomeOf } = __require("core/daemons/view.js");
+
+const neighboursOf = (w, room) => [...new Set(Object.values(room?.exits || {}))].slice(0, 8).map((id) => w.room(id)).filter(Boolean)
+  .map((r) => ({ id: r.id, name: r.name, biome: biomeOf(r.id)?.[0] || 'mountain', seed: w.d.login.roomNum(r.id) || 7 }));
+
+function withNeighbours(w) {
+  const view = w.d.view;
+  return Object.assign(Object.create(view), { scene(p) { const s = view.scene.call(this, p); return s && { ...s, near: neighboursOf(w, p.room?.()) }; } });
+}
+
+Object.defineProperty(__exports, "neighboursOf", { enumerable: true, get: () => neighboursOf });
+Object.defineProperty(__exports, "withNeighbours", { enumerable: true, get: () => withNeighbours });
 };
 __defs["web/edition.js"] = function (__exports, __require) {
 // 單機版的版本設定。文字版用預設值；圖形版在載入 local-fanren.js 之前呼叫 setEdition，
