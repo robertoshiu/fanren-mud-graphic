@@ -1,0 +1,324 @@
+[
+ {
+  "id": "s_hallin",
+  "w": 1120,
+  "h": 704,
+  "seed": 3100,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. Inside a grand ancient Chinese sect hall: two rows of tall vermilion lacquered columns receding on the left and right, a raised stone dais with a carved dark wood throne chair and a tall plain folding screen at the far end, hanging pale silk curtains, a bronze incense tripod with thin smoke, dark timber beams and bracket sets above. The back wall meets the floor exactly at the middle of the picture height. The entire lower half of the picture is an empty flat floor of wide polished grey stone tiles with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_jadehall",
+  "w": 1120,
+  "h": 704,
+  "seed": 3101,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. Inside a celestial immortal palace hall: tall white jade columns carved with swirling clouds, pale gold filigree beams, a translucent jade throne on a stepped dais, two tall bronze crane incense burners, long floating silk ribbons, soft luminous cloud mist along the walls, bright latticed windows; pearl white, pale jade and gold. The back wall meets the floor exactly at the middle of the picture height. The entire lower half of the picture is an empty flat floor of polished white jade slabs with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_ruin",
+  "w": 1120,
+  "h": 704,
+  "seed": 3102,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. The ruins of an ancient immortal palace: broken stone columns at different heights, half of a collapsed Chinese hall with sagging grey-tiled roof, toppled carved stone blocks, cracked steps, creeping vines and young trees growing out of the walls, pale misty mountains behind. The horizon is exactly at the middle of the picture height. The entire lower half of the picture is open flat ground of cracked overgrown paving stones with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_library",
+  "w": 1120,
+  "h": 704,
+  "seed": 3103,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. Inside a tall Chinese scripture library: high dark wood shelves on both sides packed with thread-bound books, rolled scrolls, bamboo slips and glowing jade tablets, a wooden ladder, an upper wooden gallery with railings, a low reading desk with a small oil lamp at the far end, a tall lattice window with pale daylight and floating dust; warm umber and jade. The back wall meets the floor exactly at the middle of the picture height. The entire lower half of the picture is an empty flat floor of dark wooden planks with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_alchemy",
+  "w": 1120,
+  "h": 704,
+  "seed": 3104,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. Inside an alchemist's pill chamber: one huge round three-legged bronze pill furnace with glowing orange fire vents at the far centre, walls of medicine cabinets with many small square drawers, hanging dried herbs, porcelain jars and gourds on shelves, pale curling smoke; bronze green and ember orange. The back wall meets the floor exactly at the middle of the picture height. The entire lower half of the picture is an empty flat floor of grey stone with faint concentric carved rings with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_temple",
+  "w": 1120,
+  "h": 704,
+  "seed": 3105,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. Inside an ancient forgotten temple hall: a colossal weathered stone seated deity statue with cracked face half in shadow between thick wooden pillars, faded mineral-colour wall murals of clouds, torn plain cloth banners, rows of small unlit candles, cobwebs, slanting shafts of dusty light. The back wall meets the floor exactly at the middle of the picture height. The entire lower half of the picture is an empty flat floor of broken grey bricks with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_gate",
+  "w": 1120,
+  "h": 704,
+  "seed": 3106,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. The mountain gate of an immortal sect: a tall carved white stone Chinese paifang archway with three bays and grey-tiled roofs, blank plaque, a long stone stairway climbing behind it into misty peaks, old pines and mossy boulders at the far left and far right, distant blue-green mountains. The horizon is exactly at the middle of the picture height. The entire lower half of the picture is open flat ground of worn flagstones and short grass with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_heavengate",
+  "w": 1120,
+  "h": 704,
+  "seed": 3107,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. The great gate of heaven above the clouds: a colossal gate of white jade and gold with four pillars entwined by carved stone dragons, layered upturned roofs of golden glazed tiles, broad stairs, radiant golden light beams, rolling pearl clouds on both sides, tiny distant floating palaces. The horizon is exactly at the middle of the picture height. The entire lower half of the picture is open flat ground of white jade slabs with thin drifting cloud with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_warp",
+  "w": 1120,
+  "h": 704,
+  "seed": 3108,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. An ancient teleportation array on a plateau at dusk: a wide low circular stone platform with concentric geometric grooves glowing pale cyan, eight tall plain obelisk stones standing around it with glowing cyan crystals on top, columns of rising light motes, blue misty mountains behind. The horizon is exactly at the middle of the picture height. The entire lower half of the picture is open flat ground of old fitted stone slabs with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_swords",
+  "w": 1120,
+  "h": 704,
+  "seed": 3109,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. A burial ground of swords: many ancient rusted Chinese straight swords standing upright in a rocky hillside, one gigantic weathered stone sword rising in the centre, broken iron chains hanging from it, sparse dry grass, wind-blown grey clouds; cold steel blue and rust. The horizon is exactly at the middle of the picture height. The entire lower half of the picture is open flat ground of bare grey rock and gravel with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_jadealtar",
+  "w": 1120,
+  "h": 704,
+  "seed": 3110,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. A celestial ceremonial altar above the clouds: a round three-tiered white marble terrace with carved balustrades and a stair in the centre, two tall bronze incense burners, slender jade obelisks, a golden sea of clouds, distant floating palaces with upturned roofs; pearl, pale gold and jade. The horizon is exactly at the middle of the picture height. The entire lower half of the picture is open flat ground of white marble slabs with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_mine",
+  "w": 1120,
+  "h": 704,
+  "seed": 3111,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. Inside a spirit crystal mine: rough rock tunnel walls studded with big clusters of glowing pale blue and jade green crystals, heavy wooden mine props and beams, a wooden cart loaded with crystals at the far left, hanging oil lamps, coils of rope and pickaxes against the wall. The back wall meets the floor exactly at the middle of the picture height. The entire lower half of the picture is an empty flat floor of rough packed rock with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_grotto",
+  "w": 1120,
+  "h": 704,
+  "seed": 3112,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. Inside a cultivator's peaceful cave dwelling: a natural stone cave with a flat stone bed and a round woven meditation cushion at the left, a low stone table with a small teapot at the right, a little spring basin with lotus, shelves cut into the rock with books and gourds, glowing pearl lamps, a large round moon-shaped opening at the far centre with a view of misty green peaks. The back wall meets the floor exactly at the middle of the picture height. The entire lower half of the picture is an empty flat floor of smooth swept stone with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_crypt",
+  "w": 1120,
+  "h": 704,
+  "seed": 3113,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. Inside a vast underground stone palace: massive square carved grey stone pillars, a coffered stone ceiling, tall sealed double stone doors with bronze ring handles at the far centre, bronze oil lamps with pale green flames, seated stone guardian beasts in wall niches, thin mist near the walls; slate grey and verdigris. The back wall meets the floor exactly at the middle of the picture height. The entire lower half of the picture is an empty flat floor of huge worn stone slabs with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_vault",
+  "w": 1120,
+  "h": 704,
+  "seed": 3114,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. Inside a hidden treasure vault: rows of stone niches holding jade boxes, gourds, bronze mirrors, bells and swords on stands, each niche glowing softly in gold, blue or green, piles of spirit stones, a huge round bronze door with geometric relief at the far centre; dark stone and warm gold light. The back wall meets the floor exactly at the middle of the picture height. The entire lower half of the picture is an empty flat floor of dark polished stone with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_nest",
+  "w": 1120,
+  "h": 704,
+  "seed": 3115,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. Inside a giant spider's cavern lair: thick pale silk webs stretched between jagged black rocks on both sides, hanging silk cocoons, clusters of round eggs glowing faint violet, a deep dark tunnel at the far centre, violet mist. The back wall meets the floor exactly at the middle of the picture height. The entire lower half of the picture is an empty flat floor of dark rock with thin strands of silk with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_forge",
+  "w": 1120,
+  "h": 704,
+  "seed": 3116,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. Inside a great cultivator's forge in a rock cavern: a huge stone furnace with roaring orange molten fire at the far centre, iron anvils and leather bellows against the walls, hanging chains and hoists, racks of unfinished sword blades and ingots, drifting sparks; soot black and molten orange. The back wall meets the floor exactly at the middle of the picture height. The entire lower half of the picture is an empty flat floor of soot-dark stone with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_spring",
+  "w": 1120,
+  "h": 704,
+  "seed": 3117,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. A secret spirit spring at blue dusk: a round pool of glowing pale jade water among smooth boulders, a slender waterfall falling into it from a mossy cliff on the left, blooming lotus, drifting glowing motes, hanging vines, a willow tree at the right. The horizon is exactly at the middle of the picture height. The entire lower half of the picture is open flat ground of soft mossy bank with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_harbor",
+  "w": 1120,
+  "h": 704,
+  "seed": 3118,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. A fishing harbour of an island town: timber houses on stilts with grey tiles at the left, several moored wooden Chinese junks with ribbed bamboo sails at the right, stacked crates, barrels and coiled ropes far at the sides, misty sea and islands behind, pale morning light. The horizon is exactly at the middle of the picture height. The entire lower half of the picture is open flat ground of stone quay pavement with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_swamp",
+  "w": 1120,
+  "h": 704,
+  "seed": 3119,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. A poisonous marsh: dark green and violet stagnant pools, gnarled black trees with hanging moss, giant pale mushrooms, rotting logs, thick low sickly green mist, dim yellow-green sky. The horizon is exactly at the middle of the picture height. The entire lower half of the picture is open flat ground of dark muddy moss with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_coral",
+  "w": 1120,
+  "h": 704,
+  "seed": 3120,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. An undersea palace: a palace gate with upturned roofs built of white shell and jade, tall branching red and white coral trees on both sides, giant open clam shells with glowing pearls, slanting light rays through deep teal water, drifting bubbles, long seaweed. The back wall meets the floor exactly at the middle of the picture height. The entire lower half of the picture is an empty flat floor of pale rippled sand with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_styx",
+  "w": 1120,
+  "h": 704,
+  "seed": 3121,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. An underground black river of the netherworld: a wide still black river with pale fog, jagged cavern cliffs, an old empty wooden ferry boat with one pale green lantern, floating blue ghost flames, leafless white trees on the far bank; ink black, bone white and cold green. The back wall meets the floor exactly at the middle of the picture height. The entire lower half of the picture is an empty flat floor of dark wet gravel with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_storm",
+  "w": 1120,
+  "h": 704,
+  "seed": 3122,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. A stormy ocean shore: huge dark waves breaking on black reefs, towering thunderclouds with branching white lightning, a distant water spout, the wreck of a wooden ship on the rocks at the right; deep slate blue and foam white. The horizon is exactly at the middle of the picture height. The entire lower half of the picture is open flat ground of wet flat black rock with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_falls",
+  "w": 1120,
+  "h": 704,
+  "seed": 3123,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. A valley of great waterfalls: several tall white waterfalls pouring down sheer green cliffs into a misty emerald lake, a small arched wooden bridge far behind, red maple trees at the left and right. The horizon is exactly at the middle of the picture height. The entire lower half of the picture is open flat ground of short grass and flat stepping stones with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_herb",
+  "w": 1120,
+  "h": 704,
+  "seed": 3124,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. An immortal medicine garden: neat low terraced beds of glowing herbs, red lingzhi mushrooms, blue orchids and ginseng leaves, bamboo fences and vine trellises, a small wooden waterwheel at the left, a thatched pavilion at the right, thin jade-green mist, hills behind. The horizon is exactly at the middle of the picture height. The entire lower half of the picture is open flat ground of packed earth with low moss with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_greattree",
+  "w": 1120,
+  "h": 704,
+  "seed": 3125,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. A colossal sacred ancient tree in the centre: an immense twisted trunk with spreading roots, a vast canopy of glowing jade and gold leaves, plain red silk ribbons tied to the low branches, a tiny stone shrine at its foot, deep misty forest behind. The horizon is exactly at the middle of the picture height. The entire lower half of the picture is open flat ground of deep green moss with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_wildwood",
+  "w": 1120,
+  "h": 704,
+  "seed": 3126,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. A dense dark primeval forest where monsters live: huge black tree trunks on both sides, tangled roots and thick vines, giant ferns, deep claw marks on the bark, a few pale old bones half hidden among the roots, cold green gloom with thin shafts of light. The horizon is exactly at the middle of the picture height. The entire lower half of the picture is open flat ground of fallen leaves and dark soil with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_flowers",
+  "w": 1120,
+  "h": 704,
+  "seed": 3127,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. An endless sea of spirit flowers: rolling slopes covered with pink, white and violet blossoms, peach trees in full bloom at the left and right, petals drifting in the wind, a small white stone pavilion in the distance, soft spring sky. The horizon is exactly at the middle of the picture height. The entire lower half of the picture is open flat ground of short grass with scattered petals with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_market",
+  "w": 1120,
+  "h": 704,
+  "seed": 3128,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. A night market street for cultivators: rows of wooden stalls with cloth awnings on both sides selling gourds, porcelain pill bottles, swords and jade, strings of round red and amber paper lanterns overhead, tall timber buildings with lit lattice windows, deep blue dusk sky. The horizon is exactly at the middle of the picture height. The entire lower half of the picture is open flat ground of wet flagstones reflecting lantern light with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_inn",
+  "w": 1120,
+  "h": 704,
+  "seed": 3129,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. Inside an old Chinese inn: a wooden counter with stacked clay wine jars at the far centre, shelves with bowls and pots, square wooden tables and long benches pushed against the left and right walls, a staircase up to a wooden gallery, paper lattice windows with warm afternoon light, hanging gourds; honey brown. The back wall meets the floor exactly at the middle of the picture height. The entire lower half of the picture is an empty flat floor of worn wooden planks with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_auction",
+  "w": 1120,
+  "h": 704,
+  "seed": 3130,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. Inside a grand Chinese auction house: a tall atrium with three storeys of carved wooden balconies and silk curtains, a raised round stage with a small cloth-covered display table at the far centre, many glowing silk lanterns hanging at different heights; deep red, gold and dark wood. The back wall meets the floor exactly at the middle of the picture height. The entire lower half of the picture is an empty flat floor of dark polished wood with a faint cloud pattern with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_citygate",
+  "w": 1120,
+  "h": 704,
+  "seed": 3131,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. The gate of a giant ancient Chinese walled city: a towering grey brick wall across the whole width, an arched gateway with studded red doors standing open in the centre, a two-storey gate tower with upturned roofs on top, plain banners, corner watchtowers fading into haze. The horizon is exactly at the middle of the picture height. The entire lower half of the picture is open flat ground of a wide worn stone road with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_manor",
+  "w": 1120,
+  "h": 704,
+  "seed": 3132,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. A noble family's garden courtyard: a white wall with a large round moon gate in the centre, a covered wooden corridor with lattice railings at the right, tall scholar's rocks and a small lotus pond at the left, blossoming plum trees and bamboo. The horizon is exactly at the middle of the picture height. The entire lower half of the picture is open flat ground of neat pebble and brick paving with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_immcity",
+  "w": 1120,
+  "h": 704,
+  "seed": 3133,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. A celestial city: tiers of white and jade-green palaces and tall pagoda towers rising on terraces, arched bridges between them, floating pavilions, small flying boats in the far distance, luminous golden clouds, a broad avenue leading in. The horizon is exactly at the middle of the picture height. The entire lower half of the picture is open flat ground of a white stone avenue with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_peak",
+  "w": 1120,
+  "h": 704,
+  "seed": 3134,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. A mountain summit above an endless sea of clouds at sunrise: sharp dark peaks like islands in the clouds, a small stone pavilion on a crag at the right, wind-bent pines at the left, a low stone railing with iron chains, warm gold and cool blue light. The horizon is exactly at the middle of the picture height. The entire lower half of the picture is open flat ground of flat bare rock with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_gorge",
+  "w": 1120,
+  "h": 704,
+  "seed": 3135,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. Inside a deep narrow gorge: sheer dark rock walls rising on both sides out of the picture, a thin bright strip of misty sky in the centre, a wooden plank road fixed along the right cliff, a rope bridge high above, ferns and small waterfalls. The horizon is exactly at the middle of the picture height. The entire lower half of the picture is open flat ground of gravel and flat stones with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_demonhall",
+  "w": 1120,
+  "h": 704,
+  "seed": 3136,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. The throne hall of a demon emperor: black obsidian columns carved as coiled horned serpents, a huge throne of black iron and bone on a high stepped dais at the far centre, tall braziers with violet and crimson fire, hanging iron chains, torn dark red banners, a vaulted ceiling lost in darkness. The back wall meets the floor exactly at the middle of the picture height. The entire lower half of the picture is an empty flat floor of polished black stone with faint red cracks with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_bloodaltar",
+  "w": 1120,
+  "h": 704,
+  "seed": 3137,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. A forbidden altar in a demonic land: a stepped black stone altar in the centre with thin glowing crimson lines, tall curved horn-shaped pillars around it, hanging iron chains, a huge dull red crescent moon, crimson mist and dark clouds. The horizon is exactly at the middle of the picture height. The entire lower half of the picture is open flat ground of cracked black stone with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_bonefield",
+  "w": 1120,
+  "h": 704,
+  "seed": 3138,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. A ghostly wasteland of giant ancient beast skeletons: an enormous ribcage arching out of the ground at the left, a giant horned skull at the right, pale green ghost flames, dead white trees, grey-green fog. The horizon is exactly at the middle of the picture height. The entire lower half of the picture is open flat ground of ash-grey cracked earth with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_demoncity",
+  "w": 1120,
+  "h": 704,
+  "seed": 3139,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. A dark fortress city of demons: black walls with iron spikes, many tall crooked Chinese towers with sharp upturned roofs, small glowing red windows, stone bridges between towers, rising smoke, two pale moons in a dark crimson sky. The horizon is exactly at the middle of the picture height. The entire lower half of the picture is open flat ground of black paving stones with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_battlefield",
+  "w": 1120,
+  "h": 704,
+  "seed": 3140,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. An ancient battlefield long after the war: broken halberds and spears standing in the ground, shattered wooden war chariots at the left and right, torn plain banners on leaning poles, craters, distant columns of smoke, an ochre dusk sky. The horizon is exactly at the middle of the picture height. The entire lower half of the picture is open flat ground of trampled dry earth with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_desert",
+  "w": 1120,
+  "h": 704,
+  "seed": 3141,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. A vast red sand desert: high ochre dunes, wind-carved rock towers, half-buried ancient stone ruins with a broken archway, blowing sand haze, a pale hot sun. The horizon is exactly at the middle of the picture height. The entire lower half of the picture is open flat ground of rippled red-ochre sand with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_outpost",
+  "w": 1120,
+  "h": 704,
+  "seed": 3142,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. A frontier fort in rocky hills: a timber palisade with a plank gate in the centre, two tall wooden watchtowers with plain flags, canvas army tents, racks of spears at the far sides, iron fire baskets, grey evening sky. The horizon is exactly at the middle of the picture height. The entire lower half of the picture is open flat ground of trampled earth and gravel with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_icehall",
+  "w": 1120,
+  "h": 704,
+  "seed": 3143,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. Inside a palace hall made of ice: tall translucent blue ice columns, a frosted throne on an ice dais at the far centre, lotus-shaped crystal lamps with pale blue flames, frozen silk curtains, tall windows with drifting snow, aurora glow. The back wall meets the floor exactly at the middle of the picture height. The entire lower half of the picture is an empty flat floor of polished pale blue ice with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_icecave",
+  "w": 1120,
+  "h": 704,
+  "seed": 3144,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. Inside a deep ice cavern: huge hanging icicles, translucent blue ice walls, tall clusters of ice crystals on both sides, a frozen waterfall at the far centre, a beam of cold light from a crack above. The back wall meets the floor exactly at the middle of the picture height. The entire lower half of the picture is an empty flat floor of cracked blue ice dusted with snow with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ },
+ {
+  "id": "s_voidbridge",
+  "w": 1120,
+  "h": 704,
+  "seed": 3145,
+  "prompt": "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. A starry void between worlds: a long arched bridge of pale rainbow light crossing between broken floating islands, an ancient wrecked wooden star ship drifting at the right, small shattered rocks, teal and violet nebula, dense stars. The horizon is exactly at the middle of the picture height. The entire lower half of the picture is open flat ground of a wide floating slab of pale cracked stone with nothing standing on it. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
+ }
+]

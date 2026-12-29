@@ -5,24 +5,39 @@ import { PAINTED } from './scenes.gen.js';
 // ---------- 場景 ----------
 // 有專屬原畫的房間；其餘依地貌取通用場景，同地貌以房號左右鏡射、錯開取景
 const ROOMS = { 'w-renjie-jingzhou/qixuan-outer-court': { art: 'yard', focus: 0.06 }, 'w-renjie-jingzhou/luori-cliff': { art: 'cliff', focus: 0.10 } };
-const BIOME = {
-  sect: { art: ['yard', 'hall'] }, mountain: { art: ['cliff'] }, town: { art: ['town'] }, grove: { art: ['grove'] }, cave: { art: ['cave'] }, steppe: { art: ['steppe'] }, water: { art: ['water', 'sea'] }, altar: { art: ['altar'] },
-  ice: { art: ['ice'] }, volcano: { art: ['volcano'] }, demon: { art: ['demon'] }, void: { art: ['void'] },
+// 每種地貌：先看房名裡說得明白的字，再依地標與位面從備選裡挑（同一間房每次都一樣）
+const RULES = {
+  sect: [[/天門|天階|重天|凌霄|金闕|流廊/, 'heavengate'], [/遺址|舊址|廢墟|殘殿|殘壁|古廟十八層/, 'ruin'], [/亭$|外庭|演武/, 'yard'], [/古廟|祖祠|祖神|妖祖|祖殿|佛|禪/, 'temple'], [/藏經|經閣|書|典籍|觀星/, 'library'], [/丹[閣房殿爐室]/, 'alchemy'], [/煉器|化刀|鑄/, 'forge'], [/藏寶|寶閣|禁制/, 'vault'], [/劍坪|劍閣|金劍/, 'swords'], [/冰|寒|雪|廣寒/, 'icehall'], [/幻境|石階殿|蟹道人/, 'crypt'], [/靜居|別院/, 'manor'], [/山門|外門|前庭|玉階|牌坊/, 'gate'], [/廣場|演武/, 'hall'], [/試煉塔|高塔/, 'crypt']],
+  altar: [[/傳送|歸途|跨界|雷陣/, 'warp'], [/劍/, 'swords'], [/妖王|血|魔|陰/, 'bloodaltar'], [/飛昇|演法|道祖|玉台|天庭|仙|大羅|輪迴/, 'jadealtar'], [/洞|地宮/, 'crypt'], [/殘碑|古碑|遺/, 'ruin']],
+  cave: [[/礦|晶脈|靈脈|晶絲/, 'mine'], [/蛛|蟲|巢/, 'nest'], [/丹[室房窖爐]|火丹/, 'alchemy'], [/煉造|傀|熔/, 'forge'], [/寶庫|秘庫|虛天鼎|總樞/, 'vault'], [/拍賣|市/, 'auction'], [/樹|藤|果/, 'greattree'], [/古廟/, 'temple'], [/劍塚/, 'swords'], [/舊洞府|洞府|靜室|閉關|情報|密會|秘窟|總部|分壇/, 'grotto'], [/石殿|地宮|殿|仙獄|囚|密室|密道|廊|石橋/, 'crypt']],
+  water: [[/冥河|冥渡|灰界|黃泉|血色地河/, 'styx'], [/沼/, 'swamp'], [/珊瑚|魔宮|水晶|龍宮|幽泉|海王海|虛空鯨|蜃龍/, 'coral'], [/雷|暴|漩|絕壁|崖|風/, 'storm'], [/瀑|溪|泉谷/, 'falls'], [/碼頭|港|海市|坊市|集市|貨攤|航道|航路|客棧|暗港/, 'harbor'], [/渡/, 'water'], [/洞|窟|潮穴/, 'grotto'], [/島|礁|海/, 'sea'], [/泉|池|潭|靈湖|月/, 'spring'], [/溪|谷/, 'falls']],
+  grove: [[/聖樹|靈樹|神樹|木族|核心/, 'greattree'], [/花/, 'flowers'], [/藥|草園|芝|丹閣|百草/, 'herb'], [/妖|獸|狼|蟲|雷紋|禁|魂/, 'wildwood'], [/山門|玉門/, 'gate'], [/舊居|別院/, 'manor'], [/古藥石殿|殿/, 'ruin']],
+  town: [[/拍賣|奇物|萬寶|奇珍|鑑定|聚琨/, 'auction'], [/客棧|雜貨|鋪|茶|驛|酒|閣$/, 'inn'], [/煉器/, 'forge'], [/城門|門$|邊城|城牆|南門|鎮外/, 'citygate'], [/仙城|巨城|仙域|仙宮|鎮天台|九元城|金城/, 'immcity'], [/廢墟|魔城/, 'ruin'], [/影族|花鏡/, 'demoncity'], [/坊市|夜|妖市|符籙|市|街|坊/, 'market'], [/府|別苑|別院|外苑|莊|軒|寮|劍館/, 'manor'], [/練武|廣場/, 'town']],
+  mountain: [[/溪|彩霞|百藥/, 'falls'], [/山門|關隘|入口|邊關/, 'gate'], [/高牆|堡/, 'citygate'], [/劍/, 'swords'], [/飛舟|碼頭|雲海|觀星|金鵬|鳳台|翎羽/, 'peak'], [/煉器/, 'forge'], [/丹閣|秘庫/, 'alchemy'], [/荒廟/, 'temple'], [/峽|谷|裂|道$|古道|山道|石道|暗道|棧道|秘境|幽/, 'gorge'], [/殿|堂|廳/, 'hallin'], [/亭|軒/, 'manor'], [/碑林/, 'ruin'], [/峰|崖|巔|嶺|台/, 'peak'], [/竹|山道|麓/, 'grove']],
+  demon: [[/冥|血色地|鬼潭|魂林|神乳/, 'styx'], [/宮|殿|堂|廳/, 'demonhall'], [/壇|祭|台$/, 'bloodaltar'], [/蛟巢|蟲/, 'nest'], [/鑄場|煉體|煉骨/, 'forge'], [/林|獸谷|禁地/, 'wildwood'], [/骨|鬼|屍|陰風|荒|血原|淵|窟/, 'bonefield'], [/城|塔|營|坊|市/, 'demoncity'], [/門|谷/, 'demon']],
+  steppe: [[/沙|荒漠|幻塵/, 'desert'], [/營|帳|哨|堡|前線|前哨|防線|要塞|駐/, 'outpost'], [/戰/, 'battlefield'], [/遺蹟|古碑/, 'ruin'], [/演武|校場|試煉/, 'outpost'], [/雷/, 'battlefield']],
+  ice: [[/洞|窟|窖|淵|廊|庫|牢|塚|穴/, 'icecave'], [/殿|宮|閣|樓|丹|院|居/, 'icehall'], [/傳送|古陣/, 'warp']],
+  void: [[/橋|航道|舟|渡口|星海|本源|燈塔|亂流/, 'voidbridge'], [/殿|前庭/, 'jadehall'], [/天罡|闕/, 'heavengate'], [/陣/, 'warp']],
+  volcano: [[/爐|殿|爐心|小築|鑄/, 'forge'], [/壇|武場/, 'bloodaltar']],
 };
-const TONE = { blood: [1.18, 0.78, 0.78], ice: [0.86, 1.02, 1.22], fire: [1.26, 0.90, 0.70] };
-const HALL = /府|閣|軒|苑|齋|館|祠|殿|堂|院|樓/;
-// 還沒畫好的場景，先用相近的加染色頂著
-const STAND_IN = { ice: ['cliff', [0.86, 1.02, 1.22]], volcano: ['cave', [1.42, 0.80, 0.56]], demon: ['altar', [0.74, 0.40, 0.42]], void: ['altar', [0.42, 0.45, 0.80]], hall: ['yard', null], sea: ['water', null] };
-export const ARTS = ['yard', 'cliff', 'town', 'grove', 'cave', 'steppe', 'water', 'altar', 'ice', 'volcano', 'demon', 'void', 'hall', 'sea'].filter((n) => PAINTED.includes(n));
-const GRAND = /主殿|大殿|正殿|宮|山門|金闕|天門|廣場|聖殿|仙殿/, SEA = /海|島|洋|礁|潮|舟|帆|碼頭/;
-// 同地貌有多張時：名字說得明白的優先，其餘依房號分配
-const pickArt = (room, scene, arts, n) => { const name = room.name || ''; if (arts.length < 2) return arts[0]; if (arts[1] === 'hall') return GRAND.test(name) || n % 3 === 0 ? 'hall' : arts[0]; if (arts[1] === 'sea') return SEA.test(name) || n % 3 === 0 ? 'sea' : arts[0]; return arts[(n >> 2) % arts.length]; };
+// 名字看不出來的，依地標與位面分配
+const POOL = {
+  sect: { renjie: ['hallin', 'yard', 'hall', 'hallin'], lingjie: ['hallin', 'hall', 'jadehall', 'temple'], xianjie: ['jadehall', 'hall', 'jadehall', 'immcity'] },
+  altar: { renjie: ['altar', 'warp'], lingjie: ['altar', 'warp', 'altar'], xianjie: ['jadealtar', 'altar'] }, cave: { any: ['cave', 'grotto', 'crypt', 'cave'] }, grove: { any: ['grove', 'herb', 'wildwood', 'flowers'] },
+  water: { any: ['water', 'spring', 'sea', 'falls'] }, town: { renjie: ['town', 'market', 'manor'], lingjie: ['town', 'market', 'manor'], xianjie: ['immcity', 'market', 'town'] }, mountain: { any: ['cliff', 'peak', 'gorge', 'falls'] },
+  demon: { any: ['demon', 'bonefield', 'demoncity', 'bloodaltar'] }, steppe: { any: ['steppe', 'battlefield', 'steppe'] }, ice: { any: ['ice'] }, void: { any: ['void', 'voidbridge'] }, volcano: { any: ['volcano'] },
+};
+const BASE = { sect: 'yard', altar: 'altar', cave: 'cave', grove: 'grove', water: 'water', town: 'town', mountain: 'cliff', demon: 'demon', steppe: 'steppe', ice: 'ice', void: 'void', volcano: 'volcano' };
+export const INSIDE = new Set(['cave', 'hallin', 'jadehall', 'library', 'alchemy', 'temple', 'mine', 'grotto', 'crypt', 'vault', 'nest', 'forge', 'coral', 'styx', 'inn', 'auction', 'demonhall', 'icehall', 'icecave']);
+const TONE = { blood: [1.18, 0.78, 0.78], ice: [0.86, 1.02, 1.22], fire: [1.26, 0.90, 0.70] }, TONED = new Set(['demon', 'demonhall', 'bloodaltar', 'bonefield', 'demoncity', 'styx', 'ice', 'icehall', 'icecave', 'volcano', 'forge', 'storm']); // 本身已有顏色的不再染
+export const ARTS = [...new Set([...Object.values(ROOMS).map((r) => r.art), ...Object.values(BASE), ...Object.values(RULES).flat().map((r) => r[1]), ...Object.values(POOL).flatMap((p) => Object.values(p).flat())])];
 export function sceneOf(room, scene) {
   if (!room || !scene) return null;
   if (ROOMS[room.id]) return { ...ROOMS[room.id], indoor: scene.indoor };
-  const b = scene.biome === 'town' && HALL.test(room.name || '') ? BIOME.sect : BIOME[scene.biome]; if (!b) return null;
-  const n = Number(scene.seed) || 0;
-  const want = pickArt(room, scene, b.art, n), [art, wash] = PAINTED.includes(want) ? [want, null] : STAND_IN[want]; return { art, mirror: n % 2 === 1, focus: ((n >> 1) % 7 - 3) * 0.035, tint: wash || (['demon', 'ice', 'volcano'].includes(art) ? null : TONE[scene.tone]) || null, indoor: scene.indoor || art === 'cave' };
+  const b = scene.biome; if (!BASE[b]) return null;
+  const n = Number(scene.seed) || 0, name = String(room.name || ''), realm = String(room.id || '').split('-')[1], pool = POOL[b][realm] || POOL[b].any || Object.values(POOL[b])[0];
+  const want = RULES[b].find(([re]) => re.test(name))?.[1] || pool[(n >> 1) % pool.length], art = PAINTED.includes(want) ? want : BASE[b];
+  return { art, mirror: n % 2 === 1, focus: ((n >> 1) % 7 - 3) * 0.035, tint: TONED.has(art) ? null : TONE[scene.tone] || null, indoor: scene.indoor || INSIDE.has(art) };
 }
 export const ROOM_IDS = Object.keys(ROOMS);
 
