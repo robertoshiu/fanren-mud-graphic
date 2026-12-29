@@ -1,0 +1,305 @@
+{
+ "m_town": {
+  "cols": 3,
+  "rows": 3,
+  "names": [
+   "house",
+   "street",
+   "gate",
+   "inn",
+   "shop",
+   "pavilion",
+   "hall",
+   "pagoda",
+   "palace"
+  ],
+  "kind": "tile"
+ },
+ "m_mount": {
+  "cols": 3,
+  "rows": 3,
+  "names": [
+   "peak",
+   "cliff",
+   "path",
+   "bamboo",
+   "forest",
+   "herbs",
+   "steppe",
+   "camp",
+   "arena"
+  ],
+  "kind": "tile"
+ },
+ "m_water": {
+  "cols": 3,
+  "rows": 3,
+  "names": [
+   "lake",
+   "reef",
+   "dock",
+   "bridge",
+   "falls",
+   "spring",
+   "cavern",
+   "stalag",
+   "mine"
+  ],
+  "kind": "tile"
+ },
+ "m_demon": {
+  "cols": 3,
+  "rows": 3,
+  "names": [
+   "deadtree",
+   "crags",
+   "blood",
+   "lava",
+   "volcano",
+   "tomb",
+   "bones",
+   "spire",
+   "swamp"
+  ],
+  "kind": "tile"
+ },
+ "m_ice": {
+  "cols": 3,
+  "rows": 3,
+  "names": [
+   "spikes",
+   "snowpeak",
+   "icehall",
+   "shards",
+   "rift",
+   "portal",
+   "altar",
+   "star",
+   "thunder"
+  ],
+  "kind": "tile"
+ },
+ "m_site": {
+  "cols": 3,
+  "rows": 3,
+  "names": [
+   "furnace",
+   "forge",
+   "shrine",
+   "library",
+   "garden",
+   "prison",
+   "cloudhall",
+   "stele",
+   "corridor"
+  ],
+  "kind": "tile"
+ },
+ "m_isle1": {
+  "cols": 2,
+  "rows": 3,
+  "names": [
+   "renjie-jingzhou",
+   "renjie-yueguo",
+   "renjie-tiannan",
+   "renjie-modao",
+   "renjie-zhengdao",
+   "renjie-zhuimo"
+  ],
+  "kind": "isle"
+ },
+ "m_isle2": {
+  "cols": 2,
+  "rows": 3,
+  "names": [
+   "renjie-mulan",
+   "renjie-neixinghai",
+   "renjie-waixinghai",
+   "renjie-dajin",
+   "renjie-beiji",
+   "renjie-kunwu"
+  ],
+  "kind": "isle"
+ },
+ "m_isle3": {
+  "cols": 2,
+  "rows": 3,
+  "names": [
+   "renjie-wubianhai",
+   "lingjie-mortal",
+   "lingjie-tianyuan",
+   "lingjie-feiling",
+   "lingjie-fengyuan-clans",
+   "lingjie-diyuan"
+  ],
+  "kind": "isle"
+ },
+ "m_isle4": {
+  "cols": 2,
+  "rows": 3,
+  "names": [
+   "lingjie-leiming",
+   "lingjie-xuetian",
+   "lingjie-lingzu",
+   "lingjie-wilds",
+   "lingjie-guanghan",
+   "lingjie-minghe"
+  ],
+  "kind": "isle"
+ },
+ "m_isle5": {
+  "cols": 2,
+  "rows": 3,
+  "names": [
+   "lingjie-mojie",
+   "lingjie-tianling",
+   "lingjie-dajin-sects",
+   "xianjie-zhongtu",
+   "xianjie-beihan",
+   "xianjie-heifeng"
+  ],
+  "kind": "isle"
+ },
+ "m_isle6": {
+  "cols": 2,
+  "rows": 3,
+  "names": [
+   "xianjie-minghan",
+   "xianjie-heishan",
+   "xianjie-jinyuan",
+   "xianjie-taisui",
+   "xianjie-manhuang",
+   "xianjie-heitu"
+  ],
+  "kind": "isle"
+ },
+ "m_isle7": {
+  "cols": 2,
+  "rows": 3,
+  "names": [
+   "xianjie-linghuan",
+   "xianjie-moyu",
+   "xianjie-jilin",
+   "xianjie-huijie",
+   "xianjie-lunhui",
+   "xianjie-beiming"
+  ],
+  "kind": "isle"
+ },
+ "m_isle8": {
+  "cols": 1,
+  "rows": 1,
+  "names": [
+   "xianjie-tianting"
+  ],
+  "kind": "isle"
+ },
+ "m_one_kunwu": {
+  "cols": 1,
+  "rows": 1,
+  "names": [
+   "renjie-kunwu"
+  ],
+  "kind": "isle",
+  "size": [
+   720,
+   480
+  ]
+ },
+ "m_one_beiji": {
+  "cols": 1,
+  "rows": 1,
+  "names": [
+   "renjie-beiji"
+  ],
+  "kind": "isle",
+  "size": [
+   720,
+   480
+  ]
+ },
+ "m_one_feiling": {
+  "cols": 1,
+  "rows": 1,
+  "names": [
+   "lingjie-feiling"
+  ],
+  "kind": "isle",
+  "size": [
+   720,
+   480
+  ]
+ },
+ "m_one_diyuan": {
+  "cols": 1,
+  "rows": 1,
+  "names": [
+   "lingjie-diyuan"
+  ],
+  "kind": "isle",
+  "size": [
+   720,
+   480
+  ]
+ },
+ "m_one_heitu": {
+  "cols": 1,
+  "rows": 1,
+  "names": [
+   "xianjie-heitu"
+  ],
+  "kind": "isle",
+  "size": [
+   720,
+   480
+  ]
+ },
+ "m_one_tianyuan": {
+  "cols": 1,
+  "rows": 1,
+  "names": [
+   "lingjie-tianyuan"
+  ],
+  "kind": "isle",
+  "size": [
+   720,
+   480
+  ]
+ },
+ "m_one_huijie": {
+  "cols": 1,
+  "rows": 1,
+  "names": [
+   "xianjie-huijie"
+  ],
+  "kind": "isle",
+  "size": [
+   720,
+   480
+  ]
+ },
+ "m_one_wubianhai": {
+  "cols": 1,
+  "rows": 1,
+  "names": [
+   "renjie-wubianhai"
+  ],
+  "kind": "isle",
+  "size": [
+   720,
+   480
+  ]
+ },
+ "m_one_wilds": {
+  "cols": 1,
+  "rows": 1,
+  "names": [
+   "lingjie-wilds"
+  ],
+  "kind": "isle",
+  "size": [
+   720,
+   480
+  ]
+ }
+}

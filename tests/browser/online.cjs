@@ -1,5 +1,5 @@
 // 線上版實測：開局 → 走到試煉崖 → 打一場，全程用真的遊戲。需先 node tools/build-online.mjs。
-// 用法：node tests/browser/online.cjs [desk|phone|hud|tour|fallback|items|panels|spells|scenes|codex|webgpu …]　SHOT=前綴 可存截圖
+// 用法：node tests/browser/online.cjs [desk|phone|hud|tour|fallback|items|panels|spells|map|scenes|codex|webgpu …]　SHOT=前綴 可存截圖
 const { chromium, devices } = require('playwright');
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
 const SITE = path.join(__dirname, '../../.work/online'), TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.webp': 'image/webp', '.png': 'image/png', '.json': 'application/json' };
@@ -109,6 +109,18 @@ const T = {
     ok('九靈根與飛劍全部由原畫演出', r.sent === r.all && !r.missed.length && r.kinds >= 14 && r.peak > 8, JSON.stringify(r)); ok('打完全部散去、沒有殘留', !r.busy && r.left === 0); ok('法術：沒有錯誤', p.errs.length === 0, p.errs.slice(0, 2).join('｜')); await p.context().close();
     block = /assets\/spells/; const q = await open(b, { viewport: { width: 1000, height: 640 } }); await on(q); await q.waitForTimeout(600);
     const f = await q.evaluate(() => { const A = window.FANREN_ART; return { ready: A.painter.magic.ready, cut: A.layer.cut({ cut: 'orb', e: { from: 'me', to: '@9' }, t: 1, len: 2 }, 1, () => 0, () => 0, 100) }; }); block = null; ok('法術圖抓不到時沿用原本演出', !f.ready && !f.cut && await on(q) && q.errs.filter((e) => !/spells/.test(e)).length === 0, q.errs.join('｜'));
+  },
+  // 地圖：地磚、浮空島與三界底圖都是原畫；點擊、縮放、平面切換照舊；圖抓不到時維持向量外觀
+  async map(b) {
+    const p = await open(b, { viewport: { width: 1180, height: 800 } }, '?gl=1&classic'); await p.waitForFunction(() => window.FANREN_MAP); await p.evaluate(() => window.FANREN_CLIENT.openTab('map')); await p.click('#map-big'); await p.waitForTimeout(500);
+    const look = () => p.evaluate(() => { const q = (s) => [...document.querySelectorAll(`#map-svg ${s}`)], box = (e) => e.getBoundingClientRect(), hit = (a, c) => a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1, tx = q('.m-labels text').map(box), bd = q('.m-room:not(.faint) .iso-badges circle').map(box); return { rooms: q('.m-room').length, art: q('.iso-tile.art').length, me: q('.me-pin').length, isles: q('.iso-island.art').length, hits: q('.ov-hit').length, world: document.querySelector('#map-wrap').dataset.world, bg: getComputedStyle(document.querySelector('#map-wrap')).backgroundImage.includes('/map/sky-'), clash: bd.filter((x) => tx.some((t) => hit(x, t))).length, marks: bd.length }; });
+    const z = await look(); ok('地圖：每塊地磚都是原畫，主角頭像標出位置', z.rooms > 25 && z.art === z.rooms && z.me === 1, JSON.stringify(z)); ok('地圖：設施圖示不蓋住地名', z.marks > 5 && z.clash === 0, `${z.clash}/${z.marks}`); await shot(p, 'map-zone');
+    const seen = []; for (const id of ['w-renjie-neixinghai', 'w-lingjie-mojie', 'w-xianjie-tianting']) { await p.evaluate((x) => window.FANREN_CLIENT.send(`ui map ${x}`), id); await p.waitForFunction((w) => document.querySelector('#map-wrap').dataset.world === w, id.split('-')[1]); await p.waitForTimeout(150); const v = await look(); seen.push([id, v.art === v.rooms && v.bg && v.clash === 0, `${v.art}/${v.rooms} ${v.clash}`]); await shot(p, `map-${id}`); }
+    ok('地圖：三界各有底圖，地磚全是原畫、圖示不擋字', seen.every((x) => x[1]), seen.map((x) => x.join(' ')).join('；'));
+    await p.click('#map-overview'); await p.waitForTimeout(400); const o = await look(); ok('總覽：每個板塊都是原畫浮空島', o.isles >= 13 && o.hits === o.isles + 1, JSON.stringify(o)); await shot(p, 'map-over'); await p.click('#map-overview');
+    await p.click('#map-center'); await p.waitForTimeout(300); const g = await p.evaluate(() => { const r = document.querySelector('#map-svg .m-room:not(.cur):not(.faint) .hit').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); await p.mouse.click(...g); await p.waitForTimeout(500); ok('地圖：點一下看得到地點', await p.evaluate(() => { const e = document.querySelector('#pop'); return !!e && !e.hidden && e.textContent.length > 4; }));
+    await p.keyboard.press('Escape'); await p.click('#map-iso'); await p.waitForTimeout(300); ok('地圖：可切回平面圖', (await look()).art === 0); await p.click('#map-iso'); await p.waitForTimeout(300); ok('地圖：再切回原畫', (await look()).art > 25); ok('地圖：沒有錯誤', p.errs.length === 0, p.errs.slice(0, 2).join('｜')); await p.context().close();
+    block = /assets\/map\//; const f = await open(b, { viewport: { width: 1000, height: 700 } }, '?gl=1&classic'); await f.waitForTimeout(900); await f.evaluate(() => window.FANREN_CLIENT.openTab('map')); await f.waitForTimeout(400); const v = await f.evaluate(() => [document.querySelectorAll('.iso-tile').length, document.querySelectorAll('.iso-tile.art').length]); block = null; ok('地圖原畫抓不到時沿用向量外觀', v[0] > 25 && v[1] === 0, v.join('/'));
   },
   // 60 張場景逐一切換：都載得起來、沒有錯誤、換景時顯示卡上只留最近幾張
   async scenes(b) {

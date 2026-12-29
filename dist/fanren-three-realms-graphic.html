@@ -97388,7 +97388,7 @@ const { openAtelier, serve } = __require("gfx/atelier.js");
 const { createSound } = __require("gfx/sound.js");
 const { installShowcase } = __require("gfx/showcase.js");
 const { createCeremony } = __require("gfx/ceremony.js");
-const { installMap } = __require("gfx/map-skin.js");
+const { installMap, setMapArt } = __require("gfx/map-skin.js");
 
 function start(client) {
   const settings = createSettings();
@@ -97446,7 +97446,7 @@ function start(client) {
   let opening = null;
   const open1 = () => { try { opening = createOpening({ settings }); } catch (e) { console.error('[gfx] 開場畫無法顯示', e); document.querySelector('.gfx-opening')?.remove(); window.FANREN_LOGIN?.sky.start(); } };
   if (window.FANREN_LOGIN) open1(); else document.addEventListener('DOMContentLoaded', open1, { once: true });
-  window.FANREN_GFX = { reopen: open1, setItemSkin, sprites: spriteStats, settings, stage, sound, get opening() { return opening; }, ceremony, showcase, get failed() { return failed; } };
+  window.FANREN_GFX = { reopen: open1, setItemSkin, setMapArt, sprites: spriteStats, settings, stage, sound, get opening() { return opening; }, ceremony, showcase, get failed() { return failed; } };
 }
 
 function detectQuality(stage, settings, client) {
@@ -104905,6 +104905,9 @@ function legend(client) {
     h('span', null, '兩指滑動或拖曳移動，捏合縮放；點一下看地點，點兩下走過去。'));
 }
 
+let art = null, refresh = null;
+function setMapArt(make) { art = make(skin); refresh?.(); return art; }
+
 function installMap(client, settings) {
   const tools = document.querySelector('.map-tools');
   const btn = client.h('button', { type: 'button', id: 'map-iso' });
@@ -104917,8 +104920,9 @@ function installMap(client, settings) {
     btn.hidden = settings.level === 'text';
     note.hidden = !iso;
     document.getElementById('tp-map')?.classList.toggle('iso', iso);
-    client.mapSkin(iso ? skin : null);
+    client.mapSkin(iso ? art || skin : null);
   };
+  refresh = sync;
   btn.addEventListener('click', () => settings.set('map', settings.get('map') === 'flat' ? 'iso' : 'flat'));
   tools?.insertBefore(btn, document.getElementById('map-listbtn'));
   settings.onChange((k) => { if (k === 'map' || k === 'quality') sync(); });
@@ -104927,6 +104931,7 @@ function installMap(client, settings) {
 
 Object.defineProperty(__exports, "TILE", { enumerable: true, get: () => TILE });
 Object.defineProperty(__exports, "skin", { enumerable: true, get: () => skin });
+Object.defineProperty(__exports, "setMapArt", { enumerable: true, get: () => setMapArt });
 Object.defineProperty(__exports, "installMap", { enumerable: true, get: () => installMap });
 Object.defineProperty(__exports, "TERRAIN", { enumerable: true, get: () => TERRAIN });
 };
@@ -105051,6 +105056,7 @@ const ISLE_SETS = {
 
 Object.defineProperty(__exports, "TERRAIN", { enumerable: true, get: () => TERRAIN });
 Object.defineProperty(__exports, "colours", { enumerable: true, get: () => colours });
+Object.defineProperty(__exports, "MOTIFS", { enumerable: true, get: () => MOTIFS });
 Object.defineProperty(__exports, "MOTIF_NAMES", { enumerable: true, get: () => MOTIF_NAMES });
 Object.defineProperty(__exports, "draw", { enumerable: true, get: () => draw });
 Object.defineProperty(__exports, "TILE_SETS", { enumerable: true, get: () => TILE_SETS });

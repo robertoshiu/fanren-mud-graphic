@@ -184,6 +184,10 @@ function legend(client) {
     h('span', null, '兩指滑動或拖曳移動，捏合縮放；點一下看地點，點兩下走過去。'));
 }
 
+// 線上版可換成原畫：make 收到向量外觀，回傳要用的外觀
+let art = null, refresh = null;
+export function setMapArt(make) { art = make(skin); refresh?.(); return art; }
+
 // 「斜角／平面」切換鈕，選擇記在畫面設定
 export function installMap(client, settings) {
   const tools = document.querySelector('.map-tools');
@@ -197,8 +201,9 @@ export function installMap(client, settings) {
     btn.hidden = settings.level === 'text';
     note.hidden = !iso;
     document.getElementById('tp-map')?.classList.toggle('iso', iso);
-    client.mapSkin(iso ? skin : null);
+    client.mapSkin(iso ? art || skin : null);
   };
+  refresh = sync;
   btn.addEventListener('click', () => settings.set('map', settings.get('map') === 'flat' ? 'iso' : 'flat'));
   tools?.insertBefore(btn, document.getElementById('map-listbtn'));
   settings.onChange((k) => { if (k === 'map' || k === 'quality') sync(); });

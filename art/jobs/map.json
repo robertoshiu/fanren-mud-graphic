@@ -1,0 +1,276 @@
+[
+ {
+  "id": "m_town",
+  "w": 960,
+  "h": 960,
+  "seed": 8100,
+  "ref": [
+   "../../.work/lay/m_town.png"
+  ],
+  "refmax": 640,
+  "prompt": "Repaint this rough layout as finished artwork, keeping the position, size and overall silhouette of every object. A game map tile sheet: exactly nine separate small isometric dioramas in a neat 3 by 3 grid with wide empty gaps, each one a diamond-shaped floating slab of earth seen from above at an angle, with rough broken rocky sides and one landmark standing on it, on one flat plain pale warm grey background with no frames, no lines, no shadows on the background, no people and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, visible brush texture and clear warm highlights; ancient Chinese xianxia fantasy world of strictly ancient Chinese architecture, nothing Japanese and nothing European. top left: a cluster of small village houses with grey tiled roofs and one tree on ochre earth; top centre: a market street with two awning stalls and a red lantern on ochre paving; top right: a grey brick city gate with a two-tier roof and battlements; middle left: a two-storey wooden inn with red lanterns; centre: one large merchant shop with a red striped awning and goods on shelves; middle right: an open pavilion with red pillars, green curved roof and a tea table; bottom left: a grand sect hall with blue-green tiled curved roof on white stone steps; bottom centre: a tall seven-storey pagoda and one pine tree; bottom right: a wide golden-roofed imperial palace on white marble terrace."
+ },
+ {
+  "id": "m_mount",
+  "w": 960,
+  "h": 960,
+  "seed": 8101,
+  "ref": [
+   "../../.work/lay/m_mount.png"
+  ],
+  "refmax": 640,
+  "prompt": "Repaint this rough layout as finished artwork, keeping the position, size and overall silhouette of every object. A game map tile sheet: exactly nine separate small isometric dioramas in a neat 3 by 3 grid with wide empty gaps, each one a diamond-shaped floating slab of earth seen from above at an angle, with rough broken rocky sides and one landmark standing on it, on one flat plain pale warm grey background with no frames, no lines, no shadows on the background, no people and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, visible brush texture and clear warm highlights; ancient Chinese xianxia fantasy world of strictly ancient Chinese architecture, nothing Japanese and nothing European. top left: a steep green-grey mountain peak with mist at its waist; top centre: a jagged cliff with one leaning pine tree; top right: a winding stone-step mountain path between boulders and grass; middle left: a dense green bamboo grove; centre: a thick forest of old broadleaf trees and pines; middle right: terraced spirit-herb garden beds with small glowing blue and red flowers; bottom left: golden windswept grassland with one low rock; bottom centre: a round felt army tent and one plain red banner on golden grass; bottom right: a square raised stone duelling platform with four corner posts."
+ },
+ {
+  "id": "m_water",
+  "w": 960,
+  "h": 960,
+  "seed": 8102,
+  "ref": [
+   "../../.work/lay/m_water.png"
+  ],
+  "refmax": 640,
+  "prompt": "Repaint this rough layout as finished artwork, keeping the position, size and overall silhouette of every object. A game map tile sheet: exactly nine separate small isometric dioramas in a neat 3 by 3 grid with wide empty gaps, each one a diamond-shaped floating slab of earth seen from above at an angle, with rough broken rocky sides and one landmark standing on it, on one flat plain pale warm grey background with no frames, no lines, no shadows on the background, no people and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, visible brush texture and clear warm highlights; ancient Chinese xianxia fantasy world of strictly ancient Chinese architecture, nothing Japanese and nothing European. top left: a small calm blue lake with lotus leaves and reeds; top centre: dark sea rocks with white waves breaking around them; top right: a wooden pier with one moored sailing junk on blue water; middle left: an arched white stone bridge over a blue stream; centre: a rocky cliff with a white waterfall falling into a blue pool; middle right: a round glowing turquoise spirit spring ringed by stones with rising steam; bottom left: a dark cave mouth in grey rock with a warm light deep inside; bottom centre: tall grey stalagmites; bottom right: a mine face of grey rock studded with glowing blue spirit crystals."
+ },
+ {
+  "id": "m_demon",
+  "w": 960,
+  "h": 960,
+  "seed": 8103,
+  "ref": [
+   "../../.work/lay/m_demon.png"
+  ],
+  "refmax": 640,
+  "prompt": "Repaint this rough layout as finished artwork, keeping the position, size and overall silhouette of every object. A game map tile sheet: exactly nine separate small isometric dioramas in a neat 3 by 3 grid with wide empty gaps, each one a diamond-shaped floating slab of earth seen from above at an angle, with rough broken rocky sides and one landmark standing on it, on one flat plain pale warm grey background with no frames, no lines, no shadows on the background, no people and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, visible brush texture and clear warm highlights; ancient Chinese xianxia fantasy world of strictly ancient Chinese architecture, nothing Japanese and nothing European. top left: one twisted black dead tree on dark crimson ground; top centre: sharp black rock spikes on dark crimson ground; top right: a dark sacrificial altar with a glowing red circle and two black pillars; middle left: black cracked ground split by glowing orange lava; centre: a small black volcano with glowing lava at the top; middle right: two old blank stone grave steles on mounds beside a bare tree; bottom left: huge pale beast ribs and a horned skull half buried in dark earth; bottom centre: a black demonic palace with sharp horn-like roof ridges and red-lit windows; bottom right: a poisonous swamp of bubbling dark green water with dead reeds."
+ },
+ {
+  "id": "m_ice",
+  "w": 960,
+  "h": 960,
+  "seed": 8104,
+  "ref": [
+   "../../.work/lay/m_ice.png"
+  ],
+  "refmax": 640,
+  "prompt": "Repaint this rough layout as finished artwork, keeping the position, size and overall silhouette of every object. A game map tile sheet: exactly nine separate small isometric dioramas in a neat 3 by 3 grid with wide empty gaps, each one a diamond-shaped floating slab of earth seen from above at an angle, with rough broken rocky sides and one landmark standing on it, on one flat plain pale warm grey background with no frames, no lines, no shadows on the background, no people and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, visible brush texture and clear warm highlights; ancient Chinese xianxia fantasy world of strictly ancient Chinese architecture, nothing Japanese and nothing European. top left: tall pale blue ice crystals rising from snow; top centre: a white snow-covered mountain peak; top right: a pale blue ice palace hall with a curved Chinese roof and icicles; middle left: floating dark indigo crystal shards with starlight; centre: a glowing violet crack in space above dark starry rock; middle right: a round stone teleport platform with a glowing blue ring and a soft beam of light; bottom left: a pale stone ritual altar with two tall pillars and a bronze incense burner; bottom centre: a stargazing tower with a golden star ornament on its roof; bottom right: dark rocks struck by a bright yellow lightning bolt."
+ },
+ {
+  "id": "m_site",
+  "w": 960,
+  "h": 960,
+  "seed": 8105,
+  "ref": [
+   "../../.work/lay/m_site.png"
+  ],
+  "refmax": 640,
+  "prompt": "Repaint this rough layout as finished artwork, keeping the position, size and overall silhouette of every object. A game map tile sheet: exactly nine separate small isometric dioramas in a neat 3 by 3 grid with wide empty gaps, each one a diamond-shaped floating slab of earth seen from above at an angle, with rough broken rocky sides and one landmark standing on it, on one flat plain pale warm grey background with no frames, no lines, no shadows on the background, no people and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, visible brush texture and clear warm highlights; ancient Chinese xianxia fantasy world of strictly ancient Chinese architecture, nothing Japanese and nothing European. top left: one big round bronze alchemy furnace on three legs with orange fire under it; top centre: a blacksmith forge with an anvil, a glowing hot blade and a brick hearth; top right: a small red ancestral shrine with an incense burner in front; middle left: a two-storey library tower with round windows and a deep blue roof; centre: a quiet walled garden with a round moon gate, white wall and a flowering tree; middle right: a dungeon entrance in dark rock closed by iron bars and heavy chains; bottom left: an immortal palace with golden roof standing on white clouds; bottom centre: one tall ancient dark stone stele with glowing cracks, no writing; bottom right: a long covered wooden corridor with red pillars and a blue-green tiled roof."
+ },
+ {
+  "id": "m_isle1",
+  "w": 960,
+  "h": 960,
+  "seed": 8200,
+  "ref": [
+   "../../.work/lay/m_isle1.png"
+  ],
+  "refmax": 640,
+  "prompt": "Repaint this rough layout as finished artwork, keeping the position, size and overall silhouette of every object. A game world map sheet: exactly six separate floating islands in a grid of 2 columns and 3 rows with wide empty gaps, each a chunk of land hovering in the air, seen from slightly above, with a detailed landscape on top and rough hanging rocky roots below, on one flat plain pale warm grey background with no frames, no lines, no shadows on the background, no people and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, visible brush texture and clear warm highlights; ancient Chinese xianxia fantasy world of strictly ancient Chinese architecture, nothing Japanese and nothing European. top left: one round island of ochre earth and roads with a three-arched stone mountain gate in the centre, village houses on the left and broadleaf trees on the right, part of it lush green forest; top right: one wide flat island of grey-blue stone and pines with a sect hall with a curved blue-green roof in the centre, a mountain peak on the left and sharp black crags on the right, part of it dark crimson scorched rock; middle left: one tall island with deep hanging roots of green-grey mountain rock with twin cloud-wrapped mountain peaks in the centre, pine trees on the left and a sect hall with a curved blue-green roof on the right, part of it grey-blue stone and pines; middle right: one wide flat island of dark crimson scorched rock with a black demonic spire palace with horned roofs in the centre, bare dead trees on the left and bamboo on the right, part of it lush green forest; bottom left: one round island of green-grey mountain rock with a temple on a flat-topped mountain with stairs in the centre, pine trees on the left and a plain banner on the right, part of it golden grassland; bottom right: a large island split from a smaller one of dark crimson scorched rock with sharp black crags in the centre, bare dead trees on the left and ice crystals on the right, part of it pale blue ice and snow."
+ },
+ {
+  "id": "m_isle2",
+  "w": 960,
+  "h": 960,
+  "seed": 8201,
+  "ref": [
+   "../../.work/lay/m_isle2.png"
+  ],
+  "refmax": 640,
+  "prompt": "Repaint this rough layout as finished artwork, keeping the position, size and overall silhouette of every object. A game world map sheet: exactly six separate floating islands in a grid of 2 columns and 3 rows with wide empty gaps, each a chunk of land hovering in the air, seen from slightly above, with a detailed landscape on top and rough hanging rocky roots below, on one flat plain pale warm grey background with no frames, no lines, no shadows on the background, no people and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, visible brush texture and clear warm highlights; ancient Chinese xianxia fantasy world of strictly ancient Chinese architecture, nothing Japanese and nothing European. top left: one wide flat island of golden grassland with round felt tents in the centre, round felt tents on the left and a plain banner on the right; top right: one island with two small islets of grey-blue stone and pines with a star-topped observatory tower in the centre, a sailing junk on the left and sea rocks on the right, part of it blue sea water and wet rock; middle left: one island with two small islets of grey-blue stone and pines with a huge sea whirlpool in the centre, a sailing junk on the left and stalagmites on the right, part of it grey cave rock; middle right: one wide flat island of grey-blue stone and pines with a wide golden-roofed imperial palace in the centre, village houses on the left and a small pagoda on the right; bottom left: one tall island with deep hanging roots of pale blue ice and snow with a Chinese temple hall with upturned curved tiled eaves, all covered in snow and icicles in the centre, ice crystals on the left and ice crystals on the right; bottom right: a two-tiered island of dark crimson scorched rock with a dark five-storey Chinese pagoda bound by heavy iron chains in the centre, sharp black crags on the left and floating crystal shards on the right, part of it dark indigo crystal rock."
+ },
+ {
+  "id": "m_isle3",
+  "w": 960,
+  "h": 960,
+  "seed": 8202,
+  "ref": [
+   "../../.work/lay/m_isle3.png"
+  ],
+  "refmax": 640,
+  "prompt": "Repaint this rough layout as finished artwork, keeping the position, size and overall silhouette of every object. A game world map sheet: exactly six separate floating islands in a grid of 2 columns and 3 rows with wide empty gaps, each a chunk of land hovering in the air, seen from slightly above, with a detailed landscape on top and rough hanging rocky roots below, on one flat plain pale warm grey background with no frames, no lines, no shadows on the background, no people and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, visible brush texture and clear warm highlights; ancient Chinese xianxia fantasy world of strictly ancient Chinese architecture, nothing Japanese and nothing European. top left: one crescent-shaped island with a bay of dark crimson scorched rock with giant beast bones and a skull in the centre, bare dead trees on the left and a sailing junk on the right, part of it blue sea water and wet rock; top right: one round island of ochre earth and roads with a long city wall with a gate tower in the centre, village houses on the left and broadleaf trees on the right, part of it lush green forest; middle left: one wide flat island of grey-blue stone and pines with a dark fortress with twin towers in the centre, a small pagoda on the left and village houses on the right, part of it ochre earth and roads; middle right: one tall island with deep hanging roots of grey-blue stone and pines with a giant stone roc bird statue with spread wings in the centre, pine trees on the left and a sect hall with a curved blue-green roof on the right; bottom left: one island with two small islets of dark crimson scorched rock with a palace on white clouds in the centre, a sailing junk on the left and village houses on the right, part of it ochre earth and roads; bottom right: a two-tiered island of dark crimson scorched rock with a great glowing cave mouth in the centre, stalagmites on the left and sharp black crags on the right."
+ },
+ {
+  "id": "m_isle4",
+  "w": 960,
+  "h": 960,
+  "seed": 8203,
+  "ref": [
+   "../../.work/lay/m_isle4.png"
+  ],
+  "refmax": 640,
+  "prompt": "Repaint this rough layout as finished artwork, keeping the position, size and overall silhouette of every object. A game world map sheet: exactly six separate floating islands in a grid of 2 columns and 3 rows with wide empty gaps, each a chunk of land hovering in the air, seen from slightly above, with a detailed landscape on top and rough hanging rocky roots below, on one flat plain pale warm grey background with no frames, no lines, no shadows on the background, no people and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, visible brush texture and clear warm highlights; ancient Chinese xianxia fantasy world of strictly ancient Chinese architecture, nothing Japanese and nothing European. top left: a large island split from a smaller one of golden grassland with a lightning-struck rock pillar in the centre, round felt tents on the left and sea rocks on the right, part of it blue sea water and wet rock; top right: one wide flat island of golden grassland with round felt tents in the centre, bare dead trees on the left and a small volcano on the right, part of it black rock with lava cracks; middle left: one round island of lush green forest with an enormous ancient world tree in the centre, bamboo on the left and a sailing junk on the right, part of it blue sea water and wet rock; middle right: one wide flat island of green-grey mountain rock with giant beast bones and a skull in the centre, a mountain peak on the left and round felt tents on the right, part of it golden grassland; bottom left: one crescent-shaped island with a bay of pale blue ice and snow with a large pale crescent moon behind a white hall in the centre, ice crystals on the left and pine trees on the right, part of it grey-blue stone and pines; bottom right: one island with two small islets of blue sea water and wet rock with a black ghost ferry boat with a lantern in the centre, bare dead trees on the left and sharp black crags on the right, part of it dark crimson scorched rock."
+ },
+ {
+  "id": "m_isle5",
+  "w": 960,
+  "h": 960,
+  "seed": 8204,
+  "ref": [
+   "../../.work/lay/m_isle5.png"
+  ],
+  "refmax": 640,
+  "prompt": "Repaint this rough layout as finished artwork, keeping the position, size and overall silhouette of every object. A game world map sheet: exactly six separate floating islands in a grid of 2 columns and 3 rows with wide empty gaps, each a chunk of land hovering in the air, seen from slightly above, with a detailed landscape on top and rough hanging rocky roots below, on one flat plain pale warm grey background with no frames, no lines, no shadows on the background, no people and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, visible brush texture and clear warm highlights; ancient Chinese xianxia fantasy world of strictly ancient Chinese architecture, nothing Japanese and nothing European. top left: a large island split from a smaller one of dark crimson scorched rock with a black demonic spire palace with horned roofs in the centre, sharp black crags on the left and a glowing stone array on the right, part of it violet-grey rune stone; top right: one round island of grey-blue stone and pines with a three-arched stone mountain gate in the centre, a small pagoda on the left and a great glowing cave mouth on the right, part of it green-grey mountain rock; middle left: a two-tiered island of pale blue ice and snow with a Chinese temple hall with upturned curved tiled eaves, all covered in snow and icicles in the centre, a small pagoda on the left and village houses on the right, part of it ochre earth and roads; middle right: one tall island with deep hanging roots of grey-blue stone and pines with a wide golden-roofed imperial palace in the centre, a small pagoda on the left and a mountain peak on the right, part of it green-grey mountain rock; bottom left: one wide flat island of pale blue ice and snow with twin cloud-wrapped mountain peaks in the centre, ice crystals on the left and a Chinese temple hall with upturned curved tiled eaves, all covered in snow and icicles on the right, part of it grey-blue stone and pines; bottom right: one island with two small islets of blue sea water and wet rock with a bustling harbour market with awnings in the centre, a sailing junk on the left and village houses on the right, part of it ochre earth and roads."
+ },
+ {
+  "id": "m_isle6",
+  "w": 960,
+  "h": 960,
+  "seed": 8205,
+  "ref": [
+   "../../.work/lay/m_isle6.png"
+  ],
+  "refmax": 640,
+  "prompt": "Repaint this rough layout as finished artwork, keeping the position, size and overall silhouette of every object. A game world map sheet: exactly six separate floating islands in a grid of 2 columns and 3 rows with wide empty gaps, each a chunk of land hovering in the air, seen from slightly above, with a detailed landscape on top and rough hanging rocky roots below, on one flat plain pale warm grey background with no frames, no lines, no shadows on the background, no people and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, visible brush texture and clear warm highlights; ancient Chinese xianxia fantasy world of strictly ancient Chinese architecture, nothing Japanese and nothing European. top left: a large island split from a smaller one of pale blue ice and snow with a large pale crescent moon behind a white hall in the centre, ice crystals on the left and stalagmites on the right, part of it grey cave rock; top right: one round island of grey-blue stone and pines with a dark fortress with twin towers in the centre, sharp black crags on the left and a mountain peak on the right, part of it green-grey mountain rock; middle left: one round island of grey-blue stone and pines with a golden tower in the centre, a sect hall with a curved blue-green roof on the left and red lanterns on the right, part of it ochre earth and roads; middle right: one tall island with deep hanging roots of grey-blue stone and pines with a very tall eighteen-storey pagoda in the centre, boulders on the left and a great glowing cave mouth on the right, part of it grey cave rock; bottom left: one wide flat island of grey-blue stone and pines with a carved beast totem pole in the centre, round felt tents on the left and a sect hall with a curved blue-green roof on the right; bottom right: one round island of ochre earth and roads with terraced black-earth fields in the centre, village houses on the left and a mountain peak on the right, part of it green-grey mountain rock."
+ },
+ {
+  "id": "m_isle7",
+  "w": 960,
+  "h": 960,
+  "seed": 8206,
+  "ref": [
+   "../../.work/lay/m_isle7.png"
+  ],
+  "refmax": 640,
+  "prompt": "Repaint this rough layout as finished artwork, keeping the position, size and overall silhouette of every object. A game world map sheet: exactly six separate floating islands in a grid of 2 columns and 3 rows with wide empty gaps, each a chunk of land hovering in the air, seen from slightly above, with a detailed landscape on top and rough hanging rocky roots below, on one flat plain pale warm grey background with no frames, no lines, no shadows on the background, no people and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, visible brush texture and clear warm highlights; ancient Chinese xianxia fantasy world of strictly ancient Chinese architecture, nothing Japanese and nothing European. top left: a large island split from a smaller one of ochre earth and roads with broken white pillars of a ruined temple in the centre, village houses on the left and waves on the right, part of it blue sea water and wet rock; top right: one tall island with deep hanging roots of dark crimson scorched rock with a tall black monolith in the centre, a black demonic spire palace with horned roofs on the left and bare dead trees on the right; middle left: one crescent-shaped island with a bay of dark crimson scorched rock with a colossal scaled serpent coiled over the land in the centre, a mountain peak on the left and floating crystal shards on the right, part of it dark indigo crystal rock; middle right: a two-tiered island of dark crimson scorched rock with a dark fortress with twin towers in the centre, bare dead trees on the left and sea rocks on the right, part of it blue sea water and wet rock; bottom left: one round island of grey-blue stone and pines with a huge standing bronze wheel of reincarnation in the centre, stone pillars on the left and stone pillars on the right, part of it violet-grey rune stone; bottom right: one island with two small islets of dark indigo crystal rock with a shining golden star hovering over the ground in the centre, floating crystal shards on the left and a sailing junk on the right, part of it blue sea water and wet rock."
+ },
+ {
+  "id": "m_isle8",
+  "w": 960,
+  "h": 640,
+  "seed": 8207,
+  "ref": [
+   "../../.work/lay/m_isle8.png"
+  ],
+  "refmax": 640,
+  "prompt": "Repaint this rough layout as finished artwork, keeping the position, size and overall silhouette of every object. A game world map sheet: exactly one floating island, each a chunk of land hovering in the air, seen from slightly above, with a detailed landscape on top and rough hanging rocky roots below, on one flat plain pale warm grey background with no frames, no lines, no shadows on the background, no people and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, visible brush texture and clear warm highlights; ancient Chinese xianxia fantasy world of strictly ancient Chinese architecture, nothing Japanese and nothing European. The island: a two-tiered island of grey-blue stone and pines with a towering white and gold heavenly gate with clouds in the centre, a small pagoda on the left and a glowing stone array on the right, part of it violet-grey rune stone."
+ },
+ {
+  "id": "m_one_kunwu",
+  "w": 720,
+  "h": 480,
+  "seed": 8415,
+  "ref": [
+   "../../.work/lay/m_one_kunwu.png"
+  ],
+  "refmax": 640,
+  "prompt": "Repaint this rough layout as finished artwork, keeping the position, size and overall silhouette of every object. A game world map picture: exactly one floating island, a chunk of land hovering in the air, seen from slightly above, with a detailed landscape on top and rough hanging rocky roots below, on one flat plain pale warm grey background with no frames, no lines, no shadows on the background, no people and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, visible brush texture and clear warm highlights; ancient Chinese xianxia fantasy world of strictly ancient Chinese architecture, nothing Japanese and nothing European. The island: a two-tiered island of dark crimson scorched rock with a dark five-storey Chinese pagoda bound by heavy iron chains in the centre, sharp black crags on the left and floating crystal shards on the right, part of it dark indigo crystal rock; the whole picture background stays plain pale grey, no sky, no stars."
+ },
+ {
+  "id": "m_one_beiji",
+  "w": 720,
+  "h": 480,
+  "seed": 8416,
+  "ref": [
+   "../../.work/lay/m_one_beiji.png"
+  ],
+  "refmax": 640,
+  "prompt": "Repaint this rough layout as finished artwork, keeping the position, size and overall silhouette of every object. A game world map picture: exactly one floating island, a chunk of land hovering in the air, seen from slightly above, with a detailed landscape on top and rough hanging rocky roots below, on one flat plain pale warm grey background with no frames, no lines, no shadows on the background, no people and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, visible brush texture and clear warm highlights; ancient Chinese xianxia fantasy world of strictly ancient Chinese architecture, nothing Japanese and nothing European. The island: one tall island with deep hanging roots of pale blue ice and snow with a Chinese temple hall with upturned curved tiled eaves, all covered in snow and icicles in the centre, ice crystals on the left and ice crystals on the right; strictly ancient Chinese roof shapes."
+ },
+ {
+  "id": "m_one_feiling",
+  "w": 720,
+  "h": 480,
+  "seed": 8417,
+  "ref": [
+   "../../.work/lay/m_one_feiling.png"
+  ],
+  "refmax": 640,
+  "prompt": "Repaint this rough layout as finished artwork, keeping the position, size and overall silhouette of every object. A game world map picture: exactly one floating island, a chunk of land hovering in the air, seen from slightly above, with a detailed landscape on top and rough hanging rocky roots below, on one flat plain pale warm grey background with no frames, no lines, no shadows on the background, no people and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, visible brush texture and clear warm highlights; ancient Chinese xianxia fantasy world of strictly ancient Chinese architecture, nothing Japanese and nothing European. The island: one tall island with deep hanging roots of grey-blue stone and pines with a giant stone roc bird statue with spread wings in the centre, pine trees on the left and a sect hall with a curved blue-green roof on the right; the bird statue stands on top of the island."
+ },
+ {
+  "id": "m_one_diyuan",
+  "w": 720,
+  "h": 480,
+  "seed": 8418,
+  "ref": [
+   "../../.work/lay/m_one_diyuan.png"
+  ],
+  "refmax": 640,
+  "prompt": "Repaint this rough layout as finished artwork, keeping the position, size and overall silhouette of every object. A game world map picture: exactly one floating island, a chunk of land hovering in the air, seen from slightly above, with a detailed landscape on top and rough hanging rocky roots below, on one flat plain pale warm grey background with no frames, no lines, no shadows on the background, no people and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, visible brush texture and clear warm highlights; ancient Chinese xianxia fantasy world of strictly ancient Chinese architecture, nothing Japanese and nothing European. The island: a two-tiered island of dark crimson scorched rock with a great glowing cave mouth in the centre, stalagmites on the left and sharp black crags on the right; the cave is on top of the island."
+ },
+ {
+  "id": "m_one_heitu",
+  "w": 720,
+  "h": 480,
+  "seed": 8419,
+  "ref": [
+   "../../.work/lay/m_one_heitu.png"
+  ],
+  "refmax": 640,
+  "prompt": "Repaint this rough layout as finished artwork, keeping the position, size and overall silhouette of every object. A game world map picture: exactly one floating island, a chunk of land hovering in the air, seen from slightly above, with a detailed landscape on top and rough hanging rocky roots below, on one flat plain pale warm grey background with no frames, no lines, no shadows on the background, no people and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, visible brush texture and clear warm highlights; ancient Chinese xianxia fantasy world of strictly ancient Chinese architecture, nothing Japanese and nothing European. The island: one round island of ochre earth and roads with terraced black-earth fields in the centre, village houses on the left and a mountain peak on the right, part of it green-grey mountain rock; the fields are irregular curved terraces of wet black soil with rows of green seedlings and narrow earth ridges, no flat panels."
+ },
+ {
+  "id": "m_one_tianyuan",
+  "w": 720,
+  "h": 480,
+  "seed": 8420,
+  "ref": [
+   "../../.work/lay/m_one_tianyuan.png"
+  ],
+  "refmax": 640,
+  "prompt": "Repaint this rough layout as finished artwork, keeping the position, size and overall silhouette of every object. A game world map picture: exactly one floating island, a chunk of land hovering in the air, seen from slightly above, with a detailed landscape on top and rough hanging rocky roots below, on one flat plain pale warm grey background with no frames, no lines, no shadows on the background, no people and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, visible brush texture and clear warm highlights; ancient Chinese xianxia fantasy world of strictly ancient Chinese architecture, nothing Japanese and nothing European. The island: one wide flat island of grey-blue stone and pines with a dark fortress with twin towers in the centre, a small pagoda on the left and village houses on the right, part of it ochre earth and roads; the fortress is a walled ancient Chinese city with sweeping tiled gate towers, no pointed European towers."
+ },
+ {
+  "id": "m_one_huijie",
+  "w": 720,
+  "h": 480,
+  "seed": 8421,
+  "ref": [
+   "../../.work/lay/m_one_huijie.png"
+  ],
+  "refmax": 640,
+  "prompt": "Repaint this rough layout as finished artwork, keeping the position, size and overall silhouette of every object. A game world map picture: exactly one floating island, a chunk of land hovering in the air, seen from slightly above, with a detailed landscape on top and rough hanging rocky roots below, on one flat plain pale warm grey background with no frames, no lines, no shadows on the background, no people and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, visible brush texture and clear warm highlights; ancient Chinese xianxia fantasy world of strictly ancient Chinese architecture, nothing Japanese and nothing European. The island: a two-tiered island of dark crimson scorched rock with a dark fortress with twin towers in the centre, bare dead trees on the left and sea rocks on the right, part of it blue sea water and wet rock; the fortress is a grim walled ancient Chinese city with black sweeping tiled gate towers, no pointed European towers."
+ },
+ {
+  "id": "m_one_wubianhai",
+  "w": 720,
+  "h": 480,
+  "seed": 8422,
+  "ref": [
+   "../../.work/lay/m_one_wubianhai.png"
+  ],
+  "refmax": 640,
+  "prompt": "Repaint this rough layout as finished artwork, keeping the position, size and overall silhouette of every object. A game world map picture: exactly one floating island, a chunk of land hovering in the air, seen from slightly above, with a detailed landscape on top and rough hanging rocky roots below, on one flat plain pale warm grey background with no frames, no lines, no shadows on the background, no people and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, visible brush texture and clear warm highlights; ancient Chinese xianxia fantasy world of strictly ancient Chinese architecture, nothing Japanese and nothing European. The island: one crescent-shaped island with a bay of dark crimson scorched rock with giant beast bones and a skull in the centre, bare dead trees on the left and a sailing junk on the right, part of it blue sea water and wet rock; the bones are an enormous whale-like beast rib cage arching out of the ground, no human skull, no crossed bones."
+ },
+ {
+  "id": "m_one_wilds",
+  "w": 720,
+  "h": 480,
+  "seed": 8423,
+  "ref": [
+   "../../.work/lay/m_one_wilds.png"
+  ],
+  "refmax": 640,
+  "prompt": "Repaint this rough layout as finished artwork, keeping the position, size and overall silhouette of every object. A game world map picture: exactly one floating island, a chunk of land hovering in the air, seen from slightly above, with a detailed landscape on top and rough hanging rocky roots below, on one flat plain pale warm grey background with no frames, no lines, no shadows on the background, no people and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, visible brush texture and clear warm highlights; ancient Chinese xianxia fantasy world of strictly ancient Chinese architecture, nothing Japanese and nothing European. The island: one wide flat island of green-grey mountain rock with giant beast bones and a skull in the centre, a mountain peak on the left and round felt tents on the right, part of it golden grassland; the bones are an enormous horned beast skeleton lying on the plain, no human skull."
+ },
+ {
+  "id": "m_sky_renjie",
+  "w": 1120,
+  "h": 704,
+  "seed": 8323,
+  "prompt": "A wide panoramic night landscape in dark Chinese ink wash and gouache, painted almost entirely in very dark deep indigo with soft low contrast, seen from high above, as a quiet background for a game map; the middle is calm empty dark mist, details only towards the edges; no people, no boats, no lettering, no frame, no moon in the middle, nothing Japanese and nothing European. A sea of clouds with faint blue-green layered mountain ridges and pine silhouettes along the bottom and both sides, thin silver mist, a few tiny stars above."
+ },
+ {
+  "id": "m_sky_lingjie",
+  "w": 1120,
+  "h": 704,
+  "seed": 8324,
+  "prompt": "A wide panoramic night landscape in dark Chinese ink wash and gouache, painted almost entirely in very dark deep indigo with soft low contrast, seen from high above, as a quiet background for a game map; the middle is calm empty dark mist, details only towards the edges; no people, no boats, no lettering, no frame, no moon in the middle, nothing Japanese and nothing European. A sea of violet-tinged clouds with colossal ancient tree silhouettes and strange tall karst pillars at both sides, faint teal spirit lights drifting, dim stars."
+ },
+ {
+  "id": "m_sky_xianjie",
+  "w": 1120,
+  "h": 704,
+  "seed": 8325,
+  "prompt": "A wide panoramic night landscape in dark Chinese ink wash and gouache, painted almost entirely in very dark deep indigo with soft low contrast, seen from high above, as a quiet background for a game map; the middle is calm empty dark mist, details only towards the edges; no people, no boats, no lettering, no frame, no moon in the middle, nothing Japanese and nothing European. A sea of swirling cloud scrolls with distant heavenly palaces and floating islands at both sides, thin threads of dull gold light on the cloud edges, a faint river of stars across the top."
+ }
+]

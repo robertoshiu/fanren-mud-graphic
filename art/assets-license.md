@@ -60,6 +60,13 @@
 | --- | --- | --- | --- |
 | 60 張場景（含重製最早的 14 張） | 自製彩色草圖定構圖，再作畫、放大，由畫反推深度與法線 | 草圖：Blender（GPL，僅工具）；FLUX.2 [klein] 4B（Apache 2.0）；Real-ESRGAN（BSD-3）；Depth Anything V2 Small（Apache 2.0） | `art/jobs/scenes.json`（由 `make_scenes.py` 產生）、`art/blender/scene_sets.py` |
 
+## 地圖
+
+| 素材 | 來源 | 模型與授權 | 重建 |
+| --- | --- | --- | --- |
+| 54 種地磚、43 座浮空島 | 以本專案既有的向量地圖為構圖參考。切格去背為自製程式 | FLUX.2 [klein] 4B（Apache 2.0） | `art/jobs/make_map.mjs` → `map.json`、`art/tools/paint.py`、`art/tools/map.py` |
+| 三界底圖 | 只用文字描述 | 同上 | 同上 |
+
 ## 法術與飛劍
 
 | 素材 | 來源 | 模型與授權 | 重建 |

@@ -9,6 +9,10 @@ import { createMotion, settle } from '../online/motion.js';
 import { CODEX } from '../online/codex.gen.js';
 import { iconOf, techOf } from '../online/items.js';
 import { CUT_NAMES } from '../gfx/effects.js';
+import { ISLES } from '../gfx/map-isles.js';
+import { skin as vectorSkin } from '../gfx/map-skin.js';
+import { ISLE, PAGE, TILE } from '../online/map.gen.js';
+import { createMapSkin, tileOf } from '../online/mapart.js';
 import { FX } from '../online/fx.gen.js';
 import { createSpells, wants } from '../online/spells.js';
 import { FACES } from '../online/faces.gen.js';
@@ -113,6 +117,18 @@ test('法術原畫：每種招式、每個靈根都畫得出來，數值正常�
   }
   assert.ok(most <= 72, `同時 ${most} 張，超過上限`); assert.deepEqual(Object.keys(FX).filter((n) => !used.has(n)), [], '圖集裡有沒用到的圖樣');
   assert.ok(has('spells.webp') && fs.statSync(path.join(DIR, 'spells.webp')).size < 1600 * 1024, '法術圖集太大');
+});
+test('地圖原畫：每間房都有地磚、43 個板塊都有島，向量外觀的接口齊全', async () => {
+  const w = createGfxWorld({ logger() {} }), rooms = [...w.rooms.values()].filter((r) => /^w-(renjie|lingjie|xianjie)/.test(r.id)), used = {}; assert.ok(rooms.length > 1300);
+  for (const r of rooms) { const t = tileOf({ id: r.id, name: r.name, biome: biomeOf(r.id)?.[0], hasShop: false }); assert.ok(TILE[t], `${r.name} → ${t}`); used[t] = (used[t] || 0) + 1; }
+  assert.ok(Object.keys(used).length >= 48, `只用到 ${Object.keys(used).length} 種`); assert.ok(Math.max(...Object.values(used)) / rooms.length < 0.12, '某一種地磚用得太多');
+  for (const [name, want] of [['溪國竹林', 'bamboo'], ['溪國古渡', 'dock'], ['越國傳送驛站', 'portal'], ['嘉元城南街', 'street'], ['越國藥田', 'herbs'], ['黃楓谷藥園', 'herbs'], ['越國祖塔', 'pagoda'], ['玄骨囚牢秘室', 'prison'], ['落日峰試煉崖', 'arena'], ['積鱗空境・空境斷橋', 'bridge']]) assert.equal(tileOf({ id: 'w-renjie-x/a', name, biome: 'mountain' }), want, name);
+  assert.equal(tileOf({ id: 'w-renjie-x/a', name: '太南小會坊市', biome: 'town', hasShop: true }), 'street'); assert.equal(tileOf({ id: 'w-lingjie-x/a', name: '魔皇大殿', biome: 'demon' }), 'spire');
+  assert.deepEqual(Object.keys(ISLE).sort(), Object.keys(ISLES).sort()); for (const p of Object.keys(PAGE)) assert.ok(has(`map/${p}.webp`), p); for (const s of ['renjie', 'lingjie', 'xianjie']) assert.ok(has(`map/sky-${s}.webp`)); assert.ok(fs.readdirSync(path.join(DIR, 'map')).every((f) => fs.statSync(path.join(DIR, 'map', f)).size < 1600 * 1024));
+  // 以最小的節點工廠實際畫一次：狀態、標記位置、當前位置
+  const sv = (tag, at2, ...c) => ({ tag, at: { ...at2 }, c: c.flat(9).filter(Boolean), style: {}, setAttribute(k, v) { this.at[k] = v; } }), all = (n) => [n, ...(n.c || []).flatMap(all)], skin = createMapSkin({ base: '', vector: { ...vectorSkin }, me: () => 'hanli', wrap: { dataset: {} } });
+  const lift = skin.badges(sv, 10, 20, [['師', '師父']]), g = skin.tile(sv, { id: 'w-renjie-x/a', name: '七玄門外院', biome: 'sect' }, 10, 20, { cur: true, n: 1 }), nodes = all(g); assert.ok(nodes.some((n) => n.at?.class === 'box') && nodes.some((n) => n.at?.class === 'me-pin') && /translate/.test(lift.at.transform)); assert.ok(!all(g).some((n) => Object.values(n.at || {}).some((v) => /NaN|undefined/.test(String(v)))));
+  const isle = all(skin.island(sv, { x: 0, y: 0, w: 200, h: 80 }, { id: 'w-renjie-dajin' }, { cur: true, sel: false, top: 43 })); assert.ok(isle.filter((n) => n.tag === 'image').length === 2 && !isle.some((n) => Object.values(n.at || {}).some((v) => /NaN|undefined/.test(String(v)))));
 });
 test('人物與場景素材不超過規格上限', () => {
   const kb = (d) => fs.readdirSync(path.join(DIR, d)).reduce((n, f) => n + fs.statSync(path.join(DIR, d, f)).size, 0) / 1024;

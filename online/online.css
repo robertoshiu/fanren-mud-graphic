@@ -97,3 +97,24 @@ body.items-painted .card.has-ico { padding-left: 72px; min-height: 70px; } body.
 .not-yet > .pico { filter: grayscale(.85); opacity: .6; }
 .gallery .relic > .pico { width: 72px; height: 72px; } .gallery .relic.locked > .pico { filter: grayscale(.9) brightness(.8); opacity: .6; }
 @media (max-width: 639px) { .has-pico { padding-left: 68px !important; } .has-pico > .pico { left: 10px; } }
+/* 地圖原畫：三界雲海為底，房間是水墨浮石；狀態用浮石外圈的光框表示 */
+.map-painted .map-wrap { background: radial-gradient(ellipse at 50% 50%, rgba(8, 15, 38, .62), rgba(8, 15, 38, .20) 78%), #09132d; background-size: cover; }
+.map-painted .map-wrap[data-world="renjie"] { background: radial-gradient(ellipse at 50% 50%, rgba(8, 15, 38, .52), rgba(8, 15, 38, .12) 82%), var(--sky-renjie) center / cover, #09132d; }
+.map-painted .map-wrap[data-world="lingjie"] { background: radial-gradient(ellipse at 50% 50%, rgba(8, 15, 38, .52), rgba(8, 15, 38, .12) 82%), var(--sky-lingjie) center / cover, #09132d; }
+.map-painted .map-wrap[data-world="xianjie"] { background: radial-gradient(ellipse at 50% 50%, rgba(8, 15, 38, .52), rgba(8, 15, 38, .12) 82%), var(--sky-xianjie) center / cover, #09132d; }
+.pic, .me-pin { pointer-events: none; }
+.m-room .iso-tile.art .box { fill: transparent; stroke: transparent; stroke-width: 2.2; stroke-linejoin: round; stroke-dasharray: none; }
+.m-room:hover .iso-tile.art .box { stroke: rgba(230, 195, 106, .75); fill: rgba(230, 195, 106, .10); }
+.m-room.inn:not(.cur) .iso-tile.art .box { stroke: #6fe08a; fill: rgba(111, 224, 138, .16); }
+.m-room.risky .iso-tile.art .box { stroke: #ffae42; fill: rgba(255, 174, 66, .20); }
+.m-room.deadly .iso-tile.art .box { stroke: #ff4d4d; fill: rgba(255, 60, 60, .26); stroke-width: 2.6; }
+.m-room.quest-target:not(.cur) .iso-tile.art .box { stroke: var(--gold); fill: rgba(230, 195, 106, .24); stroke-width: 2.6; }
+.m-room.cur .iso-tile.art .box { stroke: #ffe9a8; fill: rgba(255, 214, 110, .38); stroke-width: 2.6; }
+.m-room.faint:has(.art.above) { opacity: .42; } .m-room.faint:has(.art.below) { opacity: .28; }
+.iso-link.art .bed { stroke: #050a18; stroke-opacity: .72; stroke-width: 9; stroke-linecap: round; } .iso-link.art .way { stroke: #93896f; stroke-width: 5; stroke-dasharray: none; stroke-opacity: 1; } .iso-link.art .seam { stroke: #3a362d; stroke-width: 5; stroke-dasharray: 1 5.4; }
+.iso-link.art.dash .bed, .iso-link.art.stair .bed { display: none; } .iso-link.art.dash .way { stroke: #c9bc97; stroke-width: 4; stroke-linecap: round; stroke-dasharray: .1 7.5; } .iso-link.art.stair .way { stroke: #b9bfa6; stroke-width: 7; stroke-dasharray: 1.6 3.4; stroke-opacity: .55; }
+.isle-glow { fill: none; } .isle-glow.cur { fill: rgba(255, 210, 110, .34); filter: blur(7px); }
+.me-pin .pin { fill: var(--gold); stroke: #2a1e08; stroke-width: .8; } .me-pin .pin-back { fill: #a9b8ae; } .map-svg .me-pin { transform: scale(clamp(1, calc(var(--us, 1) * 1.3), 1.7)); }
+.map-painted .iso-bridge .bed { stroke: #050a18; stroke-width: 5; stroke-opacity: .6; } .map-painted .iso-bridge .way { stroke: #cdb98a; stroke-width: 2.2; stroke-opacity: .7; } .map-painted .iso-beam { stroke: #a9e3d2; stroke-opacity: .22; }
+.map-painted .m-labels text, .map-painted .ov-map text { stroke: #060c1f; stroke-width: 3.6px; }
+.map-painted .ov-pocket { fill: #1a1238; fill-opacity: .55; }
