@@ -7,6 +7,9 @@ import { fileURLToPath } from 'node:url';
 import { ARTS, CAST, castOf, dyeOf, EFFECTS, ROOM_IDS, sceneOf } from '../online/catalog.js';
 import { createMotion, settle } from '../online/motion.js';
 import { CODEX } from '../online/codex.gen.js';
+import { iconOf } from '../online/items.js';
+import { ICONS } from '../online/items.gen.js';
+import { createWorld as createGfxWorld } from '../ext/index.js';
 import { auraOf } from '../gfx/boss.js';
 import { PACK } from '../online/cast.pack.js';
 import { createWorld } from '../core/fanren-index.js';
@@ -73,6 +76,14 @@ test('首領圖鑑：資料、造型與場景都對得上遊戲', async () => {
     const p = all.find((n) => (n.name === x.name || n.name.startsWith(`${x.name}（`)) && n.level === x.level); assert.ok(p, `${x.name} 不在遊戲裡，請重跑 tools/codex.mjs`);
     assert.equal(castOf({ name: p.name, shape: shapeOf(p), look: lookOf(p), female: x.female, rank: x.rank }, '@1'), x.id, x.name); assert.equal(auraOf(p), x.aura, `${x.name} 氣焰`); assert.ok(ARTS.includes(x.scene.art) && x.place, x.name); assert.match(x.story || '。', /[。！？」]$/, `${x.name} 的描述沒有講完`);
   }
+});
+test('每件物品都有原畫圖示，而且看得出差別', () => {
+  const w = createGfxWorld({ logger() {} }), items = [...w.protos.values()].filter((p) => p.type), looks = {}; assert.ok(has('items.webp') && items.length > 1000);
+  for (const p of items) { const r = iconOf(p.name, { type: p.type, slot: p.armor?.slot || '' }); assert.ok(ICONS.includes(r.icon), `${p.name} → ${r.icon}`); if (r.badge) assert.ok(ICONS.includes(r.badge), r.badge); assert.ok(!r.vague, `${p.name} 看不出是什麼`); (looks[[r.icon, r.tint, r.badge]] ??= new Set()).add(p.name); }
+  assert.ok(Object.keys(looks).length > 300, `只有 ${Object.keys(looks).length} 種外觀`);
+  const at = (n, type, slot) => iconOf(n, { type, slot }).icon;
+  assert.equal(at('桃木劍', 'weapon'), 'sword_wood'); assert.equal(at('掌天瓶（仙界完整態）', 'armor', 'accessory'), 'bottle_jade'); assert.equal(at('六翼霜蚣卵', 'misc'), 'egg'); assert.equal(at('青竹蜂雲劍', 'weapon'), 'swordset'); assert.equal(at('粗布麻衣', 'armor', 'body'), 'robe_hemp');
+  assert.deepEqual(iconOf('精鋼劍', { type: 'weapon' }), iconOf('精鋼劍'), '商店沒有標分類，也要認得出來');
 });
 test('人物與場景素材不超過規格上限', () => {
   const kb = (d) => fs.readdirSync(path.join(DIR, d)).reduce((n, f) => n + fs.statSync(path.join(DIR, d, f)).size, 0) / 1024;

@@ -86,3 +86,8 @@ dialog.cx .cx-item { flex: 0 0 84px; min-height: 0; padding: 0; border: 0; borde
 /* 上方工具列：按鈕不折行；寬度不夠時先收起副標，標題要完整 */
 @media (min-width: 900px) { .bar .tools button { white-space: nowrap; } .bar .brand h1 { white-space: nowrap; } }
 @media (min-width: 900px) and (max-width: 1560px) { .bar .brand .sub { display: none; } }
+/* 物品原畫：圖示放大，列表留出位置 */
+body.items-painted .row.has-ico { grid-template-columns: 50px minmax(0, 1fr); column-gap: 12px; min-height: 64px; }
+body.items-painted .card.has-ico { padding-left: 72px; min-height: 70px; } body.items-painted .sell-row.has-ico { padding-left: 14px; }
+.pop .pop-ico { flex: none; } .pop:has(.pop-ico) .pop-title { flex: 1 1 calc(100% - 116px); align-self: center; font: 700 18px/1.4 var(--serif); color: #fdf3d8; }
+@media (max-width: 639px) { body.items-painted .row.has-ico { grid-template-columns: 44px minmax(0, 1fr); column-gap: 10px; min-height: 58px; } body.items-painted .card.has-ico { padding-left: 64px; } }

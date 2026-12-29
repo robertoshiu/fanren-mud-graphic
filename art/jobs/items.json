@@ -1,0 +1,143 @@
+[
+ {
+  "id": "i_swords",
+  "w": 960,
+  "h": 960,
+  "seed": 5000,
+  "ref": [
+   "../../.work/lay/i_swords.png"
+  ],
+  "refmax": 704,
+  "prompt": "Repaint this rough layout as finished artwork; keep every object's position, angle, straight or curved shape and proportions exactly as in the reference image. A game item icon sheet: exactly nine separate objects arranged in a neat 3 by 3 grid with wide empty gaps between them, each object whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, bold readable silhouettes and clear highlights; ancient Chinese xianxia fantasy treasures of strictly ancient Chinese design, nothing Japanese and nothing European. Top row, left to right: a simple carved peach-wood practice sword, diagonal; a plain steel double-edged perfectly straight Chinese jian sword with leather grip, diagonal; a slender jade-green double-edged perfectly straight Chinese jian sword with silver guard and green tassel, diagonal. Middle row, left to right: a pale blue ice crystal double-edged perfectly straight Chinese jian sword with frost mist, diagonal; a violet double-edged perfectly straight Chinese jian sword wrapped in small lightning, diagonal; a red-hot double-edged perfectly straight Chinese jian sword with flames along the blade, diagonal. Bottom row, left to right: an ornate golden double-edged perfectly straight Chinese jian sword with a dragon guard, diagonal; a black jagged demonic double-edged perfectly straight Chinese jian sword with a dark red glow, diagonal; a midnight-blue double-edged perfectly straight Chinese jian sword with stars and galaxy inside the blade, diagonal."
+ },
+ {
+  "id": "i_materials",
+  "w": 960,
+  "h": 960,
+  "seed": 5001,
+  "prompt": "A game item icon sheet: exactly nine separate objects arranged in a neat 3 by 3 grid with wide empty gaps between them, each object whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, bold readable silhouettes and clear highlights; ancient Chinese xianxia fantasy treasures of strictly ancient Chinese design, nothing Japanese and nothing European. Top row, left to right: a rough lump of dark iron ore; a cluster of glowing blue crystals; a cluster of glowing jade-green crystals. Middle row, left to right: a ginseng root with leaves and red berries; a lingzhi reishi fungus: a flat glossy red-brown kidney-shaped woody cap with concentric growth rings on a curved dark side stem, no white dots; a floating ball of orange-red fire. Bottom row, left to right: a small opaque white jade gourd-shaped bottle with dark red blood dripping from its mouth; a tanned brown fur pelt spread flat with four short leg flaps; a mottled purple oval monster egg resting on a tuft of white silk."
+ },
+ {
+  "id": "i_blades",
+  "w": 960,
+  "h": 960,
+  "seed": 5002,
+  "ref": [
+   "../../.work/lay/i_blades.png"
+  ],
+  "refmax": 704,
+  "prompt": "Repaint this rough layout as finished artwork; keep every object's position, angle, straight or curved shape and proportions exactly as in the reference image. A game item icon sheet: exactly nine separate objects arranged in a neat 3 by 3 grid with wide empty gaps between them, each object whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, bold readable silhouettes and clear highlights; ancient Chinese xianxia fantasy treasures of strictly ancient Chinese design, nothing Japanese and nothing European. Top row, left to right: a crude iron woodcutter's chopping knife with a wooden handle, diagonal; a broad black iron Chinese dao sabre with a ring pommel, diagonal; a curved demonic dao sabre with a glowing blood-red edge, diagonal. Middle row, left to right: a silver crescent moon-shaped throwing blade set with seven small star gems; an ornate golden dao sabre with cloud engravings, diagonal; a short black double-edged dagger with a faint purple glow, diagonal. Bottom row, left to right: a long Chinese ji halberd with a spear point and one crescent side blade, diagonal; a white jade spear with a red horsehair tassel, diagonal; a fan-shaped spread of seven slender bamboo-green flying swords."
+ },
+ {
+  "id": "i_staves",
+  "w": 960,
+  "h": 960,
+  "seed": 5003,
+  "prompt": "A game item icon sheet: exactly nine separate objects arranged in a neat 3 by 3 grid with wide empty gaps between them, each object whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, bold readable silhouettes and clear highlights; ancient Chinese xianxia fantasy treasures of strictly ancient Chinese design, nothing Japanese and nothing European. Top row, left to right: a green bamboo walking staff with a few leaves, diagonal; a gnarled spirit wood staff holding a glowing blue crystal in its twisted head, diagonal; a golden staff topped with a violet lightning orb in a ring, diagonal. Middle row, left to right: a plain thick wooden fighting cudgel, diagonal; a heavy black iron cudgel with metal bands, diagonal; a golden cudgel carved with a coiling dragon, diagonal. Bottom row, left to right: a coiled brown hemp rope whip; a coiled pale jade-green silk whip with a silver handle; a coiled golden chain with a hooked tip."
+ },
+ {
+  "id": "i_fists",
+  "w": 960,
+  "h": 960,
+  "seed": 5004,
+  "prompt": "A game item icon sheet: exactly nine separate objects arranged in a neat 3 by 3 grid with wide empty gaps between them, each object whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, bold readable silhouettes and clear highlights; ancient Chinese xianxia fantasy treasures of strictly ancient Chinese design, nothing Japanese and nothing European. Top row, left to right: a pair of rough cloth hand wraps; a Chinese iron knuckle ring weapon with four finger holes; one armoured gauntlet of jade-green plates. Middle row, left to right: one golden armoured gauntlet with a glowing palm; a huge stone-headed war hammer with bronze bands, diagonal; a flat green jade ruler with carved notches, diagonal. Bottom row, left to right: a red war drum with golden studs and small lightning; an ancient green bronze Chinese bell; a round golden ring-shaped flying wheel with blade teeth and blue light."
+ },
+ {
+  "id": "i_banners",
+  "w": 960,
+  "h": 960,
+  "seed": 5005,
+  "prompt": "A game item icon sheet: exactly nine separate objects arranged in a neat 3 by 3 grid with wide empty gaps between them, each object whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, bold readable silhouettes and clear highlights; ancient Chinese xianxia fantasy treasures of strictly ancient Chinese design, nothing Japanese and nothing European. Top row, left to right: a black tattered triangular spirit banner on a short pole with purple smoke; a tattered dark red long banner on a bone pole; a blue triangular silk flag embroidered with a small dragon. Middle row, left to right: an open fan made of seven flame-coloured feathers; a white crane-feather fan with a jade handle; a yellow silk ceremonial umbrella with golden tassels. Bottom row, left to right: a brown calabash gourd with a red cord; a celestial calabash gourd of green jade and gold, glowing; a red-gold bracelet shaped like a phoenix biting its tail."
+ },
+ {
+  "id": "i_robes",
+  "w": 960,
+  "h": 960,
+  "seed": 5006,
+  "prompt": "A game item icon sheet: exactly nine separate objects arranged in a neat 3 by 3 grid with wide empty gaps between them, each object whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, bold readable silhouettes and clear highlights; ancient Chinese xianxia fantasy treasures of strictly ancient Chinese design, nothing Japanese and nothing European. Top row, left to right: a folded coarse brown hemp robe; a blue Daoist robe with wide sleeves laid open; a white silk immortal robe with flowing ribbons laid open. Middle row, left to right: a ceremonial robe of gold thread with cloud patterns laid open; a flame-red feather robe laid open; a dark iron Chinese lamellar armour vest. Bottom row, left to right: a pale blue ice-crystal scale armour vest; a golden immortal armour vest with a lion-face buckle; a black demonic armour vest with purple glow."
+ },
+ {
+  "id": "i_wear",
+  "w": 960,
+  "h": 960,
+  "seed": 5007,
+  "prompt": "A game item icon sheet: exactly nine separate objects arranged in a neat 3 by 3 grid with wide empty gaps between them, each object whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, bold readable silhouettes and clear highlights; ancient Chinese xianxia fantasy treasures of strictly ancient Chinese design, nothing Japanese and nothing European. Top row, left to right: a folded teal cloth headscarf; a small white jade hair cap with a horizontal jade hairpin, ancient Chinese scholar style; a small golden flame-shaped Chinese hair crown with a red gem and a hairpin. Middle row, left to right: a pair of woven straw sandals; a pair of black cloth Chinese boots with white soles; a pair of white and gold immortal boots with small curling clouds. Bottom row, left to right: a pair of grey cloth gloves; a pair of iron forearm bracers with straps; a coiled belt of white jade plaques with a gold buckle."
+ },
+ {
+  "id": "i_ornaments",
+  "w": 960,
+  "h": 960,
+  "seed": 5008,
+  "prompt": "A game item icon sheet: exactly nine separate objects arranged in a neat 3 by 3 grid with wide empty gaps between them, each object whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, bold readable silhouettes and clear highlights; ancient Chinese xianxia fantasy treasures of strictly ancient Chinese design, nothing Japanese and nothing European. Top row, left to right: a round bronze mirror with a cloud-pattern rim and blue glow; a round green jade pendant with a red tassel; a half-face mask of bronze and white jade. Middle row, left to right: one large glowing golden feather, diagonal; one peacock tail feather with a bright eye, diagonal; a thick silver beast collar ring with small glowing gems. Bottom row, left to right: an ancient bronze oil lamp with a golden flame; a small dark green jade bottle with a pale leaf pattern, softly glowing; a jade finger ring with a deep blue gem."
+ },
+ {
+  "id": "i_vessels",
+  "w": 960,
+  "h": 960,
+  "seed": 5009,
+  "prompt": "A game item icon sheet: exactly nine separate objects arranged in a neat 3 by 3 grid with wide empty gaps between them, each object whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, bold readable silhouettes and clear highlights; ancient Chinese xianxia fantasy treasures of strictly ancient Chinese design, nothing Japanese and nothing European. Top row, left to right: a three-legged bronze Chinese ding cauldron with two handles; a dark blue three-legged ding cauldron with ice-blue flames inside; a round bronze pill furnace with a lid and glowing vents. Middle row, left to right: a miniature floating five-peaked rock mountain; a round bronze formation disc with concentric rings and glowing blue inlay; a dark golden wheel with six spokes and a glowing hub. Bottom row, left to right: a square white jade seal with a carved lion on top; a square black seal with a horned demon beast on top and red glow; a half unrolled scroll painting showing a glowing star map."
+ },
+ {
+  "id": "i_orbs",
+  "w": 960,
+  "h": 960,
+  "seed": 5010,
+  "prompt": "A game item icon sheet: exactly nine separate objects arranged in a neat 3 by 3 grid with wide empty gaps between them, each object whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, bold readable silhouettes and clear highlights; ancient Chinese xianxia fantasy treasures of strictly ancient Chinese design, nothing Japanese and nothing European. Top row, left to right: a large glowing white pearl on a small cloud; a red orb with fire swirling inside; a deep blue orb with waves swirling inside. Middle row, left to right: a black orb with purple mist swirling inside; a golden orb with small lightning around it; a rough cracked amber beast core glowing from inside. Bottom row, left to right: a dark crimson lotus flower with a glowing centre; a small jointed wooden puppet doll in ancient Chinese style; a mechanical heart of brass gears with a blue light inside."
+ },
+ {
+  "id": "i_books",
+  "w": 960,
+  "h": 960,
+  "seed": 5011,
+  "prompt": "A game item icon sheet: exactly nine separate objects arranged in a neat 3 by 3 grid with wide empty gaps between them, each object whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, bold readable silhouettes and clear highlights; ancient Chinese xianxia fantasy treasures of strictly ancient Chinese design, nothing Japanese and nothing European. Top row, left to right: an old Chinese thread-bound book with a blue cloth cover and an empty title strip; an old Chinese thread-bound book with a red cover and an empty title strip; an old Chinese thread-bound book with a green cover and an empty title strip. Middle row, left to right: a precious Chinese book with a gold brocade cover and jade clasps; a sinister black leather Chinese book with purple smoke; a Chinese thread-bound book with a violet cover scattered with silver stars. Bottom row, left to right: a bundle of torn yellowed old pages tied with string; a glowing green jade tablet slip; a rolled paper scroll with wooden ends and a red cord."
+ },
+ {
+  "id": "i_papers",
+  "w": 960,
+  "h": 960,
+  "seed": 5012,
+  "prompt": "A game item icon sheet: exactly nine separate objects arranged in a neat 3 by 3 grid with wide empty gaps between them, each object whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, bold readable silhouettes and clear highlights; ancient Chinese xianxia fantasy treasures of strictly ancient Chinese design, nothing Japanese and nothing European. Top row, left to right: a yellow paper talisman strip with abstract red brush swirls; a folded paper envelope with a red wax seal; a black iron command token plaque with a tassel. Middle row, left to right: a green jade command token plaque with a tassel; a golden command token plaque with cloud patterns and a tassel; a blood-red demonic command token plaque with horns. Bottom row, left to right: an ancient glowing bronze key; a carved dark wooden box with a brass lock; an embroidered cloth pouch full of glowing stones."
+ },
+ {
+  "id": "i_pills",
+  "w": 960,
+  "h": 960,
+  "seed": 5013,
+  "prompt": "A game item icon sheet: exactly nine separate objects arranged in a neat 3 by 3 grid with wide empty gaps between them, each object whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, bold readable silhouettes and clear highlights; ancient Chinese xianxia fantasy treasures of strictly ancient Chinese design, nothing Japanese and nothing European. Top row, left to right: one round golden pill with a swirl pattern, glowing; one round crimson pill with a swirl pattern, glowing; one round jade-green pill with a swirl pattern, glowing. Middle row, left to right: one round violet pill with a swirl pattern, glowing; one round pearl-white pill with a swirl pattern, glowing; one round black pill with a red swirl pattern. Bottom row, left to right: a small white porcelain medicine bottle with a red cloth stopper; an opened paper packet of green herbal powder; a jade cup of glowing milky white nectar."
+ },
+ {
+  "id": "i_herbs",
+  "w": 960,
+  "h": 960,
+  "seed": 5014,
+  "prompt": "A game item icon sheet: exactly nine separate objects arranged in a neat 3 by 3 grid with wide empty gaps between them, each object whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, bold readable silhouettes and clear highlights; ancient Chinese xianxia fantasy treasures of strictly ancient Chinese design, nothing Japanese and nothing European. Top row, left to right: a glowing blue orchid flower with leaves; a coiled green vine with small golden flowers; a tied bunch of glowing green spirit grass. Middle row, left to right: a flame-red round fruit with two leaves; a cluster of three jade-green fruits with leaves; a translucent red crystal lotus root. Bottom row, left to right: a short segment of golden bamboo crackling with small lightning; a short log of dark spirit wood with one green sprout; a skein of glowing red silk thread."
+ },
+ {
+  "id": "i_minerals",
+  "w": 960,
+  "h": 960,
+  "seed": 5015,
+  "prompt": "A game item icon sheet: exactly nine separate objects arranged in a neat 3 by 3 grid with wide empty gaps between them, each object whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, bold readable silhouettes and clear highlights; ancient Chinese xianxia fantasy treasures of strictly ancient Chinese design, nothing Japanese and nothing European. Top row, left to right: a lump of rock with bright gold veins; a cluster of glowing violet crystals; a cluster of glowing red crystals. Middle row, left to right: a raw slab of white jade; a glossy black stone with glowing red cracks; a chunk of clear ice with blue light frozen inside. Bottom row, left to right: a small heap of glittering silver sand; one large floating dark blue water drop; a handful of glowing golden-brown soil."
+ },
+ {
+  "id": "i_essence",
+  "w": 960,
+  "h": 960,
+  "seed": 5016,
+  "prompt": "A game item icon sheet: exactly nine separate objects arranged in a neat 3 by 3 grid with wide empty gaps between them, each object whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, bold readable silhouettes and clear highlights; ancient Chinese xianxia fantasy treasures of strictly ancient Chinese design, nothing Japanese and nothing European. Top row, left to right: a floating ice-blue flame; a floating violet flame; a floating pale green ghost flame. Middle row, left to right: one large glowing drop of golden blood; a wisp of pale blue soul smoke; a small black stone stele with glowing cracks. Bottom row, left to right: an ancient bronze armillary sphere; a small dark wooden coffin bound with chains; a broken fragment of an ancient bronze blade glowing green."
+ },
+ {
+  "id": "i_beast",
+  "w": 960,
+  "h": 960,
+  "seed": 5017,
+  "prompt": "A game item icon sheet: exactly nine separate objects arranged in a neat 3 by 3 grid with wide empty gaps between them, each object whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, bold readable silhouettes and clear highlights; ancient Chinese xianxia fantasy treasures of strictly ancient Chinese design, nothing Japanese and nothing European. Top row, left to right: a rolled white striped beast pelt tied with a gold cord; one large green dragon scale; a carved white beast bone. Middle row, left to right: one big curved black claw set in gold, diagonal; a pair of small silver-blue bird wings; a ring of sharp golden teeth like a saw wheel. Bottom row, left to right: a golden beetle seen from above; a golden crab seen from above; a segmented white bone tail."
+ },
+ {
+  "id": "i_food",
+  "w": 960,
+  "h": 960,
+  "seed": 5018,
+  "prompt": "A game item icon sheet: exactly nine separate objects arranged in a neat 3 by 3 grid with wide empty gaps between them, each object whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, bold readable silhouettes and clear highlights; ancient Chinese xianxia fantasy treasures of strictly ancient Chinese design, nothing Japanese and nothing European. Top row, left to right: a stack of two dry flatbreads on a leaf; a glowing white rice cake on a green leaf; a small green brocade sack tied with a cord and a soft glow. Middle row, left to right: a wooden sword-shaped charm with a red knot; a wolf fang amulet on a leather cord; a round purple crystal eye amulet. Bottom row, left to right: a bundle of thin silver flying needles; a string of ancient round bronze coins with square holes; a coiled heavy black iron chain with a lock."
+ }
+]

@@ -53,7 +53,12 @@ const DRAWN = {
 };
 export const ICON_KINDS = Object.freeze(Object.keys(DRAWN));
 
-export function paintItem(canvas, { name, slot, cat, quality = 'common' }, px = 38) {
+// 線上版會換成原畫：skin(canvas, 物品) 畫好就回傳 true；沒有原畫時照舊現場繪製
+let skin = null; const drawn = new WeakMap();
+export function setItemSkin(fn) { skin = fn; for (const c of document.querySelectorAll('canvas.item-ico')) if (drawn.has(c)) paintItem(c, drawn.get(c)); }
+export function paintItem(canvas, item, px = 38) {
+  drawn.set(canvas, item); if (skin?.(canvas, item)) return;
+  const { name, slot, cat, quality = 'common' } = item;
   const dpr = Math.min(2, window.devicePixelRatio || 1); canvas.width = canvas.height = px * dpr; canvas.style.width = canvas.style.height = `${px}px`;
   const x = canvas.getContext('2d'), tone = toneOf(name), q = GLOW[quality] || GLOW.common; x.scale((px * dpr) / 48, (px * dpr) / 48); x.translate(24, 24); x.lineCap = x.lineJoin = 'round';
   const g = x.createRadialGradient(0, -4, 2, 0, 0, 30); g.addColorStop(0, mix(q, '#16211f', quality === 'common' ? 0.72 : 0.5)); g.addColorStop(1, '#0d1413'); x.fillStyle = g; x.beginPath(); x.roundRect(-23, -23, 46, 46, 8); x.fill(); x.strokeStyle = q; x.lineWidth = quality === 'common' ? 1 : 1.8; x.globalAlpha = quality === 'common' ? 0.55 : 1; x.stroke(); x.globalAlpha = 1;
@@ -75,7 +80,7 @@ export function installItems(client) {
       const n = row.querySelector('.name'); if (!n) continue;
       const name = n.textContent.trim(), it = info.get(name), tag = row.querySelector('.tag')?.textContent.trim();
       const c = document.createElement('canvas'); c.className = 'item-ico'; c.setAttribute('aria-hidden', 'true');
-      paintItem(c, { name, slot: it?.slot || SLOT[tag] || '', cat: it?.cat, quality: it?.quality || /q-(\w+)/.exec(row.className)?.[1] });
+      paintItem(c, { name, slot: it?.slot || SLOT[tag] || '', cat: it?.cat, type: it?.type, quality: it?.quality || /q-(\w+)/.exec(row.className)?.[1] });
       row.classList.add('has-ico'); row.prepend(c);
     }
   };
