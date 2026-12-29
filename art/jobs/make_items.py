@@ -80,7 +80,16 @@ S['food'] = [
  ('bun', "a stack of two dry flatbreads on a leaf"), ('rice_cake', "a glowing white rice cake on a green leaf"), ('pouch_beast', "a small green brocade sack tied with a cord and a soft glow"),
  ('charm', "a wooden sword-shaped charm with a red knot"), ('fang_token', "a wolf fang amulet on a leather cord"), ('eye', "a round purple crystal eye amulet"),
  ('needle', "a bundle of thin silver flying needles"), ('coin', "a string of ancient round bronze coins with square holes"), ('chain', "a coiled heavy black iron chain with a lock")]
-REF = {'swords', 'blades'}                                                  # 有輪廓草圖的圖集（art/tools/item_sketch.py）
+# 考據不合的重畫；同名的以後面為準
+S['fix_arms'] = [
+ ('sword_gold', "an ornate golden double-edged perfectly straight Chinese jian sword with cloud engravings and a red tassel, diagonal"), ('staff_wood', "one single long straight spirit-wood staff whose forked top holds a glowing blue crystal, diagonal"), ('rod_wood', "one long straight wooden fighting staff with bronze bands, diagonal"),
+ ('rod_iron', "one long straight black iron staff with bands, diagonal"), ('rod_gold', "one long straight golden staff engraved with a coiling dragon, diagonal"), ('whip_silk', "a long coiled pale jade-green silk whip with a silver handle"),
+ ('gourd_plain', "a brown Chinese hulu calabash gourd with two round bulbs, a small one on top and a large one below, narrow waist tied with a red cord"), ('gourd_jade', "a celestial jade-green hulu calabash gourd with two round bulbs and a narrow waist, golden cloud ornaments, softly glowing"), ('drum', "a red lacquered Chinese barrel war drum with a cream leather skin and rows of golden studs on a small wooden stand, tiny lightning")]
+S['fix_wear'] = [
+ ('robe_blue', "an empty floor-length blue Daoist hanfu robe with very wide sleeves and pale collar"), ('robe_silk', "an empty floor-length white silk immortal hanfu robe with very wide sleeves and light blue sash"), ('robe_gold', "an empty floor-length golden brocade ceremonial hanfu robe with very wide sleeves, cloud patterns and red sash"),
+ ('robe_fire', "an empty floor-length flame-red hanfu robe with very wide sleeves covered in fiery feathers"), ('armor_iron', "an empty ancient Chinese lamellar armour of small laced dark iron plates with skirt panels"), ('armor_dark', "an empty ancient Chinese lamellar armour of small laced black plates with purple glow"),
+ ('armor_gold', "an empty ancient Chinese lamellar armour of small laced golden plates with red belt"), ('crown_jade', "a small white jade guan hair crown, a rounded ribbed cap pierced by a long horizontal jade hairpin"), ('crown_gold', "a small golden guan hair crown shaped like a flame with a red gem, pierced by a long horizontal golden hairpin, no face, no head")]
+REF = {'swords', 'blades', 'fix_arms', 'fix_wear'}                                                  # 有輪廓草圖的圖集（art/tools/item_sketch.py）
 KEEP = "Repaint this rough layout as finished artwork; keep every object's position, angle, straight or curved shape and proportions exactly as in the reference image. "
 J = [dict(id=f'i_{k}', w=960, h=960, seed=5000 + n, **(dict(ref=[f'../../.work/lay/i_{k}.png'], refmax=704) if k in REF else {}), prompt=(KEEP if k in REF else '') + HEAD + ROW.format(*[d for _, d in L])) for n, (k, L) in enumerate(S.items())]
 if __name__ == '__main__':

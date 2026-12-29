@@ -24,6 +24,7 @@ for sheet, names in order.items():
     for i, n in enumerate(names):
         if n in SKIP: continue
         t = cut(im.crop((i % 3 * c, i // 3 * c, i % 3 * c + c, i // 3 * c + c))); k = (N - 6) / max(t.size); t = t.resize((max(1, round(t.width * k)), max(1, round(t.height * k))), Image.LANCZOS); o = Image.new('RGBA', (N, N)); o.paste(t, ((N - t.width) // 2, (N - t.height) // 2)); L.append((n, o))
+L = list(dict(L).items())                                                    # 同名的以後面（重畫）為準
 A = Image.new('RGBA', (N * COLS, N * -(-len(L) // COLS)))
 for i, (n, o) in enumerate(L): A.paste(o, (i % COLS * N, i // COLS * N))
 A.save(OUT, quality=86, method=6, exact=False); open(GEN, 'w', encoding='utf-8').write(f"// 由 art/tools/icons.py 產生，請勿手改\nexport const CELL = {N}, COLS = {COLS}, ICONS = {json.dumps([n for n, _ in L])};\n"); print(len(L), '件', A.size, os.path.getsize(OUT) // 1024, 'KB')

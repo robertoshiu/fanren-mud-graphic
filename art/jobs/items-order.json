@@ -207,5 +207,27 @@
 "needle",
 "coin",
 "chain"
+],
+"i_fix_arms": [
+"sword_gold",
+"staff_wood",
+"rod_wood",
+"rod_iron",
+"rod_gold",
+"whip_silk",
+"gourd_plain",
+"gourd_jade",
+"drum"
+],
+"i_fix_wear": [
+"robe_blue",
+"robe_silk",
+"robe_gold",
+"robe_fire",
+"armor_iron",
+"armor_dark",
+"armor_gold",
+"crown_jade",
+"crown_gold"
 ]
 }

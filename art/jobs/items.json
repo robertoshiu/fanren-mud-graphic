@@ -139,5 +139,27 @@
   "h": 960,
   "seed": 5018,
   "prompt": "A game item icon sheet: exactly nine separate objects arranged in a neat 3 by 3 grid with wide empty gaps between them, each object whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, bold readable silhouettes and clear highlights; ancient Chinese xianxia fantasy treasures of strictly ancient Chinese design, nothing Japanese and nothing European. Top row, left to right: a stack of two dry flatbreads on a leaf; a glowing white rice cake on a green leaf; a small green brocade sack tied with a cord and a soft glow. Middle row, left to right: a wooden sword-shaped charm with a red knot; a wolf fang amulet on a leather cord; a round purple crystal eye amulet. Bottom row, left to right: a bundle of thin silver flying needles; a string of ancient round bronze coins with square holes; a coiled heavy black iron chain with a lock."
+ },
+ {
+  "id": "i_fix_arms",
+  "w": 960,
+  "h": 960,
+  "seed": 5019,
+  "ref": [
+   "../../.work/lay/i_fix_arms.png"
+  ],
+  "refmax": 704,
+  "prompt": "Repaint this rough layout as finished artwork; keep every object's position, angle, straight or curved shape and proportions exactly as in the reference image. A game item icon sheet: exactly nine separate objects arranged in a neat 3 by 3 grid with wide empty gaps between them, each object whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, bold readable silhouettes and clear highlights; ancient Chinese xianxia fantasy treasures of strictly ancient Chinese design, nothing Japanese and nothing European. Top row, left to right: an ornate golden double-edged perfectly straight Chinese jian sword with cloud engravings and a red tassel, diagonal; one single long straight spirit-wood staff whose forked top holds a glowing blue crystal, diagonal; one long straight wooden fighting staff with bronze bands, diagonal. Middle row, left to right: one long straight black iron staff with bands, diagonal; one long straight golden staff engraved with a coiling dragon, diagonal; a long coiled pale jade-green silk whip with a silver handle. Bottom row, left to right: a brown Chinese hulu calabash gourd with two round bulbs, a small one on top and a large one below, narrow waist tied with a red cord; a celestial jade-green hulu calabash gourd with two round bulbs and a narrow waist, golden cloud ornaments, softly glowing; a red lacquered Chinese barrel war drum with a cream leather skin and rows of golden studs on a small wooden stand, tiny lightning."
+ },
+ {
+  "id": "i_fix_wear",
+  "w": 960,
+  "h": 960,
+  "seed": 5020,
+  "ref": [
+   "../../.work/lay/i_fix_wear.png"
+  ],
+  "refmax": 704,
+  "prompt": "Repaint this rough layout as finished artwork; keep every object's position, angle, straight or curved shape and proportions exactly as in the reference image. A game item icon sheet: exactly nine separate objects arranged in a neat 3 by 3 grid with wide empty gaps between them, each object whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, bold readable silhouettes and clear highlights; ancient Chinese xianxia fantasy treasures of strictly ancient Chinese design, nothing Japanese and nothing European. Top row, left to right: an empty floor-length blue Daoist hanfu robe with very wide sleeves and pale collar; an empty floor-length white silk immortal hanfu robe with very wide sleeves and light blue sash; an empty floor-length golden brocade ceremonial hanfu robe with very wide sleeves, cloud patterns and red sash. Middle row, left to right: an empty floor-length flame-red hanfu robe with very wide sleeves covered in fiery feathers; an empty ancient Chinese lamellar armour of small laced dark iron plates with skirt panels; an empty ancient Chinese lamellar armour of small laced black plates with purple glow. Bottom row, left to right: an empty ancient Chinese lamellar armour of small laced golden plates with red belt; a small white jade guan hair crown, a rounded ribbed cap pierced by a long horizontal jade hairpin; a small golden guan hair crown shaped like a flame with a red gem, pierced by a long horizontal golden hairpin, no face, no head."
  }
 ]
