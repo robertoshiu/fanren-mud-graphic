@@ -161,5 +161,38 @@
   ],
   "refmax": 704,
   "prompt": "Repaint this rough layout as finished artwork; keep every object's position, angle, straight or curved shape and proportions exactly as in the reference image. A game item icon sheet: exactly nine separate objects arranged in a neat 3 by 3 grid with wide empty gaps between them, each object whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, bold readable silhouettes and clear highlights; ancient Chinese xianxia fantasy treasures of strictly ancient Chinese design, nothing Japanese and nothing European. Top row, left to right: an empty floor-length blue Daoist hanfu robe with very wide sleeves and pale collar; an empty floor-length white silk immortal hanfu robe with very wide sleeves and light blue sash; an empty floor-length golden brocade ceremonial hanfu robe with very wide sleeves, cloud patterns and red sash. Middle row, left to right: an empty floor-length flame-red hanfu robe with very wide sleeves covered in fiery feathers; an empty ancient Chinese lamellar armour of small laced dark iron plates with skirt panels; an empty ancient Chinese lamellar armour of small laced black plates with purple glow. Bottom row, left to right: an empty ancient Chinese lamellar armour of small laced golden plates with red belt; a small white jade guan hair crown, a rounded ribbed cap pierced by a long horizontal jade hairpin; a small golden guan hair crown shaped like a flame with a red gem, pierced by a long horizontal golden hairpin, no face, no head."
+ },
+ {
+  "id": "i_fix_books",
+  "w": 960,
+  "h": 960,
+  "seed": 5021,
+  "ref": [
+   "../../.work/lay/i_fix_books.png"
+  ],
+  "refmax": 704,
+  "prompt": "Repaint this rough layout as finished artwork; keep every object's position, angle, straight or curved shape and proportions exactly as in the reference image. A game item icon sheet: exactly nine separate objects arranged in a neat 3 by 3 grid with wide empty gaps between them, each object whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, bold readable silhouettes and clear highlights; ancient Chinese xianxia fantasy treasures of strictly ancient Chinese design, nothing Japanese and nothing European. Top row, left to right: an ancient Chinese thread-bound book with a soft indigo blue cloth cover, visible white stitching along the right spine edge and one long empty title strip at the upper left; an ancient Chinese thread-bound book with a soft crimson red cloth cover, visible white stitching along the right spine edge and one long empty title strip at the upper left; an ancient Chinese thread-bound book with a soft jade green cloth cover, visible white stitching along the right spine edge and one long empty title strip at the upper left. Middle row, left to right: an ancient Chinese thread-bound book with a soft gold brocade cloth cover, visible white stitching along the right spine edge and one long empty title strip at the upper left and a green silk band; an ancient Chinese thread-bound book with a soft black cloth cover, visible white stitching along the right spine edge and one long empty title strip at the upper left and wisps of purple smoke; an ancient Chinese thread-bound book with a soft violet cloth cover, visible white stitching along the right spine edge and one long empty title strip at the upper left scattered with tiny silver stars. Bottom row, left to right: one long upright glowing green jade tablet slip with a red cord and tassel; a tall upright ancient Chinese paper envelope with a vertical red band and an empty white strip; a tall black iron command token plaque with a cloud border, completely blank centre and a red tassel."
+ },
+ {
+  "id": "i_fix_vessels",
+  "w": 960,
+  "h": 960,
+  "seed": 5022,
+  "ref": [
+   "../../.work/lay/i_fix_vessels.png"
+  ],
+  "refmax": 704,
+  "prompt": "Repaint this rough layout as finished artwork; keep every object's position, angle, straight or curved shape and proportions exactly as in the reference image. A game item icon sheet: exactly nine separate objects arranged in a neat 3 by 3 grid with wide empty gaps between them, each object whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, bold readable silhouettes and clear highlights; ancient Chinese xianxia fantasy treasures of strictly ancient Chinese design, nothing Japanese and nothing European. Top row, left to right: an ancient Chinese bronze ding tripod vessel with two upright loop handles, three straight legs and a band of taotie relief; a dark blue ding tripod vessel with two upright loop handles, three straight legs and ice-blue flames rising from it; a round-bellied bronze pill furnace with a domed lid, ring handles, three legs and glowing vents. Middle row, left to right: a square white jade Chinese seal block with a carved crouching beast as its handle on top; a square black Chinese seal block with a carved dark red horned demon beast as its handle on top; an ancient Chinese bronze lotus-shaped oil lamp on a tall stand with a golden flame. Bottom row, left to right: a small footed jade wine cup without handles filled with glowing milky nectar and rising steam; a small round white porcelain medicine flask with a narrow neck, one blue line and a red cloth stopper; a long simple ancient Chinese bronze key with a ring head, diagonal."
+ },
+ {
+  "id": "i_fix_misc",
+  "w": 960,
+  "h": 960,
+  "seed": 5023,
+  "ref": [
+   "../../.work/lay/i_fix_misc.png"
+  ],
+  "refmax": 704,
+  "prompt": "Repaint this rough layout as finished artwork; keep every object's position, angle, straight or curved shape and proportions exactly as in the reference image. A game item icon sheet: exactly nine separate objects arranged in a neat 3 by 3 grid with wide empty gaps between them, each object whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with crisp dark ink outlines, rich mineral colours, bold readable silhouettes and clear highlights; ancient Chinese xianxia fantasy treasures of strictly ancient Chinese design, nothing Japanese and nothing European. Top row, left to right: a pair of ancient Chinese woven straw-rope sandals with rope thongs seen from above; a pair of plain black ancient Chinese cloth boots with thick white soles, no laces; a pair of white ancient Chinese immortal boots with upturned toes, golden soles and golden cloud trim, no laces. Middle row, left to right: one plain grey cloth glove with a wrist wrap; a pair of iron forearm guards with leather straps; one armoured gauntlet glove of jade-green plates with gold trim and a glowing round gem on the back. Bottom row, left to right: a translucent red crystal lotus root rhizome of three plump segments with a cut end showing round holes; a pair of spread silver-blue feathered wings only, no bird, no body; a long dark wooden coffin bound with iron chains and a yellow blank paper strip."
  }
 ]

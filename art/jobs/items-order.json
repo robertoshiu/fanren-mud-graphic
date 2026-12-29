@@ -229,5 +229,38 @@
 "armor_gold",
 "crown_jade",
 "crown_gold"
+],
+"i_fix_books": [
+"book_blue",
+"book_red",
+"book_green",
+"book_gold",
+"book_dark",
+"book_purple",
+"slip_jade",
+"letter",
+"token_iron"
+],
+"i_fix_vessels": [
+"cauldron",
+"cauldron_blue",
+"furnace",
+"seal_jade",
+"seal_dark",
+"lamp",
+"nectar",
+"pill_bottle",
+"key"
+],
+"i_fix_misc": [
+"sandals",
+"boots_cloth",
+"boots_cloud",
+"gloves_cloth",
+"bracers",
+"fist_jade",
+"lotus_root",
+"wing",
+"coffin"
 ]
 }
