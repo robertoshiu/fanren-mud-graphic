@@ -1,4 +1,4 @@
-"""第三批 46 景的彩色草圖：只定鏡位、地面線與大塊配置，細節交給繪圖。立體資訊由完成的畫反推（art/tools/relief.py），所以這裡越簡單越好。
+"""60 景的彩色草圖：只定鏡位、地面線與大塊配置，細節交給繪圖。立體資訊由完成的畫反推（art/tools/relief.py），所以這裡越簡單越好。
 用法：python scene_sets.py <輸出資料夾> [名稱…]；每景輸出 <名稱>.png（704×440）
 人物站在畫面 62% 高處：建築與物件一律擺在 y>=9（畫面約 53% 以上），中央 |x|<6、y<9 留空。"""
 import sys
@@ -101,7 +101,7 @@ def brazier(x, y, h, m, f, r=.45): post(x, y, 0, .09, h, m); cone(x, y, h, r * .
 def skyisle(x, y, z, s, wall, tile, rock='rock'):
     peak(f'sky{x}', x, y, z - 3.4 * s, 2.6 * s, 3.4 * s, M[rock], 3, abs(x) + 1, 50).scale = (1, 1, 1); cone(x, y, z - 5.2 * s, .3 * s, 3.2 * s, rock, 2.2 * s, 9); house(x, y, 3.0 * s, 2.4 * s, 1.5 * s, wall, tile, z, 0, 1); [ball(x + a * s, y - 1, z, .7 * s, 'leaf', .7) for a in (-1.9, 1.9)]
 SKY = {}
-def sky(lo, hi, s=1.1): SKY.update(lo=lo, hi=hi, s=s, lamps=[])
+def sky(lo, hi, s=1.1, sun=0): SKY.update(lo=lo, hi=hi, s=s, lamps=[], sun=sun)   # sun：暖色日光強度，柔和不留硬影
 def lamp(x, y, z, c, e, r=1.5): SKY['lamps'].append((x, y, z, c, e, r))
 S = {}
 def scene(f): S[f.__name__] = f; return f
@@ -476,11 +476,146 @@ def voidbridge():
     obj('ship', V, F, M['wood'], 1); line([(10.6, 14, 2), (10.0, 14, 5.2)], .12, 'wood'); box(10.8, 13.9, 3.0, 1.7, .06, 1.6, 'sail', 1, 0); [ball(R.uniform(-90, 90), 120, R.uniform(0, 80), R.uniform(.10, .32), 'star') for _ in range(240)]; [boulder(R.uniform(-14, 14), R.uniform(16, 30), R.uniform(-1, 10), R.uniform(.2, .6), M['rock'], 2, k) for k in range(18)]
     fars([(-34, 80, -10, 6, 20, 5)], 'rock')
 
+# ---------- 第一批 14 景重製 ----------
+def bamboo(x, y, h, m='bam', leaf='leaf'):
+    q = R.uniform(-.1, .1); P = [V3((x + q * h * (k / 9) ** 2, y, h * k / 9)) for k in range(10)]; line(P, [.085 * (1 - .5 * k / 9) for k in range(10)], m, 7); V, F = [], []
+    for k in range(4, 10):
+        for _ in range(24): b = P[k] + V3((R.uniform(-.8, .8), R.uniform(-.5, .5), R.uniform(-.25, .35))); d = V3((R.uniform(-.45, .45), R.uniform(-.2, .2), R.uniform(-.4, -.05))); n = d.orthogonal().normalized() * .045; i = len(V); V += [tuple(b - n), tuple(b + n), tuple(b + d)]; F.append((i, i + 1, i + 2))
+    obj('bl', V, F, M[leaf], 1, False)
+def lion(x, y, s=1, m='stone'): box(x, y, 0, 1.2 * s, 1.6 * s, .8 * s, m); ball(x, y + .2 * s, 1.35 * s, .62 * s, m, 1.1); ball(x, y - .3 * s, 2.15 * s, .5 * s, m); [post(x + a * s, y - .5 * s, .8 * s, .13 * s, .9 * s, m) for a in (-.25, .25)]
+@scene
+def yard():
+    col(earth=(.44, .33, .20), stone=(.42, .41, .37), wall=(.70, .64, .52), wood=(.25, .13, .07), red=(.45, .06, .04), tile=(.14, .17, .19), rock=(.24, .32, .30), far2=(.38, .52, .56), pine=(.06, .19, .09), straw=(.62, .46, .22), iron=(.14, .14, .15), grass=(.30, .38, .14)); glow('la', (1, .32, .10), 1.6); sky((.95, .86, .70), (.44, .64, .82), .8, 2.4)
+    ground('earth', .05); tuft('grass', 2600, -16, 16, 6, 13, (.06, .22), 5); tiles('stone', 1.6, 13.5, 1.7, .1, .03); [box(1.0, 13.6 + q * .42, q * .22, 7.4 - q * .3, .5, .24, 'stone') for q in range(4)]
+    box(1.0, 18, .8, 11, 4.4, 3.5, 'wall'); [post(-4.0 + k * 2.0, 15.4, .8, .2, 3.5, 'red') for k in range(6)]; [box(-3.0 + k * 2.0, 15.75, .8, 1.5, .1, 2.8, 'wood') for k in range(5)]; roof(1.0, 17.6, 4.3, 14.4, 7.6, 2.1, 1, .8, .66); [ball(x, 15.0, 3.6, .28, 'la', 1.15) for x in (-2, 4)]
+    box(-12, 16.4, 0, 14, .4, 2.6, 'wall'); box(-12, 16.4, 2.6, 14.4, .9, .28, 'tile'); box(14, 16.4, 0, 14, .4, 2.6, 'wall'); box(14, 16.4, 2.6, 14.4, .9, .28, 'tile'); house(-9.2, 14.6, 2.8, 1.6, 2.9, 'wood', 'tile')
+    for k in range(4):
+        for j in range(3): post(7.0 + k * .95 + .2 * (j % 2), 9.6 + j * 1.2, 0, .15, 1.1 + .35 * ((k + j) % 3), 'wood')
+    for x, y in ((-6.6, 10.4), (-8.4, 11.0)): post(x, y, 0, .10, 2.1, 'wood'); post(x, y, .7, .30, 1.1, 'straw'); ball(x, y, 2.05, .24, 'straw'); line([(x - .7, y, 1.5), (x + .7, y, 1.5)], .09, 'wood')
+    box(-10.6, 9.6, .8, 2.0, .1, .1, 'wood'); box(-10.6, 9.6, 1.4, 2.0, .1, .1, 'wood'); [post(-10.6 + a, 9.6, 0, .07, 1.7, 'wood') for a in (-.95, .95)]; [line([(-11.3 + k * .35, 9.4, 0), (-11.3 + k * .35, 9.75, 2.3)], .04, 'iron', 5) for k in range(5)]; [boulder(x, 8.8, 0, .4, M['stone'], 1, k) for k, x in enumerate((-5.4, -6.3))]
+    pine(10.6, 13.4, 0, 6.4, -.4, 1, 12); pine(-13, 13, 0, 6.8, .4, 1, 15); fars([(-15, 40, -4, 9, 15, 3), (14, 44, -4, 10, 17, 4)], 'rock'); fars(FAR)
+@scene
+def cliff():
+    col(earth=(.36, .34, .20), rock=(.36, .27, .20), rock2=(.30, .33, .30), stone=(.50, .50, .46), pine=(.05, .19, .10), far2=(.38, .54, .62), dark=(.22, .34, .38), grass=(.38, .44, .17), cloud=(.92, .93, .90)); sky((.96, .90, .78), (.42, .64, .82), .8, 2.4)
+    ground('earth', .12, 12.6, f=.8); tuft('grass', 7000, -15, 15, -3, 12, (.06, .28), 1.2); peak('L', -8.6, 14, -1, 2.6, 9.6, M['rock'], 2, 3, 90); peak('L2', -12.4, 12, -1, 2.4, 6.4, M['rock2'], 2, 4, 90); peak('R', 9.0, 14, -1, 3.0, 11.6, M['rock'], 2, 6, 90)
+    pine(-10.2, 9.4, 0, 7.0, .5, 1, 21); pine(10.8, 8.8, .2, 3.8, -.6, 1, 9); boulder(-9.0, 8.6, 0, 1.4, M['rock2'], 1, 3); boulder(9.8, 8.4, 0, 1.1, M['rock2'], 1, 6)
+    box(5.4, 11.4, 0, 1.9, 1.0, .4, 'stone'); box(5.4, 11.4, .4, 1.3, .4, 3.0, 'stone'); box(5.4, 11.4, 3.4, 1.6, .55, .35, 'stone'); [ball(-3.4 + .5 * k, 11.2, .1, .26, 'rock2', .6) for k in range(3)]
+    clouds('cloud', 60, -60, 60, 18, 70, -6, -3.6, (3, 6)); fars([(-3.6, 34, -9, 3.6, 17, 3), (3.4, 40, -9, 4, 20, 4), (17, 42, -9, 5, 19, 8)], 'dark'); fars([(-26, 60, -9, 7, 25, 5), (0, 78, -9, 8, 24, 7), (26, 66, -9, 8, 28, 6)])
+@scene
+def hall():
+    col(stone=(.62, .62, .58), wall=(.60, .30, .20), wood=(.28, .11, .07), red=(.52, .06, .04), tile=(.10, .20, .24), gold=((.62, .38, .09), .4, .4), rock=(.20, .32, .32), far2=(.36, .54, .60), pine=(.05, .19, .10)); sky((.95, .90, .78), (.36, .60, .82), .85, 2.0)
+    ground('stone', .02); tiles('stone', 1.9, 13, 13, .07, .01); [box(0, 11.0 + q * .5, q * .22, 11 - q * .1, .55, .24, 'stone') for q in range(9)]; box(0, 21, 0, 22, 11, 2.0, 'stone'); Z = 2.0; [post(k * 2.3, 17, Z, .26, 3.6, 'red') for k in range(-3, 4)]; box(0, 20.4, Z, 14.4, 5.4, 3.6, 'wood'); [box(k * 2.3, 17.6, Z, 1.6, .1, 3.0, 'wall') for k in (-2.5, -1.5, -.5, .5, 1.5, 2.5)]
+    roof(0, 19.8, Z + 3.6, 19, 9.6, 1.9, 1, 1.1, .7); box(0, 20.2, Z + 5.2, 9.4, 4, 1.9, 'red'); roof(0, 20.2, Z + 7.0, 13.4, 7.4, 2.4, 1, 1.1, .6)
+    for s in (-1, 1): post(s * 7.4, 12, 0, .32, 6.2, 'stone'); box(s * 7.4, 12, 5.2, 2.0, .16, .5, 'stone'); ball(s * 7.4, 12, 6.5, .34, 'stone'); lion(s * 6.8, 9.8, 1.0); post(s * 4.6, 10.6, 0, .5, .9, 'gold'); post(s * 4.6, 10.6, .9, .72, .28, 'gold'); pine(s * 11.4, 10.6, 0, 6.6, -s * .5, 1, 11 + s)
+    fars([(-18, 42, -4, 9, 20, 3), (18, 44, -4, 9, 22, 4)], 'rock'); fars(FAR)
+@scene
+def town():
+    col(stone=(.46, .42, .35), wall=(.66, .56, .42), wood=(.30, .16, .08), tile=(.15, .19, .21), red=(.55, .07, .05), a=(.62, .16, .08), b=(.16, .36, .42), c=(.66, .46, .16), fruit=(.80, .36, .08), far2=(.42, .56, .62), leaf=(.16, .36, .14), bark=(.2, .12, .07)); glow('la', (1, .30, .10), 1.4); sky((.97, .88, .70), (.40, .64, .86), .8, 2.4)
+    ground('stone', .02); tiles('stone', 1.4, 28, 7.6, .08, .02)
+    for s in (-1, 1):
+        for k, y in enumerate((9.6, 15.4, 21.4, 27.4)): X = s * 10.4; house(X, y, 5.4, 4.6, 3.1, 'wall', 'tile', 0, P2, k != 1); [post(X - s * 2.6, y + q, 0, .11, 3.1, 'red') for q in (-2, 0, 2)]; box(X - s * 2.35, y, .2, .08, 4.0, 2.3, 'wood'); [ball(X - s * 2.9, y + q, 2.5, .24, 'la', 1.1) for q in (-1.4, 1.4)]; box(X - s * 3.0, y + 2.3, 1.4, .06, .7, 1.5, 'abc'[k % 3], 1, 0)
+    for s, y, m in ((-1, 9.4, 'a'), (1, 11.6, 'b'), (-1, 15.6, 'c'), (1, 17.6, 'a')): x = s * 6.0; box(x, y, 0, 1.6, 2.2, .9, 'wood'); [post(x + a * .75, y + b, 0, .05, 2.4, 'wood') for a in (-1, 1) for b in (-1, 1)]; o = box(x - s * .2, y, 2.4, 2.2, 2.7, .1, m); o.rotation_euler.y = -s * .2; [ball(x - s * .3 + R.uniform(-.4, .4), y + q * .3, 1.05, .16, R.choice(['fruit', 'c', 'leaf'])) for q in range(-3, 4)]
+    [post(x, y, 0, .34, .8, 'wood') for x, y in ((7.6, 8.6), (8.3, 9.0), (-7.7, 12.4))]; box(0, 36, 0, 9, 3, 4.4, 'wall'); roof(0, 36, 4.4, 11.6, 5, 1.6, 1, .6, .6); box(0, 36, 5.4, 5.5, 2.2, 1.8, 'red'); roof(0, 36, 7.2, 8, 4, 1.9, 1, .6, .55); box(0, 34.4, 0, 2.6, .1, 2.9, 'wood'); tree(-13.6, 30, 11, 'bark', 'leaf'); fars(FAR)
+@scene
+def grove():
+    col(earth=(.30, .30, .15), soil=(.24, .16, .09), bam=(.30, .46, .16), leaf=(.16, .40, .14), wood=(.30, .19, .10), thatch=(.58, .45, .22), wall=(.58, .48, .34), rock=(.26, .32, .26), red=(.60, .14, .08), blue=(.28, .36, .66), far2=(.38, .56, .50), grass=(.28, .42, .16)); glow('g', (.55, 1, .5), .8); sky((.90, .95, .80), (.46, .72, .74), .8, 2.6)
+    ground('earth', .09); tuft('grass', 9000, -15, 15, -3, 16, (.06, .26), 1.0)
+    for _ in range(46): s = R.choice((-1, 1)); bamboo(s * R.uniform(6.6, 15), R.uniform(9, 20), R.uniform(7.5, 11))
+    for r in range(3):
+        y = 10.4 + r * 1.7; box(-1.6, y, 0, 8.0 - r * .4, 1.1, .28 + r * .16, 'soil')
+        for c in range(12): x = -5.2 + c * .64; m = ('leaf', 'g', 'red', 'blue')[(r * 2 + c // 3) % 4]; [cone(x + a, y, .26 + r * .16, .13, .6, 'leaf' if a else m, .01, 5) for a in (-.13, 0, .13)]
+    box(5.2, 15.4, 0, 4.6, 3.2, 2.4, 'wall'); q = M['tile']; M['tile'] = M['thatch']; roof(5.2, 15.4, 2.4, 6.8, 5.6, 2.0, 1, .2, .6); M['tile'] = q; box(4.6, 13.75, 0, 1.1, .1, 1.8, 'wood'); box(6.4, 13.75, .9, 1.0, .1, .9, 'wood'); [post(-6.6 + k * .8, 9.2, 0, .05, .8, 'wood') for k in range(17) if not 9 < k < 13]; [boulder(x, y, 0, r, M['rock'], 1, s) for x, y, r, s in ((-7.4, 8.8, .8, 3), (8.4, 9, 1.1, 5), (9.6, 10.6, .7, 6))]; fars([(-14, 40, -4, 8, 18, 3), (3, 48, -4, 9, 22, 4), (18, 42, -4, 9, 19, 5)])
+@scene
+def cave():
+    col(rock=(.26, .21, .17), stone=(.36, .33, .28), iron=((.30, .17, .08), .4, .6), moss=(.14, .26, .16)); glow('fire', (1, .50, .12), 4); glow('cy', (.25, .75, .85), 1.0); sky((.25, .28, .32), (.25, .28, .32), .35); lamp(0, 3, 6, (1, .86, .66), 720); lamp(0, 12, 3.2, (1, .55, .2), 420); lamp(-7, 13, 3, (.3, .8, .9), 200)
+    cavern('rock', tips=46); [box(0, 12.2 + q * .5, q * .28, 6.4 - q * .8, 3.0, .3, 'stone') for q in range(3)]; post(0, 13.8, .84, .55, .7, 'iron'); post(0, 13.8, 1.5, 1.0, .45, 'iron'); [flame(a, 13.8, 2.3 + .2 * (a == 0), .36, 'fire') for a in (-.4, 0, .4)]; [brazier(x, y, 1.5, 'stone', 'fire', .4) for x, y in ((-4.4, 12), (4.4, 12))]
+    [cone(R.choice((-1, 1)) * R.uniform(5.4, 8.4), R.uniform(8.8, 13), 0, h * .28, h, 'rock', .02, 12) for h in [R.uniform(.5, 2.2) for _ in range(16)]]; [spire(-R.uniform(6.4, 8), R.uniform(11, 14), R.uniform(.6, 1.8), .2, 'cy', .2) for _ in range(7)]; [boulder(x, y, 0, r, M['rock'], 1, s) for x, y, r, s in ((-6.8, 8.8, .9, 3), (7.2, 9, 1.1, 4))]
+@scene
+def steppe():
+    col(earth=(.52, .42, .17), grass=(.72, .54, .16), grass2=(.44, .46, .16), felt=(.80, .76, .66), red=(.60, .09, .05), wood=(.32, .19, .10), rock=(.32, .32, .30), far2=(.42, .54, .62), dark=(.34, .42, .30), cloud=(.96, .96, .94), pine=(.06, .20, .09)); sky((.96, .90, .74), (.26, .54, .84), .75, 3.4)
+    ground('earth', .2, f=.3); tuft('grass', 13000, -17, 17, -4, 24, (.10, .42), .8); tuft('grass2', 5000, -17, 17, -4, 20, (.08, .3), .8)
+    for x, y, s in ((-8.6, 12, 1.3), (-3.6, 17.5, 1.15), (7.8, 13, 1.35)): post(x, y, 0, 2.0 * s, 1.55 * s, 'felt'); ball(x, y, 1.45 * s, 2.12 * s, 'felt', .5); post(x, y, 2.4 * s, .42 * s, .22, 'red'); box(x + .1, y - 2.0 * s, 0, .95 * s, .22, 1.35 * s, 'red'); [ring(x, y, q * s, 2.03 * s, .05, 'wood') for q in (.5, 1.1)]
+    [flag(x, y, 5.6, 'red', 1.5, 1.2) for x, y in ((-5.6, 10), (4.4, 11), (11.4, 11))]; [post(-12 + k * 1.3, 20, 0, .1, 1.5 + .3 * (k % 2), 'wood') for k in range(20)]; [boulder(x, y, 0, r, M['rock'], 1, s) for x, y, r, s in ((-6.8, 8.8, .8, 3), (8.8, 9, 1.2, 6))]; pine(12.4, 10.4, 0, 5.4, -.5, 1, 9)
+    fars([(-26, 60, -8, 18, 17, 5), (4, 72, -8, 22, 18, 7), (32, 62, -8, 18, 18, 6)]); fars([(-16, 38, -6, 14, 9, 3), (18, 40, -6, 15, 9, 4)], 'dark')
+@scene
+def water():
+    col(earth=(.36, .34, .18), water=((.24, .46, .50), .2), wood=(.36, .23, .13), reed=(.40, .46, .18), plume=(.78, .66, .44), rock=(.26, .31, .30), stone=(.44, .43, .38), far2=(.40, .56, .62), dark=(.24, .38, .36), pine=(.06, .20, .10), grass=(.34, .44, .17)); sky((.97, .88, .72), (.42, .66, .82), .8, 2.8)
+    ground('earth', .09, 11.4); tuft('grass', 9000, -15, 15, -4, 11, (.06, .3), 1.2); lake('water', 11.0, -.3, 130); [boulder(-15 + k * 1.05, 10.9 + .3 * math.sin(k * 2.1), 0, R.uniform(.25, .5), M['stone'], 1, k) for k in range(29) if not 15 < k < 19]
+    [box(3.2, 10.2 + k * .62, .28, 2.4, .56, .1, 'wood') for k in range(17)]; [post(3.2 + s * 1.25, 10.6 + k * 2.2, -1, .11, 2.0, 'wood') for k in range(5) for s in (-1, 1)]; post(5.2, 10.8, 0, .08, 2.6, 'wood'); box(5.2, 10.7, 1.7, 1.2, .08, .6, 'wood')
+    V, F = [], []
+    for j in range(13):
+        t = j / 12 * 2 - 1; w = 1.0 * (1 - abs(t) ** 2.4) + .05
+        for i in range(9): a = i / 8 * math.pi; V.append((-2.8 + t * 3.0, 14 + math.cos(a) * w, -.2 + .7 * abs(t) ** 3 + .55 - math.sin(a) * .7))
+    for j in range(12): F += [(j * 9 + i, j * 9 + i + 1, j * 9 + i + 10, j * 9 + i + 9) for i in range(8)]
+    obj('boat', V, F, M['wood'], 1)
+    for s in (-1, 1):
+        for m, z0 in (('reed', 0), ('plume', 1)):
+            V, F = [], []
+            for _ in range(300 if m == 'reed' else 70):
+                x, y, h, a = s * R.uniform(7.2, 15), R.uniform(9.6, 14), R.uniform(1.6, 3.0), R.uniform(-.7, .7); n = len(V)
+                if m == 'reed': V += [(x - .04, y, -.3), (x + .04, y, -.3), (x + a, y, h)]; F.append((n, n + 1, n + 2))
+                else: V += [(x - .08, y, h), (x + .08, y, h), (x + a * .3, y, h + .7)]; F.append((n, n + 1, n + 2))
+            obj('reed', V, F, M[m], 1, False)
+    pine(-10.8, 10, .2, 7.0, .6, 1, 21); boulder(-9, 9, 0, 1.3, M['rock'], 1, 4); boulder(9.2, 8.8, 0, 1.0, M['rock'], 1, 8); fars([(-18, 46, -3, 5, 15, 5), (12, 52, -3, 6, 17, 6)], 'dark'); fars([(-5, 70, -4, 8, 19, 8), (28, 66, -4, 9, 22, 7)])
+@scene
+def sea():
+    col(sand=(.86, .62, .32), sea=((.12, .50, .54), .2), foam=(.92, .95, .94), rock=(.27, .28, .27), wood=(.34, .19, .10), red=(.55, .09, .06), sail=(.80, .66, .42), far2=(.36, .56, .64), dark=(.22, .42, .38), tile=(.14, .22, .25), cloud=(.97, .97, .95), palm=(.14, .36, .16)); sky((.96, .92, .78), (.22, .54, .82), .7, 4.0)
+    ground('sand', .10, 11.6, f=.6); lake('sea', 11.2, -.18, 140); [line([(-30 + k * 2.0, y + .5 * math.sin(k * 1.1 + y), z) for k in range(31)], .09, 'foam', 5) for y, z in ((11.4, 0), (12.8, -.05), (15, -.05))]; [boulder(x, y, -.1, r, M['rock'], 1, s) for x, y, r, s in ((-9.4, 10, 1.8, 3), (-7.0, 10.8, .9, 4), (9.0, 9.8, 1.6, 5), (11.8, 11, 2.4, 6), (6.6, 11.6, .7, 7))]
+    peak('isle', -7.6, 18, -2, 3.0, 4.6, M['rock'], 2, 5, 80); pavilion(-7.6, 17.6, 2.7, 1.5, 'red')
+    V, F = [], []
+    for j in range(15):
+        t = j / 14 * 2 - 1; w = 1.5 * (1 - abs(t) ** 2.6) + .06
+        for i in range(9): a = i / 8 * math.pi; V.append((6.4 + t * 4.8, 22 + math.cos(a) * w, -.5 + 1.4 * abs(t) ** 2.6 + 1.0 - math.sin(a) * 1.3))
+    for j in range(14): F += [(j * 9 + i, j * 9 + i + 1, j * 9 + i + 10, j * 9 + i + 9) for i in range(8)]
+    obj('ship', V, F, M['wood'], 1)
+    for x, h, w in ((5.0, 7.4, 3.2), (8.6, 6.0, 2.6)): post(x, 22, 0, .12, h, 'wood'); [box(x + .1, 21.9, 1.5 + k * (h - 1.8) / 7, w * (1 - .05 * k), .06, (h - 1.8) / 7 - .08, 'sail', 1, 0) for k in range(7)]
+    [boulder(x, 7.8 + .3 * k, 0, .22, M['rock'], 1, k) for k, x in enumerate((-5.6, -5.0, 5.8))]; fars([(-20, 50, -3, 6, 15, 5), (16, 60, -3, 6, 19, 6), (30, 56, -3, 7, 17, 9)], 'dark'); fars([(-4, 80, -4, 9, 17, 8)])
+@scene
+def altar():
+    col(stone=(.42, .44, .40), rock=(.24, .32, .28), moss=(.26, .40, .16), iron=((.24, .16, .09), .4, .5), far2=(.36, .50, .54), earth=(.26, .33, .17), pine=(.05, .18, .10)); glow('gd', (1, .66, .20), 2.2); glow('fire', (1, .48, .12), 4); sky((.90, .82, .66), (.32, .50, .62), .8, 1.8); lamp(0, 13, 3, (1, .7, .3), 420)
+    ground('earth', .07); tuft('moss', 6000, -15, 15, 4, 16, (.05, .2), 4); tiles('stone', 1.7, 10, 4.4, .12, .04); [disc(0, 14, h / 2, r, h, 'stone') for r, h in ((7.6, .3), (6.4, .65), (5.0, 1.0))]; [ring(0, 14, 1.02, r, .06, 'gd') for r in (1.6, 3.0, 4.4)]; [box(0, 8.5 - k * .32 + 0, 0, 0.01, .01, .01, 'stone') for k in range(1)]; [box(0, 6.9 + k * .4, 0, 4.4, .42, .16 + k * .2, 'stone') for k in range(5)]
+    for k in range(8): a = k / 8 * math.tau + .39; x, y = math.cos(a) * 6.8, 14 + math.sin(a) * 5.6; h = 5.4 if k % 2 else 4.2; post(x, y, .4, .42, h, 'stone'); box(x, y, h + .4, 1.1, 1.1, .28, 'stone'); box(x, y, .3, 1.1, 1.1, .4, 'stone'); ring(x, y, h * .7, .45, .05, 'gd')
+    [brazier(s * 9.2, 11.4, 1.3, 'iron', 'fire', .6) for s in (-1, 1)]; peak('L', -13, 24, -4, 4, 15, M['rock'], 2, 3, 80); peak('R', 13, 25, -4, 4.4, 17, M['rock'], 2, 4, 80); [boulder(x, y, 0, r, M['rock'], 1, s) for x, y, r, s in ((-9.4, 8.8, .8, 3), (9.6, 8.8, .9, 5))]; fars(FAR)
+@scene
+def ice():
+    col(snow=(.80, .87, .92), ice=((.34, .62, .82), .2), ice2=((.55, .78, .90), .25), stone=(.46, .54, .60), bark=(.24, .24, .27), tile=(.36, .46, .54), far2=(.50, .68, .82), dark=(.36, .56, .72)); glow('au', (.40, 1, .80), .8); glow('au2', (.60, .55, 1), .7); sky((.72, .84, .92), (.16, .34, .60), 1.1)
+    ground('snow', .16, f=.4); tiles('ice2', 3.0, 8.6, 6, .1, .02)
+    for s in (-1, 1): [spire(s * R.uniform(6.4, 13), R.uniform(9.6, 18), R.uniform(2.4, 8), R.uniform(.5, 1.2), R.choice(['ice', 'ice2']), -s * R.uniform(-.05, .14)) for _ in range(12)]; [spire(s * R.uniform(5.8, 10), R.uniform(8.8, 12), R.uniform(.5, 1.6), R.uniform(.16, .36), 'ice2', s * .1) for _ in range(10)]
+    paifang(15, 'stone', 'tile', 3.8, 5.6); [cone(x, 14.7, z, .10, .7, 'snow', 0, 6, (math.pi, 0, 0)) for x, z in [(R.uniform(-6, 6), R.uniform(2.6, 3.9)) for _ in range(20)]]; bare(-8.6, 9.4, 5.6, 'bark', 1); bare(8.8, 9.8, 5.0, 'bark', -1); [quad((-60 + k * 14, 140, 34 + 4 * math.sin(k * 1.3)), (-46 + k * 14, 140, 34 + 4 * math.sin((k + 1) * 1.3)), (-46 + k * 14, 140, 56 + 5 * math.sin((k + 1) * 1.3)), (-60 + k * 14, 140, 56 + 5 * math.sin(k * 1.3)), 'au' if k % 2 else 'au2') for k in range(0)]
+    fars([(-18, 40, -5, 8, 19, 3), (17, 42, -5, 8, 21, 4)], 'dark'); fars(FAR)
+@scene
+def volcano():
+    col(earth=(.16, .13, .12), basalt=(.13, .12, .13), rock=(.22, .16, .14), dark=(.17, .12, .12), far2=(.30, .17, .13)); glow('lava', (1, .28, .03), 3.4); sky((.86, .38, .14), (.20, .10, .10), 1.0); lamp(0, -2, 9, (1, .8, .65), 700); lamp(0, 13, 2, (1, .35, .08), 700)
+    ground('earth', .18, f=.6)
+    for s in (-1, 1): [post(x, y, -.2, .46, max(.5, (abs(x) - 5.2) * R.uniform(.55, 1.0)), 'basalt') for x, y in [(s * R.uniform(6.4, 13), R.uniform(9.2, 18)) for _ in range(46)]]
+    for xs in ([(-1, 34), (.8, 26), (-1.2, 20), (1.8, 15.4), (5.0, 12.4), (11, 10.4)], [(-1, 34), (-3, 24), (-4, 18), (-7, 13.4), (-12, 11)]):
+        V, F = [], []
+        for k, (x, y) in enumerate(xs): w = .5 + .34 * k / 2; V += [(x - w, y, .30), (x + w, y - .4, .30)]
+        obj('lava', V, [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(len(xs) - 1)], M['lava'], 1)
+    bpy.ops.mesh.primitive_cone_add(vertices=90, radius1=28, radius2=3.6, depth=22, location=(-1, 64, 6)); o = bpy.context.object
+    for v in o.data.vertices: v.co.x += 1.6 * fbm(v.co, .12, 4); v.co.z += 1.2 * fbm(v.co, .2, 3)
+    o.data.materials.append(M['rock']); disc(-1, 63.5, 17.2, 3.4, .3, 'lava'); line([(-1, 58, 15.4), (.4, 52, 10.4), (-1.4, 46, 5.4), (0, 40, 1)], [.35, .5, .7, .9], 'lava'); [boulder(x, y, 0, r, M['rock'], 1, s) for x, y, r, s in ((-7.0, 8.8, 1.0, 3), (7.8, 8.8, 1.2, 6))]; bare(9.6, 9.6, 4.6, 'basalt', -1); fars([(-30, 54, -8, 11, 17, 5), (30, 52, -8, 11, 18, 6)], 'dark')
+@scene
+def demon():
+    col(earth=(.15, .10, .10), rock=(.12, .10, .12), stone=(.17, .14, .15), iron=(.10, .09, .10), red=(.55, .05, .04), bone=(.62, .56, .48), tile=(.07, .06, .08), wood=(.16, .10, .08), far2=(.30, .08, .09), dark=(.18, .06, .08)); glow('rf', (1, .18, .06), 3); sky((.66, .16, .12), (.16, .03, .06), 1.0); lamp(0, -2, 9, (1, .82, .78), 800); lamp(0, 13, 3, (1, .25, .12), 420)
+    ground('earth', .14, f=.6); tiles('stone', 1.9, 10, 4.6, .16, .05)
+    for s in (-1, 1): [spire(s * R.uniform(7, 14), R.uniform(10, 20), R.uniform(4, 10.5), R.uniform(.7, 1.5), 'rock', -s * R.uniform(.05, .24), 9) for _ in range(9)]
+    [box(s * 2.9, 15, 0, 1.0, 1.0, 5.6, 'iron') for s in (-1, 1)]; [box(s * 2.9, 15, 0, 1.5, 1.5, .7, 'stone') for s in (-1, 1)]; box(0, 15, 5.6, 8.4, 1.0, .6, 'iron'); box(0, 15, 4.3, 6.2, .5, .4, 'iron'); roof(0, 15, 6.2, 9.0, 3.0, 1.5, 1, 1.2, .5); [line([(s * 4.0, 15, 6.4), (s * 5.0, 15, 7.0), (s * 5.4, 15, 8.6)], [.36, .24, .03], 'iron') for s in (-1, 1)]; [box(0, 12.6 + q * .5, q * .26, 7.4 - q * .8, .55, .28, 'stone') for q in range(4)]
+    [flag(x, y, 5.6, 'red', 1.0, 2.8) for x, y in ((-6.0, 11), (5.2, 11.4))]; bare(-8.6, 9.2, 5.6, 'bone', 1); bare(8.8, 9.6, 5.2, 'bone', -1); [brazier(s * 4.4, 12.4, 1.5, 'iron', 'rf', .5) for s in (-1, 1)]; [boulder(x, y, 0, r, M['rock'], 1, s) for x, y, r, s in ((-6.6, 8.8, .8, 3), (6.8, 8.8, .8, 8))]; fars([(-18, 42, -8, 7, 25, 5), (18, 44, -8, 7, 27, 6)], 'dark'); fars([(0, 62, -8, 10, 24, 7)])
+@scene
+def void():
+    col(stone=(.44, .42, .50), rock=(.24, .22, .34), wall=(.52, .48, .52), jade=(.34, .55, .55)); glow('star', (1, 1, 1), 5); glow('gate', (.55, .60, 1), 1.6); glow('rune', (.70, .75, 1), 2.4); sky((.16, .12, .34), (.03, .03, .11), 1.0); lamp(0, -2, 9, (.88, .86, 1), 1000); lamp(0, 13, 4, (.6, .6, 1), 600)
+    ground('stone', .06, 10.6, f=.5, w=46); tiles('stone', 2.4, 10, 14, .14, .06)
+    def isle(x, y, z, r, s): boulder(x, y, z - r * .5, r, M['rock'], 2, s); disc(x, y, z, r * .92, .22, 'stone', n=9)
+    [isle(*a) for a in ((-10.4, 16, 3.4, 2.4, 2), (11, 17, 4.6, 2.8, 3), (-8, 30, 10, 2.6, 4), (9.6, 34, 12.6, 3.0, 5), (-19, 28, 8, 3.0, 6), (20, 30, 7, 3.2, 7))]; [box(x, y, 0, .9, .9, h, 'wall') for x, y, h in ((-7.4, 11, 3.4), (-8.8, 11.8, 1.6), (7.6, 11.2, 4.2), (9, 11.8, 1.4))]; [box(-10.4 + a, 16, 3.5, .5, .5, h, 'wall') for a, h in ((-.8, 2.2), (.7, 1.3))]; box(11, 17, 4.7, 1.3, .7, 2.6, 'wall')
+    [box(0, 11.8 + q * .5, q * .24, 7.4 - q * .8, 2.0, .26, 'stone') for q in range(4)]; ring(0, 14, 4.2, 3.2, .42, 'stone', (P2, 0, 0)); disc(0, 14.1, 4.2, 2.9, .1, 'gate', (P2, 0, 0)); [box(3.2 * math.cos(a), 13.5, 4.1 + 3.2 * math.sin(a), .22, .1, .22, 'rune') for a in [k / 12 * math.tau for k in range(12)]]; [ball(R.uniform(-90, 90), 120, R.uniform(0, 80), R.uniform(.10, .34), 'star') for _ in range(260)]; [boulder(R.uniform(-14, 14), R.uniform(16, 30), R.uniform(1, 11), R.uniform(.2, .55), M['rock'], 2, k) for k in range(16)]
+
 def shoot(name):
     """與 kit.finish 相同的鏡位；彩色天空與燈，不輸出深度。"""
     s = bpy.context.scene; cam = bpy.data.cameras.new('cam'); C = bpy.data.objects.new('cam', cam); s.collection.objects.link(C); s.camera = C; cam.lens = 22; cam.shift_y = -.10; C.location = (0, -9.4, 2.05); C.rotation_euler = (math.radians(93.5), 0, 0); cam.clip_end = 400
     wd = bpy.data.worlds.new('w'); s.world = wd; wd.use_nodes = True; nt = wd.node_tree; bg = nt.nodes['Background']; bg.inputs['Strength'].default_value = SKY['s']; tc, sep, ramp = (nt.nodes.new(f'ShaderNode{k}') for k in ('TexCoord', 'SeparateXYZ', 'ValToRGB')); nt.links.new(tc.outputs['Generated'], sep.inputs[0]); nt.links.new(sep.outputs['Z'], ramp.inputs[0]); nt.links.new(ramp.outputs[0], bg.inputs['Color']); e = ramp.color_ramp.elements; e[0].color = (*SKY['lo'], 1); e[1].position = .5; e[1].color = (*SKY['hi'], 1)
     for x, y, z, c, p, r in SKY['lamps']: l = bpy.data.lights.new('l', 'POINT'); l.energy = p; l.color = c; l.shadow_soft_size = r; o = bpy.data.objects.new('l', l); o.location = (x, y, z); s.collection.objects.link(o)
+    if SKY['sun']: l = bpy.data.lights.new('sun', 'SUN'); l.energy = SKY['sun']; l.color = (1, .82, .56); l.angle = 1.3; o = bpy.data.objects.new('sun', l); o.rotation_euler = (math.radians(38), math.radians(-16), 0); s.collection.objects.link(o)
     r = s.render; r.engine = 'CYCLES'; s.cycles.device = 'CPU'; s.cycles.samples = 12; s.cycles.use_denoising = True; s.cycles.max_bounces = 3; r.resolution_x, r.resolution_y = 704, 440; s.view_settings.view_transform = 'Standard'; r.image_settings.file_format = 'PNG'; r.filepath = os.path.join(os.path.abspath(OUT), name + '.png'); t = time.time(); bpy.ops.render.render(write_still=True); return time.time() - t
 S['peak'] = S.pop('peak_')
 if __name__ == '__main__':

@@ -504,5 +504,159 @@
   ],
   "refmax": 704,
   "prompt": "Repaint this rough 3D layout as a finished full-bleed cinematic matte painting for a xianxia game, in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Keep exactly the same camera, ground line, layout and light as the reference image, but replace its crude shapes with richly detailed ones. A starry void between worlds: a long arched bridge of pale rainbow light crossing between broken floating islands, an ancient wrecked wooden star ship drifting at the right, a deep black-blue sky with a soft glowing milky way of teal and violet and dense fine stars. The lower half stays open flat ground of a wide floating slab of pale cracked stone. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth. The scene continues past all four edges of the frame. Uninhabited, all surfaces plain without any lettering."
+ },
+ {
+  "id": "s_yard",
+  "w": 1120,
+  "h": 704,
+  "seed": 3146,
+  "ref": [
+   "../../.work/lay/yard.png"
+  ],
+  "refmax": 704,
+  "prompt": "Repaint this rough 3D layout as a finished full-bleed cinematic matte painting for a xianxia game, in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Keep exactly the same camera, ground line, layout and light as the reference image, but replace its crude shapes with richly detailed ones. The outer training courtyard of a small martial sect at golden morning: a long timber hall with red columns, grey-tiled upturned roof and two round red silk lanterns at the back centre, a side gate and plastered walls, wooden training posts of different heights at the right, straw practice dummies and a rack of spears at the left, stone lifting weights, two old pine trees, blue-green hills behind; warm ochre, vermilion and pine green. The lower half stays open flat ground of packed ochre earth with a broad flagstone path. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth. The scene continues past all four edges of the frame. Uninhabited, all surfaces plain without any lettering."
+ },
+ {
+  "id": "s_cliff",
+  "w": 1120,
+  "h": 704,
+  "seed": 3147,
+  "ref": [
+   "../../.work/lay/cliff.png"
+  ],
+  "refmax": 704,
+  "prompt": "Repaint this rough 3D layout as a finished full-bleed cinematic matte painting for a xianxia game, in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Keep exactly the same camera, ground line, layout and light as the reference image, but replace its crude shapes with richly detailed ones. A martial trial ground on a high cliff at early morning: a tall ochre rock tower and a leaning old pine at the left, another huge rock tower with a blank weathered stone stele in front at the right, a small wind-bent pine, beyond the cliff edge a sea of white cloud with slender blue-green peaks rising out of it, warm pale gold sky. The lower half stays open flat ground of short windswept grass and bare earth. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth. The scene continues past all four edges of the frame. Uninhabited, all surfaces plain without any lettering."
+ },
+ {
+  "id": "s_hall",
+  "w": 1120,
+  "h": 704,
+  "seed": 3148,
+  "ref": [
+   "../../.work/lay/hall.png"
+  ],
+  "refmax": 704,
+  "prompt": "Repaint this rough 3D layout as a finished full-bleed cinematic matte painting for a xianxia game, in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Keep exactly the same camera, ground line, layout and light as the reference image, but replace its crude shapes with richly detailed ones. The great front court of an immortal sect: a grand double-roofed hall with vermilion columns and dark teal glazed tiles on a high white stone platform with a broad stair, two tall carved white stone ceremonial columns, a pair of Chinese stone guardian lions, two bronze incense cauldrons with thin smoke, old pines, blue-green mountains and drifting cloud behind, clear morning sky. The lower half stays open flat ground of wide pale stone paving. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth. The scene continues past all four edges of the frame. Uninhabited, all surfaces plain without any lettering."
+ },
+ {
+  "id": "s_town",
+  "w": 1120,
+  "h": 704,
+  "seed": 3149,
+  "ref": [
+   "../../.work/lay/town.png"
+  ],
+  "refmax": 704,
+  "prompt": "Repaint this rough 3D layout as a finished full-bleed cinematic matte painting for a xianxia game, in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Keep exactly the same camera, ground line, layout and light as the reference image, but replace its crude shapes with richly detailed ones. A lively ancient Chinese market street by day: two-storey timber shops with plastered walls and grey-tiled upturned roofs on both sides, red posts, round red lanterns, plain coloured cloth shop banners, wooden stalls with awnings and heaps of oranges and vegetables, wooden barrels, a drum tower at the far end, green hills behind; warm sunlight and clear blue sky. The lower half stays open flat ground of worn sandstone paving. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth. The scene continues past all four edges of the frame. Uninhabited, all surfaces plain without any lettering."
+ },
+ {
+  "id": "s_grove",
+  "w": 1120,
+  "h": 704,
+  "seed": 3150,
+  "ref": [
+   "../../.work/lay/grove.png"
+  ],
+  "refmax": 704,
+  "prompt": "Repaint this rough 3D layout as a finished full-bleed cinematic matte painting for a xianxia game, in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Keep exactly the same camera, ground line, layout and light as the reference image, but replace its crude shapes with richly detailed ones. A hidden herb garden in a lush bamboo grove: tall fresh green bamboo thick on both sides with light falling through the leaves, three low beds of glowing herbs, red mushrooms and blue flowers behind a small wooden fence, a cosy thatched cottage with a wooden door at the right, mossy boulders, misty jade green peaks behind. The lower half stays open flat ground of short green grass and moss. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth. The scene continues past all four edges of the frame. Uninhabited, all surfaces plain without any lettering."
+ },
+ {
+  "id": "s_cave",
+  "w": 1120,
+  "h": 704,
+  "seed": 3151,
+  "ref": [
+   "../../.work/lay/cave.png"
+  ],
+  "refmax": 704,
+  "prompt": "Repaint this rough 3D layout as a finished full-bleed cinematic matte painting for a xianxia game, in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Keep exactly the same camera, ground line, layout and light as the reference image, but replace its crude shapes with richly detailed ones. Inside a great natural limestone cavern: huge folded rock walls in warm brown and slate, many hanging stalactites, a low stepped stone altar with a wide bronze fire bowl burning at the far centre, two stone braziers, a cluster of glowing teal crystals at the left, stalagmites along the walls; firelight orange against cool shadow. The lower half stays an empty flat floor of uneven brown rock. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth. The scene continues past all four edges of the frame. Uninhabited, all surfaces plain without any lettering."
+ },
+ {
+  "id": "s_steppe",
+  "w": 1120,
+  "h": 704,
+  "seed": 3152,
+  "ref": [
+   "../../.work/lay/steppe.png"
+  ],
+  "refmax": 704,
+  "prompt": "Repaint this rough 3D layout as a finished full-bleed cinematic matte painting for a xianxia game, in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Keep exactly the same camera, ground line, layout and light as the reference image, but replace its crude shapes with richly detailed ones. A nomad camp on a vast golden steppe: three round white felt yurts with red doors and low domed roofs tied with rope bands, tall poles with plain red banners flying in the wind, a rough wooden fence, one leaning pine, rolling green-gold hills and distant blue mountains, a huge bright blue sky with sweeping white clouds. The lower half stays open flat ground of golden wind-blown grass. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth. The scene continues past all four edges of the frame. Uninhabited, all surfaces plain without any lettering."
+ },
+ {
+  "id": "s_water",
+  "w": 1120,
+  "h": 704,
+  "seed": 3153,
+  "ref": [
+   "../../.work/lay/water.png"
+  ],
+  "refmax": 704,
+  "prompt": "Repaint this rough 3D layout as a finished full-bleed cinematic matte painting for a xianxia game, in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Keep exactly the same camera, ground line, layout and light as the reference image, but replace its crude shapes with richly detailed ones. An old river ferry landing at golden hour: a wooden plank pier and a moored empty wooden sampan on calm jade-green water, tall reeds with pale plumes on both sides, an old pine on a boulder at the left, blue-green karst peaks reflected in the far water, soft peach sky. The river lies far back behind a row of shore stones. The lower half stays open flat ground of dry grassy bank with a sandy path. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth. The scene continues past all four edges of the frame. Uninhabited, all surfaces plain without any lettering."
+ },
+ {
+  "id": "s_sea",
+  "w": 1120,
+  "h": 704,
+  "seed": 3154,
+  "ref": [
+   "../../.work/lay/sea.png"
+  ],
+  "refmax": 704,
+  "prompt": "Repaint this rough 3D layout as a finished full-bleed cinematic matte painting for a xianxia game, in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Keep exactly the same camera, ground line, layout and light as the reference image, but replace its crude shapes with richly detailed ones. A bright rocky island beach: golden sand, a narrow line of white foam far back, turquoise sea, dark wave-worn reefs at both sides, a red wooden pavilion on a rocky islet, a wooden Chinese junk with ribbed ochre bamboo sails at anchor, steep green islands on the horizon, deep blue sky with tall white clouds. The sea lies far back; everything in front is dry sand. The lower half stays open flat ground of dry golden sand with a few shells. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth. The scene continues past all four edges of the frame. Uninhabited, all surfaces plain without any lettering."
+ },
+ {
+  "id": "s_altar",
+  "w": 1120,
+  "h": 704,
+  "seed": 3155,
+  "ref": [
+   "../../.work/lay/altar.png"
+  ],
+  "refmax": 704,
+  "prompt": "Repaint this rough 3D layout as a finished full-bleed cinematic matte painting for a xianxia game, in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Keep exactly the same camera, ground line, layout and light as the reference image, but replace its crude shapes with richly detailed ones. An ancient formation altar in the mountains at dusk: a wide round three-stepped mossy stone platform with thin concentric glowing golden lines, eight tall weathered stone pillars with square capitals standing around it, two burning bronze braziers, dark green cliffs on both sides, misty blue peaks, amber evening sky. The lower half stays open flat ground of mossy flagstones and grass. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth. The scene continues past all four edges of the frame. Uninhabited, all surfaces plain without any lettering."
+ },
+ {
+  "id": "s_ice",
+  "w": 1120,
+  "h": 704,
+  "seed": 3156,
+  "ref": [
+   "../../.work/lay/ice.png"
+  ],
+  "refmax": 704,
+  "prompt": "Repaint this rough 3D layout as a finished full-bleed cinematic matte painting for a xianxia game, in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Keep exactly the same camera, ground line, layout and light as the reference image, but replace its crude shapes with richly detailed ones. A frozen northern plateau: clusters of tall translucent blue ice spires on both sides, a half-frozen carved stone paifang gate hung with icicles at the centre, two bare frosted trees, wind-carved snow drifts, glacier peaks behind, a deep blue sky with a faint green aurora. The lower half stays open flat ground of wind-swept snow over pale blue ice. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth. The scene continues past all four edges of the frame. Uninhabited, all surfaces plain without any lettering."
+ },
+ {
+  "id": "s_volcano",
+  "w": 1120,
+  "h": 704,
+  "seed": 3157,
+  "ref": [
+   "../../.work/lay/volcano.png"
+  ],
+  "refmax": 704,
+  "prompt": "Repaint this rough 3D layout as a finished full-bleed cinematic matte painting for a xianxia game, in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Keep exactly the same camera, ground line, layout and light as the reference image, but replace its crude shapes with richly detailed ones. A volcanic wasteland: a huge smoking volcano with a glowing crater and a stream of orange lava running down its side, a narrow lava river far back, tall black hexagonal basalt columns on both sides, a dead tree, floating embers, a dark sky of ash and burning orange light. The lower half stays open flat ground of dark cracked basalt with a few thin glowing cracks. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth. The scene continues past all four edges of the frame. Uninhabited, all surfaces plain without any lettering."
+ },
+ {
+  "id": "s_demon",
+  "w": 1120,
+  "h": 704,
+  "seed": 3158,
+  "ref": [
+   "../../.work/lay/demon.png"
+  ],
+  "refmax": 704,
+  "prompt": "Repaint this rough 3D layout as a finished full-bleed cinematic matte painting for a xianxia game, in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Keep exactly the same camera, ground line, layout and light as the reference image, but replace its crude shapes with richly detailed ones. The border gate of a demon realm: a massive black iron and stone gate with a sharp horned roof at the centre, black rock spires like claws on both sides, tattered plain crimson banners, bone-white dead trees, two iron braziers with red fire, dark crimson clouds and red mist. The lower half stays open flat ground of cracked black flagstones. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth. The scene continues past all four edges of the frame. Uninhabited, all surfaces plain without any lettering."
+ },
+ {
+  "id": "s_void",
+  "w": 1120,
+  "h": 704,
+  "seed": 3159,
+  "ref": [
+   "../../.work/lay/void.png"
+  ],
+  "refmax": 704,
+  "prompt": "Repaint this rough 3D layout as a finished full-bleed cinematic matte painting for a xianxia game, in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Keep exactly the same camera, ground line, layout and light as the reference image, but replace its crude shapes with richly detailed ones. A shattered platform in the starry void: a colossal ancient round stone ring gate filled with swirling pale violet light at the centre on low broken steps, broken stone pillars, floating rock islands with ruined walls, drifting stones, a deep indigo sky with violet nebula and dense fine stars. The lower half stays open flat ground of cracked pale stone slabs. Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth. The scene continues past all four edges of the frame. Uninhabited, all surfaces plain without any lettering."
  }
 ]
