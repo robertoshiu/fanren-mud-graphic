@@ -37,6 +37,10 @@ test('人物對應：主角分男女，身分對得上', () => {
   assert.equal(castOf({ look: 'quhun', shape: 'golem' }, '@1'), 'quhun'); assert.equal(human('王絕楚'), 'wang');
   assert.equal(castOf({ name: '落日峰青毛狼', shape: 'beast' }, '@1'), 'wolf'); assert.equal(castOf({ name: '青竹野犬', shape: 'beast' }, '@1'), 'dog');
   assert.equal(human('越國驛卒'), 'guard'); assert.equal(human('萬寶樓掌櫃'), 'merchant'); assert.equal(human('秦葉嶺劫修'), 'robber'); assert.equal(castOf({ name: '竹林青竹蛇', shape: 'serpent' }, '@1'), 'snake');
+  const lord = (name, shape = 'human') => castOf({ name, shape, rank: 'boss' }, '@1');
+  assert.equal(lord('雷鵬', 'bird'), 'leipeng'); assert.equal(lord('六極始祖法相'), 'liuji'); assert.equal(lord('虛天殿古魔初魂', 'spirit'), 'gumo'); assert.equal(lord('太歲鎮庫古傀'), 'dingling'); assert.equal(lord('馮清水'), 'shuizun');
+  assert.equal(castOf({ name: '六極聖祖', shape: 'human', female: true, rank: null, lord: 'boss' }, '@1'), 'liuji', '登場與立繪也要認得首領');
+  assert.equal(human('木族弟子'), 'youth', '路人不借用首領造型');
   assert.deepEqual(dyeOf('馬榮'), dyeOf('馬榮')); assert.notDeepEqual(dyeOf('馬榮'), dyeOf('雲青峰'));
 });
 test('動作：受擊、倒地用各自的姿勢，不是把站姿轉倒', () => {

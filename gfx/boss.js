@@ -48,7 +48,7 @@ export function createBossIntro() {
       const human = isHuman(a.shape) || a.look, tall = topOf({ ...a, rank: null }), push = 1 + t / INTRO_MS * 0.07;
       const size = (human ? h * 2 : Math.min(h * 0.98 / Math.max(0.62, tall), w * (slim ? 0.42 : 0.3))) * push, x = cx + (1 - ease(clamp(t / 700, 0, 1))) * w * 0.16;
       const y = human ? h * 0.42 + size * 0.88 : h * 0.55 + size * tall * 0.5;
-      drawFigure(ctx, { ...a, rank: null, weapon: null }, { x, y, size, dir: -1, shadow: false, t, max: 14, view: human ? { x: -46, y: -126, w: 92, h: 84 } : null, gesture: human ? attireOf(a).gesture : null, pose: human ? POSES.idle : { ...POSES.idle, arm: 0.2 + 0.7 * reveal, lean: 0.12 * reveal }, colors: figureColors({ ...P, night: true }, wash, { hostile: true, lit: { color: wash, k: 0.5 } }), alpha: show * (1 - out) });
+      drawFigure(ctx, { ...a, lord: a.rank, rank: null, weapon: null }, { bust: human, fit: { x: x - w * (slim ? 0 : 0.02), y: h * 0.52, w: w * (slim ? 0.5 : 0.46) * push, h: h * 0.80 * push }, x, y, size, dir: -1, shadow: false, t, max: 14, view: human ? { x: -46, y: -126, w: 92, h: 84 } : null, gesture: human ? attireOf(a).gesture : null, pose: human ? POSES.idle : { ...POSES.idle, arm: 0.2 + 0.7 * reveal, lean: 0.12 * reveal }, colors: figureColors({ ...P, night: true }, wash, { hostile: true, lit: { color: wash, k: 0.5 } }), alpha: show * (1 - out) });
       // 名號出現前只看得到輪廓
       if (reveal < 1) { ctx.fillStyle = rgba('#05070c', 0.72 * (1 - reveal)); ctx.fillRect(w * 0.42, 0, w * 0.58, h); }
       // 題字：頭銜、名號（自左向右寫出）、等級

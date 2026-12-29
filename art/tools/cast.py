@@ -2,12 +2,15 @@
 用法：python cast.py <繪製資料夾> <輸出資料夾> <birefnet.onnx> <depth.onnx> [只處理的代號…]
 比例：同一人物各姿勢以頭部大小對齊，不以圖高對齊，弓步才不會突然變高。
 """
-import json, os, subprocess, sys
+import json, os, sys
 import numpy as np
 from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from sprite import cut
 SRC, OUT, SEG, DEP = sys.argv[1:5]; ONLY = set(sys.argv[5:]); HERE = os.path.dirname(os.path.abspath(__file__)); os.makedirs(OUT, exist_ok=True)
 book = os.path.join(OUT, 'cast.json'); data = json.load(open(book)) if os.path.exists(book) else {}
-FLIP = {'hero_hurt', 'quhun_hurt', 'elder_hurt', 'daoist_hurt', 'child_hurt', 'lady_hurt', 'demon_hurt', 'lizard_down', 'hera_hurt', 'youth_hurt', 'maid_hurt'}       # 原畫方向畫反的，鏡射成朝右受擊
+FLIP = {'hero_hurt', 'quhun_hurt', 'elder_hurt', 'daoist_hurt', 'child_hurt', 'lady_hurt', 'demon_hurt', 'lizard_down', 'mingchong_down', 'hera_hurt', 'youth_hurt', 'maid_hurt'}       # 原畫方向畫反的，鏡射成朝右受擊
+MAGIC = {f'{w}_{p}' for w, ps in {'shuizun': 'strike', 'yinzun': 'idle strike guard', 'huajing': 'idle strike', 'mozhu': 'strike guard', 'mulan': 'strike', 'xuehou': 'idle strike guard', 'guhuang': 'strike', 'maliang': 'strike guard', 'xianren': 'strike guard', 'xiannv': 'strike guard',
+         'dayan': 'strike guard', 'nangongwan': 'strike guard', 'baohua': 'strike', 'ziling': 'strike', 'yuancha': 'strike guard', 'xuangu': 'strike guard', 'demon': 'strike'}.items() for p in ps.split()}   # 帶法術效果的姿勢
 SKIP = {'wang_ready', 'youth_ready', 'maid_ready'}  # 多畫了一把劍，改以格擋姿勢起手
 for f in sorted(os.listdir(SRC)):
     if not (f.startswith('i_') and f.endswith('.png')): continue
@@ -18,7 +21,7 @@ for f in sorted(os.listdir(SRC)):
     fresh = ONLY or not os.path.exists(dst + '.webp')
     if not fresh and pose != 'down' and 'area' in data.get(who, {}).get(pose, {}) and (pose != 'idle' or 'face' in data[who]): continue
     if fresh and f'{who}_{pose}' in FLIP: src = os.path.join(OUT, '.flip.png'); Image.open(os.path.join(SRC, f)).transpose(Image.FLIP_LEFT_RIGHT).save(src)
-    if fresh: subprocess.run([sys.executable, os.path.join(HERE, 'sprite.py'), src, dst, SEG, DEP, '768'], check=True, capture_output=True)
+    info = cut(src, dst, SEG, DEP, 768, f'{who}_{pose}' in MAGIC) if fresh else None
     if fresh: os.replace(dst + '.color.webp', dst + '.webp'); os.replace(dst + '.normal.webp', dst + '.n.webp')
     if fresh and pose == 'strike' and os.path.exists(os.path.join(OUT, f'{who}.idle.webp')) and data.get(who, {}).get('idle', {}).get('wide', 0) > .85:
         # 獸類出招沒有參考圖，毛色會略偏：把色彩的平均與對比校回站姿（取七成，保留筆觸）
@@ -32,10 +35,12 @@ for f in sorted(os.listdir(SRC)):
     low = np.where(a[int(H * .93):].any(0))[0]; rows = np.where(a.any(1))[0]; raw = Image.open(os.path.join(SRC, f))
     # 同一人物不論什麼姿勢，剪影面積大致相同：用面積換算比例，弓步、倒地就不會忽大忽小
     data.setdefault(who, {})[pose] = {'foot': .5 if pose == 'down' else round(float((low.min() + low.max()) / 2 / W), 3), 'wide': round(W / H, 3), 'span': round(float((low.max() - low.min()) / H), 3), 'area': round(float(a.sum()) / H / H, 4)}
+    if info and f'{who}_{pose}' in MAGIC: data[who][pose].update(foot=round(info['foot'], 3), span=round(info['span'], 3), area=round(data[who][pose]['area'] * info['body'], 4))   # 比例只看身體，不算效果
     if pose == 'idle':                                                # 頭像位置：人取頂端，獸取最前端（圖朝右）
         ys, xs = np.nonzero(a); human = W < H * .85
         if human: m = (ys > H * .035) & (ys < H * .125); data[who]['face'] = [round(float(np.median(xs[m]) / H), 3), .090, .175]
         else: m = xs > W * .70; data[who]['face'] = [round(W * .80 / H, 3), round(float(np.median(ys[m]) / H), 3), .56]
+    if fresh: json.dump(data, open(book, 'w'), indent=1, ensure_ascii=False)
     print(who, pose, (W, H), data[who][pose], flush=True)
 # 以臉高校準：同一人每個姿勢的頭要一樣大。剪影面積會被衣袍與兵器影響，只當備援。臉部偵測 YuNet（MIT），躺姿與仰頭先轉正再找
 FACE = os.environ.get('YUNET')

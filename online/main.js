@@ -100,10 +100,13 @@ async function start() {
   painter.onReady = () => { stage.avatar(); if (!layer.on) stage.syncArt(); if (layer.on) (window.requestIdleCallback || setTimeout)(() => ARTS.find((s) => painter.preload(s))); };
   stage.usePainter(layer);
   // 場景以外的人物（頭像、立繪、首領登場、儀式）一律用原畫；圖沒到先留白
-  stage.setSkin((ctx, a, { x, y, size, dir = 1, alpha = 1, rot = 0, pose, shadow = true }) => {
+  stage.setSkin((ctx, a, { x, y, size, dir = 1, alpha = 1, rot = 0, pose, shadow = true, bust = false, fit = null }) => {
     const id = castOf(a, a.kind === 'player' ? 'me' : a.ref || '@'); if (!id) return false;
     const img = painter.image(id); if (!img) { painter.warm(id); return gave ? false : 'wait'; }
-    const c = CAST[id], H = size * c.tall, W = H * img.width / img.height;
+    if (fit && img.width / img.height > 0.85) {                            // 首領登場：寬的（獸、巨物）整隻放進畫面
+      const k = Math.min(fit.w / img.width, fit.h / img.height); ctx.save(); ctx.globalAlpha *= alpha; ctx.imageSmoothingQuality = 'high'; ctx.translate(fit.x, fit.y); ctx.scale(dir * k, k); ctx.drawImage(img, -img.width / 2, -img.height / 2); ctx.restore(); return true;
+    }
+    const c = CAST[id], H = size * (bust ? 1 : c.tall), W = H * img.width / img.height; // 半身像不看身高，頭一律對齊
     if (shadow) { ctx.save(); ctx.globalAlpha *= 0.32 * alpha; ctx.fillStyle = '#04060b'; ctx.beginPath(); ctx.ellipse(x, y + 1, W * 0.34, size * 0.035, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
     ctx.save(); ctx.globalAlpha *= alpha; ctx.imageSmoothingQuality = 'high'; ctx.translate(x, y - ((pose?.hop || 0) + c.fly) * size); ctx.rotate(rot); ctx.scale(dir, 1); ctx.drawImage(img, -c.poses.idle.foot * W, -H, W, H); ctx.restore(); return true;
   });

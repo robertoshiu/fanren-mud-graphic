@@ -63,7 +63,7 @@ export function castOf(a, ref) {
   if (ref === 'me' || a.kind === 'player') return first(a.female ? 'hera' : 'hero');
   const name = String(a.name || '');
   if (a.look && CAST[a.look]) return a.look;                      // 要角有專屬原畫
-  if (a.rank && !a.look) { const id = LORDS.find(([re]) => re.test(name))?.[1]; if (id && CAST[id]) return id; }
+  if ((a.rank || a.lord) && !a.look) { const id = LORDS.find(([re]) => re.test(name))?.[1]; if (id && CAST[id]) return id; }
   if (name === '王絕楚') return first('wang', 'youth');
   if (/蝠/.test(name)) return first('bat', 'wolf');
   if (a.shape && a.shape !== 'human' && !a.look) {

@@ -17,7 +17,7 @@ export function paintPortrait(canvas, a, wash, px) {
   const human = (a.shape || 'human') === 'human' || a.look, tall = topOf({ ...a, rank: null });
   // 人像取頭肩，妖獸取全身
   const size = human ? n * 3.5 : (n * 0.72) / Math.max(0.72, tall), y = human ? n * 0.52 + size * 0.88 : r + (size * tall) / 2;
-  if (drawFigure(x, { ...a, rank: null, weapon: null, arm: null }, { x: r - (human ? n * 0.02 : n * 0.06), y, size, pose, colors: figureColors(DAY, wash, { hostile: a.hostile }), t: 0, shadow: false, sync: true, loop: false }) === 'wait') delete canvas.dataset.k; // 原畫未到，下次再畫
+  if (drawFigure(x, { ...a, lord: a.rank, rank: null, weapon: null, arm: null }, { x: r - (human ? n * 0.02 : n * 0.06), y, size, pose, colors: figureColors(DAY, wash, { hostile: a.hostile }), t: 0, shadow: false, sync: true, loop: false }) === 'wait') delete canvas.dataset.k; // 原畫未到，下次再畫
   x.restore();
   x.strokeStyle = a.hostile ? '#c26a52' : '#c9a75c'; x.lineWidth = 1.6 * dpr; x.stroke();
   x.beginPath(); x.arc(r, r, r - 3.4 * dpr, 0, Math.PI * 2); x.strokeStyle = rgba('#f4e3b4', 0.25); x.lineWidth = dpr * 0.8; x.stroke();

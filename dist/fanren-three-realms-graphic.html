@@ -97784,7 +97784,16 @@ function createStage({ client, settings, sound = null }) {
     if (V.w < 360 || V.h < 100) return TINY;
     return centreExits() > 1 ? NARROW_EXITS : NARROW;
   };
-  const spotX = (i) => spots()[i] * V.w;
+  const spread = () => {
+    const xs = spots().map((k) => k * V.w), n = Math.min(xs.length, V.actors.length), fs = figure(), half = V.actors.slice(0, n).map((a) => (V.art.width?.(a) || 0.4) * fs * 0.40), me = meX();
+    for (const s of [1, -1]) {
+      const list = [...Array(n).keys()].filter((i) => (xs[i] - me) * s > 0).sort((a, b) => (xs[a] - xs[b]) * s); let edge = me + s * fs * 0.17;
+      for (const i of list) { const lo = edge + s * half[i]; if ((lo - xs[i]) * s > 0) xs[i] = lo; edge = xs[i] + s * half[i]; }
+      const over = s > 0 ? edge - (V.w - 8) : 8 - edge; if (over > 0 && list.length) list.forEach((i, k) => { xs[i] -= s * over * (k + 1) / list.length; }); // 放不下就一起往內擠
+    }
+    return xs;
+  };
+  const spotX = (i) => (V.art?.on ? spread()[i] : spots()[i] * V.w);
   const meX = () => V.w * (battle.on ? (narrow() ? 0.31 : 0.345) : narrow() ? 0.24 : 0.36);
   const companions = () => V.actors.filter((a) => a.kind === 'puppet' || a.kind === 'partner');
   let line = [];
@@ -97915,7 +97924,7 @@ function createStage({ client, settings, sound = null }) {
     if (V.art?.on) {
       const cel = V.art.figure(a, ref);
       if (o.shadow === false && cel) return; // 閃身殘影由原畫層自己處理
-      if (cel) { cels.push({ ...cel, ref, u: battle.on ? battle.unit(ref) : null, fighting: battle.on, beast: a.shape !== 'human' && !a.look, x, y: battle.on ? battleY(ref) : groundY(), size: (o.size ? Math.min(o.size, figure()) : figure()) * cel.scale, dir: o.dir || 1, alpha: o.enter ?? 1, flash: o.flash, order: cels.length * 0.2 }); return; }
+      if (cel) { cels.push({ ...cel, ref, u: battle.on ? battle.unit(ref) : null, fighting: battle.on, beast: a.shape !== 'human' && !a.look, x, y: battle.on ? battleY(ref) : groundY(), size: (o.size ? Math.min(o.size, figure()) : figure()) * cel.scale, dir: o.dir || 1, alpha: o.enter ?? 1, flash: o.flash, order: cels.length * 0.2, aura: battle.on && a.rank === 'boss' && !settings.lite ? auraOf(a) : null }); return; }
     }
     const wash = o.wash || hashWash(a);
     const { lit, shade, spark } = lights.at(battle.on ? battleX(ref) : x);
@@ -103144,7 +103153,7 @@ function createBossIntro() {
       const human = isHuman(a.shape) || a.look, tall = topOf({ ...a, rank: null }), push = 1 + t / INTRO_MS * 0.07;
       const size = (human ? h * 2 : Math.min(h * 0.98 / Math.max(0.62, tall), w * (slim ? 0.42 : 0.3))) * push, x = cx + (1 - ease(clamp(t / 700, 0, 1))) * w * 0.16;
       const y = human ? h * 0.42 + size * 0.88 : h * 0.55 + size * tall * 0.5;
-      drawFigure(ctx, { ...a, rank: null, weapon: null }, { x, y, size, dir: -1, shadow: false, t, max: 14, view: human ? { x: -46, y: -126, w: 92, h: 84 } : null, gesture: human ? attireOf(a).gesture : null, pose: human ? POSES.idle : { ...POSES.idle, arm: 0.2 + 0.7 * reveal, lean: 0.12 * reveal }, colors: figureColors({ ...P, night: true }, wash, { hostile: true, lit: { color: wash, k: 0.5 } }), alpha: show * (1 - out) });
+      drawFigure(ctx, { ...a, lord: a.rank, rank: null, weapon: null }, { bust: human, fit: { x: x - w * (slim ? 0 : 0.02), y: h * 0.52, w: w * (slim ? 0.5 : 0.46) * push, h: h * 0.80 * push }, x, y, size, dir: -1, shadow: false, t, max: 14, view: human ? { x: -46, y: -126, w: 92, h: 84 } : null, gesture: human ? attireOf(a).gesture : null, pose: human ? POSES.idle : { ...POSES.idle, arm: 0.2 + 0.7 * reveal, lean: 0.12 * reveal }, colors: figureColors({ ...P, night: true }, wash, { hostile: true, lit: { color: wash, k: 0.5 } }), alpha: show * (1 - out) });
       if (reveal < 1) { ctx.fillStyle = rgba('#05070c', 0.72 * (1 - reveal)); ctx.fillRect(w * 0.42, 0, w * 0.58, h); }
       const name = String(a.name || ''), left = w * (slim ? 0.05 : 0.09), room = w * (slim ? 0.56 : 0.44);
       const fs = Math.min(h * 0.29, room / Math.max(2, name.length) / 1.08), base = h * 0.6;
@@ -103206,7 +103215,7 @@ function paintCard(ctx, w, h, a, { t = 0, wash = '#7fc4ff', back = null } = {}) 
   for (let i = 0; i < 3; i++) { const q = wind(curve([-w * 0.1, h * (0.75 - i * 0.2), w * 0.35, h * (0.2 + i * 0.12), w * 0.55, h * (0.95 - i * 0.18), w * 1.1, h * (0.28 + i * 0.16)], 22), t, i * 2, 22); for (const [W, k] of [[26, 0.07], [9, 0.13], [2, 0.5]]) taper(ctx, q, W, i === 1 ? '#ffdc9a' : glow, k); }
   ctx.globalCompositeOperation = 'source-over';
   const tall = topOf({ ...a, rank: null }), push = 1 + Math.sin(t * 0.0006) * 0.012, size = (human ? h * 1.1 : Math.min(h * 0.62 / Math.max(0.6, tall), w * 0.84)) * push, y = human ? h * 1.268 : h * 0.62 + size * tall * 0.5;
-  drawFigure(ctx, { ...a, rank: null, weapon: human ? a.weapon || null : null, ref: `card:${a.name}` }, { x: w * (human ? 0.47 : 0.47), y, size, t, shadow: false, max: 20, view: human ? { x: -36, y: -128, w: 76, h: 112 } : null, pose: human ? POSES.idle : { ...POSES.idle, step: 0.35 }, gesture: human ? A.gesture : null, colors: figureColors({ ...P, night: false, low: P.low }, wash, { hostile: a.hostile, lit: { color: glow, k: 0.34 } }) });
+  drawFigure(ctx, { ...a, lord: a.rank, rank: null, weapon: human ? a.weapon || null : null, ref: `card:${a.name}` }, { x: w * (human ? 0.47 : 0.47), y, size, t, shadow: false, max: 20, view: human ? { x: -36, y: -128, w: 76, h: 112 } : null, pose: human ? POSES.idle : { ...POSES.idle, step: 0.35 }, gesture: human ? A.gesture : null, colors: figureColors({ ...P, night: false, low: P.low }, wash, { hostile: a.hostile, lit: { color: glow, k: 0.34 } }) });
   const R = rng(9); for (let i = 0; i < 46; i++) { const s = t * 0.00002 * (6 + (i % 5) * 3), x = (R() + Math.sin(t * 0.0004 + i) * 0.02) * w, yy = ((R() - s) % 1 + 1) % 1 * h; ctx.globalAlpha = 0.25 + 0.6 * Math.abs(Math.sin(t * 0.0012 + i)); ctx.fillStyle = i % 3 ? '#ffe2a0' : glow; ctx.beginPath(); ctx.arc(x, yy, 0.6 + (i % 4) * 0.5, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
   let g = ctx.createLinearGradient(0, h * 0.66, 0, h); g.addColorStop(0, 'rgba(6,12,30,0)'); g.addColorStop(1, 'rgba(6,12,30,.92)'); ctx.fillStyle = g; ctx.fillRect(0, h * 0.6, w, h * 0.4);
   ctx.restore();
@@ -103256,7 +103265,7 @@ function paintPortrait(canvas, a, wash, px) {
   const g = x.createRadialGradient(r, r * 0.8, 0, r, r, r * 1.2); g.addColorStop(0, mix(wash, '#1a2a2a', 0.45)); g.addColorStop(1, '#0c1413'); x.fillStyle = g; x.fillRect(0, 0, n, n);
   const human = (a.shape || 'human') === 'human' || a.look, tall = topOf({ ...a, rank: null });
   const size = human ? n * 3.5 : (n * 0.72) / Math.max(0.72, tall), y = human ? n * 0.52 + size * 0.88 : r + (size * tall) / 2;
-  if (drawFigure(x, { ...a, rank: null, weapon: null, arm: null }, { x: r - (human ? n * 0.02 : n * 0.06), y, size, pose, colors: figureColors(DAY, wash, { hostile: a.hostile }), t: 0, shadow: false, sync: true, loop: false }) === 'wait') delete canvas.dataset.k; // 原畫未到，下次再畫
+  if (drawFigure(x, { ...a, lord: a.rank, rank: null, weapon: null, arm: null }, { x: r - (human ? n * 0.02 : n * 0.06), y, size, pose, colors: figureColors(DAY, wash, { hostile: a.hostile }), t: 0, shadow: false, sync: true, loop: false }) === 'wait') delete canvas.dataset.k; // 原畫未到，下次再畫
   x.restore();
   x.strokeStyle = a.hostile ? '#c26a52' : '#c9a75c'; x.lineWidth = 1.6 * dpr; x.stroke();
   x.beginPath(); x.arc(r, r, r - 3.4 * dpr, 0, Math.PI * 2); x.strokeStyle = rgba('#f4e3b4', 0.25); x.lineWidth = dpr * 0.8; x.stroke();
