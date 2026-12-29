@@ -97380,7 +97380,7 @@ const { createStage } = __require("gfx/stage.js");
 const { createFightLog } = __require("gfx/fightlog.js");
 const { spriteStats } = __require("gfx/finish.js");
 const { installPanels } = __require("gfx/panels.js");
-const { installItems } = __require("gfx/items.js");
+const { installItems, setItemSkin } = __require("gfx/items.js");
 const { createOpening } = __require("gfx/opening.js");
 const { openAtelier, serve } = __require("gfx/atelier.js");
 const { createSound } = __require("gfx/sound.js");
@@ -97444,7 +97444,7 @@ function start(client) {
   let opening = null;
   const open1 = () => { try { opening = createOpening({ settings }); } catch (e) { console.error('[gfx] 開場畫無法顯示', e); document.querySelector('.gfx-opening')?.remove(); window.FANREN_LOGIN?.sky.start(); } };
   if (window.FANREN_LOGIN) open1(); else document.addEventListener('DOMContentLoaded', open1, { once: true });
-  window.FANREN_GFX = { reopen: open1, sprites: spriteStats, settings, stage, sound, get opening() { return opening; }, ceremony, showcase, get failed() { return failed; } };
+  window.FANREN_GFX = { reopen: open1, setItemSkin, sprites: spriteStats, settings, stage, sound, get opening() { return opening; }, ceremony, showcase, get failed() { return failed; } };
 }
 
 function detectQuality(stage, settings, client) {
@@ -103428,7 +103428,11 @@ const DRAWN = {
 };
 const ICON_KINDS = Object.freeze(Object.keys(DRAWN));
 
-function paintItem(canvas, { name, slot, cat, quality = 'common' }, px = 38) {
+let skin = null; const drawn = new WeakMap();
+function setItemSkin(fn) { skin = fn; for (const c of document.querySelectorAll('canvas.item-ico')) if (drawn.has(c)) paintItem(c, drawn.get(c)); }
+function paintItem(canvas, item, px = 38) {
+  drawn.set(canvas, item); if (skin?.(canvas, item)) return;
+  const { name, slot, cat, quality = 'common' } = item;
   const dpr = Math.min(2, window.devicePixelRatio || 1); canvas.width = canvas.height = px * dpr; canvas.style.width = canvas.style.height = `${px}px`;
   const x = canvas.getContext('2d'), tone = toneOf(name), q = GLOW[quality] || GLOW.common; x.scale((px * dpr) / 48, (px * dpr) / 48); x.translate(24, 24); x.lineCap = x.lineJoin = 'round';
   const g = x.createRadialGradient(0, -4, 2, 0, 0, 30); g.addColorStop(0, mix(q, '#16211f', quality === 'common' ? 0.72 : 0.5)); g.addColorStop(1, '#0d1413'); x.fillStyle = g; x.beginPath(); x.roundRect(-23, -23, 46, 46, 8); x.fill(); x.strokeStyle = q; x.lineWidth = quality === 'common' ? 1 : 1.8; x.globalAlpha = quality === 'common' ? 0.55 : 1; x.stroke(); x.globalAlpha = 1;
@@ -103449,7 +103453,7 @@ function installItems(client) {
       const n = row.querySelector('.name'); if (!n) continue;
       const name = n.textContent.trim(), it = info.get(name), tag = row.querySelector('.tag')?.textContent.trim();
       const c = document.createElement('canvas'); c.className = 'item-ico'; c.setAttribute('aria-hidden', 'true');
-      paintItem(c, { name, slot: it?.slot || SLOT[tag] || '', cat: it?.cat, quality: it?.quality || /q-(\w+)/.exec(row.className)?.[1] });
+      paintItem(c, { name, slot: it?.slot || SLOT[tag] || '', cat: it?.cat, type: it?.type, quality: it?.quality || /q-(\w+)/.exec(row.className)?.[1] });
       row.classList.add('has-ico'); row.prepend(c);
     }
   };
@@ -103459,6 +103463,7 @@ function installItems(client) {
 Object.defineProperty(__exports, "toneOf", { enumerable: true, get: () => toneOf });
 Object.defineProperty(__exports, "iconOf", { enumerable: true, get: () => iconOf });
 Object.defineProperty(__exports, "ICON_KINDS", { enumerable: true, get: () => ICON_KINDS });
+Object.defineProperty(__exports, "setItemSkin", { enumerable: true, get: () => setItemSkin });
 Object.defineProperty(__exports, "paintItem", { enumerable: true, get: () => paintItem });
 Object.defineProperty(__exports, "installItems", { enumerable: true, get: () => installItems });
 };

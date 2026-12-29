@@ -6,7 +6,7 @@ const REALM = [[/^練氣/, null], [/^築基/, '#5fae7e'], [/^結丹/, '#e0ac40']
 const TIER = [[/^練氣|^凡|粗|麻|布|桃木|基礎|草/, 0], [/^築基|^結丹|精|百鍊|青鋒|清風|寒玉|玄鐵|鐵/, 1], [/^元嬰|^化神|^煉虛|古寶|靈蠶|玄|踏雲|銀/, 2]], tier = (n) => first(TIER, n, 3);
 const hue = (n) => first(REALM, n, null);
 
-const SWORD = [[/蜂雲劍/, 'swordset'], [/木/, 'sword_wood'], [/冰|寒|霜/, 'sword_ice'], [/雷|電|霄/, 'sword_thunder'], [/魔|血|誅/, 'sword_dark'], [/混沌|道祖|星|虛|^合體/, 'sword_star'], [/丹火|炎|^化神/, 'sword_fire'], [/^元嬰/, 'sword_thunder'], [/^煉虛/, 'sword_ice'], [/金|^大乘|^結丹|仙/, 'sword_gold'], [/鐵|鋼|^練氣/, 'sword_iron']];
+const SWORD = [[/蜂雲劍/, 'swordset'], [/^煉虛/, 'sword_ice'], [/^結丹/, 'sword_iron'], [/木/, 'sword_wood'], [/冰|寒|霜/, 'sword_ice'], [/雷|電|霄/, 'sword_thunder'], [/魔|血|誅/, 'sword_dark'], [/混沌|道祖|星|虛|^合體/, 'sword_star'], [/丹火|炎|^化神/, 'sword_fire'], [/^元嬰/, 'sword_thunder'], [/^煉虛/, 'sword_ice'], [/金|^大乘|^結丹|仙/, 'sword_gold'], [/鐵|鋼|^練氣/, 'sword_iron']];
 const BLADE = [[/月/, 'blade_moon'], [/匕/, 'dagger'], [/柴|鐵刀|^百鍊/, 'blade_iron'], [/血|修羅/, 'blade_blood'], [/魔|玄鐵|烏|殘/, 'blade_dark'], [/仙|金|天|龍|太乙/, 'blade_gold']];
 const WEAPON = [[/杖/, (n) => (/竹/.test(n) ? 'staff_bamboo' : /雷|金|仙|道|輪迴|太乙/.test(n) ? 'staff_gold' : 'staff_wood')], [/幡/, (n) => (/血|魔/.test(n) ? 'banner_blood' : 'banner_soul')], [/旗/, 'banner_dragon'], [/葫蘆/, 'gourd_jade'], [/戟/, 'halberd'], [/槍/, 'spear'], [/劍/, (n) => first(SWORD, n, 'sword_jade')], [/匕|刀|刃/, (n) => first(BLADE, n, 'blade_dark')], [/扇/, 'fan_fire'], [/鼓/, 'drum'], [/寶輪/, 'wheel_six'], [/輪/, 'wheel'], [/錘/, 'hammer'], [/尺/, 'ruler'],
   [/拳環|指虎/, 'fist_iron'], [/環/, 'ring_bird'], [/拳/, (n) => ['fist_cloth', 'fist_iron', 'fist_jade', 'fist_gold'][tier(n)]], [/棍/, (n) => (/木/.test(n) ? 'rod_wood' : ['rod_wood', 'rod_iron', 'rod_iron', 'rod_gold'][tier(n)])], [/鞭|索/, (n) => (/麻/.test(n) ? 'whip_rope' : /縛|鎖|仙|神|天|道|金/.test(n) ? 'whip_gold' : 'whip_silk')], [/珠/, 'pearl_dark']];
@@ -39,10 +39,12 @@ const THINGS = [
   [/仙金|金精/, 'ore_gold'], [/玄鐵|鐵$/, 'ore_iron'], [/劫石|玄煞|黑石/, 'stone_black'], [/暖玉|玄玉|玉$/, 'stone_jade'], [/礦|晶|石|結晶/, gem], [/殘片|碎片|碎塊/, 'shard'], [/米餅/, 'rice_cake'], [/乾糧|餅/, 'bun'], [/仙器|道器|遺寶|法寶/, 'pearl_gold'],
 ];
 
+const ALIAS = { armor_dark: ['armor_iron', '#8d4be0'] }; // 魔甲：鐵甲換紫光
 // 回傳 { icon, tint, badge }。type：book／weapon／armor／pill…（引擎的分類），slot：裝備部位
 // 商店的列沒有標分類，從名字猜
 const GUESS = [[/秘笈$/, 'book'], [/(劍|刀|刃|槍|戟|鞭|索|棍|杖|錘|拳套|指虎|拳環|匕)$/, 'weapon'], [/(冠|頭巾)$/, 'head'], [/(袍|衣|甲)$/, 'body'], [/(手套|護手)$/, 'hands'], [/(靴|履)$/, 'feet']];
-export function iconOf(name, { type = '', slot = '' } = {}) {
+export function iconOf(name, where) { const r = look(name, where), a = ALIAS[r.icon]; return a ? { ...r, icon: a[0], tint: a[1] } : r; }
+function look(name, { type = '', slot = '' } = {}) {
   const n = String(name || '').replace(/（[^）]*）/g, ''); if (!type && !slot) { const g = first(GUESS, n, ''); if (g === 'book' || g === 'weapon') type = g; else slot = g; }
   const book = type === 'book' || /秘笈$/.test(n);
   if (book) { const t = n.replace(/[《》]|秘笈|宗門|.{2,6}鎮派$/g, ''), cover = first(COVER, n, 'book_blue'); return { icon: cover, tint: null, badge: first(BADGE, t, null) }; }
@@ -50,7 +52,7 @@ export function iconOf(name, { type = '', slot = '' } = {}) {
   const plain = first(THINGS, n, null);
   if (wear && !(plain && /旗|鼎|山|珠$|盤|榜|燈|傘|瓶|圖|符|火|焰/.test(n) && !/冠/.test(n))) return { icon: WEAR[wear](n), tint: hue(n), badge: null };
   if (/帶$|護腕/.test(n)) return { icon: /護腕/.test(n) ? 'bracers' : 'belt_jade', tint: hue(n), badge: null };
-  if (type === 'weapon' || slot === 'weapon') { const icon = first(WEAPON, n, null); if (icon) return { icon, tint: /蜂雲劍|^sword_/.test(icon) || icon === 'swordset' ? null : hue(n), badge: null }; }
+  if (type === 'weapon' || slot === 'weapon') { const icon = first(WEAPON, n, null); if (icon) return { icon, tint: /^sword/.test(icon) && !/^結丹/.test(n) ? null : hue(n), badge: null }; }
   if (type === 'pill' && !plain) return { icon: pill(n), tint: null, badge: null };
   return { icon: plain || { weapon: 'sword_iron', armor: 'robe_blue', pill: 'pill_green', book: 'book_blue', food: 'bun', drink: 'gourd_plain' }[type] || 'box', tint: null, badge: null, vague: !plain };
 }

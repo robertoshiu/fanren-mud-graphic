@@ -32,8 +32,9 @@ export async function startItems({ base, gfx }) {
   // 點開物品：選單標題旁放大圖
   document.addEventListener('click', (e) => {
     const c = e.target.closest?.('.row.has-ico')?.querySelector('.item-ico'); if (!c?.__item) return; last = c.__item;
-    requestAnimationFrame(() => { const pop = document.getElementById('pop'); if (!pop || pop.hidden || pop.querySelector('.pop-ico')) return; const big = document.createElement('canvas'); big.className = 'pop-ico'; big.setAttribute('aria-hidden', 'true'); if (!paint(big, last, 96)) return; pop.prepend(big);
-      const r = pop.getBoundingClientRect(); if (r.bottom > window.innerHeight - 8) pop.style.top = `${Math.max(8, window.innerHeight - 8 - r.height)}px`; }); // 變高了，別掉出畫面
+    const pop = document.getElementById('pop'); if (!pop || pop.hidden || pop.querySelector('.pop-ico')) return; // 選單在同一次點擊裡已經打開，直接加上，不等下一格
+    const big = document.createElement('canvas'); big.className = 'pop-ico'; big.setAttribute('aria-hidden', 'true'); if (!paint(big, last, 96)) return; pop.prepend(big);
+    const r = pop.getBoundingClientRect(); if (r.bottom > window.innerHeight - 8) pop.style.top = `${Math.max(8, window.innerHeight - 8 - r.height)}px`; // 變高了，別掉出畫面
   });
   return { paint, count: ICONS.length };
 }

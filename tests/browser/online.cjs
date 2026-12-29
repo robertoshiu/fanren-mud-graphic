@@ -1,5 +1,5 @@
 // 線上版實測：開局 → 走到試煉崖 → 打一場，全程用真的遊戲。需先 node tools/build-online.mjs。
-// 用法：node tests/browser/online.cjs [desk|phone|hud|tour|fallback|scenes|codex|webgpu …]　SHOT=前綴 可存截圖
+// 用法：node tests/browser/online.cjs [desk|phone|hud|tour|fallback|items|scenes|codex|webgpu …]　SHOT=前綴 可存截圖
 const { chromium, devices } = require('playwright');
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
 const SITE = path.join(__dirname, '../../.work/online'), TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.webp': 'image/webp', '.png': 'image/png', '.json': 'application/json' };
@@ -82,6 +82,12 @@ const T = {
     block = /assets\/scenes/; const p = await open(b, { viewport: { width: 1000, height: 700 } }); block = null; await p.waitForTimeout(2500);
     ok('素材載入失敗：沿用原本畫面', await p.evaluate(() => !document.body.classList.contains('gfx-painted') && window.FANREN_GFX.stage.view.stats.frames > 0 && !window.FANREN_GFX.failed));
     await run(p, 'east'); ok('素材載入失敗：遊戲照常', /試煉崖/.test(await p.textContent('.gfx-title')));
+  },
+  // 物品原畫：背包每一列都換上、點開有大圖、檔案抓不到時沿用原本圖示
+  async items(b) {
+    const p = await open(b, { viewport: { width: 1100, height: 760 } }); await p.waitForFunction(() => window.FANREN_ITEMS, null, { timeout: 20000 }); const cs = await p.evaluate(() => [...document.querySelectorAll('#tp-inv .item-ico')].map((c) => c.dataset.icon || '')); ok('物品：背包全部是原畫', cs.length >= 4 && cs.every(Boolean), cs.join('、'));
+    await p.locator('#tp-inv .row.has-ico').first().click(); await p.waitForTimeout(200); ok('物品：點開有大圖，選單在畫面內', await p.evaluate(() => { const q = document.querySelector('#pop'), r = q.getBoundingClientRect(); return !!q.querySelector('.pop-ico') && r.bottom <= innerHeight && r.top >= 0; })); await shot(p, 'items'); ok('物品：沒有錯誤', p.errs.length === 0, p.errs.slice(0, 2).join('｜'));
+    block = /items\.webp/; const q = await open(b, { viewport: { width: 1100, height: 760 } }); block = null; await q.waitForTimeout(600); ok('物品：圖檔載入失敗時沿用原本圖示', await q.evaluate(() => { const c = document.querySelector('#tp-inv .item-ico'); return !!c && !c.dataset.icon && c.width > 0; }));
   },
   // 60 張場景逐一切換：都載得起來、沒有錯誤、換景時顯示卡上只留最近幾張
   async scenes(b) {

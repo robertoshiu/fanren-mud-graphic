@@ -83,6 +83,7 @@ test('每件物品都有原畫圖示，而且看得出差別', () => {
   assert.ok(Object.keys(looks).length > 300, `只有 ${Object.keys(looks).length} 種外觀`);
   const at = (n, type, slot) => iconOf(n, { type, slot }).icon;
   assert.equal(at('桃木劍', 'weapon'), 'sword_wood'); assert.equal(at('掌天瓶（仙界完整態）', 'armor', 'accessory'), 'bottle_jade'); assert.equal(at('六翼霜蚣卵', 'misc'), 'egg'); assert.equal(at('青竹蜂雲劍', 'weapon'), 'swordset'); assert.equal(at('粗布麻衣', 'armor', 'body'), 'robe_hemp');
+  const realms = ['練氣', '築基', '結丹', '元嬰', '化神', '煉虛', '合體', '大乘']; for (const [s, t, q] of [['靈紋法劍', 'weapon', ''], ['玄鐵魔刀', 'weapon', ''], ['靈紋法袍', 'armor', 'body'], ['踏雲法靴', 'armor', 'feet']]) assert.equal(new Set(realms.map((r) => { const k = iconOf(r + s, { type: t, slot: q }); return k.icon + k.tint; })).size, 8, `${s} 各境界要分得出來`);
   assert.deepEqual(iconOf('精鋼劍', { type: 'weapon' }), iconOf('精鋼劍'), '商店沒有標分類，也要認得出來');
 });
 test('人物與場景素材不超過規格上限', () => {
