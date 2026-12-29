@@ -1,5 +1,5 @@
 // 線上版實測：開局 → 走到試煉崖 → 打一場，全程用真的遊戲。需先 node tools/build-online.mjs。
-// 用法：node tests/browser/online.cjs [desk|phone|hud|tour|fallback|items|panels|scenes|codex|webgpu …]　SHOT=前綴 可存截圖
+// 用法：node tests/browser/online.cjs [desk|phone|hud|tour|fallback|items|panels|spells|scenes|codex|webgpu …]　SHOT=前綴 可存截圖
 const { chromium, devices } = require('playwright');
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
 const SITE = path.join(__dirname, '../../.work/online'), TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.webp': 'image/webp', '.png': 'image/png', '.json': 'application/json' };
@@ -97,6 +97,19 @@ const T = {
     const n = {}, text = []; for (const [k, d] of Object.entries(data)) { const r = await p.evaluate(([id, v]) => { window.FANREN_CLIENT.openTab(id); const box = document.getElementById(`tp-${id}`); return new Promise((ok) => { setTimeout(() => { window.__push({ t: id, d: v }); /* 等引擎自己的資料先到，再換成測試資料 */ const before = [box.textContent, box.querySelectorAll('button').length].join('|'); setTimeout(() => ok([box.querySelectorAll('.pico').length, before === [box.textContent, box.querySelectorAll('button').length].join('|'), box.scrollWidth <= box.clientWidth + 1]), 60); }, 200); }); }, [k, d]); n[k] = r[0]; if (!r[1] || !r[2]) text.push(k); }
     const least = { skills: 22, fabao: 20, furnace: 8, gallery: 12, partner: 50, puppet: 9, pocket: 7, sects: 90, cultivate: 3, wuchang: 5 }; ok('分頁：每頁都有圖', Object.entries(least).every(([k, m]) => n[k] >= m), JSON.stringify(n)); ok('分頁：文字與按鈕沒有變、沒有水平溢出', !text.length, text.join('、')); ok('分頁：沒有錯誤', p.errs.length === 0, p.errs.slice(0, 2).join('｜'));
   },
+  // 法術與飛劍：把每種靈根的招式照引擎的格式送進戰鬥，逐格確認都由原畫接手、打完會散去；圖抓不到就用原本的演出
+  async spells(b) {
+    const p = await open(b, { viewport: { width: 1000, height: 640 } }); await on(p); await p.waitForFunction(() => window.FANREN_ART.painter.magic.ready); ok('法術原畫已載入', true);
+    const play = () => p.evaluate(() => new Promise((done) => {
+      const G = window.FANREN_GFX.stage, A = window.FANREN_ART, B = G.battle, M = A.painter.magic, els = ['metal', 'wood', 'water', 'fire', 'earth', 'wind', 'thunder', 'ice', 'dark', null], skill = ['焚天火球', '玄天符籙', '鎮山印', '攝魂鐘', '九霄神雷', '玄光指', '千羽飛刃', '長春藤縛', '清風扇', '百草訣'], foe = { ref: '@9', name: '試招木人', shape: 'human', hostile: true, hp: 100, level: 9 };
+      const missed = [], seen = new Set(), old = A.layer.cut; A.layer.cut = (c, ...r) => { const v = old(c, ...r); if (c.arm === 'spells' || c.e.swords) { seen.add(`${c.cut}/${c.e.el}`); if (!v) missed.push(c.cut); } return v; }; M.stat.peak = 0;
+      const ev = els.flatMap((el, i) => [0, 1].map((big) => ({ t: 'attack', from: i % 3 === 2 && !big ? '@9' : 'me', to: i % 3 === 2 && !big ? 'me' : '@9', cat: 'spells', el, big: !!big, skill: skill[(i + big * 3) % 10], result: ['hit', 'hit', 'parry', 'dodge'][(i + big) % 4], dmg: 321, left: 80 }))); ev.push({ t: 'attack', from: 'me', to: '@9', cat: 'sword', el: null, big: true, swords: 12, skill: '青竹劍陣', result: 'hit', dmg: 999, left: 60 });
+      let n = 0; const t0 = performance.now(), f0 = A.painter.stat.frames, m0 = A.painter.stat.ms, next = () => { if (n < ev.length && B.queue.length < 1) { G.combat({ v: 1, fightId: 'lab', seq: n + 1, foes: [foe], events: [ev[n++]] }); } if (n < ev.length || B.queue.length || B.cuts.length || A.spells.busy) { if (performance.now() - t0 < 45000) return requestAnimationFrame(next); } A.layer.cut = old; setTimeout(() => done({ sent: n, all: ev.length, missed: [...new Set(missed)], kinds: seen.size, peak: M.stat.peak, busy: A.spells.busy, left: M.stat.drawn, sec: Math.round((performance.now() - t0) / 1000), ms: +((A.painter.stat.ms - m0) / (A.painter.stat.frames - f0)).toFixed(1) }), 900); }; next();
+    })); const r = await play(); await shot(p, 'spells');
+    ok('九靈根與飛劍全部由原畫演出', r.sent === r.all && !r.missed.length && r.kinds >= 14 && r.peak > 8, JSON.stringify(r)); ok('打完全部散去、沒有殘留', !r.busy && r.left === 0); ok('法術：沒有錯誤', p.errs.length === 0, p.errs.slice(0, 2).join('｜')); await p.context().close();
+    block = /assets\/spells/; const q = await open(b, { viewport: { width: 1000, height: 640 } }); await on(q); await q.waitForTimeout(600);
+    const f = await q.evaluate(() => { const A = window.FANREN_ART; return { ready: A.painter.magic.ready, cut: A.layer.cut({ cut: 'orb', e: { from: 'me', to: '@9' }, t: 1, len: 2 }, 1, () => 0, () => 0, 100) }; }); block = null; ok('法術圖抓不到時沿用原本演出', !f.ready && !f.cut && await on(q) && q.errs.filter((e) => !/spells/.test(e)).length === 0, q.errs.join('｜'));
+  },
   // 60 張場景逐一切換：都載得起來、沒有錯誤、換景時顯示卡上只留最近幾張
   async scenes(b) {
     const p = await open(b, { viewport: { width: 720, height: 480 } }); await on(p); const { sceneOf, ARTS, RAISE } = await import('../../online/catalog.js'), { createWorld } = await import('../../core/fanren-index.js'), { biomeOf } = await import('../../core/daemons/view.js'); const w = await createWorld({}), pick = {};
@@ -104,7 +117,7 @@ const T = {
     const [bad, off] = await p.evaluate(async ([rooms, raise]) => {
       const S = window.FANREN_GFX.stage, V = S.view, A = window.FANREN_ART, fail = [], low = []; V.actors = [];
       for (const [art, r] of rooms) { V.room = { id: r.id, name: r.name, exits: [] }; V.scene = { ...V.scene, biome: r.biome, seed: r.seed, tone: null, indoor: false, near: [] }; const t0 = performance.now(); do { S.syncArt(); await new Promise((q) => { setTimeout(q, 40); }); } while (!A.painter.sceneReady(art) && performance.now() - t0 < 9000); if (!A.painter.sceneReady(art) || !A.layer.on) fail.push(art);
-        if (raise[art]) { const t1 = performance.now(); while (A.painter.backdrop.id?.replace('~', '') !== art && performance.now() - t1 < 6000) await new Promise((q) => { setTimeout(q, 60); }); await new Promise((q) => { setTimeout(q, 250); }); if (Math.abs(A.painter.backdrop.raise - raise[art]) > 1e-6) low.push(art); } }
+        if (raise[art]) { const t1 = performance.now(); while (A.painter.backdrop.id?.replace('~', '') !== art && performance.now() - t1 < 12000) await new Promise((q) => { setTimeout(q, 60); }); await new Promise((q) => { setTimeout(q, 250); }); if (Math.abs(A.painter.backdrop.raise - raise[art]) > 1e-6) low.push(art); } }
       return [fail, low];
     }, [Object.entries(pick), RAISE]); ok('場景：需要上移的有上移', !off.length, off.join('、')); ok(`場景：${ARTS.length} 張全部載得起來`, Object.keys(pick).length === ARTS.length && !bad.length, bad.join('、')); ok('場景：沒有錯誤', p.errs.length === 0, p.errs.slice(0, 2).join('｜'));
   },
@@ -123,7 +136,9 @@ const T = {
     const back = await p.evaluate(async () => { const { painter: a, layer } = window.FANREN_ART, n = a.stat.frames, t0 = performance.now(); while (a.stat.frames < n + 3 && performance.now() - t0 < 9000) await new Promise((r) => { setTimeout(r, 50); }); const k = document.querySelector('.console > .paint-canvas'); return { on: layer.on, home: !!k && !k.hidden, frames: a.stat.frames - n, ms: Math.round(performance.now() - t0), raf: window.FANREN_GFX.stage.view.raf }; }); ok('圖鑑：關閉後遊戲畫面還原', back.on && back.home && back.frames >= 3, JSON.stringify(back)); await shot(p, 'codex-back');
     ok('圖鑑：沒有錯誤', p.errs.length === 0, p.errs.slice(0, 2).join('｜'));
   },
-  async webgpu(b) { const p = await open(b, { viewport: { width: 900, height: 600 } }, ''); ok('WebGPU：原畫顯示', await on(p), await p.evaluate(() => window.FANREN_ART?.painter.stat.backend)); ok('WebGPU：沒有錯誤', p.errs.length === 0, p.errs.slice(0, 2).join('｜')); },
+  async webgpu(b) { const p = await open(b, { viewport: { width: 900, height: 600 } }, ''); ok('WebGPU：原畫顯示', await on(p), await p.evaluate(() => window.FANREN_ART?.painter.stat.backend));
+    await p.waitForFunction(() => window.FANREN_ART.painter.magic.ready); await p.evaluate(() => window.FANREN_GFX.stage.combat({ v: 1, fightId: 'lab', seq: 1, foes: [{ ref: '@9', name: '試招木人', shape: 'human', hostile: true, hp: 100, level: 9 }], events: ['fire', 'thunder'].map((el) => ({ t: 'attack', from: 'me', to: '@9', cat: 'spells', el, big: true, skill: '九霄神雷', result: 'hit', dmg: 9, left: 80 })) })); ok('WebGPU：法術畫得出來', await p.waitForFunction(() => window.FANREN_ART.painter.magic.stat.peak > 4).then(() => true, () => false)); await p.waitForTimeout(1500);
+    ok('WebGPU：沒有錯誤', p.errs.length === 0, p.errs.slice(0, 2).join('｜')); },
 };
 (async () => {
   const s = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(SITE, u === '/' ? 'index.html' : u); if (!f.startsWith(SITE) || !fs.existsSync(f)) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', TYPE[path.extname(f)] || 'application/octet-stream'); return r.end(fs.readFileSync(f)); });

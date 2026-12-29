@@ -8,6 +8,9 @@ import { ARTS, CAST, castOf, dyeOf, EFFECTS, ROOM_IDS, sceneOf } from '../online
 import { createMotion, settle } from '../online/motion.js';
 import { CODEX } from '../online/codex.gen.js';
 import { iconOf, techOf } from '../online/items.js';
+import { CUT_NAMES } from '../gfx/effects.js';
+import { FX } from '../online/fx.gen.js';
+import { createSpells, wants } from '../online/spells.js';
 import { FACES } from '../online/faces.gen.js';
 import { faceOf } from '../online/panels.js';
 import { richData } from './browser/rich.mjs';
@@ -95,6 +98,21 @@ test('分頁圖示：每門武功、每個絕招都有圖；師父、道侶、�
   const moves = [...new Set(skills.flatMap((s) => Object.values(s.performs || {}).map((p) => p.name)).filter(Boolean))], plain = moves.filter((n) => techOf(n, 'move').icon === 'slip_jade'); for (const n of moves) assert.ok(ICONS.includes(techOf(n, 'move').icon), n); assert.ok(moves.length > 700 && plain.length / moves.length < 0.03, `${plain.length}/${moves.length} 看不出來`);
   const { data: d } = await richData(), who = [...d.partner.pool, ...d.sects.sects.flatMap((s) => [...(s.rank1 || []), ...(s.rank2 || [])]), ...d.puppet.choices].map((x) => x.name); assert.ok(who.length > 250 && has('faces.webp')); for (const n of who) assert.ok(faceOf(n), n);
   assert.deepEqual([...FACES].sort(), Object.keys(CAST).sort(), '頭像圖集要跟著人物更新：python art/tools/faces.py、node tools/faces.mjs'); assert.equal(faceOf('南宮婉').id, 'nangongwan'); assert.equal(faceOf('大衍古傀').id, 'golem');
+});
+test('法術原畫：每種招式、每個靈根都畫得出來，數值正常，命中後會散去', () => {
+  const els = [null, 'metal', 'wood', 'water', 'fire', 'earth', 'wind', 'thunder', 'ice', 'dark'], cuts = CUT_NAMES.filter((cut) => wants({ cut, e: {} })); assert.ok(cuts.length >= 11, cuts.join());
+  let most = 0; const used = new Set();
+  for (const cut of cuts) for (const el of els) for (const big of [false, true]) for (const result of ['hit', 'parry', 'dodge']) for (const dir of [1, -1]) {
+    const S = createSpells(), e = { el, big, result, swords: cut === 'rain' ? 12 : 0 }, c = { e, cut, t: 0, len: big ? 490 : 300, color: '#88aaff', seed: 1.7 }, P = { from: [dir > 0 ? 200 : 700, 300], to: [dir > 0 ? 700 : 200, 300], size: 200, dir, dx: 0 }, key = `${cut} ${el} ${big} ${result} ${dir}`; let any = 0, landed = false;
+    for (let t = -0.26; t <= 1; t += 0.03) {
+      c.t = t * c.len; if (!landed && t >= 0.45) { landed = true; S.land(c, P); }
+      const list = [...S.live(c, P), ...S.linger(c.len * 0.03)]; any += list.length; most = Math.max(most, list.length);
+      for (const s of list) { used.add(s.art); assert.ok(FX[s.art], `${key} 沒有圖樣 ${s.art}`); for (const k of ['x', 'y', 'h', 'a', 'dis', 'rot', 'glow']) assert.ok(Number.isFinite(s[k]), `${key} ${s.art}.${k}`); assert.ok(s.a >= 0 && s.a <= 1.001 && s.dis >= 0 && s.dis <= 1.2, `${key} ${s.art} a=${s.a} dis=${s.dis}`); assert.ok(s.x > -500 && s.x < 1400 && s.y > -700 && s.y < 700, `${key} ${s.art} 飛出畫面 ${s.x},${s.y}`); }
+    }
+    assert.ok(any > 5, `${key} 幾乎沒畫東西`); S.linger(2000); assert.equal(S.busy, false, `${key} 沒有散去`);
+  }
+  assert.ok(most <= 72, `同時 ${most} 張，超過上限`); assert.deepEqual(Object.keys(FX).filter((n) => !used.has(n)), [], '圖集裡有沒用到的圖樣');
+  assert.ok(has('spells.webp') && fs.statSync(path.join(DIR, 'spells.webp')).size < 1600 * 1024, '法術圖集太大');
 });
 test('人物與場景素材不超過規格上限', () => {
   const kb = (d) => fs.readdirSync(path.join(DIR, d)).reduce((n, f) => n + fs.statSync(path.join(DIR, d, f)).size, 0) / 1024;

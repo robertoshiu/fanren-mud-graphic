@@ -60,6 +60,13 @@
 | --- | --- | --- | --- |
 | 60 張場景（含重製最早的 14 張） | 自製彩色草圖定構圖，再作畫、放大，由畫反推深度與法線 | 草圖：Blender（GPL，僅工具）；FLUX.2 [klein] 4B（Apache 2.0）；Real-ESRGAN（BSD-3）；Depth Anything V2 Small（Apache 2.0） | `art/jobs/scenes.json`（由 `make_scenes.py` 產生）、`art/blender/scene_sets.py` |
 
+## 法術與飛劍
+
+| 素材 | 來源 | 模型與授權 | 重建 |
+| --- | --- | --- | --- |
+| 44 個法術圖樣 | 飛劍、飛彈、浪、天降以自製輪廓草圖為參考，其餘只用文字描述。切格去背為自製程式 | FLUX.2 [klein] 4B（Apache 2.0） | `art/jobs/make_fx.py` → `fx.json`、`art/tools/paint.py`、`art/tools/fx.py` |
+| 八卦法陣、閃電、光柱 | 自製程式繪製 | 無 | `art/tools/fx.py` |
+
 ## 物品圖示
 
 | 素材 | 製作方式 | 模型或工具與授權 | 種子與提示詞 |

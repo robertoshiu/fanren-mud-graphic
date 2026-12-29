@@ -1,0 +1,99 @@
+[
+ {
+  "id": "x_swords",
+  "w": 1120,
+  "h": 704,
+  "seed": 7100,
+  "ref": [
+   "../../.work/lay/x_swords.png"
+  ],
+  "refmax": 704,
+  "prompt": "Repaint this rough layout as finished artwork; keep every sword perfectly horizontal, straight, whole and in the same place with its tip pointing right. Five separate double-edged straight Chinese jian flying swords stacked in five rows, on one flat plain pale warm grey background with no frames, no lines, no ground, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with expressive dark ink brush outlines, dry-brush edges, rich mineral colours, bold readable silhouettes and bright highlights; spell effects for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no people. From top to bottom: a jade green blade with silver guard; an ornate golden blade; a translucent ice crystal blade with frost; a red-hot blade wrapped in small flames; a violet blade wrapped in small lightning."
+ },
+ {
+  "id": "x_charm",
+  "w": 960,
+  "h": 960,
+  "seed": 7101,
+  "prompt": "A game spell effect sheet: exactly 4 separate painted effects arranged in a neat 2 by 2 grid with wide empty gaps between them, each one whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no ground, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with expressive dark ink brush outlines, dry-brush edges, rich mineral colours, bold readable silhouettes and bright highlights; spell effects for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no people. Top left: one upright narrow rectangular yellow paper talisman strip with abstract cinnabar red swirls and circles, its edge glowing. Top right: one huge square imperial seal of pale green jade seen from the front, a crouching dragon knob on top, gold bands around it. Bottom left: one ancient bronze temple bell with cloud relief, seen from the front. Bottom right: one open fan made of white and blue feathers with a jade handle at the bottom."
+ },
+ {
+  "id": "x_hands",
+  "w": 960,
+  "h": 960,
+  "seed": 7102,
+  "prompt": "A game spell effect sheet: exactly 4 separate painted effects arranged in a neat 2 by 2 grid with wide empty gaps between them, each one whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no ground, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with expressive dark ink brush outlines, dry-brush edges, rich mineral colours, bold readable silhouettes and bright highlights; spell effects for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no people. Top left: one giant open palm of golden energy facing the viewer, five fingers pointing up, flames of light at its wrist. Top right: one huge ghostly black claw hand made of ink smoke with five sharp nails reaching down. Bottom left: one glowing round pearl of white spirit energy wrapped in two swirling ribbons of ink. Bottom right: one single crescent moon-shaped blade of white sword energy curving like the letter C opening to the left, with ink dry-brush streaks."
+ },
+ {
+  "id": "x_shot1",
+  "w": 960,
+  "h": 960,
+  "seed": 7103,
+  "ref": [
+   "../../.work/lay/x_shot1.png"
+  ],
+  "refmax": 640,
+  "prompt": "Repaint this rough layout as finished artwork, keeping the position, direction and overall silhouette of every shape. A game spell effect sheet: exactly 6 separate painted effects arranged in a neat grid of 2 columns and 3 rows with wide empty gaps between them, each one whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no ground, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with expressive dark ink brush outlines, dry-brush edges, rich mineral colours, bold readable silhouettes and bright highlights; spell effects for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no people. Every effect is a comet-like projectile flying to the right, head at the right end and a long tapering tail to the left. Top left: a fireball with orange flame tail. Top right: a sharp blue ice shard with frost tail. Middle left: a violet ball of lightning with crackling arcs. Middle right: a blue jet of water with white foam at its head. Bottom left: a pale teal gust of wind made of long curling brush lines streaming back. Bottom right: a rushing stream of green leaves around a vine."
+ },
+ {
+  "id": "x_shot2",
+  "w": 960,
+  "h": 960,
+  "seed": 7104,
+  "ref": [
+   "../../.work/lay/x_shot2.png"
+  ],
+  "refmax": 640,
+  "prompt": "Repaint this rough layout as finished artwork, keeping the position, direction and overall silhouette of every shape. A game spell effect sheet: exactly 4 separate painted effects arranged in a neat 2 by 2 grid with wide empty gaps between them, each one whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no ground, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with expressive dark ink brush outlines, dry-brush edges, rich mineral colours, bold readable silhouettes and bright highlights; spell effects for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no people. Every effect is a comet-like projectile flying to the right, head at the right end and a long tapering tail to the left. Top left: a cracked brown boulder with dust tail. Top right: a cluster of golden needles and blades of light. Bottom left: a ball of black ink smoke with a violet core and wispy tail. Bottom right: a round pearl of pale blue spirit light with a flowing silky tail."
+ },
+ {
+  "id": "x_burst1",
+  "w": 960,
+  "h": 960,
+  "seed": 7105,
+  "prompt": "A game spell effect sheet: exactly 4 separate painted effects arranged in a neat 2 by 2 grid with wide empty gaps between them, each one whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no ground, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with expressive dark ink brush outlines, dry-brush edges, rich mineral colours, bold readable silhouettes and bright highlights; spell effects for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no people. Every effect is an explosion bursting outward from its centre. Top left: an explosion of orange and red fire with curling flame tongues and black smoke. Top right: a cluster of sharp blue ice crystals bursting outward. Bottom left: a violet lightning burst with jagged branching bolts from a white centre. Bottom right: a crown splash of blue water with foam and flying drops."
+ },
+ {
+  "id": "x_burst2",
+  "w": 960,
+  "h": 960,
+  "seed": 7106,
+  "prompt": "A game spell effect sheet: exactly 4 separate painted effects arranged in a neat 2 by 2 grid with wide empty gaps between them, each one whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no ground, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with expressive dark ink brush outlines, dry-brush edges, rich mineral colours, bold readable silhouettes and bright highlights; spell effects for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no people. Every effect bursts outward from its centre. Top left: twisting green vines and leaves bursting outward. Top right: brown rocks and dust erupting upward. Bottom left: a pale teal whirlwind spiral of curling brush lines with torn leaves. Bottom right: radiating golden blades of light like a sharp starburst."
+ },
+ {
+  "id": "x_burst3",
+  "w": 960,
+  "h": 960,
+  "seed": 7107,
+  "prompt": "A game spell effect sheet: exactly 4 separate painted effects arranged in a neat 2 by 2 grid with wide empty gaps between them, each one whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no ground, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with expressive dark ink brush outlines, dry-brush edges, rich mineral colours, bold readable silhouettes and bright highlights; spell effects for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no people. Every effect bursts outward from its centre. Top left: a swirling explosion of black ink smoke with violet light inside. Top right: a blossom of pale blue spirit light with petals of energy. Bottom left: a wild splash of pure black ink with flying droplets. Bottom right: three concentric rings of golden sound waves drawn with dry brush."
+ },
+ {
+  "id": "x_sky",
+  "w": 960,
+  "h": 960,
+  "seed": 7108,
+  "ref": [
+   "../../.work/lay/x_sky.png"
+  ],
+  "refmax": 640,
+  "prompt": "Repaint this rough layout as finished artwork, keeping the position, direction and overall silhouette of every shape. A game spell effect sheet: exactly 4 separate painted effects arranged in one row of four tall columns with wide empty gaps between them, each one whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no ground, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with expressive dark ink brush outlines, dry-brush edges, rich mineral colours, bold readable silhouettes and bright highlights; spell effects for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no people. Four very tall vertical effects side by side, each reaching from the top to the bottom of the picture. First: a jagged violet and white lightning bolt striking down with branches. Second: a flaming meteor falling straight down with a long tail of fire above it. Third: a giant sharp blue icicle spear pointing straight down. Fourth: a straight vertical pillar of pale golden light with ink swirls around it."
+ },
+ {
+  "id": "x_wave",
+  "w": 960,
+  "h": 960,
+  "seed": 7109,
+  "ref": [
+   "../../.work/lay/x_wave.png"
+  ],
+  "refmax": 640,
+  "prompt": "Repaint this rough layout as finished artwork, keeping the position, direction and overall silhouette of every shape. A game spell effect sheet: exactly 3 separate painted effects arranged in one column of three wide rows with wide empty gaps between them, each one whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no ground, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with expressive dark ink brush outlines, dry-brush edges, rich mineral colours, bold readable silhouettes and bright highlights; spell effects for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no people. Three very wide horizontal effects stacked one above another, each rushing to the right. Top: a rolling wave of orange fire with curling flame tongues, crest at the right. Middle: a rushing gust of pale teal wind and cloud made of long curling brush strokes. Bottom: a rushing blue tidal wave with white foam, crest at the right."
+ },
+ {
+  "id": "x_bind",
+  "w": 960,
+  "h": 960,
+  "seed": 7110,
+  "prompt": "A game spell effect sheet: exactly 4 separate painted effects arranged in a neat 2 by 2 grid with wide empty gaps between them, each one whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no ground, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with expressive dark ink brush outlines, dry-brush edges, rich mineral colours, bold readable silhouettes and bright highlights; spell effects for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no people. Top left: a thorny green vine coiled three times into a wide horizontal ring, empty in the middle. Top right: a glowing golden rope coiled three times into a wide horizontal ring, empty in the middle. Bottom left: a dark iron chain coiled three times into a wide horizontal ring, empty in the middle. Bottom right: four nested curved arcs of sound waves like closing brackets growing larger to the right, dry brush ink and gold."
+ }
+]

@@ -5,6 +5,7 @@ import { startTitle } from './title.js';
 import { createCodex } from './codex.js';
 import { startItems } from './itemskin.js';
 import { startPanels } from './panels.js';
+import { createSpells, wants } from './spells.js';
 import { CAST, castOf, dyeOf, EFFECTS, RAISE, sceneOf } from './catalog.js';
 
 const Q = new URLSearchParams(location.search), base = new URL('.', import.meta.url).href;
@@ -20,6 +21,9 @@ async function start() {
   const tint = { sword: [0.45, 0.95, 0.80], claw: [1.0, 0.55, 0.40], fist: [0.75, 0.62, 1.0] }, KIND = { sword: 'sword', blade: 'sword', spear: 'spear', staff: 'spear', claw: 'claw', fist: 'fist', unarmed: 'fist', palm: 'fist', spells: 'spell', whip: 'sword' };
 
   const motion = createMotion({ has: (id, p) => painter.has(id, p), thud: (a) => { painter.play('dust', a.x, a.y - a.size * 0.05, a.size, { glow: 0.1 }); painter.kick(a.x, a.y, 0.5); } });
+  // 法術與飛劍：一招的時間軸由 battle 管，這裡換成原畫
+  const spells = createSpells({ lite: () => !!stage.settings?.lite }), aimOf = (c, B, sx = 0, sy = 0) => { const p = (r) => [B.x(r) + off.x + sx, B.y(r) + off.y + sy], from = p(c.e.from), to = p(c.e.to); return { from, to, size: B.size, dir: Math.sign(to[0] - from[0]) || 1, dx: B.stance(c.e.from).dx }; };
+  const casting = (dt, [sx, sy]) => { const B = stage.battle; if (!painter.magic.ready || !B.on || !B.x) { spells.clear(); return []; } return [...B.cuts.filter(wants).slice(-8).flatMap((c) => spells.live(c, aimOf(c, B, sx, sy))), ...spells.linger(dt)]; };
   const WALK = 760; let walk = null, before = 0; // 走路過場
   const stride = () => { if (!walk) return null; const e = (performance.now() - walk.t0) / WALK; if (e >= 1) { walk = null; return null; } return { ...walk, e: e * e * (3 - 2 * e) }; };
 
@@ -41,7 +45,7 @@ async function start() {
       room = sceneOf(r, scene); near = [...new Set((scene?.near || []).map((n) => sceneOf(n, n)?.art).filter(Boolean))];
       if (!room) { pending(false); return false; }
       const cast = new Set(['me', ...(actors || [])].map((a) => castOf(a === 'me' ? { female: stage.view.me?.female } : a, a === 'me' ? 'me' : a.ref)).filter(Boolean)); cast.forEach(painter.warm);
-      const ok = painter.sceneReady(room.art) && [...cast].every((c) => painter.has(c)); pending(!ok); if (ok) fetchNear();
+      const ok = painter.sceneReady(room.art) && [...cast].every((c) => painter.has(c)); pending(!ok); if (ok) { fetchNear(); painter.loadMagic(); }
       if (ok) { measure(); canvas.hidden = false; } else if (!layer.on) canvas.hidden = true;
       return ok;
     },
@@ -60,7 +64,7 @@ async function start() {
       const now = performance.now(), dt = Math.min(60, now - (before || now)); before = now; const g = stride(), figs = []; if (!still) motion.tick(dt);
       for (const f of figures) figs.push(...motion.pose({ ...f, x: f.x + off.x + shake[0], y: f.y + off.y + shake[1] + (f.near || 0) * f.size, order: f.order + (f.near || 0) * 8, flash: (f.flash || 0) * 0.42, walk: !!g && f.ref === 'me' }, still ? 0 : dt));
       motion.forget(new Set(figures.map((f) => f.ref)));
-      painter.render({ id: room.art, mirror: room.mirror, tint: room.tint, shichen: sky?.shichen ?? 6, weather: sky?.weather, indoor: room.indoor, look, dim, still, figures: figs.sort((p, q) => p.order - q.order).slice(-26), now, slide: g && g.dx ? g : null });
+      painter.render({ id: room.art, mirror: room.mirror, tint: room.tint, shichen: sky?.shichen ?? 6, weather: sky?.weather, indoor: room.indoor, look, dim, still, figures: figs.sort((p, q) => p.order - q.order).slice(-26), now, slide: g && g.dx ? g : null, spells: casting(dt, shake) });
     },
     // 頭像：宣紙底，裁自待機圖
     face(c, a, ref, px) {
@@ -82,8 +86,9 @@ async function start() {
     },
     // 出手的特效：在刀光該出現的那一刻播一次。回傳 true 表示不必再畫程式刀光
     cut(c, dir, x, y, size) {
+      if (wants(c)) return painter.magic.ready; // 御劍與術法由 casting() 畫；圖還沒到就先用原本的演出
       const who = castOf(c.e.from === 'me' ? {} : stage.battle.foes.find((f) => f.ref === c.e.from) || stage.view.actors.find((a) => a.ref === c.e.from) || {}, c.e.from), kind = KIND[c.arm] || KIND[CAST[who]?.arm];
-      if (!painter.stat.fx || c.e.swords || kind === 'spell') return false;          // 御劍與術法沿用原本的飛劍、法術演出
+      if (!painter.stat.fx || kind === 'spell') return false;
       if (c.t > c.len * 0.26 && !c.fired) {
         c.fired = true; const stab = /thrust|pierce|sting|finger/.test(c.move || '');
         const name = kind === 'spear' ? (c.e.big ? 'heavy' : 'stab') : kind === 'sword' ? (c.e.big ? 'heavy' : stab ? 'stab' : 'slash') : kind === 'claw' ? 'claw' : null, px = x(c.e.to) - dir * size * (kind === 'claw' ? 0.12 : c.e.big ? 0.45 : stab ? 0.70 : 0.55);
@@ -93,6 +98,11 @@ async function start() {
     },
     // 打中、架住的那一刻
     land(c, x, y, size, dir) {
+      if (painter.magic.ready) {
+        const B = stage.battle, P = aimOf(c, B), hit = c.e.result === 'hit'; spells.land(c, P);
+        if (hit && (wants(c) || c.e.el)) painter.flare(P.to[0], P.to[1] - size * 0.5, c.e.big ? 1.1 : c.e.ally ? 0.3 : 0.6, c.color);
+        if (wants(c)) { if (hit && (!stage.settings || stage.settings.shake)) painter.kick(P.to[0], P.to[1] - size * 0.5, c.e.big ? 1.5 : c.e.ally ? 0.2 : 0.5); return true; }
+      } else if (wants(c)) return false;
       if (!painter.stat.fx) return false;
       const e = c.e, at = [x + off.x - dir * size * 0.10, y + off.y - size * 0.50];
       if (e.result === 'hit') { painter.play('hit', ...at, size, { dir, scale: e.big || e.crit ? 1.35 : e.ally ? 0.7 : 1, color: tint[c.arm === 'sword' ? 'sword' : 'claw'], glow: e.big ? 1 : 0.5 }); if (!stage.settings || stage.settings.shake) painter.kick(...at, e.big ? 1.5 : e.ally ? 0.25 : 0.6); }
@@ -122,7 +132,7 @@ async function start() {
   const entry = (id, cls, text = '首領圖鑑') => { const b = Object.assign(document.createElement('button'), { type: 'button', id, className: cls, textContent: text }); b.addEventListener('click', () => codex.open()); return b; };
   document.querySelector('.hero-cta')?.append(entry('codex-login', 'hero-link')); document.getElementById('font-face')?.after(entry('codex-game', '', '圖鑑'));
   if (location.hash === '#codex') codex.open();
-  window.FANREN_ART = { layer, painter, codex };
+  window.FANREN_ART = { layer, painter, codex, spells };
 }
 startTitle({ base, still: stage?.settings?.still });
 if (window.FANREN_GFX?.setItemSkin) startItems({ base, gfx: window.FANREN_GFX }).then(async (it) => { window.FANREN_ITEMS = it; it.panels = await startPanels({ base, items: it }); }).catch((e) => console.warn('[online] 物品原畫沒有載入，沿用原本圖示', e.message)); // 與場景繪圖層無關，沒有 WebGL 也能用

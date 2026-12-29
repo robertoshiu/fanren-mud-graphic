@@ -1,0 +1,114 @@
+{
+ "x_swords": {
+  "cols": 1,
+  "rows": 5,
+  "names": [
+   "sword_jade",
+   "sword_gold",
+   "sword_ice",
+   "sword_fire",
+   "sword_storm"
+  ]
+ },
+ "x_charm": {
+  "cols": 2,
+  "rows": 2,
+  "names": [
+   "talisman",
+   "seal",
+   "bell",
+   "fan"
+  ]
+ },
+ "x_hands": {
+  "cols": 2,
+  "rows": 2,
+  "names": [
+   "palm",
+   "claw_ghost",
+   "orb",
+   "crescent"
+  ]
+ },
+ "x_shot1": {
+  "cols": 2,
+  "rows": 3,
+  "names": [
+   "shot_fire",
+   "shot_ice",
+   "shot_thunder",
+   "shot_water",
+   "shot_wind",
+   "shot_wood"
+  ]
+ },
+ "x_shot2": {
+  "cols": 2,
+  "rows": 2,
+  "names": [
+   "shot_earth",
+   "shot_metal",
+   "shot_dark",
+   "shot_spirit"
+  ]
+ },
+ "x_burst1": {
+  "cols": 2,
+  "rows": 2,
+  "names": [
+   "burst_fire",
+   "burst_ice",
+   "burst_thunder",
+   "burst_water"
+  ]
+ },
+ "x_burst2": {
+  "cols": 2,
+  "rows": 2,
+  "names": [
+   "burst_wood",
+   "burst_earth",
+   "burst_wind",
+   "burst_metal"
+  ]
+ },
+ "x_burst3": {
+  "cols": 2,
+  "rows": 2,
+  "names": [
+   "burst_dark",
+   "burst_spirit",
+   "burst_ink",
+   "burst_sound"
+  ]
+ },
+ "x_sky": {
+  "cols": 4,
+  "rows": 1,
+  "names": [
+   "bolt",
+   "meteor",
+   "icicle",
+   "pillar"
+  ]
+ },
+ "x_wave": {
+  "cols": 1,
+  "rows": 3,
+  "names": [
+   "wave_fire",
+   "wave_wind",
+   "wave_water"
+  ]
+ },
+ "x_bind": {
+  "cols": 2,
+  "rows": 2,
+  "names": [
+   "bind_vine",
+   "bind_rope",
+   "bind_chain",
+   "arcs"
+  ]
+ }
+}

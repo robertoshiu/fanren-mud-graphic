@@ -6,6 +6,7 @@ import { Fn, pass, texture, uniform, uv, vec2, vec3, vec4, float, mix, smoothste
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { createEffects } from './effects.js';
 import { settle } from './motion.js';
+import { createSprites } from './sprites.js';
 
 const ART = 1.6;            // 母圖寬高比
 const FEET = 0.62;          // 人物腳底在母圖由上往下的位置（見 art/blender/kit.py 的鏡位）
@@ -172,6 +173,9 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
     fxScene.add(new THREE.Mesh(new THREE.PlaneGeometry(ART, 1), m)); fx = e; stat.fx = true;
   })().catch((e) => { stat.fxErr = e.message; });
 
+  // ---------- 法術與飛劍的原畫 ----------
+  const magic = createSprites({ scene, glowScene: fxScene, noise: texture(noise), U });
+
   // ---------- 後製：白紙上加光看不見，亮處改成墨痕 ----------
   const main = pass(scene, cam), light = pass(fxScene, cam), glow = bloom(light.getTextureNode(), 0.6, 0.55, 0), post = new THREE.RenderPipeline(renderer);
   const weave = texture(noise, screenCoordinate.xy.div(vec2(311, 283))), fibre = weave.g.sub(0.5).mul(0.7).add(weave.b.sub(0.5).mul(1.1));
@@ -206,7 +210,7 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
     warm: (id) => { if (!catalog.cast[id] || !poseSet(id, 'idle')) return; for (const p of Object.keys(catalog.cast[id].poses)) poseSet(id, p); },
     size: fit,
     // figures：[{ id, pose, x, y, size, dir, alpha, rot, flash, phase, lean, hop, ghost, order }]，單位為舞台像素
-    render({ id, mirror, shichen, weather, indoor, look = 0, dim = 0, still = false, figures, now, slide = null, tint = null }) {
+    render({ id, mirror, shichen, weather, indoor, look = 0, dim = 0, still = false, figures, now, slide = null, tint = null, spells = [] }) {
       if (api.paused) return;
       const dt = Math.min(100, now - (last || now)); last = now; const t0 = performance.now(); if (!still) clock += dt / 1000; U.t.value = clock;
       const set = sceneSet(id), key = `${id}${mirror ? '~' : ''}`;
@@ -236,6 +240,7 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
         const f = lords[i]; q.mesh.visible = !!f; if (!f) return; const H = f.size * F.k * catalog.cast[f.id].tall, W = H * (1.75 + 0.2 * f.rage), T = H * (1.34 + 0.16 * f.rage);
         q.u.c.value.set(...hex(f.aura)); q.u.a.value = (0.72 + 0.22 * f.rage) * (f.alpha ?? 1); q.u.rage.value = f.rage; q.u.at.value = i * 0.37; q.mesh.position.set(X(f.x), Y(f.y) + T * 0.47, 0); q.mesh.scale.set(W, T, 1); q.mesh.renderOrder = 3.9 + (f.order || 0);
       });
+      magic.set(spells, X, Y, F.k);
       // 重擊時鏡頭往落點一推，隨即彈回
       [punch, punchV] = settle(punch, punchV, dt); const z = 1 + Math.max(0, punch); // 只往前推、不往後拉，畫邊才不會露出來
       cam.zoom = z; cam.position.x = punchAt.x * (1 - 1 / z); cam.position.y = punchAt.y * (1 - 1 / z); cam.updateProjectionMatrix();
@@ -250,6 +255,10 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
       fx.play(name, x * UNIT, y * UNIT, 0, { scale: k, rotation: [0, dir < 0 ? Math.PI : 0, rot] });
       flash = Math.max(flash, glow * 0.75); if (color) flashColor = color; U.flashAt.value.set(x / ART + 0.5, y + 0.5); return true;
     },
+    magic, // 法術原畫：第一次進場景後才下載
+    loadMagic: () => (api.magicReady ??= get('spells.webp', true).then((t) => { magic.use(t); return true; }, () => { api.magicReady = null; return false; })),
+    // 法術的光照在人與景上
+    flare(px, py, k, color) { flash = Math.max(flash, k); if (color) flashColor = hex(color); U.flashAt.value.set(X(px) / ART + 0.5, Y(py) + 0.5); },
     kick(px, py, k) { punchAt.x = X(px); punchAt.y = Y(py); punchV += k; },
     dispose: () => renderer.dispose(),
   };

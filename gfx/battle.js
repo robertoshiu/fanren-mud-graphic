@@ -132,7 +132,7 @@ export function createBattle({ settings, sparks }) {
     step(dt, x, y, size) {
       posed = null;
       if (!S.on) return;
-      S.size = size;
+      Object.assign(S, { size, x, y });
       if (S.hold > 0) { S.hold -= dt; return; } // 首領登場中：動作先按住
       const speed = 1 + clamp(S.queue.length / 4, 0, 1.6); // 積壓越多播越快
       const s = dt * speed * (S.stop > 0 && !S.queue.length ? 0.12 : 1);
