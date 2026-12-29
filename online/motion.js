@@ -30,7 +30,7 @@ export function settle(x, v, ms) {
 export function createMotion({ has, thud = () => {} }) {
   const all = new Map(); let clock = 0;
   // 沒有那張姿勢時的替代順序
-  const ALT = { chop: ['strike', 'ready', 'idle'], cast: ['guard', 'ready', 'idle'], strike: ['ready', 'idle'], ready: ['guard', 'idle'], guard: ['ready', 'idle'], hurt: ['guard', 'idle'], down: ['hurt', 'idle'], walk: ['idle'], idle: [] };
+  const ALT = { chop: ['strike', 'ready', 'idle'], cast: ['guard', 'strike', 'ready', 'idle'], strike: ['ready', 'idle'], ready: ['guard', 'idle'], guard: ['ready', 'idle'], hurt: ['guard', 'idle'], down: ['hurt', 'idle'], walk: ['idle'], idle: [] };
   const pick = (id, pose) => [pose, ...ALT[pose], 'idle'].find((p) => has(id, p)) || 'idle';
   const state = (ref) => { let s = all.get(ref); if (!s) all.set(ref, (s = { pose: null, bend: 0, bv: 0, sx: 1, sy: 1, drag: 0, lastX: null, ghosts: [], mark: 0, phase: all.size * 1.7, hop: 0 })); return s; };
 

@@ -54,6 +54,10 @@ const KIND = {
   // 首領（實際大小還會再乘首領倍率）
   xuangu: [1.02, 'spear'], gumo: [1.24, 'claw'], sishi: [1.04, 'sword'], mulan: [1.05, 'spear'], yuanyan: [1.12, 'palm'], diyuan: [1.26, 'claw'], qingmu: [1.12, 'palm'], liuji: [1.12, 'palm'], mojiang: [1.18, 'sword'], mozhu: [1.18, 'palm'], baize: [1.06, 'palm'], guhuang: [1.18, 'palm'],
   shuizun: [1.06, 'palm'], yinzun: [1.14, 'palm'], shijin: [1.06, 'sword'], yanzun: [1.08, 'fist'], xuehou: [1.06, 'claw'], huajing: [1.02, 'palm'], dingling: [1.30, 'fist'], hanpo: [0.92, 'claw'], leipeng: [0.98, 'claw', 0.26], mingchong: [1.02, 'claw'], zhuzu: [1.22, 'spear'],
+  // 第三批：拆開共用造型的首領與道侶
+  yuanyao: [0.97, 'palm'], dongxuan: [0.97, 'whip'], qiaoqian: [0.96, 'sword'], lingyu: [0.98, 'palm'], leshang: [0.97, 'spear'], bingfeng: [1, 'palm'], guimu: [0.94, 'palm'], ganjiu: [1, 'sword'], molady: [0.95, 'sword'], xinru: [0.96, 'palm'], leilan: [1, 'spear'],
+  chengtian: [1.03, 'sword'], wangtian: [1.05, 'palm'], xiaojin: [1.06, 'palm'], xiongshan: [1.14, 'fist'], shichuan: [1.04, 'palm'], guqian: [1.10, 'spear'], ekuai: [1.04, 'palm'], tianjiang: [1.10, 'spear'], guhuo: [1.10, 'palm'], jinyuan: [1.02, 'palm'], qiling: [1.06, 'palm', 0.03],
+  shiling: [1.22, 'fist'], yecha: [1.14, 'spear'], jiaochi: [1.18, 'spear'], heidao: [1.02, 'sword'], husan: [1.03, 'palm'], heifeng: [1.08, 'palm'], xingmo: [1.16, 'palm'], laozu: [1.02, 'spear'], tianlan: [0.98, 'claw'], sanshou: [1.10, 'claw'], jinjiao: [1.04, 'claw'], jinkui: [1.26, 'fist'], xuankui: [1.26, 'fist'],
 };
 export const CAST = Object.fromEntries(Object.entries(KIND).filter(([id]) => MEASURED[id]).map(([id, [tall, arm, fly = 0]]) => [id, {
   arm, fly, tall, face: MEASURED[id].face,
@@ -67,19 +71,35 @@ const SERPENTS = [[/蛟|龍|螭/, 'dragon']], INSECTS = [[/蛛|蠍|蜈|蟻|蚣/,
 const SHAPES = { bird: 'hawk', serpent: 'snake', insect: 'bee', golem: 'golem', spirit: 'wraith' };
 const ROLES = [[/傀/, 'golem'], [/劫修|山賊|劫匪/, 'robber'], [/(?:仙|天|神|星|雷|金)(?:庭|宮)?.{0,3}(?:衛|兵|將|卒)|仙獄|天庭.*(?:巡|守)/, 'xianwei'], [/真仙|仙君|仙尊|天尊|道祖|仙帝|仙王|金仙|太乙|大羅|仙官|上仙/, 'xianren'], [/(?<!善|惡|自我)屍|僵/, 'quhun'], [/童|小兒|幼/, 'child'], [/匪|劫|盜|賊|潑皮|扒手|刀客|刀手|響馬|刺客|水匪/, 'robber'], [/(?<!^)衛|將|卒|兵(?!.*(?:坊|掌櫃))|騎|統領|武師|護院|巡|驛/, 'guard'], [/掌櫃|商|販|店|拍賣|行商|管事|管家|掮客|匠/, 'merchant'], [/魔|煞|鬼|妖|邪|血/, 'demon'], [/老|祖|翁|叟|伯|尊者|太上|真君|天君|醫/, 'elder'], [/道人|真人|上人|散修|和尚|僧|禪|執事|教習|先生/, 'daoist']];
 
+// 指名：這些人不論以什麼身分出現（首領、師父、道侶）都是同一張臉。每套第一位是本尊，其餘衣色略有深淺
+export const NAMED = {
+  yuanyao: '元瑤|妍麗|柳眉', dongxuan: '董萱兒|赤練|燕如嫣|朱果兒|孔雀妖修', qiaoqian: '陳巧倩|慕沛靈|宋玉|聶盈|菡雲芝|鍾衛娘', lingyu: '凌玉靈|文思月|溫青|雲霓|范靜梅|藍藥|卓如婷', leshang: '樂上師|林銀屏|彩鳳族長鳳霓|霓裳草妖|突兀聖禽使',
+  bingfeng: '冰鳳|雪鶯|白素媛|柳水兒|白夢馨|寒髓宮主|白瑤怡|冰魄仙子|玄冰仙子', guimu: '黃泉鬼母|藍鬼婆|紅粉老婦', ganjiu: '甘九真|陸雨晴|蛟三|赤夢', molady: '墨彩環|墨玉珠|墨鳳舞|萬三姑|多寶女', xinru: '辛如音|葉穎|藍顏|梅凝|晶族大祭司', leilan: '雷蘭|靈族聖衛|天鵬族風翎衛',
+  chengtian: '程天坤|萬天明|浮雲子|凌嘯風|天星雙聖|天闕堡堡主|化刀塢塢主|洛青海|李元究|公輸久|東方白|萬法長老|劍元長老|黃元子|雷萬鶴|鍾靈道|陸雲風（陸師兄）|無劍子', wangtian: '王天古|東門圖|魏無涯|溫天仁|合歡老魔|乾老魔|六陰祖師|極陰祖師|煙尊者|呼老怪|六道極聖|天魔宗主|血骨門主|呼延老魔|雲露老魔|王蟬|烏醜',
+  xiaojin: '蕭晉寒|平遙子|玄冰劍主殘魂|寒驪上人|歐陽長老', xiongshan: '熊山|歐陽奎山|沙通天|黑風島主|摩鳩|凶司王|蚩融|岳冕|車老妖|赤融|蠻鬍子|巨劍門黑衣巨漢|賈天龍', shichuan: '石穿空|石破空|幽絡|影族聖主|陰剎|影族大長老暗羅|石家老祖', guqian: '骨千尋|陰甲玄鬼王護法|九幽鬼王|鬼霧陰魂王|地淵骨魔|白骨上人',
+  ekuai: '厄膾|重鑾|地血老怪|白奉義|公輸鴻|方磐|大衍宗主|百造天傀師|木傀真人', tianjiang: '封天都|公輸天|奇摩子|九元截殺長老|金魁|古傑化身|仙獄首席使|時間仙衛統帥|天鷹統領', guhuo: '古或今|時間道祖古或今|白雲道祖|九元道祖|彌羅老祖|光陰漩渦古念|封天道祖法則影', jinyuan: '金元子|木延|禾澤|武陽|無生道人（陸雲）',
+  qiling: '上古星鏡殘靈|歲月燈靈|金源核心道靈|五經幻世陣靈|鎖天陣靈|廣寒靈王殘影|天雲晶王|太乙丹爐靈|蠻荒玄冰奇靈|苦靈殘劍靈', shiling: '陰靈石王|黃粱石靈|地龍王裂嶽|晶甲石妖', jiaochi: '角蚩族主|角蚩海王元帥', heidao: '黑刀|蘇流|付家護法|陸鳴遠|噬魂統領|影族暗影刺客|影族無聲客|鍾姓黑衣人', husan: '狐三|柳岐老祖|青狐族大羅', heifeng: '黑鳳妖王|風希',
+  xingmo: '古星舟星魔|逆流魔神|黑天魔祖|地淵七層冥河妖尊|玄陰地淵老魔|吞天聖祖|凌源聖祖化身|奎煥魔魂|不滅天尊|洗煞天尊|陰煞天尊|天鬼玄祖', laozu: '令狐老祖|掩月大長老|付家老祖|白老怪|風老怪|伏凌老祖|鍾吾長老|巨劍門掌門趙老祖|蒼流宮副宮主曲長老|雲龍道人|青元子（渡劫）|青元子',
+  yanzun: '陽剎', baize: '雲龍化形妖修', yinzun: '太乙灰仙墨雨', gumo: '苦靈島封印古魔', diyuan: '地淵陰煞獸王', jinjiao: '金蛟王|火蛟王|真龍血池守靈',
+};
+const NAME_OF = new Map(Object.entries(NAMED).flatMap(([id, l]) => l.split('|').map((n) => [n, id]))), LEADS = new Set(Object.values(NAMED).map((l) => l.split('|')[0]));
 // 首領：名號 → 專屬造型。先比對全名，再看名號裡的字；只用在首領與菁英，路人不會借用
 const LORDS = [
   [/^玄骨上人$/, 'xuangu'], [/虛天殿古魔|血焰古魔|上古古魔/, 'gumo'], [/護鼎古靈|鎮庫古傀|銅/, 'dingling'], [/死士|突襲先鋒/, 'sishi'], [/慕蘭法士/, 'mulan'], [/寒魄獸|冰.*獸/, 'hanpo'],
   [/雷鵬/, 'leipeng'], [/元魘/, 'yuanyan'], [/地淵妖王/, 'diyuan'], [/青木妖王|木族|^鬼木$|靈樹/, 'qingmu'], [/六極/, 'liuji'], [/螟蟲之母|蟲母|蟲后/, 'mingchong'], [/修羅蛛族主|蛛王|蛛后/, 'zhuzu'], [/呼慶雷|魔將|魔帥/, 'mojiang'],
   [/^魔主$|^魔光$|石空解|魔君|魔皇/, 'mozhu'], [/^白澤$/, 'baize'], [/骨皇|照骨|骨王/, 'guhuang'], [/^馮清水$|水之/, 'shuizun'], [/^陰丞全$|^陰栝$|^陰墟$|冥王/, 'yinzun'], [/^曲鱗$|噬金仙/, 'shijin'], [/^百里炎$|烈火老怪|冷焰老祖|炎尊/, 'yanzun'],
-  [/血滴侯|^血寒$|血光|血燃老祖/, 'xuehou'], [/^花鏡$/, 'huajing'], [/青龍|蜃龍|真龍|騰蛇/, 'dragon'], [/玄武/, 'turtle'],
+  [/血滴侯|^血寒$|血光|血燃老祖/, 'xuehou'], [/^花鏡$/, 'huajing'], [/夜叉/, 'yecha'], [/天瀾聖獸|獅禽獸/, 'tianlan'], [/三首.*蛟/, 'sanshou'], [/玄煞傀王|裂隙傀尊|洗煞池魔衛|巨傀/, 'xuankui'], [/金傀|金剛法傀|守庫仙傀|聚靈塔|渾天傀|祭壇守衛|秘境守衛/, 'jinkui'],
+  [/血海|血祭先鋒|血妖帥|血燃|血煞|血影魔|血祀/, 'xuehou'], [/神師$|^呼蘭法師$|紅衣法士|突兀.*長老/, 'mulan'], [/古魔統領/, 'gumo'], [/(?:老祖|大長老|始祖)$/, 'laozu'], [/(?:掌門|門主|宗主|堡主|觀主)$/, 'chengtian'], [/青龍|蜃龍|真龍|騰蛇/, 'dragon'], [/玄武/, 'turtle'],
 ];
 
 // 引擎送來的人物 → 原畫代號。先看專屬，再看身分；同一個名字每次都是同一套
+const nameId = (name) => NAME_OF.get(name) || null;
+export const isLead = (name) => LEADS.has(name);
 export function castOf(a, ref) {
   if (ref === 'me' || a.kind === 'player') return first(a.female ? 'hera' : 'hero');
   const name = String(a.name || '');
   if (a.look && CAST[a.look]) return a.look;                      // 要角有專屬原畫
+  { const id = nameId(name); if (id && CAST[id]) return id; }
   if ((a.rank || a.lord) && !a.look) { const id = LORDS.find(([re]) => re.test(name))?.[1]; if (id && CAST[id]) return id; }
   if (name === '王絕楚') return first('wang', 'youth');
   if (/蝠/.test(name)) return first('bat', 'wolf');

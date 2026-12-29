@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ARTS, CAST, castOf, dyeOf, EFFECTS, ROOM_IDS, sceneOf } from '../online/catalog.js';
+import { ARTS, CAST, castOf, dyeOf, EFFECTS, NAMED, ROOM_IDS, sceneOf } from '../online/catalog.js';
 import { createMotion, settle } from '../online/motion.js';
 import { CODEX } from '../online/codex.gen.js';
 import { iconOf, techOf } from '../online/items.js';
@@ -79,6 +79,12 @@ test('每間房都有原畫場景，而且夠分散', async () => {
 });
 test('鏡頭震動在低幀率也會平息，不會越震越大', () => {
   for (const ms of [8, 16, 33, 60, 100, 200, 400]) { let x = 0, v = 1, top = 0; for (let t = 0; t < 2000; t += ms) { [x, v] = settle(x, v, ms); top = Math.max(top, Math.abs(x)); } assert.ok(top <= 0.06 && Math.abs(x) < 0.001, `每格 ${ms} 毫秒：最大 ${top}，最後 ${x}`); }
+});
+test('首領與道侶不再共用同一張臉', async () => {
+  const w = await createWorld({}), seen = new Set(), by = {}; for (const p of w.protos.values()) if (!p.type && p.name && (p.flags || []).includes('boss') && !seen.has(p.name)) { seen.add(p.name); (by[castOf({ name: p.name, shape: shapeOf(p), look: lookOf(p), female: p.gender === 'female', rank: 'boss' }, '@1')] ??= []).push(p.name); }
+  assert.ok(seen.size > 270 && Object.keys(by).length >= 75, `${seen.size} 位首領只有 ${Object.keys(by).length} 套`); for (const plain of ['youth', 'maid', 'demon', 'golem', 'guard', 'robber']) assert.ok(!by[plain], `${plain} 還有首領：${by[plain]}`); for (const [id, l] of Object.entries(by)) assert.ok(l.length <= 14, `${id} 共用 ${l.length} 位`);
+  const names = Object.values(NAMED).join('|').split('|'); assert.equal(new Set(names).size, names.length, '同一個名字指派了兩套'); for (const id of Object.keys(NAMED)) assert.ok(CAST[id]?.poses.idle && CAST[id].poses.strike, `${id} 沒有原畫`); const real = new Set([...w.protos.values()].map((p) => p.name));
+  const { data: d } = await richData(), pool = d.partner.pool, faces = new Set(pool.map((x) => faceOf(x.name).id)); assert.ok(pool.length >= 40 && faces.size >= 16, `${pool.length} 位道侶只有 ${faces.size} 張臉`); const known = new Set([...real, ...pool.map((x) => x.name)]); assert.deepEqual(names.filter((n) => !known.has(n)), [], '指名的人不在遊戲裡');
 });
 test('首領圖鑑：資料、造型與場景都對得上遊戲', async () => {
   const w = await createWorld({}), all = [...w.protos.values()].filter((p) => !p.type); assert.equal(new Set(CODEX.map((x) => x.id)).size, CODEX.length); assert.ok(CODEX.length >= 35 && has('codex.webp'));

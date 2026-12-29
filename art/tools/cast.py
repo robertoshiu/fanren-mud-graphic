@@ -8,9 +8,10 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from sprite import cut
 SRC, OUT, SEG, DEP = sys.argv[1:5]; ONLY = set(sys.argv[5:]); HERE = os.path.dirname(os.path.abspath(__file__)); os.makedirs(OUT, exist_ok=True)
 book = os.path.join(OUT, 'cast.json'); data = json.load(open(book)) if os.path.exists(book) else {}
-FLIP = {'hero_hurt', 'quhun_hurt', 'elder_hurt', 'daoist_hurt', 'child_hurt', 'lady_hurt', 'demon_hurt', 'lizard_down', 'mingchong_down', 'hera_hurt', 'youth_hurt', 'maid_hurt'}       # 原畫方向畫反的，鏡射成朝右受擊
+FLIP = {'hero_hurt', 'quhun_hurt', 'elder_hurt', 'daoist_hurt', 'child_hurt', 'lady_hurt', 'demon_hurt', 'lizard_down', 'mingchong_down', 'hera_hurt', 'youth_hurt', 'maid_hurt', 'xiaojin_hurt', 'ekuai_hurt', 'leilan_hurt'}       # 原畫方向畫反的，鏡射成朝右受擊
 MAGIC = {f'{w}_{p}' for w, ps in {'shuizun': 'strike', 'yinzun': 'idle strike guard', 'huajing': 'idle strike', 'mozhu': 'strike guard', 'mulan': 'strike', 'xuehou': 'idle strike guard', 'guhuang': 'strike', 'maliang': 'strike guard', 'xianren': 'strike guard', 'xiannv': 'strike guard',
-         'dayan': 'strike guard', 'nangongwan': 'strike guard', 'baohua': 'strike', 'ziling': 'strike', 'yuancha': 'strike guard', 'xuangu': 'strike guard', 'demon': 'strike'}.items() for p in ps.split()}   # 帶法術效果的姿勢
+         'dayan': 'strike guard', 'nangongwan': 'strike guard', 'baohua': 'strike', 'ziling': 'strike', 'yuancha': 'strike guard', 'xuangu': 'strike guard', 'demon': 'strike', 'yuanyao': 'idle strike', 'lingyu': 'idle strike', 'leshang': 'strike', 'bingfeng': 'strike', 'guimu': 'idle strike', 'ganjiu': 'strike', 'xinru': 'idle strike', 'wangtian': 'idle strike', 'xiaojin': 'strike', 'xiongshan': 'strike', 'shichuan': 'idle strike', 'guqian': 'strike',
+         'tianjiang': 'strike', 'guhuo': 'idle strike', 'jinyuan': 'idle strike', 'qiling': 'idle strike hurt', 'shiling': 'strike', 'heidao': 'strike', 'husan': 'strike', 'heifeng': 'strike', 'xingmo': 'idle strike', 'laozu': 'strike', 'jiaochi': 'strike'}.items() for p in ps.split()}   # 帶法術效果的姿勢
 SKIP = {'wang_ready', 'youth_ready', 'maid_ready'}  # 多畫了一把劍，改以格擋姿勢起手
 for f in sorted(os.listdir(SRC)):
     if not (f.startswith('i_') and f.endswith('.png')): continue
@@ -55,6 +56,8 @@ if FACE:
                 a = np.asarray(flat.rotate(r, expand=True, fillcolor=(200, 200, 200)))[:, :, ::-1].copy(); det.setInputSize((a.shape[1], a.shape[0])); f = det.detect(a)[1]
                 for b in (f if f is not None else ()): best = max(best, (float(b[14]), float(b[3])))
             q['head'] = round(best[1] / im.height, 4) if best[0] > .75 else 0
+# 量不準的（低頭、被頭髮或法術擋住），以頭的大小目測校正
+TUNE = {'molady_strike': 1.25, 'guqian_strike': 1.25, 'chengtian_strike': 1.20, 'wangtian_strike': 1.28, 'dongxuan_strike': 1.12, 'yuanyao_strike': 1.10, 'heidao_strike': 1.12, 'bingfeng_strike': 1.08, 'yecha_strike': 1.08, 'heidao_hurt': .87, 'laozu_hurt': .90, 'guimu_strike': .86, 'xiongshan_hurt': .94}
 for who, ps in data.items():
     for p, q in ps.items():
         if p != 'face' and 'area' in q and 'area' in ps.get('idle', {}):
@@ -63,6 +66,7 @@ for who, ps in data.items():
             if a and b and p != 'idle' and ps['idle']['wide'] < .85:
                 A, F = q['h'], a / b                                          # 出招時衣袍與兵器讓剪影偏大、面積法低估；側臉與仰頭讓臉偏高、臉部法低估
                 q['h'] = round(A ** .5 * F ** .5 if p == 'down' else min(1.12, F ** .8 * A ** .2) if F >= A else (A * max(F, .82 * A)) ** .5, 3)
+            q['h'] = round(q['h'] * TUNE.get(f'{who}_{p}', 1), 3)
             if p == 'down': q['h'] = round(min(q['h'], 1.25 * max(1, ps['idle']['wide']) / q['wide']), 3)      # 躺平後的長度有上限
 if os.path.exists(os.path.join(OUT, '.flip.png')): os.remove(os.path.join(OUT, '.flip.png'))
 json.dump(data, open(book, 'w'), indent=1, ensure_ascii=False)

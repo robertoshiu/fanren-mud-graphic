@@ -12,6 +12,9 @@ const LEAD = {
   wang: '王絕楚', mojuren: '奪舍墨居仁', lihuayuan: '李化元', hanpo: '冰川寒魄獸', sishi: '鬼靈門死士', xuangu: '玄骨上人', mulan: '慕蘭法士先鋒', dingling: '虛天護鼎古靈', dayan: '大衍神君殘魂', gumo: '虛天殿古魔殘魂', xiangzhili: '向之禮',
   diyuan: '地淵妖王', qingmu: '青木妖王', leipeng: '雷鵬', nangongwan: '南宮婉', ziling: '紫靈', yinyue: '銀月', zhuzu: '修羅蛛族主', yuancha: '元剎化身', yuanyan: '元魘始祖', baohua: '寶花始祖', liuji: '六極聖祖', mojiang: '呼慶雷', mingchong: '螟蟲之母', maliang: '馬良',
   yanzun: '百里炎', xuehou: '血滴侯', huajing: '花鏡', shijin: '曲鱗', guhuang: '骨皇', yinzun: '陰丞全', shuizun: '馮清水', baize: '白澤', hanli: '輪迴殿主（前世韓立）', mozhu: '魔主',
+  qiaoqian: '陳巧倩', chengtian: '程天坤', wangtian: '王天古', dongxuan: '董萱兒', yuanyao: '元瑤', leshang: '樂上師', lingyu: '凌玉靈', bingfeng: '冰鳳', yecha: '銀翅夜叉', tianlan: '天瀾聖獸分身', laozu: '令狐老祖', jinjiao: '金蛟王', jinkui: '鎮塔金剛法傀',
+  qiling: '上古星鏡殘靈', heifeng: '黑鳳妖王', jiaochi: '角蚩族主', guimu: '黃泉鬼母', shiling: '陰靈石王', sanshou: '三首魔蛟王', xiongshan: '熊山', xiaojin: '蕭晉寒', guqian: '骨千尋', ekuai: '厄膾', shichuan: '石穿空', husan: '狐三', xuankui: '古洞玄煞傀王', xingmo: '古星舟星魔', heidao: '黑刀',
+  jinyuan: '金元子', tianjiang: '封天都', ganjiu: '甘九真', guhuo: '古或今',
 };
 const w = await createWorld({}), at = new Map(); for (const r of w.rooms.values()) for (const s of r.spawns || []) if (s.id && !at.has(s.id)) at.set(s.id, r);
 const share = {}, rankOf = (p) => ((p.flags || []).includes('boss') ? 'boss' : (p.flags || []).includes('elite') ? 'elite' : null);

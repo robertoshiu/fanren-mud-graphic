@@ -22,6 +22,17 @@
   "prompt": "A cultivator stands on a broken stone platform among floating rock islands at night, one glowing jade-green sword hovering beside him. The same man as in the reference image, same face and topknot, now older and wearing a richer layered dark teal and violet robe with silver borders and a long cape. Cinematic key art, widescreen, epic depth: refined Chinese ink wash landscape blended with thick gouache, wet ink mist, dry-brush rock texture, restrained mineral colour, dramatic soft light. The man stands full-length in the right third of the picture, large, about two thirds of the picture height, in three-quarter view, robes and hair moving in the wind. The left half is open misty space with only distant pale mountains. The painting fills the whole picture to all four edges. No other people. No text, no letters, no seal stamps, no border, no logo. Huge pale violet moon behind drifting clouds, waterfalls falling from floating islands into the abyss, strange giant ancient trees, faint violet and teal spiritual light."
  },
  {
+  "id": "t_xianjie2",
+  "w": 1280,
+  "h": 768,
+  "seed": 913,
+  "ref": [
+   "../../.work/paint/i_hero_idle.png"
+  ],
+  "refmax": 704,
+  "prompt": "An immortal stands on white jade steps above endless golden clouds, several slender jade-green flying swords fanned out behind him. The same man as in the reference image, same face, now with his hair in a topknot held by one small smooth cylindrical white jade hair cap with a horizontal jade pin, the traditional scholar style, no spikes, no western crown, and layered white, ivory and pale gold robes with long floating ribbons. Cinematic key art, widescreen, epic depth: refined Chinese ink wash landscape blended with thick gouache, wet ink mist, dry-brush rock texture, restrained mineral colour, dramatic soft light. The man stands full-length in the right third of the picture, large, about two thirds of the picture height, in three-quarter view, robes and hair moving in the wind. The left half is open misty space with only distant pale mountains. The painting fills the whole picture to all four edges. No other people. No text, no letters, no seal stamps, no border, no logo. Vast celestial palaces with upturned roofs rising out of radiant golden and pearl clouds, soft light beams, distant bronze bells."
+ },
+ {
   "id": "i_hanli_idle",
   "w": 576,
   "h": 896,
@@ -246,6 +257,27 @@
   "prompt": "Repaint this 3D blockout. Keep exactly the same composition, camera angle and object silhouettes as the reference. Refined Chinese ink wash landscape blended with thick gouache for a cinematic xianxia game: foreground objects solid and richly textured with dry-brush ink and muted mineral colour, middle distance in softer washes, far distance dissolving into pale wet ink. The lower part of the picture is open empty ground with quiet texture and nothing standing on it. The painting fills the whole picture right up to all four edges and corners, no white border, no torn paper edge, no vignette. Even soft light, no cast shadows. No people, no animals, no writing, no letters, no seal stamps, no border, ancient setting only, no modern objects. The great front court of an immortal sect on a mountain top: broad white stone steps rising to a grand hall with double upturned grey-tiled roofs and vermilion columns, two tall carved white stone ceremonial columns with cloud boards, two seated Chinese guardian stone lions on square plinths, two bronze incense cauldrons, ancient pines, no stone lanterns, sea of clouds and pale peaks behind, wide paved stone terrace in front."
  },
  {
+  "id": "z_sea",
+  "w": 1024,
+  "h": 640,
+  "seed": 1207,
+  "ref": [
+   "../../.work/z_sea/beauty.png"
+  ],
+  "prompt": "Repaint this 3D blockout. Keep exactly the same composition, camera angle and object silhouettes as the reference. Refined Chinese ink wash landscape blended with thick gouache for a cinematic xianxia game: foreground objects solid and richly textured with dry-brush ink and muted mineral colour, middle distance in softer washes, far distance dissolving into pale wet ink. The lower part of the picture is open empty ground with quiet texture and nothing standing on it. The painting fills the whole picture right up to all four edges and corners, no white border, no torn paper edge, no vignette. Even soft light, no cast shadows. No people, no animals, no writing, no letters, no seal stamps, no border, ancient setting only, no modern objects. A rocky island shore in an endless star-lit sea: dark wave-worn reefs, a small wooden pavilion on a rock, a ship with ribbed bamboo sails at anchor, many small steep islands fading into sea mist, pale jade-green water with soft foam, wet sand and flat rock in front."
+ },
+ {
+  "id": "i_hanli_strike",
+  "w": 896,
+  "h": 704,
+  "seed": 1022,
+  "prompt": "Fighting pose: the character stretches his right arm forward to the right with two fingers pointing, three slender jade-green flying swords shooting forward to the right. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_hanli_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
   "id": "i_hanli_hurt",
   "w": 704,
   "h": 768,
@@ -297,6 +329,17 @@
   "prompt": "The character lies defeated and unconscious on the ground, body stretched out horizontally on the back and side, head at the left, feet at the right, eyes closed, one arm spread out, clothes spread around. Seen from the side at ground level. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_nangongwan_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_lihuayuan_strike",
+  "w": 896,
+  "h": 704,
+  "seed": 1028,
+  "prompt": "Fighting pose: the character lunges to the right thrusting forward with one straight long sword in his right hand. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_lihuayuan_idle.png"
   ],
   "refmax": 704
  },
@@ -686,6 +729,17 @@
   "refmax": 704
  },
  {
+  "id": "i_wraith_strike",
+  "w": 832,
+  "h": 576,
+  "seed": 1064,
+  "prompt": "The same ghost lunges to the right with both clawed hands stretched forward, shrouds streaming behind, floating in mid-air. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_wraith_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
   "id": "i_wraith_down",
   "w": 832,
   "h": 480,
@@ -693,6 +747,17 @@
   "prompt": "The same ghost collapses into a low heap of tattered translucent shrouds and thinning mist on the ground, eyes dark. Seen from the side at ground level. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
   "ref": [
    "../../.work/paint/i_wraith_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_tiger_strike",
+  "w": 832,
+  "h": 576,
+  "seed": 1066,
+  "prompt": "The same tiger pounces to the right in mid-leap, front claws stretched forward, jaws open. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_tiger_idle.png"
   ],
   "refmax": 704
  },
@@ -708,6 +773,17 @@
   "refmax": 704
  },
  {
+  "id": "i_bear_strike",
+  "w": 832,
+  "h": 576,
+  "seed": 1068,
+  "prompt": "The same bear rears up on its hind legs and swings its huge front paw to the right, jaws open. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_bear_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
   "id": "i_bear_down",
   "w": 832,
   "h": 480,
@@ -715,6 +791,17 @@
   "prompt": "The same bear lies defeated on its side on the ground, limp, eyes closed. Seen from the side at ground level. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
   "ref": [
    "../../.work/paint/i_bear_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_turtle_strike",
+  "w": 832,
+  "h": 576,
+  "seed": 1070,
+  "prompt": "The same tortoise thrusts its long neck forward to the right with beak wide open, one front foot stamping. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_turtle_idle.png"
   ],
   "refmax": 704
  },
@@ -730,6 +817,17 @@
   "refmax": 704
  },
  {
+  "id": "i_dragon_strike",
+  "w": 832,
+  "h": 576,
+  "seed": 1072,
+  "prompt": "The same dragon surges to the right, head and front claws thrust forward, jaws wide open, long body streaming behind in curves. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_dragon_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
   "id": "i_dragon_down",
   "w": 832,
   "h": 480,
@@ -737,6 +835,17 @@
   "prompt": "The same dragon lies defeated on the ground, long body slack in loose curves, head resting flat, eyes closed. Seen from the side at ground level. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
   "ref": [
    "../../.work/paint/i_dragon_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_spider_strike",
+  "w": 832,
+  "h": 576,
+  "seed": 1074,
+  "prompt": "The same spider lunges to the right, front legs raised high, fangs spread. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_spider_idle.png"
   ],
   "refmax": 704
  },
@@ -752,6 +861,17 @@
   "refmax": 704
  },
  {
+  "id": "i_fish_strike",
+  "w": 832,
+  "h": 576,
+  "seed": 1076,
+  "prompt": "The same fish lunges to the right in mid-air with jaws wide open, body curved like a bow, fins streaming. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_fish_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
   "id": "i_fish_down",
   "w": 832,
   "h": 480,
@@ -759,6 +879,17 @@
   "prompt": "The same fish lies dead on its side on the ground, fins limp, mouth slightly open. Seen from the side at ground level. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
   "ref": [
    "../../.work/paint/i_fish_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_qilin_strike",
+  "w": 832,
+  "h": 576,
+  "seed": 1078,
+  "prompt": "The same qilin charges to the right with head lowered, horns forward, flaming mane streaming behind. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_qilin_idle.png"
   ],
   "refmax": 704
  },

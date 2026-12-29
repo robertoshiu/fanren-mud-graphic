@@ -7,7 +7,7 @@ import { startItems } from './itemskin.js';
 import { startPanels } from './panels.js';
 import { startMap } from './mapart.js';
 import { createSpells, melee, wants } from './spells.js';
-import { CAST, castOf, dyeOf, EFFECTS, RAISE, sceneOf } from './catalog.js';
+import { CAST, castOf, dyeOf, EFFECTS, isLead, RAISE, sceneOf } from './catalog.js';
 
 const Q = new URLSearchParams(location.search), base = new URL('.', import.meta.url).href;
 const G = window.FANREN_GFX, stage = G?.stage, column = document.querySelector('.console');
@@ -56,7 +56,7 @@ async function start() {
       if (!painter.has(id)) { painter.warm(id); if (gave) return null; } // 剛加入的人原畫還沒到：先不畫，寧可晚一拍也不閃出程式人偶
       // 同一種妖獸：大小與前後各有不同，不像複製貼上（依代號決定，每次都一樣）
       const n = a.shape === 'beast' ? [...String(ref)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) : 0, vary = n ? ((n >> 3) % 21 - 10) / 100 : 0;
-      const scale = (a.rank === 'boss' ? 1.14 : a.rank === 'elite' ? 1.06 : 1) * (1 + vary); return { id, scale, tall: scale * CAST[id].tall + CAST[id].fly, dye: ref === 'me' || a.look || a.rank === 'boss' ? null : dyeOf(a.name), near: n ? ((n >> 9) % 9) / 100 : 0 };
+      const scale = (a.rank === 'boss' ? 1.14 : a.rank === 'elite' ? 1.06 : 1) * (1 + vary); return { id, scale, tall: scale * CAST[id].tall + CAST[id].fly, dye: ref === 'me' || a.look || isLead(a.name) ? null : dyeOf(a.name), near: n ? ((n >> 9) % 9) / 100 : 0 };
     },
     render({ V, figures, sky, dim, shake, still, look }) {
       if (codex.on) return; // 畫布借給圖鑑了
