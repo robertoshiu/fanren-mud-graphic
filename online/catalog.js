@@ -93,7 +93,7 @@ const LORDS = [
 ];
 
 // 引擎送來的人物 → 原畫代號。先看專屬，再看身分；同一個名字每次都是同一套
-const nameId = (name) => NAME_OF.get(name) || null;
+const nameId = (name) => NAME_OF.get(name) || NAME_OF.get(name.replace(/（.*$/, '')) || null; // 「狐三（天狐聖城）」也是狐三
 export const isLead = (name) => LEADS.has(name);
 export function castOf(a, ref) {
   if (ref === 'me' || a.kind === 'player') return first(a.female ? 'hera' : 'hero');

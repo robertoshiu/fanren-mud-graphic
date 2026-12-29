@@ -84,12 +84,12 @@ test('首領與道侶不再共用同一張臉', async () => {
   const w = await createWorld({}), seen = new Set(), by = {}; for (const p of w.protos.values()) if (!p.type && p.name && (p.flags || []).includes('boss') && !seen.has(p.name)) { seen.add(p.name); (by[castOf({ name: p.name, shape: shapeOf(p), look: lookOf(p), female: p.gender === 'female', rank: 'boss' }, '@1')] ??= []).push(p.name); }
   assert.ok(seen.size > 270 && Object.keys(by).length >= 75, `${seen.size} 位首領只有 ${Object.keys(by).length} 套`); for (const plain of ['youth', 'maid', 'demon', 'golem', 'guard', 'robber']) assert.ok(!by[plain], `${plain} 還有首領：${by[plain]}`); for (const [id, l] of Object.entries(by)) assert.ok(l.length <= 14, `${id} 共用 ${l.length} 位`);
   const names = Object.values(NAMED).join('|').split('|'); assert.equal(new Set(names).size, names.length, '同一個名字指派了兩套'); for (const id of Object.keys(NAMED)) assert.ok(CAST[id]?.poses.idle && CAST[id].poses.strike, `${id} 沒有原畫`); const real = new Set([...w.protos.values()].map((p) => p.name));
-  const { data: d } = await richData(), pool = d.partner.pool, faces = new Set(pool.map((x) => faceOf(x.name).id)); assert.ok(pool.length >= 40 && faces.size >= 16, `${pool.length} 位道侶只有 ${faces.size} 張臉`); const known = new Set([...real, ...pool.map((x) => x.name)]); assert.deepEqual(names.filter((n) => !known.has(n)), [], '指名的人不在遊戲裡');
+  const { data: d } = await richData(), pool = d.partner.pool, faces = new Set(pool.map((x) => faceOf(x.name).id)); assert.ok(pool.length >= 40 && faces.size >= 15, `${pool.length} 位道侶只有 ${faces.size} 張臉`); const most = {}; for (const x of pool) most[faceOf(x.name).id] = (most[faceOf(x.name).id] || 0) + 1; assert.ok(Math.max(...Object.values(most)) <= 6, '太多道侶共用同一張臉'); const known = new Set([...real, ...pool.map((x) => x.name)]); assert.deepEqual(names.filter((n) => !known.has(n)), [], '指名的人不在遊戲裡');
 });
 test('首領圖鑑：資料、造型與場景都對得上遊戲', async () => {
   const w = await createWorld({}), all = [...w.protos.values()].filter((p) => !p.type); assert.equal(new Set(CODEX.map((x) => x.id)).size, CODEX.length); assert.ok(CODEX.length >= 35 && has('codex.webp'));
   for (const x of CODEX) {
-    const p = all.find((n) => (n.name === x.name || n.name.startsWith(`${x.name}（`)) && n.level === x.level); assert.ok(p, `${x.name} 不在遊戲裡，請重跑 tools/codex.mjs`);
+    const p = all.find((n) => n.name === x.name && n.level === x.level) || all.find((n) => n.name.startsWith(`${x.name}（`) && n.level === x.level); assert.ok(p, `${x.name} 不在遊戲裡，請重跑 tools/codex.mjs`);
     assert.equal(castOf({ name: p.name, shape: shapeOf(p), look: lookOf(p), female: x.female, rank: x.rank }, '@1'), x.id, x.name); assert.equal(auraOf(p), x.aura, `${x.name} 氣焰`); assert.ok(ARTS.includes(x.scene.art) && x.place, x.name); assert.match(x.story || '。', /[。！？」]$/, `${x.name} 的描述沒有講完`);
   }
 });

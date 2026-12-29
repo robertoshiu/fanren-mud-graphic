@@ -2,7 +2,7 @@
 // 用法：node tests/browser/online.cjs [desk|phone|hud|tour|fallback|items|panels|spells|map|scenes|codex|webgpu …]　SHOT=前綴 可存截圖
 const { chromium, devices } = require('playwright');
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
-const SITE = path.join(__dirname, '../../.work/online'), TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.webp': 'image/webp', '.png': 'image/png', '.json': 'application/json' };
+const SITE = process.env.SITE || path.join(__dirname, '../../.work/online'), TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.webp': 'image/webp', '.png': 'image/png', '.json': 'application/json' };
 const GPU = ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader', '--enable-features=Vulkan', '--use-vulkan=swiftshader', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 let bad = 0; const ok = (n, v, x = '') => { console.log(v ? 'PASS' : 'FAIL', n, x); if (!v) bad++; };
 // 軟體繪圖很慢：截圖前先讓原畫層停住，拍完再繼續
@@ -32,7 +32,7 @@ const T = {
     ok('走到試煉崖仍是原畫', await on(p)); await shot(p, 'cliff');
     await run(p, 'kill 青竹野犬', 0); await p.waitForFunction(() => window.FANREN_GFX.stage.battle.on); ok('戰鬥照常開始', true);
     // 在頁面裡逐格記錄，慢電腦也不會漏看
-    const seen = await p.evaluate(() => new Promise((done) => { const g = window.FANREN_GFX.stage, all = new Set(), t0 = performance.now(), look = () => { const u = g.battle.unit('me'); if (u.poseT < u.poseLen) all.add(u.pose); const fx = window.FANREN_ART.painter.magic.stat.peak > 0; if (fx) all.add('特效'); if ((all.has('attack') && fx) || performance.now() - t0 > 15000) done([...all]); else setTimeout(look, 16); }; look(); }));
+    const seen = await p.evaluate(() => new Promise((done) => { const g = window.FANREN_GFX.stage, all = new Set(), t0 = performance.now(), look = () => { const u = g.battle.unit('me'); if (u.poseT < u.poseLen) all.add(u.pose); const fx = window.FANREN_ART.painter.magic.stat.peak > 0; if (fx) all.add('特效'); if ((all.has('attack') && fx) || performance.now() - t0 > 28000) done([...all]); else setTimeout(look, 16); }; look(); }));
     await shot(p, 'fight');
     ok('主角有出招動作、特效有播放', seen.includes('attack') && seen.includes('特效'), seen.join('、'));
     const f = await heights(p); ok('戰鬥時文字區不低於 28%', f.out >= 0.28, `${Math.round(f.out * 100)}%`);

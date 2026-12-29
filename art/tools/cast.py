@@ -50,7 +50,7 @@ if FACE:
     det = cv2.FaceDetectorYN.create(FACE, '', (320, 320), .5, .3, 50)
     for who, ps in data.items():
         for p, q in ps.items():
-            if p == 'face' or 'head' in q or not os.path.exists(os.path.join(OUT, f'{who}.{p}.webp')): continue
+            if p in ('face', 'moved') or 'head' in q or not os.path.exists(os.path.join(OUT, f'{who}.{p}.webp')): continue
             im = Image.open(os.path.join(OUT, f'{who}.{p}.webp')).convert('RGBA'); flat = Image.new('RGB', im.size, (200, 200, 200)); flat.paste(im, (0, 0), im); best = (0, 0)
             for r in {'down': (-90, -75, -105), 'hurt': (0, -30, 30, -60, 60)}.get(p, (0,)):
                 a = np.asarray(flat.rotate(r, expand=True, fillcolor=(200, 200, 200)))[:, :, ::-1].copy(); det.setInputSize((a.shape[1], a.shape[0])); f = det.detect(a)[1]
@@ -58,9 +58,12 @@ if FACE:
             q['head'] = round(best[1] / im.height, 4) if best[0] > .75 else 0
 # 量不準的（低頭、被頭髮或法術擋住），以頭的大小目測校正
 TUNE = {'molady_strike': 1.25, 'guqian_strike': 1.25, 'chengtian_strike': 1.20, 'wangtian_strike': 1.28, 'dongxuan_strike': 1.12, 'yuanyao_strike': 1.10, 'heidao_strike': 1.12, 'bingfeng_strike': 1.08, 'yecha_strike': 1.08, 'heidao_hurt': .87, 'laozu_hurt': .90, 'guimu_strike': .86, 'xiongshan_hurt': .94}
+FACEX = {'guhuo': .10, 'leshang': .084}                                    # 頭旁有大件物品（金輪、神鳥杖）的，頭像往臉的方向移
+for who, dx in FACEX.items():
+    if who in data and not data[who].get('moved'): data[who]['face'][0] = round(data[who]['face'][0] + dx, 3); data[who]['moved'] = 1
 for who, ps in data.items():
     for p, q in ps.items():
-        if p != 'face' and 'area' in q and 'area' in ps.get('idle', {}):
+        if p not in ('face', 'moved') and 'area' in q and 'area' in ps.get('idle', {}):
             q['h'] = round((ps['idle']['area'] / q['area']) ** .5, 3)
             a, b = ps['idle'].get('head'), q.get('head')
             if a and b and p != 'idle' and ps['idle']['wide'] < .85:
@@ -70,5 +73,5 @@ for who, ps in data.items():
             if p == 'down': q['h'] = round(min(q['h'], 1.25 * max(1, ps['idle']['wide']) / q['wide']), 3)      # 躺平後的長度有上限
 if os.path.exists(os.path.join(OUT, '.flip.png')): os.remove(os.path.join(OUT, '.flip.png'))
 json.dump(data, open(book, 'w'), indent=1, ensure_ascii=False)
-js = ',\n'.join('  %s: { face: %s, poses: { %s } }' % (w, json.dumps(ps.get('face')), ', '.join('%s: [%s, %s, %s]' % (p, q.get('h', 1), q['foot'], q['span']) for p, q in ps.items() if p != 'face')) for w, ps in sorted(data.items()))
+js = ',\n'.join('  %s: { face: %s, poses: { %s } }' % (w, json.dumps(ps.get('face')), ', '.join('%s: [%s, %s, %s]' % (p, q.get('h', 1), q['foot'], q['span']) for p, q in ps.items() if p not in ('face', 'moved'))) for w, ps in sorted(data.items()))
 open(os.path.join(HERE, '..', '..', 'online', 'cast.gen.js'), 'w', encoding='utf-8').write('// 由 art/tools/cast.py 產生，請勿手改。每個姿勢：[相對站姿的高度, 腳底中心在圖寬的位置, 腳距]\nexport const MEASURED = {\n' + js + '\n};\n')
