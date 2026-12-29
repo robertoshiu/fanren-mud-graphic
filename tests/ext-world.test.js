@@ -20,6 +20,7 @@ test('四種出身：等級、位面正確，且都拿得到場景資料與擴�
     assert.match(player.room().zone, new RegExp(`^w-${plane}-`));
     const scene = w.d.view.scene(player, player.room());
     assert.ok(scene.biome && scene.qi && Array.isArray(scene.actors), id);
+    assert.ok(scene.near.length <= 8 && scene.near.every((n) => n.id && n.name && n.biome && n.seed), `${id} 隔壁房`);
     assert.equal(w.d.ui.build(player, 'cave').established, false);
     assert.equal(w.extraPanels.furnace(player).opened, false);
   }

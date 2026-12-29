@@ -97,6 +97,8 @@ def shelves(s, W, y0, y1, H, m, items, rows=6):
 def flag(x, y, h, m, w=1.3, hh=1.6, pole='wood', lean=0): line([(x, y, 0), (x + lean * h, y, h)], .06, pole); box(x + lean * h * .8 + w / 2, y, h - hh - .1, w, .05, hh, m, 1, 0)
 def flame(x, y, z, r, m): ball(x, y, z, r, m, 1.7)
 def brazier(x, y, h, m, f, r=.45): post(x, y, 0, .09, h, m); cone(x, y, h, r * .5, r * .8, m, r); flame(x, y, h + r * 1.4, r * .65, f)
+def skyisle(x, y, z, s, wall, tile, rock='rock'):
+    peak(f'sky{x}', x, y, z - 3.4 * s, 2.6 * s, 3.4 * s, M[rock], 3, abs(x) + 1, 50).scale = (1, 1, 1); cone(x, y, z - 5.2 * s, .3 * s, 3.2 * s, rock, 2.2 * s, 9); house(x, y, 3.0 * s, 2.4 * s, 1.5 * s, wall, tile, z, 0, 1); [ball(x + a * s, y - 1, z, .7 * s, 'leaf', .7) for a in (-1.9, 1.9)]
 SKY = {}
 def sky(lo, hi, s=1.1): SKY.update(lo=lo, hi=hi, s=s, lamps=[])
 def lamp(x, y, z, c, e, r=1.5): SKY['lamps'].append((x, y, z, c, e, r))
@@ -153,7 +155,7 @@ def heavengate():
     ground('cloud', .1); tiles('stone', 2.2, 11, 7, .06); [box(0, 10.6 + q * .5, q * .2, 13 - q * .3, .55, .2, 'stone') for q in range(7)]; Z = 1.4
     for x in (-6.0, -2.4, 2.4, 6.0): post(x, 15, Z, .5, 5.4 if abs(x) < 3 else 4.0, 'stone', 1, 26); line([(x + .62 * math.cos(k * .8), 15 + .62 * math.sin(k * .8), Z + .3 + k * .26) for k in range(14)], .16, 'gold')
     for x, z, w in ((-4.2, 5.2, 4.2), (4.2, 5.2, 4.2), (0, 6.4, 5.0)): box(x, 15, z, w, 1.0, .9, 'stone'); roof(x, 15, z + 1.0, w + 2.2, 3.4, 1.5, 1, .7, .6)
-    clouds('cloud', 26, -20, -7.5, 9, 20, -.4, 1.6); clouds('cloud', 26, 7.5, 20, 9, 20, -.4, 1.6); clouds('cloud', 30, -40, 40, 26, 50, -3, 3, (3, 6)); [house(x, 46, 5, 4, 3, 'stone', 'gold', z) for x, z in ((-22, 9), (20, 11), (30, 7))]
+    clouds('cloud', 26, -20, -7.5, 9, 20, -.4, 1.6); clouds('cloud', 26, 7.5, 20, 9, 20, -.4, 1.6); clouds('cloud', 30, -40, 40, 26, 50, -3, 3, (3, 6)); col(rock=(.45, .42, .38), leaf=(.20, .38, .20)); [skyisle(x, 46, z, 1.5, 'stone', 'gold') for x, z in ((-23, 13), (24, 15))]
 # ---------- 陣台與洞窟 ----------
 @scene
 def warp():
@@ -165,18 +167,18 @@ def warp():
 def swords():
     col(rock=(.24, .27, .30), earth=(.27, .28, .27), steel=((.28, .31, .34), .5, .5), rust=(.26, .13, .07), idol=(.34, .36, .37), far2=(.42, .49, .56), grass=(.36, .33, .20)); sky((.70, .75, .80), (.32, .40, .50))
     ground('earth', .16, edge=lambda x, y, z: z + max(0, y - 9) * .16 + max(0, abs(x) - 6) * .10); tuft('grass', 3500, -16, 16, 1, 14, (.15, .45), 4.5)
-    box(0, 17, .8, 2.3, .45, 9.6, 'idol', 1, .15); cone(0, 17, 10.2, 1.1, 1.8, 'idol', .1, 4); 
+    box(0, 17, .8, 1.9, .4, 7.0, 'idol'); box(0, 17, 7.8, 3.0, .7, .55, 'idol'); post(0, 17, 8.3, .32, 2.2, 'rust'); ball(0, 17, 10.8, .55, 'idol')
     for _ in range(95):
         x, y = R.uniform(-14, 14), R.uniform(8, 22)
         if abs(x) < 5.6 and y < 10 or abs(x) < 1.9: continue
-        g, h, t = max(0, y - 9) * .16 + max(0, abs(x) - 6) * .10, R.uniform(1.2, 2.3), R.uniform(-.16, .16); line([(x, y, g - .1), (x + t * h, y, g + h)], .065, R.choice(['steel', 'steel', 'rust'])); box(x + t * h * .72, y, g + h * .72, .5, .12, .1, 'rust', 1, 0, 0)
+        g, h, t = max(0, y - 9) * .16 + max(0, abs(x) - 6) * .10, R.uniform(1.2, 2.3), R.uniform(-.16, .16); line([(x, y, g - .1), (x + t * h, y, g + h)], .065, R.choice(['steel', 'steel', 'rust'])); box(x + t * h * .72, y, g + h * .72, .24, .12, .12, 'rust', 1, 0, 0); ball(x + t * h, y, g + h, .09, 'rust')
     [line([(s * 1.3, 16.7, 7 - k * .4), (s * 4, 15.4, 3.4), (s * 7, 13.5, 1.3)], .09, 'rust') for s in (-1, 1) for k in (0, 5)]; [boulder(s * 8.6, 6.4, 0, 1.3, M['rock'], 1, 5 + s) for s in (-1, 1)]; fars(FAR)
 @scene
 def jadealtar():
     col(stone=(.72, .75, .72), jade=(.35, .62, .50), gold=((.62, .38, .09), .4, .3), cloud=(.94, .82, .62), far2=(.80, .72, .60), tile=(.25, .48, .42)); sky((1, .86, .62), (.50, .70, .86), 1.2)
-    ground('cloud', .1, 60); tiles('stone', 2.2, 10, 12, .06); [disc(0, 15.5, h / 2, r, h, 'stone') for r, h in ((7.4, .9), (5.6, 1.8), (3.8, 2.7))]; [post(math.cos(a) * r, 15.5 + math.sin(a) * r, h, .1, .7, 'stone') for r, h, n in ((7.2, .9, 40), (5.4, 1.8, 32), (3.6, 2.7, 24)) for a in [k / n * math.tau for k in range(n)]]; [ring(0, 15.5, h + .7, r, .07, 'stone') for r, h in ((7.2, .9), (5.4, 1.8), (3.6, 2.7))]
+    ground('cloud', .1, 60); tiles('stone', 2.2, 10, 12, .06); [disc(0, 15.5, h / 2, r, h, 'stone') for r, h in ((7.4, .9), (5.6, 1.8), (3.8, 2.7))]; [ring(0, 15.5, h, r, .16, 'gold') for r, h in ((7.4, .9), (5.6, 1.8), (3.8, 2.7))]; post(0, 15.5, 2.7, .5, 1.2, 'gold'); post(0, 15.5, 3.9, .85, .4, 'gold')
     [box(0, 8.6 + q * .42, q * .25, 2.8, .45, .26, 'stone') for q in range(11)]; [(post(s * 6.6, 9.4, 0, .5, 1.1, 'gold'), post(s * 6.6, 9.4, 1.1, .7, .35, 'gold'), box(s * 9.4, 12, 0, .9, .9, 5.4, 'jade', 1, .1), spire(s * 9.4, 12, 6.6, .55, 'jade', 0, 4)) for s in (-1, 1)]
-    clouds('cloud', 60, -50, 50, 26, 54, -3, 2, (3, 7)); [house(x, 48, 6, 4, 4, 'stone', 'tile', z, 0, 1) for x, z in ((-20, 6), (22, 8), (2, 10))]
+    clouds('cloud', 60, -50, 50, 26, 54, -3, 2, (3, 7)); col(rock=(.45, .42, .38), leaf=(.20, .38, .20)); [skyisle(x, 48, z, 1.6, 'stone', 'tile') for x, z in ((-21, 13), (23, 16))]
 @scene
 def mine():
     col(rock=(.21, .16, .13), wood=(.28, .16, .08), iron=(.12, .12, .13)); glow('cy', (.15, .65, 1), 1.6); glow('jd', (.15, .9, .5), 1.4); glow('oil', (1, .55, .15), 5); sky((.2, .2, .2), (.2, .2, .2), .3); lamp(0, 3, 6, (1, .75, .5), 600); lamp(-6, 9, 3, (.3, .7, 1), 260); lamp(6, 11, 3, (.3, 1, .7), 220)
@@ -215,7 +217,7 @@ def nest():
 @scene
 def forge():
     col(rock=(.15, .11, .10), stone=(.20, .16, .15), iron=((.13, .13, .14), .5, .6), wood=(.17, .09, .05), steel=((.34, .34, .36), .4, .7)); glow('fire', (1, .32, .04), 4); sky((.2, .2, .2), (.2, .2, .2), .28); lamp(0, 3, 6.5, (1, .8, .65), 550); lamp(0, 11, 2.4, (1, .4, .1), 900)
-    cavern('rock', tips=10); cone(0, 15, 0, 3.6, 6.4, 'stone', 1.7, 10); cone(0, 15, 6.2, 1.7, 2.6, 'stone', 1.3, 10); ball(0, 12.1, 1.7, 1.25, 'fire', 1, 1, .4); [box(s * 1.6, 11.9, 0, .5, .8, 3.2, 'stone') for s in (-1, 1)]; box(0, 11.9, 3.0, 3.8, .8, .5, 'stone')
+    cavern('rock', tips=10); disc(0, 14.6, .3, 4.6, .6, 'stone'); ball(0, 14.8, 3.2, 3.3, 'stone', .92); [ring(0, 14.8, z, r, .16, 'iron') for z, r in ((1.9, 3.05), (4.4, 3.0), (5.6, 2.1))]; cone(0, 14.8, 5.9, 1.7, 1.2, 'iron', 1.2); ball(0, 11.75, 2.5, 1.15, 'fire', 1, 1, .35); ring(0, 11.7, 2.5, 1.3, .2, 'iron', (P2, 0, 0)); [ball(s * 2.2, 12.3, 3.6, .35, 'fire') for s in (-1, 1)]; ball(0, 14.8, 7.3, .8, 'fire', 1.4)
     for s in (-1, 1): box(s * 5.4, 9.8, 0, .8, .8, .7, 'wood'); box(s * 5.4, 9.8, .7, 1.7, .6, .45, 'iron'); [line([(s * (3.2 + k * 1.8), 11 + k, 8.2), (s * (3.2 + k * 1.8), 11 + k, 4.6 + k * .4)], .06, 'iron', 6) for k in range(3)]; box(s * 7.8, 11.4, 2.6, 2.6, .2, .2, 'wood'); [box(s * (6.8 + k * .5), 11.3, .5, .14, .06, 2.7, 'steel') for k in range(5)]
     line([(-3.4, 13, .8), (-1.5, 13, 1.2)], [.8, .2], 'wood'); [ball(R.uniform(-3, 3), 11, R.uniform(2, 7), .04, 'fire') for _ in range(40)]
 # ---------- 水澤 ----------

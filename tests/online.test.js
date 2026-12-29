@@ -13,6 +13,7 @@ import { createWorld } from '../core/fanren-index.js';
 import { shapeOf } from '../core/content/shapes.js';
 import { lookOf } from '../core/content/looks.js';
 import { BIOMES } from '../core/content/biome-types.js';
+import { biomeOf } from '../core/daemons/view.js';
 const DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '../online/assets');
 const has = (f) => fs.existsSync(path.join(DIR, f));
 
@@ -54,6 +55,14 @@ test('動作：受擊、倒地用各自的姿勢，不是把站姿轉倒', () =>
   assert.match(swing('thrust'), /ready>strike>guard/); assert.match(swing('chop'), /ready>chop/); assert.match(swing('cast'), /cast/); assert.notEqual(swing('thrust'), swing('chop'));
   const fall = play((t) => ({ falling: Math.min(1, t / 1900) }), 1200); assert.equal(fall.pose, 'down'); assert.ok(fall.rot === undefined);
   assert.ok(play((t) => ({ falling: Math.min(1, t / 1900 + 0.5) }), 900).gone > 0.5);
+});
+test('每間房都有原畫場景，而且夠分散', async () => {
+  const w = await createWorld({}), used = {}; let n = 0;
+  for (const r of w.rooms.values()) { const biome = biomeOf(r.id)?.[0] || 'mountain', s = sceneOf(r, { biome, seed: w.d.login.roomNum(r.id) || 7, indoor: false }); assert.ok(ARTS.includes(s?.art), r.id); used[s.art] = (used[s.art] || 0) + 1; n++; }
+  assert.equal(ARTS.length, 60); assert.deepEqual(ARTS.filter((a) => !used[a]), [], '有場景沒人用');
+  const [top, k] = Object.entries(used).sort((a, b) => b[1] - a[1])[0]; assert.ok(k / n < 0.05, `${top} 用在 ${k} 間`);
+  const at = (name, biome) => sceneOf({ id: 'w-x-y/z', name }, { biome, seed: 4 }).art;
+  assert.equal(at('外城傳送廣場', 'altar'), 'warp'); assert.equal(at('萬法藏經樓', 'sect'), 'library'); assert.equal(at('冥河黑霧灣', 'water'), 'styx'); assert.equal(at('天淵城門', 'town'), 'citygate'); assert.equal(at('修羅蛛聖巢', 'cave'), 'nest');
 });
 test('鏡頭震動在低幀率也會平息，不會越震越大', () => {
   for (const ms of [8, 16, 33, 60, 100, 200, 400]) { let x = 0, v = 1, top = 0; for (let t = 0; t < 2000; t += ms) { [x, v] = settle(x, v, ms); top = Math.max(top, Math.abs(x)); } assert.ok(top <= 0.06 && Math.abs(x) < 0.001, `每格 ${ms} 毫秒：最大 ${top}，最後 ${x}`); }
