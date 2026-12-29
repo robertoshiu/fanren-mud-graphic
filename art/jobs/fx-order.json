@@ -110,5 +110,58 @@
    "bind_chain",
    "arcs"
   ]
+ },
+ "x_arc": {
+  "cols": 2,
+  "rows": 2,
+  "names": [
+   "slash",
+   "cleave",
+   "kick",
+   "sweep"
+  ]
+ },
+ "x_line": {
+  "cols": 1,
+  "rows": 4,
+  "names": [
+   "stab",
+   "lunge",
+   "whip",
+   "club"
+  ]
+ },
+ "x_hit": {
+  "cols": 2,
+  "rows": 3,
+  "names": [
+   "fist",
+   "claw",
+   "fangs",
+   "impact",
+   "clash",
+   "puff"
+  ]
+ },
+ "x_lunge": {
+  "cols": 1,
+  "rows": 1,
+  "names": [
+   "lunge"
+  ]
+ },
+ "x_claw": {
+  "cols": 1,
+  "rows": 1,
+  "names": [
+   "claw"
+  ]
+ },
+ "x_fangs": {
+  "cols": 1,
+  "rows": 1,
+  "names": [
+   "fangs"
+  ]
  }
 }

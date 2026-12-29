@@ -13,6 +13,9 @@ export const KIT = {
 };
 const SOLO = new Set(['paper', 'seal', 'chime', 'sky', 'beam', 'blades', 'orb', 'fan', 'gale', 'bind', 'rain', 'palm']);
 export const wants = (c) => SOLO.has(c.cut) || !!c.e.swords;
+// 近戰：兵器與拳腳劃過空中留下的筆觸。沒有靈根時用原畫本色，有靈根才染色
+export const MELEE = new Set(['crescent', 'needle', 'cross', 'cleft', 'wide', 'lash', 'ram', 'quake', 'lance', 'fist', 'heel', 'claws', 'fangs']);
+export const melee = (c) => MELEE.has(c.cut) && !c.e.swords;
 
 export function createSpells({ lite = () => false } = {}) {
   let left = [];                                            // 命中之後自己散去的圖樣，不受這一招的長度限制
@@ -57,13 +60,44 @@ export function createSpells({ lite = () => false } = {}) {
       for (let i = 0; i < 3; i++) { const s = (k - i * 0.10) / HIT; if (s > 0 && s < 1.3) add('arcs', lerp(hx + dir * P.size * 0.1, tx, Math.min(1.1, s)), lerp(hy - P.size * 0.24, cy, clamp(s)), S * (0.34 + s * 0.42), { flip: dir, rot: Math.atan2(cy - hy, Math.abs(tx - hx)) * dir, a: clamp(s * 6) * (1 - i * 0.18), dis: clamp((s - 0.85) / 0.45), tint: e.el ? c.color : null, glow: 0.7 }); }
     } else if (c.cut === 'sky') sky(add, c, P, { K, k, g, S, tx, ty, cy, charge });
     else if (c.cut === 'bind' && k > 0) {
-      const s = out(f); if (k < HIT) { for (let i = 0; i < 4; i++) { const q = s - i * 0.10; if (q > 0) { const [x, y] = track(q, 0.10 * Math.sin(i * 2 + k * 9)); add('orb', x, y, S * (0.22 - i * 0.03), { tint: c.color, a: 0.9 - i * 0.2, rot: k * 12, glow: 0.8, wob: 1 }); } } }
+      const s = out(f); if (c.arm === 'whip') { const span = Math.abs(tx - hx) + P.size * 0.2; add('whip', hx + dir * span / 2, cy - P.size * 0.12, 0, { w: span, h: S * 0.36, flip: dir, wipe: [s, clamp((k - HIT) / 0.3), 0], tint: e.el ? c.color : null }); } // 鞭子自己捲過去
+      else if (k < HIT) { for (let i = 0; i < 4; i++) { const q = s - i * 0.10; if (q > 0) { const [x, y] = track(q, 0.10 * Math.sin(i * 2 + k * 9)); add('orb', x, y, S * (0.22 - i * 0.03), { tint: c.color, a: 0.9 - i * 0.2, rot: k * 12, glow: 0.8, wob: 1 }); } } }
     } else if (c.cut === 'palm' && k > -0.1) {
       const s = out((k + 0.1) / (HIT + 0.1)), h = S * lerp(0.35, 0.86, s), dye = e.el && e.el !== 'metal' ? c.color : null; // 掌印本來就是金色
       add('palm', lerp(fx + dir * P.size * 0.42, tx, s) + beyond, lerp(hy, cy, s), h, { flip: dir, a: clamp((k + 0.1) * 9), dis: miss ? g : clamp(g * 1.2), tint: dye, glow: 0.9 });
       if (!lite() && s < 1) add('palm', lerp(fx + dir * P.size * 0.42, tx, Math.max(0, s - 0.14)), lerp(hy, cy, s), h * 0.86, { flip: dir, a: 0.4, dis: 0.35, tint: dye, glow: 0.3 });
     }
     return L;
+  }
+
+  // 近戰的一招。筆觸在出手那一刻現出（頭快、尾慢），命中後從尾端乾掉
+  function strike(c, P) {
+    const L = [], e = c.e, S = P.size * (e.ally ? 0.78 : e.big ? 1.22 : 1), dir = P.dir, k = c.t / c.len, seed = c.seed || 0, [tx, ty] = P.to, cy = ty - P.size * 0.5, fx = P.from[0] + (P.dx || 0), dye = e.el ? c.color : null, tilt = (rnd(seed, 3) - 0.5) * 0.3, heavy = c.arm === 'blade' || c.arm === 'staff';
+    const add = (art, x, y, h, o = {}) => { L.push({ art, x, y, h, rot: 0, a: 1, dis: 0, tint: dye, mix: 0.72, glow: 0.55, flip: dir, seed: rnd(seed, L.length + 2), ...o }); };
+    const sw = (from, d = 0) => { const q = k - d; return [out((q - from) / (HIT - from - 0.02)), clamp((q - 0.40) / 0.50) ** 0.8]; }, seen = (w) => w[0] > 0.02 && w[1] < 1, end = clamp((k - 0.55) / 0.45), past = e.result === 'dodge' ? dir * P.size * 0.25 * clamp((k - HIT) / 0.5) : 0;
+    const arc = (art, o = {}) => { const w = sw(o.from ?? 0.16, o.late || 0); if (seen(w)) add(art, tx - dir * P.size * (o.back ?? 0.26) + past, cy + P.size * (o.y || 0), S * (o.h || 1.15) * (0.9 + 0.1 * w[0]), { rot: dir * (o.rot || 0), wipe: [w[0], w[1], 1], flop: o.up, dis: end * 0.7, ...o.more }); };
+    const line = (art, len, o = {}) => { const w = sw(o.from ?? 0.20, o.late || 0), x1 = tx + dir * P.size * (o.over ?? 0.30) + past, a = dir * (o.rot || 0); if (seen(w)) add(art, x1 - dir * Math.cos(a) * S * len / 2, cy + P.size * (o.y || 0) - dir * Math.sin(a) * S * len / 2, 0, { w: S * len, h: S * (o.fat || 0.2), rot: a, wipe: [w[0], w[1], 0], dis: end * 0.7, ...o.more }); };
+    const up = c.move === 'rise' || c.move === 'drag' || c.move === 'uppercut', edge = c.arm === 'blade' ? 'cleave' : 'slash';
+    switch (c.cut) {
+      case 'crescent': arc(edge, { rot: tilt + (up ? -0.25 : 0.2), up, h: edge === 'cleave' ? 1.2 : 1.15 }); if (e.big && !lite()) { arc(edge, { rot: tilt - 0.5, up: !up, late: 0.10, h: 1.35 }); const q = clamp((k - HIT) / 0.5); if (q > 0 && q < 1) add(edge, tx + dir * P.size * (0.05 + out(q) * 0.8), cy, S * 0.95, { dis: q, a: 0.9, rot: dir * 0.1 }); } break; // 重招：反手再一刀，劍氣透體而出
+      case 'cross': arc(edge, { rot: 0.62 + tilt }); arc(edge, { rot: -0.62 + tilt, up: true, late: 0.10 }); if (e.big && !lite()) arc(edge, { rot: tilt, late: 0.18, h: 1.4 }); break;
+      case 'cleft': arc('cleave', { rot: -0.18, h: e.big ? 1.32 : 1.2, y: -0.06, back: 0.20, from: 0.20 }); break;
+      case 'wide': { const w = sw(0.14); if (seen(w)) add('sweep', tx - dir * P.size * 0.18 + past, cy + P.size * 0.06, 0, { w: S * 1.55, h: S * 0.62, rot: dir * (-0.10 + tilt * 0.4), wipe: [w[0], w[1], 0], dis: end * 0.7 }); if (e.big && !lite()) { const v = sw(0.14, 0.12); if (seen(v)) add('sweep', tx - dir * P.size * 0.10, cy - P.size * 0.18, 0, { w: S * 1.7, h: S * 0.55, rot: dir * 0.22, flip: -dir, wipe: [v[0], v[1], 0], dis: end * 0.7 }); } break; }
+      case 'needle': line('stab', 1.55, { fat: 0.24, rot: tilt * 0.4 }); if (e.big && !lite()) { line('stab', 1.4, { fat: 0.20, rot: 0.14, y: 0.12, late: 0.07 }); line('stab', 1.4, { fat: 0.20, rot: -0.14, y: -0.14, late: 0.13 }); } break;
+      case 'lance': line('lunge', 1.85, { fat: 0.30, over: 0.42 }); if (e.big && !lite()) { line('lunge', 1.6, { fat: 0.24, rot: 0.13, y: 0.14, over: 0.36, late: 0.08 }); line('lunge', 1.6, { fat: 0.24, rot: -0.13, y: -0.16, over: 0.36, late: 0.14 }); } break;
+      case 'lash': { const x0 = fx + dir * P.size * 0.30, span = Math.abs(tx - x0) + P.size * 0.22, w = sw(0.12); if (seen(w)) add('whip', x0 + dir * span / 2, cy - P.size * 0.10, 0, { w: span, h: S * 0.42 * (1 - 0.35 * w[0]), rot: dir * 0.05, wipe: [w[0], w[1], 0], dis: end * 0.7 }); break; }
+      case 'ram': { const w = sw(0.16); if (seen(w)) { add('sweep', tx - dir * P.size * 0.30 + past, cy + P.size * 0.10, 0, { w: S * 1.35, h: S * 0.50, rot: dir * -0.16, wipe: [w[0], w[1], 0], dis: end * 0.7 }); } line('club', 0.95, { fat: 0.30, over: 0.06, y: -0.04 }); break; }
+      case 'quake': { const w = sw(0.18), H = S * (e.big ? 1.7 : 1.35); if (seen(w)) add('club', tx - dir * P.size * 0.06, ty - H * 0.5, 0, { w: H, h: S * 0.34, flip: 1, rot: Math.PI / 2 + dir * 0.10, wipe: [w[0], w[1], 0], dis: end * 0.7 }); break; } // 自上而下砸到地面
+      case 'fist': { const n = e.big && !lite() ? 3 : 1; for (let i = 0; i < n; i++) { const go = 0.08 + i * 0.12, reach = (HIT - 0.08) * (n > 1 ? 0.74 : 1), s = clamp((k - go) / reach), g = clamp((k - go - reach) / 0.14); // 連環三拳：一拳散了下一拳才到
+        if (s <= 0 || g >= 1) continue; const o = [0.04, -0.20, 0.16][i]; add('fist', lerp(fx + dir * P.size * 0.28, tx - dir * P.size * 0.10, s ** 1.5) + past * 2, cy + P.size * (o - 0.02) - (up ? P.size * 0.16 * (s - 0.6) : 0), S * (e.big ? 0.44 : 0.38) * (0.65 + 0.35 * s), { rot: up ? dir * -0.5 : 0, a: clamp(s * 5) * 0.92, dis: g, glow: 0.8 }); } break; } // 拳罡離手，撞上對方才散
+      case 'heel': arc('kick', { h: 1.0, back: 0.30, y: 0.06, rot: -0.1 + tilt, more: {} }); if (e.big && !lite()) arc('kick', { h: 1.25, back: 0.18, rot: -0.7, late: 0.12 }); break;
+      case 'claws': { const w = sw(0.24); if (seen(w)) add('claw', tx - dir * P.size * 0.02 + past, cy - P.size * 0.02, S * 0.86, { rot: dir * tilt, wipe: [w[0], w[1], 1], dis: end * 0.6 }); if (e.big && !lite()) { const v = sw(0.24, 0.12); if (seen(v)) add('claw', tx, cy, S * 0.95, { flip: -dir, wipe: [v[0], v[1], 1], dis: end * 0.6 }); } break; }
+      case 'fangs': { const shut = inn((k - 0.10) / (HIT - 0.10)), g = clamp((k - HIT) / 0.45), gap = S * lerp(0.20, -0.12, shut), H = S * 0.80; if (k > 0.04 && g < 1) for (const [half, q] of [['back', -1], ['front', 1]]) add('fangs', tx, cy + q * gap, H, { half, layer: 'front', a: clamp((k - 0.04) * 9), dis: g, tint: null, glow: 0.2 }); break; }
+      default:
+    }
+    // 起步的揚塵
+    if (P.dx && Math.abs(P.dx) > P.size * 0.3 && !c.puffed && k > 0 && !lite()) { c.puffed = true; left.push({ t: 0, life: 420, art: 'puff', x: P.from[0] + P.dx * 0.25, y: P.from[1] + 3, h: P.size * 0.24, foot: 1, rot: 0, flip: -dir, tint: null, glow: 0, from: 0.5, to: 1.15, seed: rnd(seed, 8), a: 0.8, layer: 'back' }); }
+    if (heavy) for (const q of L) q.glow *= 0.7; return L;
   }
 
   // 天降：雷劈、隕火、冰稜、鬼手、金劍，其餘是各靈根的飛彈如流星落下
@@ -96,7 +130,15 @@ export function createSpells({ lite = () => false } = {}) {
   // 命中的那一刻：屬性爆發，與留在原地慢慢散去的東西
   function land(c, P) {
     const e = c.e, K = kit(c), S = P.size * weight(e), [tx, ty] = P.to, cy = ty - P.size * 0.5, seed = c.seed || 0, stay = (o) => left.push({ t: 0, life: 460, rot: 0, tint: null, glow: 1, flip: 1, from: 0.55, to: 1, seed: rnd(seed, left.length), ...o });
-    if (e.result === 'dodge') return; const parry = e.result === 'parry', spell = wants(c), named = spell || !!e.el;
+    if (e.result === 'dodge') return; const parry = e.result === 'parry', spell = wants(c), named = spell || !!e.el, hand = melee(c), hx = tx - P.dir * P.size * 0.10;
+    if (hand) {                                             // 近戰：命中是墨星迸裂，架住是金屑；重手在地上揚塵
+      if (parry) { stay({ art: 'clash', x: tx - P.dir * P.size * 0.26, y: cy - P.size * 0.06, h: S * 0.62, rot: seed, from: 0.35, to: 1.05, life: 320 }); return; }
+      const edged = /crescent|cross|cleft|wide|needle|claws|fangs|lash/.test(c.cut), hy = cy + (rnd(seed, 6) - 0.5) * P.size * 0.18, strong = e.big || e.crit; // 刀劍爪牙：潑墨為主；拳棍：迸裂為主
+      if (edged) stay({ art: 'burst_ink', x: hx + P.dir * P.size * 0.12, y: hy, h: S * (strong ? 0.80 : 0.44), rot: rnd(seed, 7) * 6, from: 0.35, to: 1.1, life: strong ? 420 : 260, glow: 0, a: 0.85, layer: strong ? 'back' : 'front' }); // 重招的墨潑在人後，不擋人
+      stay({ art: 'impact', x: hx, y: hy, h: S * (edged ? 0.26 : 0.42) * (strong ? 1.35 : 1), rot: rnd(seed, 9) * 6, from: 0.5, to: 1.0, life: strong ? 300 : 210, glow: 0.7 });
+      if (e.big || c.cut === 'quake' || c.cut === 'heel' || c.cut === 'cleft') stay({ art: 'puff', x: tx + P.dir * P.size * 0.10, y: ty + 4, h: P.size * (e.big ? 0.40 : 0.28), foot: 1, flip: -P.dir, from: 0.5, to: 1.25, life: 620, glow: 0, layer: 'back' });
+      if (e.big && !edged && !lite()) stay({ art: 'burst_ink', x: tx, y: cy, h: P.size * 1.05, rot: seed, from: 0.5, to: 1.1, life: 520, glow: 0, layer: 'back' });
+    }
     if (parry) { if (spell) stay({ art: 'arcs', x: tx - P.dir * P.size * 0.24, y: cy, h: S * 0.6, flip: -P.dir, tint: '#ffe6a6', life: 300 }); return; }
     if ((c.cut === 'quake' || c.cut === 'seal') && e.el !== 'earth') stay({ art: 'burst_earth', x: tx, y: ty + P.size * 0.04, h: S * 0.46, w: S * 1.05, foot: 1, life: 560, glow: 0.2 }); // 砸地：碎石貼地迸開
     if (c.cut === 'seal') stay({ art: 'seal', x: tx, y: ty, h: S * 0.70, foot: 1, from: 1, to: 1, hold: 0.30, life: 640, tint: e.el ? c.color : null, mix: 0.45, glow: 0.35 });
@@ -108,15 +150,18 @@ export function createSpells({ lite = () => false } = {}) {
     if (c.cut === 'chime') stay({ art: 'burst_sound', x: tx, y: cy, h: h * 0.9, from: 0.3, to: 1.2, life: 480, tint: e.el ? c.color : null });
     if (!(c.cut === 'bind' && !e.big)) stay({ art: K.burst, x: tx, h: jade ? h * 0.8 : h, ...on, tint: jade ? '#6fd9a8' : null, rot: K.rise ? 0 : (rnd(seed, 5) - 0.5) * 0.7, flip: seed > 3 ? -1 : 1, life: e.big ? 720 : 460, hold: 0.12, wob: 1, glow: { earth: 0.1, wood: 0.45, water: 0.45 }[e.el] ?? 1, // 土石不發光
       spin: K.rise ? 0 : 0.25 });
-    if (e.big && !lite()) { stay({ art: 'burst_ink', x: tx, y: cy, h: h * 1.25, rot: seed, from: 0.6, to: 1.15, life: 620, glow: 0, layer: 'back' }); stay({ art: 'circle', x: tx, y: ty - 1, h: P.size * 1.7, squash: 0.26, from: 0.4, to: 1.25, life: 560, tint: c.color, glow: 1, layer: 'back' }); }
+    if (e.big && !lite() && !hand) { stay({ art: 'burst_ink', x: tx, y: cy, h: h * 1.25, rot: seed, from: 0.6, to: 1.15, life: 620, glow: 0, layer: 'back' }); stay({ art: 'circle', x: tx, y: ty - 1, h: P.size * 1.7, squash: 0.26, from: 0.4, to: 1.25, life: 560, tint: c.color, glow: 1, layer: 'back' }); }
   }
 
   return {
-    live, land, get busy() { return left.length > 0; }, clear() { left = []; },
+    live: (c, P) => (melee(c) ? strike(c, P) : live(c, P)), land,
+    // 倒地、落地的揚塵
+    puff(x, y, size) { left.push({ t: 0, life: 620, art: 'puff', x, y: y + 4, h: size * 0.36, foot: 1, rot: 0, flip: 1, tint: null, glow: 0, from: 0.5, to: 1.3, seed: rnd(x, 1), layer: 'front' }); },
+     get busy() { return left.length > 0; }, clear() { left = []; },
     // 推進殘留的圖樣，回傳這一格要畫的清單
     linger(dt) {
       left = left.filter((q) => (q.t += dt) < q.life).slice(-40);
-      return left.map((q) => { const t = q.t / q.life, s = lerp(q.from, q.to, out(t * 1.7)), hold = q.hold || 0, z = clamp((t - hold) / (1 - hold)); return { ...q, h: (q.h || 0) * s, w: q.w ? q.w * s : undefined, rot: q.rot + (q.spin || 0) * t, a: 1 - z ** 4, dis: z ** 1.25, glow: q.glow * (1 - z), t: undefined }; });
+      return left.map((q) => { const t = q.t / q.life, s = lerp(q.from, q.to, out(t * 1.7)), hold = q.hold || 0, z = clamp((t - hold) / (1 - hold)); return { ...q, h: (q.h || 0) * s, w: q.w ? q.w * s : undefined, rot: q.rot + (q.spin || 0) * t, a: (q.a ?? 1) * (1 - z ** 4), dis: z ** 1.25, glow: q.glow * (1 - z), t: undefined }; });
     },
   };
 }

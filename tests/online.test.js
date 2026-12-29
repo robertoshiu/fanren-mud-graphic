@@ -14,7 +14,7 @@ import { skin as vectorSkin } from '../gfx/map-skin.js';
 import { ISLE, PAGE, TILE } from '../online/map.gen.js';
 import { createMapSkin, tileOf } from '../online/mapart.js';
 import { FX } from '../online/fx.gen.js';
-import { createSpells, wants } from '../online/spells.js';
+import { createSpells, MELEE, wants } from '../online/spells.js';
 import { FACES } from '../online/faces.gen.js';
 import { faceOf } from '../online/panels.js';
 import { richData } from './browser/rich.mjs';
@@ -115,8 +115,15 @@ test('法術原畫：每種招式、每個靈根都畫得出來，數值正常�
     }
     assert.ok(any > 5, `${key} 幾乎沒畫東西`); S.linger(2000); assert.equal(S.busy, false, `${key} 沒有散去`);
   }
+  // 近戰：每種兵器、拳腳與獸類的招式都接得住；命中、架擋、倒地揚塵都有圖
+  const hands = CUT_NAMES.filter((cut) => !wants({ cut, e: {} })); assert.deepEqual([...hands].sort(), [...MELEE].sort(), '還有招式沒有原畫');
+  for (const cut of hands) for (const arm of ['sword', 'blade', 'staff', null]) for (const el of [null, 'fire']) for (const big of [false, true]) for (const result of ['hit', 'parry', 'dodge']) for (const move of ['slash', 'rise']) for (const dir of [1, -1]) {
+    const S = createSpells(), c = { e: { el, big, result }, cut, arm, move, t: 0, len: big ? 490 : 300, color: '#88aaff', seed: 2.9 }, P = { from: [dir > 0 ? 300 : 700, 300], to: [dir > 0 ? 700 : 300, 300], size: 200, dir, dx: dir * 200 }, key = `${cut} ${arm} ${el} ${big} ${result}`; let shown = 0, landed = false;
+    for (let t = -0.26; t <= 1; t += 0.03) { c.t = t * c.len; if (!landed && t >= 0.45) { landed = true; S.land(c, P); } const swing = S.live(c, P), list = [...swing, ...S.linger(c.len * 0.03)]; shown += swing.length; most = Math.max(most, list.length); for (const s of list) { used.add(s.art); assert.ok(FX[s.art], `${key} 沒有圖樣 ${s.art}`); for (const k of ['x', 'y', 'h', 'a', 'dis', 'rot', 'glow']) assert.ok(Number.isFinite(s[k]), `${key} ${s.art}.${k}`); assert.ok(s.a >= 0 && s.a <= 1.001 && (!s.wipe || s.wipe.slice(0, 2).every((v) => v >= 0 && v <= 1)), key); } }
+    assert.ok(shown > 5, `${key} 看不到筆觸`); S.linger(2000); assert.equal(S.busy, false, key);
+  }
   assert.ok(most <= 72, `同時 ${most} 張，超過上限`); assert.deepEqual(Object.keys(FX).filter((n) => !used.has(n)), [], '圖集裡有沒用到的圖樣');
-  assert.ok(has('spells.webp') && fs.statSync(path.join(DIR, 'spells.webp')).size < 1600 * 1024, '法術圖集太大');
+  assert.ok(has('spells.webp') && fs.statSync(path.join(DIR, 'spells.webp')).size < 2100 * 1024, '法術圖集太大');
 });
 test('地圖原畫：每間房都有地磚、43 個板塊都有島，向量外觀的接口齊全', async () => {
   const w = createGfxWorld({ logger() {} }), rooms = [...w.rooms.values()].filter((r) => /^w-(renjie|lingjie|xianjie)/.test(r.id)), used = {}; assert.ok(rooms.length > 1300);

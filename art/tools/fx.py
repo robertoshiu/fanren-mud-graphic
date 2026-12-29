@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage as nd
 from matte import cut, feather, unframe
 SRC, ORDER, OUT, GEN = sys.argv[1:5]; W, PAD = 2048, 6
-LONG = {'sword': 560, 'shot': 440, 'burst': 400, 'wave': 760, 'bind': 420, 'pillar': 560, 'bolt': 600, 'meteor': 520, 'icicle': 480, 'talisman': 260, 'seal': 420, 'palm': 400, 'claw': 380, 'orb': 220, 'crescent': 300, 'arcs': 320, 'bell': 300, 'fan': 320}
+LONG = {'sword': 560, 'shot': 440, 'burst': 400, 'wave': 760, 'bind': 420, 'pillar': 560, 'bolt': 600, 'meteor': 520, 'icicle': 480, 'talisman': 260, 'seal': 420, 'palm': 400, 'claw': 380, 'orb': 220, 'crescent': 300, 'arcs': 320, 'bell': 300, 'fan': 320, 'slash': 420, 'cleave': 440, 'kick': 380, 'sweep': 480, 'stab': 620, 'lunge': 640, 'whip': 640, 'club': 520, 'fist': 300, 'claw': 380, 'fangs': 320, 'impact': 260, 'clash': 240, 'puff': 260}
 def circle(n=460):
     q = 4; N = n * q; c = N / 2; m = Image.new('L', (N, N)); d = ImageDraw.Draw(m); ring = lambda r, w: d.ellipse([c - r * c, c - r * c, c + r * c, c + r * c], outline=255, width=int(w * q))
     for r, w in ((.97, 5), (.90, 2), (.62, 3), (.56, 2), (.24, 3)): ring(r, w)

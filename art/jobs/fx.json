@@ -95,5 +95,71 @@
   "h": 960,
   "seed": 7110,
   "prompt": "A game spell effect sheet: exactly 4 separate painted effects arranged in a neat 2 by 2 grid with wide empty gaps between them, each one whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no ground, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with expressive dark ink brush outlines, dry-brush edges, rich mineral colours, bold readable silhouettes and bright highlights; spell effects for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no people. Top left: a thorny green vine coiled three times into a wide horizontal ring, empty in the middle. Top right: a glowing golden rope coiled three times into a wide horizontal ring, empty in the middle. Bottom left: a dark iron chain coiled three times into a wide horizontal ring, empty in the middle. Bottom right: four nested curved arcs of sound waves like closing brackets growing larger to the right, dry brush ink and gold."
+ },
+ {
+  "id": "x_arc",
+  "w": 960,
+  "h": 960,
+  "seed": 7111,
+  "ref": [
+   "../../.work/lay/x_arc.png"
+  ],
+  "refmax": 640,
+  "prompt": "Repaint this rough layout as finished artwork, keeping the position, direction and overall silhouette of every shape. A game spell effect sheet: exactly 4 separate painted effects arranged in a neat 2 by 2 grid with wide empty gaps between them, each one whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no ground, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with expressive dark ink brush outlines, dry-brush edges, rich mineral colours, bold readable silhouettes and bright highlights; spell effects for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no people. Every effect is the painted trail left in the air by one fast weapon swing, with no weapon and no person visible. Top left: one slim elegant crescent of pale silver-jade sword light bulging to the right, crisp bright outer edge, torn dry-brush ink inner edge. Top right: one thick heavy crescent of amber and dark red blade force bulging to the right, ragged splintered inner edge with ink splashes. Bottom left: one rising curved crescent of tan and white wind force sweeping from the lower left up to the upper right with flecks of dust. Bottom right: one wide flat sweeping crescent of golden brown force curving like a smile, with streaks of ink."
+ },
+ {
+  "id": "x_line",
+  "w": 960,
+  "h": 960,
+  "seed": 7112,
+  "ref": [
+   "../../.work/lay/x_line.png"
+  ],
+  "refmax": 640,
+  "prompt": "Repaint this rough layout as finished artwork, keeping the position, direction and overall silhouette of every shape. A game spell effect sheet: exactly 4 separate painted effects arranged in one column of four wide rows with wide empty gaps between them, each one whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no ground, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with expressive dark ink brush outlines, dry-brush edges, rich mineral colours, bold readable silhouettes and bright highlights; spell effects for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no people. Four very wide horizontal effects stacked one above another, each one striking to the right, with no weapon and no person visible. First row: one long thin needle-sharp thrust of pale silver-jade light tapering to a bright point at the right, a small shock ring near the point. Second row: one long spear thrust of pale steel-blue light with two ink ribbons spiralling around it, bright point at the right. Third row: one long flowing wavy whip crack of rose-red force, thin at the left, ending in a small bright snapping burst at the right. Fourth row: one thick blunt battering stroke of golden brown force like a huge brush stroke, rounded heavy head at the right, frayed dry-brush tail at the left."
+ },
+ {
+  "id": "x_hit",
+  "w": 960,
+  "h": 960,
+  "seed": 7113,
+  "ref": [
+   "../../.work/lay/x_hit.png"
+  ],
+  "refmax": 640,
+  "prompt": "Repaint this rough layout as finished artwork, keeping the position, direction and overall silhouette of every shape. A game spell effect sheet: exactly 6 separate painted effects arranged in a neat grid of 2 columns and 3 rows with wide empty gaps between them, each one whole, centred in its own cell and filling most of it, on one flat plain pale warm grey background with no frames, no lines, no ground, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with expressive dark ink brush outlines, dry-brush edges, rich mineral colours, bold readable silhouettes and bright highlights; spell effects for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no people. Top left: one huge clenched fist made of orange-gold energy and ink, punching to the right, short speed streaks behind it at the left. Top right: three parallel ragged diagonal claw slashes in crimson with black ink edges, running from the upper left to the lower right. Middle left: an upper row and a lower row of big sharp ivory beast fangs facing each other like open jaws, with a wide empty gap between the rows, dark red gums. Middle right: a sharp impact burst with a white-yellow centre, short ink spikes and flying black ink droplets. Bottom left: a bright shower of golden metal sparks flying out from one crossing point. Bottom right: a low cloud of tan dust puffing sideways along the ground with a few pebbles, flat at the bottom."
+ },
+ {
+  "id": "x_lunge",
+  "w": 960,
+  "h": 288,
+  "seed": 7114,
+  "ref": [
+   "../../.work/lay/x_lunge.png"
+  ],
+  "refmax": 640,
+  "prompt": "Repaint this rough layout as finished artwork, keeping the position, direction and overall silhouette of every shape. A game spell effect picture: exactly one painted effect, whole and centred with empty space around it, on one flat plain pale warm grey background with no frames, no lines, no ground, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with expressive dark ink brush outlines, dry-brush edges, rich mineral colours, bold readable silhouettes and bright highlights; spell effects for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no people. One long violent spear thrust striking to the right: a single tapering dry-brush stroke of pale steel-blue and white force, narrow and frayed at the left, swelling and then sharpening to a brilliant point at the right, torn air and curling ink wisps peeling back along both sides, small ink droplets. No weapon, no tube, no rope and no pattern."
+ },
+ {
+  "id": "x_claw",
+  "w": 512,
+  "h": 512,
+  "seed": 7115,
+  "ref": [
+   "../../.work/lay/x_claw.png"
+  ],
+  "refmax": 640,
+  "prompt": "Repaint this rough layout as finished artwork, keeping the position, direction and overall silhouette of every shape. A game spell effect picture: exactly one painted effect, whole and centred with empty space around it, on one flat plain pale warm grey background with no frames, no lines, no ground, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with expressive dark ink brush outlines, dry-brush edges, rich mineral colours, bold readable silhouettes and bright highlights; spell effects for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no people. Three parallel savage claw rips tearing diagonally from the upper left to the lower right: each rip is a thick curved gash widest in the middle, glowing hot crimson and orange inside with ragged black ink edges, torn dry-brush ends and flying ink splatter."
+ },
+ {
+  "id": "x_fangs",
+  "w": 640,
+  "h": 512,
+  "seed": 7116,
+  "ref": [
+   "../../.work/lay/x_fangs.png"
+  ],
+  "refmax": 640,
+  "prompt": "Repaint this rough layout as finished artwork, keeping the position, direction and overall silhouette of every shape. A game spell effect picture: exactly one painted effect, whole and centred with empty space around it, on one flat plain pale warm grey background with no frames, no lines, no ground, no shadows and no lettering. Painted in Chinese ink and thick opaque gouache with expressive dark ink brush outlines, dry-brush edges, rich mineral colours, bold readable silhouettes and bright highlights; spell effects for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no people. Two separate horizontal rows of large sharp curved ivory beast fangs and nothing else: the upper row of five fangs points straight down, the lower row of five fangs points straight up, with a wide empty gap of plain background between the rows; dark ink outlines, warm highlights, faint crimson glow at the roots. No mouth, no lips, no gums, no tongue, no face."
  }
 ]

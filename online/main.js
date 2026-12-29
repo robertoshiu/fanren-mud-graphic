@@ -6,7 +6,7 @@ import { createCodex } from './codex.js';
 import { startItems } from './itemskin.js';
 import { startPanels } from './panels.js';
 import { startMap } from './mapart.js';
-import { createSpells, wants } from './spells.js';
+import { createSpells, melee, wants } from './spells.js';
 import { CAST, castOf, dyeOf, EFFECTS, RAISE, sceneOf } from './catalog.js';
 
 const Q = new URLSearchParams(location.search), base = new URL('.', import.meta.url).href;
@@ -21,10 +21,10 @@ async function start() {
   const ro = new ResizeObserver(measure); ro.observe(column); ro.observe(stage.root);
   const tint = { sword: [0.45, 0.95, 0.80], claw: [1.0, 0.55, 0.40], fist: [0.75, 0.62, 1.0] }, KIND = { sword: 'sword', blade: 'sword', spear: 'spear', staff: 'spear', claw: 'claw', fist: 'fist', unarmed: 'fist', palm: 'fist', spells: 'spell', whip: 'sword' };
 
-  const motion = createMotion({ has: (id, p) => painter.has(id, p), thud: (a) => { painter.play('dust', a.x, a.y - a.size * 0.05, a.size, { glow: 0.1 }); painter.kick(a.x, a.y, 0.5); } });
+  const motion = createMotion({ has: (id, p) => painter.has(id, p), thud: (a) => { if (painter.magic.ready) spells.puff(a.x, a.y, a.size); else painter.play('dust', a.x, a.y - a.size * 0.05, a.size, { glow: 0.1 }); painter.kick(a.x, a.y, 0.5); } });
   // 法術與飛劍：一招的時間軸由 battle 管，這裡換成原畫
   const spells = createSpells({ lite: () => !!stage.settings?.lite }), aimOf = (c, B, sx = 0, sy = 0) => { const p = (r) => [B.x(r) + off.x + sx, B.y(r) + off.y + sy], from = p(c.e.from), to = p(c.e.to); return { from, to, size: B.size, dir: Math.sign(to[0] - from[0]) || 1, dx: B.stance(c.e.from).dx }; };
-  const casting = (dt, [sx, sy]) => { const B = stage.battle; if (!painter.magic.ready || !B.on || !B.x) { spells.clear(); return []; } return [...B.cuts.filter(wants).slice(-8).flatMap((c) => spells.live(c, aimOf(c, B, sx, sy))), ...spells.linger(dt)]; };
+  const casting = (dt, [sx, sy]) => { const B = stage.battle; if (!painter.magic.ready || !B.on || !B.x) { spells.clear(); return []; } return [...B.cuts.filter((c) => wants(c) || melee(c)).slice(-8).flatMap((c) => spells.live(c, aimOf(c, B, sx, sy))), ...spells.linger(dt)]; };
   const WALK = 760; let walk = null, before = 0; // 走路過場
   const stride = () => { if (!walk) return null; const e = (performance.now() - walk.t0) / WALK; if (e >= 1) { walk = null; return null; } return { ...walk, e: e * e * (3 - 2 * e) }; };
 
@@ -87,7 +87,7 @@ async function start() {
     },
     // 出手的特效：在刀光該出現的那一刻播一次。回傳 true 表示不必再畫程式刀光
     cut(c, dir, x, y, size) {
-      if (wants(c)) return painter.magic.ready; // 御劍與術法由 casting() 畫；圖還沒到就先用原本的演出
+      if (wants(c) || (melee(c) && painter.magic.ready)) return painter.magic.ready; // 御劍與術法由 casting() 畫；圖還沒到就先用原本的演出
       const who = castOf(c.e.from === 'me' ? {} : stage.battle.foes.find((f) => f.ref === c.e.from) || stage.view.actors.find((a) => a.ref === c.e.from) || {}, c.e.from), kind = KIND[c.arm] || KIND[CAST[who]?.arm];
       if (!painter.stat.fx || kind === 'spell') return false;
       if (c.t > c.len * 0.26 && !c.fired) {
@@ -101,8 +101,8 @@ async function start() {
     land(c, x, y, size, dir) {
       if (painter.magic.ready) {
         const B = stage.battle, P = aimOf(c, B), hit = c.e.result === 'hit'; spells.land(c, P);
-        if (hit && (wants(c) || c.e.el)) painter.flare(P.to[0], P.to[1] - size * 0.5, c.e.big ? 1.1 : c.e.ally ? 0.3 : 0.6, c.color);
-        if (wants(c)) { if (hit && (!stage.settings || stage.settings.shake)) painter.kick(P.to[0], P.to[1] - size * 0.5, c.e.big ? 1.5 : c.e.ally ? 0.2 : 0.5); return true; }
+        const hand = melee(c), own = wants(c) || hand, shake = !stage.settings || stage.settings.shake; if (hit && own) painter.flare(P.to[0], P.to[1] - size * 0.5, (c.e.big ? 1.1 : c.e.ally ? 0.3 : 0.6) * (hand && !c.e.el ? 0.6 : 1), c.color);
+        if (own) { if (shake && c.e.result !== 'dodge') painter.kick(P.to[0], P.to[1] - size * 0.5, !hit ? (hand ? 0.4 : 0) : c.e.big ? 1.5 : c.e.ally ? 0.22 : 0.55); return true; }
       } else if (wants(c)) return false;
       if (!painter.stat.fx) return false;
       const e = c.e, at = [x + off.x - dir * size * 0.10, y + off.y - size * 0.50];

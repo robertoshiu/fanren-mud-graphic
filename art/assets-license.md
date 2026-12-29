@@ -67,11 +67,11 @@
 | 54 種地磚、43 座浮空島 | 以本專案既有的向量地圖為構圖參考。切格去背為自製程式 | FLUX.2 [klein] 4B（Apache 2.0） | `art/jobs/make_map.mjs` → `map.json`、`art/tools/paint.py`、`art/tools/map.py` |
 | 三界底圖 | 只用文字描述 | 同上 | 同上 |
 
-## 法術與飛劍
+## 法術、飛劍與近戰
 
 | 素材 | 來源 | 模型與授權 | 重建 |
 | --- | --- | --- | --- |
-| 44 個法術圖樣 | 飛劍、飛彈、浪、天降以自製輪廓草圖為參考，其餘只用文字描述。切格去背為自製程式 | FLUX.2 [klein] 4B（Apache 2.0） | `art/jobs/make_fx.py` → `fx.json`、`art/tools/paint.py`、`art/tools/fx.py` |
+| 58 個法術、兵器與拳腳圖樣 | 飛劍、飛彈、浪、天降與全部近戰圖樣以自製輪廓草圖為參考，其餘只用文字描述。切格去背為自製程式 | FLUX.2 [klein] 4B（Apache 2.0） | `art/jobs/make_fx.py` → `fx.json`、`art/tools/paint.py`、`art/tools/fx.py` |
 | 八卦法陣、閃電、光柱 | 自製程式繪製 | 無 | `art/tools/fx.py` |
 
 ## 物品圖示
