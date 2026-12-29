@@ -85,13 +85,14 @@ const T = {
   },
   // 60 張場景逐一切換：都載得起來、沒有錯誤、換景時顯示卡上只留最近幾張
   async scenes(b) {
-    const p = await open(b, { viewport: { width: 720, height: 480 } }); await on(p); const { sceneOf, ARTS } = await import('../../online/catalog.js'), { createWorld } = await import('../../core/fanren-index.js'), { biomeOf } = await import('../../core/daemons/view.js'); const w = await createWorld({}), pick = {};
+    const p = await open(b, { viewport: { width: 720, height: 480 } }); await on(p); const { sceneOf, ARTS, RAISE } = await import('../../online/catalog.js'), { createWorld } = await import('../../core/fanren-index.js'), { biomeOf } = await import('../../core/daemons/view.js'); const w = await createWorld({}), pick = {};
     for (const r of w.rooms.values()) { const biome = biomeOf(r.id)?.[0] || 'mountain', seed = w.d.login.roomNum(r.id) || 7, { art } = sceneOf(r, { biome, seed }); pick[art] ??= { id: r.id, name: r.name, biome, seed }; }
-    const bad = await p.evaluate(async (rooms) => {
-      const S = window.FANREN_GFX.stage, V = S.view, A = window.FANREN_ART, fail = []; V.actors = [];
-      for (const [art, r] of rooms) { V.room = { id: r.id, name: r.name, exits: [] }; V.scene = { ...V.scene, biome: r.biome, seed: r.seed, tone: null, indoor: false, near: [] }; const t0 = performance.now(); do { S.syncArt(); await new Promise((q) => { setTimeout(q, 40); }); } while (!A.painter.sceneReady(art) && performance.now() - t0 < 9000); if (!A.painter.sceneReady(art) || !A.layer.on) fail.push(art); }
-      return fail;
-    }, Object.entries(pick)); ok(`場景：${ARTS.length} 張全部載得起來`, Object.keys(pick).length === ARTS.length && !bad.length, bad.join('、')); ok('場景：沒有錯誤', p.errs.length === 0, p.errs.slice(0, 2).join('｜'));
+    const [bad, off] = await p.evaluate(async ([rooms, raise]) => {
+      const S = window.FANREN_GFX.stage, V = S.view, A = window.FANREN_ART, fail = [], low = []; V.actors = [];
+      for (const [art, r] of rooms) { V.room = { id: r.id, name: r.name, exits: [] }; V.scene = { ...V.scene, biome: r.biome, seed: r.seed, tone: null, indoor: false, near: [] }; const t0 = performance.now(); do { S.syncArt(); await new Promise((q) => { setTimeout(q, 40); }); } while (!A.painter.sceneReady(art) && performance.now() - t0 < 9000); if (!A.painter.sceneReady(art) || !A.layer.on) fail.push(art);
+        if (raise[art]) { const t1 = performance.now(); while (A.painter.backdrop.id?.replace('~', '') !== art && performance.now() - t1 < 6000) await new Promise((q) => { setTimeout(q, 60); }); await new Promise((q) => { setTimeout(q, 250); }); if (Math.abs(A.painter.backdrop.raise - raise[art]) > 1e-6) low.push(art); } }
+      return [fail, low];
+    }, [Object.entries(pick), RAISE]); ok('場景：需要上移的有上移', !off.length, off.join('、')); ok(`場景：${ARTS.length} 張全部載得起來`, Object.keys(pick).length === ARTS.length && !bad.length, bad.join('、')); ok('場景：沒有錯誤', p.errs.length === 0, p.errs.slice(0, 2).join('｜'));
   },
   // 首領圖鑑：登入頁與遊戲中都能開；五種動作、標記、關閉後遊戲畫面要還原
   async codex(b) {

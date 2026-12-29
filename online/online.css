@@ -83,3 +83,6 @@ dialog.cx .cx-item { flex: 0 0 84px; min-height: 0; padding: 0; border: 0; borde
   .cx-side { padding: 12px 16px max(20px, env(safe-area-inset-bottom)); overflow: visible; } .cx-review { margin-top: 0; order: -1; } dialog.cx .cx-item { flex-basis: 66px; } .cx-face { width: 66px; } .cx-label { max-width: 66px; }
 }
 @media (prefers-reduced-motion: reduce) { .cx-face { transition: none; } }
+/* 上方工具列：按鈕不折行；寬度不夠時先收起副標，標題要完整 */
+@media (min-width: 900px) { .bar .tools button { white-space: nowrap; } .bar .brand h1 { white-space: nowrap; } }
+@media (min-width: 900px) and (max-width: 1560px) { .bar .brand .sub { display: none; } }

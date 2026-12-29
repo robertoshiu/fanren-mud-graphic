@@ -31,7 +31,7 @@ const BASE = { sect: 'yard', altar: 'altar', cave: 'cave', grove: 'grove', water
 export const INSIDE = new Set(['cave', 'hallin', 'jadehall', 'library', 'alchemy', 'temple', 'mine', 'grotto', 'crypt', 'vault', 'nest', 'forge', 'coral', 'styx', 'inn', 'auction', 'demonhall', 'icehall', 'icecave']);
 const TONE = { blood: [1.18, 0.78, 0.78], ice: [0.86, 1.02, 1.22], fire: [1.26, 0.90, 0.70] }, TONED = new Set(['demon', 'demonhall', 'bloodaltar', 'bonefield', 'demoncity', 'styx', 'ice', 'icehall', 'icecave', 'volcano', 'forge', 'storm']); // 本身已有顏色的不再染
 // 水邊畫得比較靠前的，整張往上移一點，人物才站在岸上（單位為畫高）
-export const RAISE = { alchemy: 0.05, spring: 0.12, styx: 0.17, falls: 0.11 };
+export const RAISE = { grove: 0.15, alchemy: 0.05, spring: 0.12, styx: 0.17, falls: 0.11 };
 export const ARTS = [...new Set([...Object.values(ROOMS).map((r) => r.art), ...Object.values(BASE), ...Object.values(RULES).flat().map((r) => r[1]), ...Object.values(POOL).flatMap((p) => Object.values(p).flat())])];
 export function sceneOf(room, scene) {
   if (!room || !scene) return null;

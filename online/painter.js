@@ -104,7 +104,7 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
       const far = smoothstep(0.62, 0.04, z), low = smoothstep(0.62, 0.22, uv().y);
       const mist = saturate(far.mul(U.haze).mul(mix(float(0.55), float(1.25), drift)).mul(mix(float(0.30), float(1.5), low)).mul(float(1).sub(U.indoor)));
       const tint = mix(U.fog, U.top, smoothstep(0.45, 1.0, uv().y)), kept = paint.mul(mix(U.amb.add(U.sun.mul(0.5)), tint, 0.45));
-      return vec4(mix(mix(c, kept, float(1).sub(g.g)), mix(U.fog, kept, 0.42), mist).mul(float(1).sub(U.dim)).mul(U.tint), o.mul(mix(float(1), smoothstep(0.0, 0.15, mix(uv().x.oneMinus(), uv().x, side)), seam)));
+      return vec4(mix(mix(c, kept, float(1).sub(g.g)), mix(U.fog, kept, 0.42), mist).mul(float(1).sub(U.dim)).mul(U.tint), o.mul(smoothstep(0.0, 0.10, uv().y)).mul(mix(float(1), smoothstep(0.0, 0.15, mix(uv().x.oneMinus(), uv().x, side)), seam)));
     })();
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(ART, 1), m); mesh.renderOrder = order; scene.add(mesh);
     return { mesh, T, o, flip, seam, side, id: null };
@@ -201,6 +201,7 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
     image: (id) => ready.get(`c:${id}.idle`)?.[0].image || null,
     sceneImage: (id) => ready.get(`s:${id}`)?.[0].image || null,
     paused: false, // 測試截圖用
+    get backdrop() { const g = grounds[front]; return { id: g.id, raise: g.mesh.position.y }; }, // 測試用：目前的景與上移量
     // 先抓站姿讓人快點出現，其餘動作排在後面
     warm: (id) => { if (!catalog.cast[id] || !poseSet(id, 'idle')) return; for (const p of Object.keys(catalog.cast[id].poses)) poseSet(id, p); },
     size: fit,
@@ -214,7 +215,7 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
       }
       const g = grounds[front]; g.o.value = Math.min(1, g.o.value + dt / 520); if (slide) g.o.value = 1;                              // 走路過場：兩張景並排平移
       grounds[front ^ 1].mesh.visible = slide ? !!grounds[front ^ 1].id : g.o.value < 1; g.mesh.visible = true;
-      const run = slide ? slide.dx * ART * 0.85 : 0; g.mesh.position.x = slide ? run * (1 - slide.e) : 0; g.mesh.position.y = 0; grounds[front ^ 1].mesh.position.x = slide ? -run * slide.e : 0;
+      const run = slide ? slide.dx * ART * 0.85 : 0; g.mesh.position.x = slide ? run * (1 - slide.e) : 0; grounds[front ^ 1].mesh.position.x = slide ? -run * slide.e : 0;
       g.seam.value = slide ? Math.min(1, (1 - slide.e) * 6) : 0; g.side.value = slide && slide.dx < 0 ? 0 : 1; grounds[front ^ 1].seam.value = 0;
       const L = lightAt(shichen), [bright, thick] = WEATHER[weather] || WEATHER.clear;
       for (const k of ['sun', 'amb', 'fog', 'top']) U[k].value.set(...L[k].map((v) => v * (k === 'sun' ? bright * bright : bright))); U.dir.value.set(...L.dir).normalize(); U.haze.value = Math.min(1, L.haze * thick); U.indoor.value = indoor ? 1 : 0; U.dim.value = dim; U.tint.value.set(...(tint || [1, 1, 1])); U.look.value.set(look, 0);

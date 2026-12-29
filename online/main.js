@@ -117,8 +117,8 @@ async function start() {
   // 圖鑑：借用同一塊畫布。入口在登入頁與遊戲的工具列
   let wasHidden = true;
   const codex = createCodex({ painter, still: stage.settings?.still, base, borrow: () => { wasHidden = canvas.hidden; canvas.hidden = false; return canvas; }, giveBack: () => { column.prepend(canvas); canvas.hidden = wasHidden; measure(); stage.syncArt(); } });
-  const entry = (id, cls) => { const b = Object.assign(document.createElement('button'), { type: 'button', id, className: cls, textContent: '首領圖鑑' }); b.addEventListener('click', () => codex.open()); return b; };
-  document.querySelector('.hero-cta')?.append(entry('codex-login', 'hero-link')); document.getElementById('font-face')?.after(entry('codex-game', ''));
+  const entry = (id, cls, text = '首領圖鑑') => { const b = Object.assign(document.createElement('button'), { type: 'button', id, className: cls, textContent: text }); b.addEventListener('click', () => codex.open()); return b; };
+  document.querySelector('.hero-cta')?.append(entry('codex-login', 'hero-link')); document.getElementById('font-face')?.after(entry('codex-game', '', '圖鑑'));
   if (location.hash === '#codex') codex.open();
   window.FANREN_ART = { layer, painter, codex };
 }
