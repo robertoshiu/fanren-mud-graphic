@@ -3,11 +3,13 @@ import { createWorld as createCoreWorld, restoreState, World, Session } from '..
 import furnace from './daemons/furnace.js';
 import furnaceCmds from './commands/furnace.js';
 import { galleryOf, atlasOf } from './daemons/showcase.js';
+import { withNeighbours } from './daemons/neighbours.js';
 
 export function createWorld(opts = {}) {
   const w = createCoreWorld({ ...opts, pureLingjie: true, lingjie: true });
   w.registerDaemon('furnace', Object.create(furnace));
   w.registerCommands([...furnaceCmds]);
+  w.d.view = withNeighbours(w);
   w.saveFields = ['furnace']; // 隨角色存檔（洞府由引擎存檔）
   w.extraPanels = { furnace: (p) => w.d.furnace.snapshot(p), gallery: (p) => galleryOf(w, p), atlas: (p) => atlasOf(w, p) }; // 介面分頁
   w.config.name = '凡人修仙傳・三界篇';

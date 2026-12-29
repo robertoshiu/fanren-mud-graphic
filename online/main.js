@@ -3,7 +3,7 @@ import { createPainter } from './painter.js';
 import { createMotion, FALL_MS } from './motion.js';
 import { startTitle } from './title.js';
 import { createCodex } from './codex.js';
-import { ARTS, CAST, castOf, dyeOf, EFFECTS, sceneOf } from './catalog.js';
+import { CAST, castOf, dyeOf, EFFECTS, sceneOf } from './catalog.js';
 
 const Q = new URLSearchParams(location.search), base = new URL('.', import.meta.url).href;
 const G = window.FANREN_GFX, stage = G?.stage, column = document.querySelector('.console');
@@ -12,7 +12,7 @@ async function start() {
   if (!stage || !column || Q.has('classic')) return;
   const canvas = Object.assign(document.createElement('canvas'), { className: 'paint-canvas' }); canvas.setAttribute('aria-hidden', 'true'); canvas.hidden = true; column.prepend(canvas);
   const painter = await createPainter({ canvas, base: `${base}assets/`, wasm: `${base}effekseer/effekseer.wasm`, forceWebGL: Q.has('gl'), catalog: { cast: CAST, effects: EFFECTS } });
-  let room = null, off = { x: 0, y: 0 }, box = { w: 0, h: 0 };
+  let room = null, near = [], off = { x: 0, y: 0 }, box = { w: 0, h: 0 };
   const measure = () => { const c = column.getBoundingClientRect(), s = stage.root.getBoundingClientRect(); off = { x: s.left - c.left, y: s.top - c.top }; box = { w: Math.round(c.width), h: Math.round(c.height) }; };
   const ro = new ResizeObserver(measure); ro.observe(column); ro.observe(stage.root);
   const tint = { sword: [0.45, 0.95, 0.80], claw: [1.0, 0.55, 0.40], fist: [0.75, 0.62, 1.0] }, KIND = { sword: 'sword', blade: 'sword', spear: 'spear', staff: 'spear', claw: 'claw', fist: 'fist', unarmed: 'fist', palm: 'fist', spells: 'spell', whip: 'sword' };
@@ -36,10 +36,10 @@ async function start() {
     walking() { const g = stride(); return g ? { shift: g.dx * (1 - g.e), enter: g.dx ? 1 : g.e, dir: g.dx < 0 ? -1 : 1 } : null; },
     // 這間房有原畫、而且已經下載好，才切過去；還沒好就先用原本畫法，好了再換
     sync(r, scene, actors) {
-      room = sceneOf(r, scene);
+      room = sceneOf(r, scene); near = [...new Set((scene?.near || []).map((n) => sceneOf(n, n)?.art).filter(Boolean))];
       if (!room) { pending(false); return false; }
       const cast = new Set(['me', ...(actors || [])].map((a) => castOf(a === 'me' ? { female: stage.view.me?.female } : a, a === 'me' ? 'me' : a.ref)).filter(Boolean)); cast.forEach(painter.warm);
-      const ok = painter.sceneReady(room.art) && [...cast].every((c) => painter.has(c)); pending(!ok);
+      const ok = painter.sceneReady(room.art) && [...cast].every((c) => painter.has(c)); pending(!ok); if (ok) fetchNear();
       if (ok) { measure(); canvas.hidden = false; } else if (!layer.on) canvas.hidden = true;
       return ok;
     },
@@ -98,8 +98,9 @@ async function start() {
       return true;
     },
   };
-  // 目前這間房備妥後，再趁空檔抓其他場景，走過去時就不必等
-  painter.onReady = () => { stage.avatar(); if (!layer.on) stage.syncArt(); if (layer.on) (window.requestIdleCallback || setTimeout)(() => ARTS.find((s) => painter.preload(s))); };
+  // 目前這間房備妥後，趁空檔一張一張抓隔壁幾間房的場景，走過去時就不必等。全部 60 張約 30 MB，不整包抓
+  const fetchNear = () => { if (!navigator.connection?.saveData) (window.requestIdleCallback || setTimeout)(() => near.find((s) => painter.preload(s))); };
+  painter.onReady = () => { stage.avatar(); if (!layer.on) stage.syncArt(); if (layer.on) fetchNear(); };
   stage.usePainter(layer);
   // 場景以外的人物（頭像、立繪、首領登場、儀式）一律用原畫；圖沒到先留白
   stage.setSkin((ctx, a, { x, y, size, dir = 1, alpha = 1, rot = 0, pose, shadow = true, bust = false, fit = null }) => {

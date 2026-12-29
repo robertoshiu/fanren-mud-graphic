@@ -195,7 +195,7 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
     stat, fxReady, onReady: null, catalog,
     // 預先下載：這一房與相鄰房
     // 先放進瀏覽器快取，不佔顯示記憶體
-    preload: (id) => { if (!id || fetched.has(id)) return false; fetched.add(id); for (const e of ['', '.normal', '.depth']) fetch(`${base}scenes/${id}${e}.webp`).then((r) => r.blob()).catch(() => {}); return true; },
+    preload: (id) => { if (!id || fetched.has(id)) return false; fetched.add(id); for (const e of ['', '.normal', '.depth']) fetch(`${base}scenes/${id}${e}.webp`).then((r) => r.blob()).then(() => { if (e === '.depth') api.onReady?.(`f:${id}`); }).catch(() => {}); return true; },
     has: (id, pose = 'idle') => !!(catalog.cast[id]?.poses[pose] && ready.get(`c:${id}.${pose}`)),
     sceneReady: (id) => !!sceneSet(id),
     image: (id) => ready.get(`c:${id}.idle`)?.[0].image || null,

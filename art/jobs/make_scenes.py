@@ -1,10 +1,11 @@
 """第三批場景：46 張。執行後產生 scenes.json，交給 art/tools/paint.py。
+構圖參考圖由 art/blender/scene_sets.py 產生（.work/lay/<名稱>.png）。
 四邊各多畫 48／32 像素，完成後裁掉紙邊。人物腳底固定在畫面由上往下 62% 處，所以每張的下半都要是空地，牆腳或地平線在正中。"""
 import json
-STYLE = "Full-bleed cinematic matte painting for a xianxia game, painted in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Straight-on eye-level wide view. "
-END = " Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth, soft even light. The scene continues past all four edges of the frame. Uninhabited, plain surfaces without any lettering."
-IN = " The back wall meets the floor exactly at the middle of the picture height. The entire lower half of the picture is an empty flat floor of {} with nothing standing on it."
-OUT = " The horizon is exactly at the middle of the picture height. The entire lower half of the picture is open flat ground of {} with nothing standing on it."
+STYLE = "Repaint this rough 3D layout as a finished full-bleed cinematic matte painting for a xianxia game, in Chinese ink and thick opaque gouache with crisp ink outlines and dry-brush texture. Keep exactly the same camera, ground line, layout and light as the reference image, but replace its crude shapes with richly detailed ones. "
+END = " Every area is covered with pigment in deep rich mineral colours, walls and sky fully painted, strong atmosphere and depth. The scene continues past all four edges of the frame. Uninhabited, all surfaces plain without any lettering."
+IN = " The lower half stays an empty flat floor of {}."
+OUT = " The lower half stays open flat ground of {}."
 S = {
  # 宗門
  'hallin': ('i', "Inside a grand ancient Chinese sect hall: two rows of tall vermilion lacquered columns receding on the left and right, a raised stone dais with a carved dark wood throne chair and a tall plain folding screen at the far end, hanging pale silk curtains, a bronze incense tripod with thin smoke, dark timber beams and bracket sets above.", "wide polished grey stone tiles"),
@@ -62,5 +63,5 @@ S = {
  'icecave': ('i', "Inside a deep ice cavern: huge hanging icicles, translucent blue ice walls, tall clusters of ice crystals on both sides, a frozen waterfall at the far centre, a beam of cold light from a crack above.", "cracked blue ice dusted with snow"),
  'voidbridge': ('o', "A starry void between worlds: a long arched bridge of pale rainbow light crossing between broken floating islands, an ancient wrecked wooden star ship drifting at the right, small shattered rocks, teal and violet nebula, dense stars.", "a wide floating slab of pale cracked stone"),
 }
-J = [dict(id=f's_{k}', w=1120, h=704, seed=3100 + n, prompt=STYLE + d + (IN if t == 'i' else OUT).format(f) + END) for n, (k, (t, d, f)) in enumerate(S.items())]
+J = [dict(id=f's_{k}', w=1120, h=704, seed=3100 + n, ref=[f'../../.work/lay/{k}.png'], refmax=704, prompt=STYLE + d + (IN if t == 'i' else OUT).format(f) + END) for n, (k, (t, d, f)) in enumerate(S.items())]
 json.dump(J, open('scenes.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1); print(len(J), '張')
