@@ -62,7 +62,7 @@ test('首領圖鑑：資料、造型與場景都對得上遊戲', async () => {
   const w = await createWorld({}), all = [...w.protos.values()].filter((p) => !p.type); assert.equal(new Set(CODEX.map((x) => x.id)).size, CODEX.length); assert.ok(CODEX.length >= 35 && has('codex.webp'));
   for (const x of CODEX) {
     const p = all.find((n) => (n.name === x.name || n.name.startsWith(`${x.name}（`)) && n.level === x.level); assert.ok(p, `${x.name} 不在遊戲裡，請重跑 tools/codex.mjs`);
-    assert.equal(castOf({ name: p.name, shape: shapeOf(p), look: lookOf(p), female: x.female, rank: x.rank }, '@1'), x.id, x.name); assert.equal(auraOf(p), x.aura, `${x.name} 氣焰`); assert.ok(ARTS.includes(x.scene.art) && x.place, x.name);
+    assert.equal(castOf({ name: p.name, shape: shapeOf(p), look: lookOf(p), female: x.female, rank: x.rank }, '@1'), x.id, x.name); assert.equal(auraOf(p), x.aura, `${x.name} 氣焰`); assert.ok(ARTS.includes(x.scene.art) && x.place, x.name); assert.match(x.story || '。', /[。！？」]$/, `${x.name} 的描述沒有講完`);
   }
 });
 test('人物與場景素材不超過規格上限', () => {
