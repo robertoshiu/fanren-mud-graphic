@@ -253,7 +253,7 @@
   "w": 1024,
   "h": 704,
   "seed": 5032,
-  "prompt": "Fighting pose: the character dashes low to the right slashing with the single long narrow black sabre, scarf streaming behind. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "prompt": "Explosive attack pose with full body commitment: a very deep forward lunge to the right, front knee strongly bent, back leg stretched far behind, torso and head thrown forward over the front foot, clothes and hair blown backwards. The character slashes with the single long narrow black sabre held in his right hand, right arm fully extended forward to the right, the blade far in front of him, left arm back, scarf streaming behind. Only one sabre. Not standing upright. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_sishi_idle.png"
   ],
@@ -264,7 +264,7 @@
   "w": 768,
   "h": 768,
   "seed": 5033,
-  "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, menacing eyes, holding the single long narrow black sabre low and forward in his right hand, left hand raised with two fingers extended. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, menacing eyes, right hand holding one long narrow black sabre upright in front of his chest, left hand behind his back. Only one sabre in the picture. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_sishi_idle.png"
   ],
@@ -297,7 +297,7 @@
   "w": 1024,
   "h": 704,
   "seed": 5036,
-  "prompt": "Fighting pose: the character sweeps the feathered ritual staff forward to the right with both hands, a gust of wind and three small glowing amber runes flying ahead, feathers streaming. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "prompt": "Explosive attack pose with full body commitment: a very deep forward lunge to the right, front knee strongly bent, back leg stretched far behind, torso and head thrown forward over the front foot, clothes and hair blown backwards. The character sweeps the feathered ritual staff forward to the right with both hands, a gust of wind and three small glowing amber runes flying ahead, feathers streaming. Not standing upright. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_mulan_idle.png"
   ],
@@ -341,7 +341,7 @@
   "w": 1024,
   "h": 704,
   "seed": 5040,
-  "prompt": "Fighting pose: the character points the short black dagger forward to the right, all three smoky dark green serpent-dragon heads behind him lunging forward to the right with open jaws. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "prompt": "Explosive attack pose with full body commitment: a very deep forward lunge to the right, front knee strongly bent, back leg stretched far behind, torso and head thrown forward over the front foot, clothes and hair blown backwards. The character thrusts one short black dagger forward to the right with his right hand, left hand empty, three huge dark green serpent-dragon heads of ink smoke surging over his shoulders to the right with open jaws. Not standing upright. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_yuanyan_idle.png"
   ],
@@ -363,7 +363,7 @@
   "w": 768,
   "h": 768,
   "seed": 5042,
-  "prompt": "Fighting pose: the character has just been struck hard from the right and recoils: upper body bent sharply backwards and twisted away to the left, head thrown back with a pained grimace, front foot lifted off the ground, left arm flung up, clothes and hair whipping forward to the right. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "prompt": "Fighting pose: the character has just been struck hard from the right and recoils: upper body bent sharply backwards and twisted away to the left, head thrown back with a pained grimace, front foot lifted off the ground, left arm flung up, clothes and hair whipping forward to the right. No dragons, no dragon heads, no smoke, only the old man alone. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_yuanyan_idle.png"
   ],
@@ -374,7 +374,7 @@
   "w": 1024,
   "h": 512,
   "seed": 5043,
-  "prompt": "The character lies defeated and unconscious on the ground, body stretched out horizontally on the back and side, head at the left, feet at the right, eyes closed, one arm spread out, clothes spread around. Seen from the side at ground level. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "prompt": "The character lies defeated and unconscious on the ground, body stretched out horizontally on the back and side, head at the left, feet at the right, eyes closed, one arm spread out, clothes spread around. Seen from the side at ground level. No dragons, no dragon heads, no smoke, only the old man alone. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_yuanyan_idle.png"
   ],
@@ -429,7 +429,7 @@
   "w": 1024,
   "h": 704,
   "seed": 5048,
-  "prompt": "Fighting pose: the character thrusts his open left palm forward to the right, massive twisted roots and leafy vines bursting forward from his sleeve, willow hair streaming. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "prompt": "Explosive attack pose with full body commitment: a very deep forward lunge to the right, front knee strongly bent, back leg stretched far behind, torso and head thrown forward over the front foot, clothes and hair blown backwards. The character thrusts his open palm forward to the right, massive twisted roots and leafy vines shooting out of his sleeve towards the right side of the picture, willow hair streaming. Not standing upright. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_qingmu_idle.png"
   ],
@@ -517,7 +517,7 @@
   "w": 1024,
   "h": 704,
   "seed": 5056,
-  "prompt": "Fighting pose: the character swings the long pole-sabre with its single broad curved dark red blade forward to the right with both hands in a wide cut, armour skirt flying. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "prompt": "Explosive attack pose with full body commitment: a very deep forward lunge to the right, front knee strongly bent, back leg stretched far behind, torso and head thrown forward over the front foot, clothes and hair blown backwards. The character swings the long pole-sabre with its single broad curved dark red blade forward to the right with both hands in a wide cut, armour skirt flying. Not standing upright. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_mojiang_idle.png"
   ],
@@ -528,7 +528,7 @@
   "w": 768,
   "h": 768,
   "seed": 5057,
-  "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, menacing eyes, holding the long pole-sabre diagonally in front with both hands, its single broad curved blade pointing up to the right. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "prompt": "Combat ready stance: the character faces right with knees bent, weight low, body turned sideways, menacing eyes, both hands gripping one single long pole-sabre held diagonally across the chest, one dark red blade at its upper end on the right side. Exactly one weapon in the picture, nothing behind his back. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_mojiang_idle.png"
   ],
@@ -539,7 +539,7 @@
   "w": 768,
   "h": 768,
   "seed": 5058,
-  "prompt": "Fighting pose: the character has just been struck hard from the right and recoils: upper body bent sharply backwards and twisted away to the left, head thrown back with a pained grimace, front foot lifted off the ground, left arm flung up, clothes and hair whipping forward to the right. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "prompt": "Fighting pose: the character has just been struck hard from the right and recoils: upper body bent sharply backwards and twisted away to the left, head thrown back with a pained grimace, front foot lifted off the ground, left arm flung up, clothes and hair whipping forward to the right. Both hands empty, no sword, no weapon. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_mojiang_idle.png"
   ],
@@ -550,7 +550,7 @@
   "w": 1024,
   "h": 512,
   "seed": 5059,
-  "prompt": "The character lies defeated and unconscious on the ground, body stretched out horizontally on the back and side, head at the left, feet at the right, eyes closed, one arm spread out, clothes spread around. Seen from the side at ground level. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "prompt": "The character lies defeated and unconscious on the ground, body stretched out horizontally on the back and side, head at the left, feet at the right, eyes closed, one arm spread out, clothes spread around. Seen from the side at ground level. Both hands empty, no sword, no weapon. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_mojiang_idle.png"
   ],
@@ -561,7 +561,7 @@
   "w": 1024,
   "h": 704,
   "seed": 5060,
-  "prompt": "Fighting pose: the character stretches one hand forward to the right with fingers spread, a vast black-gold wave of shadow surging from his palm, cape billowing. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "prompt": "Explosive attack pose with full body commitment: a very deep forward lunge to the right, front knee strongly bent, back leg stretched far behind, torso and head thrown forward over the front foot, clothes and hair blown backwards. The character stretches one hand forward to the right with fingers spread, a vast black-gold wave of shadow surging from his palm, cape billowing. Not standing upright. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_mozhu_idle.png"
   ],
@@ -605,7 +605,7 @@
   "w": 1024,
   "h": 704,
   "seed": 5064,
-  "prompt": "Fighting pose: the character sweeps his right hand forward to the right, a ghostly white horned beast of light leaping out ahead of his palm, white hair and robes streaming. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "prompt": "Explosive attack pose with full body commitment: a very deep forward lunge to the right, front knee strongly bent, back leg stretched far behind, torso and head thrown forward over the front foot, clothes and hair blown backwards. The character sweeps his right hand forward to the right, a ghostly white horned beast of light leaping out ahead of his palm, white hair and robes streaming. Not standing upright. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_baize_idle.png"
   ],
@@ -649,7 +649,7 @@
   "w": 1024,
   "h": 704,
   "seed": 5068,
-  "prompt": "Fighting pose: the character thrusts one skeletal hand forward to the right, a barrage of sharp white bone spears flying ahead, tattered flag and robes streaming. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "prompt": "Explosive attack pose with full body commitment: a very deep forward lunge to the right, front knee strongly bent, back leg stretched far behind, torso and head thrown forward over the front foot, clothes and hair blown backwards. The character thrusts one skeletal hand forward to the right, a barrage of sharp white bone spears flying ahead, tattered flag and robes streaming. Not standing upright. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_guhuang_idle.png"
   ],
@@ -693,7 +693,7 @@
   "w": 1024,
   "h": 704,
   "seed": 5072,
-  "prompt": "Fighting pose: the character pushes both palms forward to the right, a huge curling wave of clear blue water surging ahead, robes streaming. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "prompt": "Explosive attack pose with full body commitment: a very deep forward lunge to the right, front knee strongly bent, back leg stretched far behind, torso and head thrown forward over the front foot, clothes and hair blown backwards. The character pushes both palms forward to the right, a huge curling wave of clear blue water surging ahead, robes streaming. Not standing upright. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_shuizun_idle.png"
   ],
@@ -715,7 +715,7 @@
   "w": 768,
   "h": 768,
   "seed": 5074,
-  "prompt": "Fighting pose: the character has just been struck hard from the right and recoils: upper body bent sharply backwards and twisted away to the left, head thrown back with a pained grimace, front foot lifted off the ground, left arm flung up, clothes and hair whipping forward to the right. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "prompt": "Fighting pose: the character has just been struck hard from the right and recoils: upper body bent sharply backwards and twisted away to the left, head thrown back with a pained grimace, front foot lifted off the ground, left arm flung up, clothes and hair whipping forward to the right. Both hands empty, no sword, no weapon. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_shuizun_idle.png"
   ],
@@ -726,7 +726,7 @@
   "w": 1024,
   "h": 512,
   "seed": 5075,
-  "prompt": "The character lies defeated and unconscious on the ground, body stretched out horizontally on the back and side, head at the left, feet at the right, eyes closed, one arm spread out, clothes spread around. Seen from the side at ground level. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "prompt": "The character lies defeated and unconscious on the ground, body stretched out horizontally on the back and side, head at the left, feet at the right, eyes closed, one arm spread out, clothes spread around. Seen from the side at ground level. Both hands empty, no sword, no weapon. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_shuizun_idle.png"
   ],
@@ -737,7 +737,7 @@
   "w": 1024,
   "h": 704,
   "seed": 5076,
-  "prompt": "Fighting pose: the character sweeps one very long black sleeve forward to the right, a torrent of cold black mist with faint ghostly faces pouring out ahead. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "prompt": "Explosive attack pose with full body commitment: a very deep forward lunge to the right, front knee strongly bent, back leg stretched far behind, torso and head thrown forward over the front foot, clothes and hair blown backwards. The character sweeps one very long black sleeve forward to the right, a torrent of cold black mist pouring out ahead, still wearing his black official's cap with two long thin horizontal wings, chalk-white face with narrow cold eyes clearly visible, no glasses. Not standing upright. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_yinzun_idle.png"
   ],
@@ -781,7 +781,7 @@
   "w": 1024,
   "h": 704,
   "seed": 5080,
-  "prompt": "Fighting pose: the character darts to the right with both golden forearm blades slashing forward, translucent golden wings spread open. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "prompt": "Explosive attack pose with full body commitment: a very deep forward lunge to the right, front knee strongly bent, back leg stretched far behind, torso and head thrown forward over the front foot, clothes and hair blown backwards. The character darts to the right with both golden forearm blades slashing forward, translucent golden wings spread open. Not standing upright. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_shijin_idle.png"
   ],
@@ -825,7 +825,7 @@
   "w": 1024,
   "h": 704,
   "seed": 5084,
-  "prompt": "Fighting pose: the character punches forward to the right, the long fire dragon roaring ahead from his fist, robes and beard streaming. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "prompt": "Explosive attack pose with full body commitment: a very deep forward lunge to the right, front knee strongly bent, back leg stretched far behind, torso and head thrown forward over the front foot, clothes and hair blown backwards. The character punches forward to the right, the long fire dragon roaring ahead from his fist, robes and beard streaming. Not standing upright. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_yanzun_idle.png"
   ],
@@ -869,7 +869,7 @@
   "w": 1024,
   "h": 704,
   "seed": 5088,
-  "prompt": "Fighting pose: the character lunges to the right with a clawed right hand, a sweeping crescent of dark red liquid energy ahead, ragged cape spread like wings. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "prompt": "Explosive attack pose with full body commitment: a very deep forward lunge to the right, front knee strongly bent, back leg stretched far behind, torso and head thrown forward over the front foot, clothes and hair blown backwards. The character lunges to the right with a clawed right hand, a sweeping crescent of dark red liquid energy ahead, ragged cape spread like wings. Not standing upright. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_xuehou_idle.png"
   ],
@@ -913,7 +913,7 @@
   "w": 1024,
   "h": 704,
   "seed": 5092,
-  "prompt": "Fighting pose: the character sweeps her right sleeve forward to the right, five round antique bronze mirrors flying ahead in an arc, each flashing white light. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "prompt": "Explosive attack pose with full body commitment: a very deep forward lunge to the right, front knee strongly bent, back leg stretched far behind, torso and head thrown forward over the front foot, clothes and hair blown backwards. The character sweeps her right sleeve forward to the right, five round antique bronze mirrors flying ahead in an arc, each flashing white light. Not standing upright. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_huajing_idle.png"
   ],
@@ -935,7 +935,7 @@
   "w": 768,
   "h": 768,
   "seed": 5094,
-  "prompt": "Fighting pose: the character has just been struck hard from the right and recoils: upper body bent sharply backwards and twisted away to the left, head thrown back with a pained grimace, front foot lifted off the ground, left arm flung up, clothes and hair whipping forward to the right. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "prompt": "Fighting pose: the character has just been struck hard from the right and recoils: upper body bent sharply backwards and twisted away to the left, head thrown back with a pained grimace, front foot lifted off the ground, left arm flung up, clothes and hair whipping forward to the right. Both hands empty, no sword, no weapon. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_huajing_idle.png"
   ],
@@ -946,7 +946,7 @@
   "w": 1024,
   "h": 512,
   "seed": 5095,
-  "prompt": "The character lies defeated and unconscious on the ground, body stretched out horizontally on the back and side, head at the left, feet at the right, eyes closed, one arm spread out, clothes spread around. Seen from the side at ground level. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "prompt": "The character lies defeated and unconscious on the ground, body stretched out horizontally on the back and side, head at the left, feet at the right, eyes closed, one arm spread out, clothes spread around. Seen from the side at ground level. Both hands empty, no sword, no weapon. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
   "ref": [
    "../../.work/paint/i_huajing_idle.png"
   ],
@@ -964,22 +964,14 @@
   "w": 896,
   "h": 704,
   "seed": 5097,
-  "prompt": "The same bronze guardian staggers backwards to the left, torso tilted, one arm flung up, golden light bursting from cracks in its chest. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
-  "ref": [
-   "../../.work/paint/i_dingling_idle.png"
-  ],
-  "refmax": 704
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A colossal ancient Chinese bronze warrior statue come to life, giant bearded general cast entirely from green patinated bronze with lamellar armour pattern and golden glowing cracks, staggers backwards off balance: torso bent far back, head thrown back, both empty arms flung wide, golden light bursting from a big crack in its chest, small bronze fragments flying off. Empty hands, no weapon. Extreme dynamic action, strong diagonal line of motion, facing right. Entire creature visible with wide empty margin, even soft light, no cast shadow, plain flat light grey background. No text, no seal stamps, no blood."
  },
  {
   "id": "i_dingling_down",
   "w": 960,
   "h": 512,
   "seed": 5098,
-  "prompt": "The same bronze guardian has collapsed on the ground as a heap of broken bronze limbs and torso, light gone out. Seen from the side at ground level. Entire creature visible with wide empty margin, even soft light, no cast shadow, plain flat light grey background. No text, no blood.",
-  "ref": [
-   "../../.work/paint/i_dingling_idle.png"
-  ],
-  "refmax": 704
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A colossal green patinated bronze Chinese warrior statue has toppled over and lies on its back on the ground, broken into large hollow bronze pieces: bearded head, torso with lamellar pattern, arms and legs as separate chunks, dull, no light. No bones, no skeleton. Seen from the side at ground level. Entire creature visible with wide empty margin, even soft light, no cast shadow, plain flat light grey background. No text, no blood."
  },
  {
   "id": "i_hanpo_strike",
@@ -993,11 +985,7 @@
   "w": 896,
   "h": 704,
   "seed": 5100,
-  "prompt": "The same beast rears back to the left in pain, head turned away, ice crystals cracking off its back. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
-  "ref": [
-   "../../.work/paint/i_hanpo_idle.png"
-  ],
-  "refmax": 704
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A huge glacier beast, bear-like wolf with white and pale blue frosted fur, back covered with jagged translucent blue ice crystals and long ice tusks, facing right but recoiling in pain: front legs lifted off the ground, body arched backwards, head thrown up and back howling, ice crystals shattering off its shoulders. Extreme dynamic action, strong diagonal line of motion, facing right. Entire creature visible with wide empty margin, even soft light, no cast shadow, plain flat light grey background. No text, no seal stamps, no blood."
  },
  {
   "id": "i_hanpo_down",
@@ -1015,7 +1003,7 @@
   "w": 1024,
   "h": 704,
   "seed": 5102,
-  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A divine thunder roc, gigantic eagle with teal-blue body and long brilliant golden wing feathers and golden crest, dives to the right with wings swept back, both massive talons thrust forward, beak open, blue-white lightning streaking along the wings. Extreme dynamic action, strong diagonal line of motion, facing right. Entire creature visible with wide empty margin, even soft light, no cast shadow, plain flat light grey background. No text, no seal stamps, no blood."
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A divine thunder roc, gigantic eagle with teal-blue body and long brilliant golden wing feathers and golden crest, dives to the right with both wings folded low and swept back, both massive talons thrust forward, beak open, blue-white lightning streaking along the wings. The bird is small in the picture with a very wide empty margin above the wings. Extreme dynamic action, strong diagonal line of motion, facing right. Entire creature visible with wide empty margin, even soft light, no cast shadow, plain flat light grey background. No text, no seal stamps, no blood."
  },
  {
   "id": "i_leipeng_hurt",
@@ -1051,22 +1039,14 @@
   "w": 896,
   "h": 704,
   "seed": 5106,
-  "prompt": "The same insect queen recoils to the left, front legs flailing, head turned away, insects scattering. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same creature, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, whole creature visible with empty margin. No text. No blood.",
-  "ref": [
-   "../../.work/paint/i_mingchong_idle.png"
-  ],
-  "refmax": 704
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A monstrous insect queen, enormous glossy black beetle-like body with pale amber segmented abdomen, six spined legs and huge mandibles, facing right but tipping over backwards in pain: front four legs flailing in the air, head thrown back, underside exposed, torn wings crumpled, tiny insects scattering in all directions. Extreme dynamic action, strong diagonal line of motion, facing right. Entire creature visible with wide empty margin, even soft light, no cast shadow, plain flat light grey background. No text, no seal stamps, no blood."
  },
  {
   "id": "i_mingchong_down",
   "w": 960,
   "h": 512,
   "seed": 5107,
-  "prompt": "The same insect queen lies dead on its side on the ground, legs curled, wings crushed. Seen from the side at ground level. Entire creature visible with wide empty margin, even soft light, no cast shadow, plain flat light grey background. No text, no blood.",
-  "ref": [
-   "../../.work/paint/i_mingchong_idle.png"
-  ],
-  "refmax": 704
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A monstrous black glossy beetle-like insect queen lies dead upside down on its back, all six spined legs curled up in the air, pale amber segmented abdomen on top, torn wings flat on the ground. Clean, no flesh, no gore. Seen from the side at ground level. Entire creature visible with wide empty margin, even soft light, no cast shadow, plain flat light grey background. No text, no blood."
  },
  {
   "id": "i_zhuzu_strike",
@@ -1094,6 +1074,105 @@
   "prompt": "The same spider lord lies defeated on the ground, spider legs curled, human torso slumped, spear fallen beside. Seen from the side at ground level. Entire creature visible with wide empty margin, even soft light, no cast shadow, plain flat light grey background. No text, no blood.",
   "ref": [
    "../../.work/paint/i_zhuzu_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_hanli_strike2",
+  "w": 1024,
+  "h": 704,
+  "seed": 5111,
+  "prompt": "Explosive attack pose with full body commitment: a very deep forward lunge to the right, front knee strongly bent, back leg stretched far behind, torso and head thrown forward over the front foot, clothes and hair blown backwards. The character thrusts his right hand forward to the right with two fingers extended, left arm swept far back; exactly three short jade-green flying swords fly side by side in front of his fingers. Not standing upright. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_hanli_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_nangongwan_strike2",
+  "w": 1024,
+  "h": 704,
+  "seed": 5112,
+  "prompt": "Explosive attack pose with full body commitment: a very deep forward lunge to the right, front knee strongly bent, back leg stretched far behind, torso and head thrown forward over the front foot, clothes and hair blown backwards. The character thrusts her right palm forward to the right, a crescent of pale moonlight and a ring of vermilion fire at her palm, sleeves and ribbons streaming. Not standing upright. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_nangongwan_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_maliang_strike2",
+  "w": 1024,
+  "h": 704,
+  "seed": 5113,
+  "prompt": "Explosive attack pose with full body commitment: a very deep forward lunge to the right, front knee strongly bent, back leg stretched far behind, torso and head thrown forward over the front foot, clothes and hair blown backwards. The character thrusts his right palm forward to the right releasing a swirl of blood-red mist, robe billowing violently. Not standing upright. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_maliang_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_xianren_strike2",
+  "w": 1024,
+  "h": 704,
+  "seed": 5114,
+  "prompt": "Explosive attack pose with full body commitment: a very deep forward lunge to the right, front knee strongly bent, back leg stretched far behind, torso and head thrown forward over the front foot, clothes and hair blown backwards. The character sweeps his right sleeve forward to the right releasing a gust of pale golden light, ribbon and robes streaming. Not standing upright. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_xianren_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_xiannv_strike2",
+  "w": 1024,
+  "h": 704,
+  "seed": 5115,
+  "prompt": "Explosive attack pose with full body commitment: a very deep forward lunge to the right, front knee strongly bent, back leg stretched far behind, torso and head thrown forward over the front foot, clothes and hair blown backwards. The character stretches her right hand forward to the right releasing a stream of pale light and white lotus petals, ribbons streaming. Not standing upright. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_xiannv_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_dayan_strike2",
+  "w": 1024,
+  "h": 704,
+  "seed": 5116,
+  "prompt": "Explosive attack pose with full body commitment: a very deep forward lunge to the right, front knee strongly bent, back leg stretched far behind, torso and head thrown forward over the front foot, clothes and hair blown backwards. The character stretches both hands forward to the right, thin glowing teal threads shooting from his fingertips, robe dissolving into mist. Not standing upright. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_dayan_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_baohua_strike2",
+  "w": 1024,
+  "h": 704,
+  "seed": 5117,
+  "prompt": "Explosive attack pose with full body commitment: a very deep forward lunge to the right, front knee strongly bent, back leg stretched far behind, torso and head thrown forward over the front foot, clothes and hair blown backwards. The character sweeps her right sleeve forward to the right, green flowering vines and pink petals surging forward, robes streaming. Not standing upright. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_baohua_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_ziling_strike2",
+  "w": 1024,
+  "h": 704,
+  "seed": 5118,
+  "prompt": "Explosive attack pose with full body commitment: a very deep forward lunge to the right, front knee strongly bent, back leg stretched far behind, torso and head thrown forward over the front foot, clothes and hair blown backwards. The character lashes a long dark whip forward to the right with her right hand, a few violet petals scattering along it, sleeves streaming. Not standing upright. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_ziling_idle.png"
+  ],
+  "refmax": 704
+ },
+ {
+  "id": "i_huayao_strike2",
+  "w": 1024,
+  "h": 704,
+  "seed": 5119,
+  "prompt": "Explosive attack pose with full body commitment: a very deep forward lunge to the right, front knee strongly bent, back leg stretched far behind, torso and head thrown forward over the front foot, clothes and hair blown backwards. The character thrusts her right arm forward to the right, thorny green vines shooting from her sleeve. Not standing upright. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood.",
+  "ref": [
+   "../../.work/paint/i_huayao_idle.png"
   ],
   "refmax": 704
  }
