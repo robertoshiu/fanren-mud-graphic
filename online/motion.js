@@ -21,6 +21,12 @@ const FALL = { stagger: 0.20, land: 0.38, fade: 0.62 };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), smooth = (t) => t * t * (3 - 2 * t);
 export const FALL_MS = 1900;             // 倒地到化墨的總長；只是畫面，不影響結算
 
+// 鏡頭震動的彈簧。切成 8 毫秒的小步來算：一格拖太久時，整步計算會越震越大，畫面會暴衝
+export function settle(x, v, ms) {
+  for (let left = Math.min(ms, 250); left > 0; left -= 8) { const h = Math.min(8, left) / 1000; v += (-x * 420 - v * 26) * h; x += v * h; }
+  return [Math.max(-0.06, Math.min(0.06, x)), v];
+}
+
 export function createMotion({ has, thud = () => {} }) {
   const all = new Map(); let clock = 0;
   // 沒有那張姿勢時的替代順序

@@ -46,7 +46,7 @@ export function startTitle({ base, still }) {
   }
   function frame(now) {
     raf = 0; if (dead) return; if (stage.classList.contains('is-entered')) { end(); return; }
-    raf = requestAnimationFrame(frame); if (document.hidden || now - last < 30) return; const dt = Math.min(100, now - last); last = now; if (k < 1) k = Math.min(1, k + dt / 1100); draw(now);
+    raf = requestAnimationFrame(frame); if (document.hidden || now - last < 30 || document.querySelector('dialog.cx[open]')) return; const dt = Math.min(100, now - last); last = now; if (k < 1) k = Math.min(1, k + dt / 1100); draw(now);
   }
   async function show(r) {
     busy = r; const set = await get(r); if (busy !== r || dead) return; busy = null;

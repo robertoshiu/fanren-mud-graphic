@@ -5,7 +5,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ARTS, CAST, castOf, dyeOf, EFFECTS, ROOM_IDS, sceneOf } from '../online/catalog.js';
-import { createMotion } from '../online/motion.js';
+import { createMotion, settle } from '../online/motion.js';
+import { CODEX } from '../online/codex.gen.js';
+import { auraOf } from '../gfx/boss.js';
 import { PACK } from '../online/cast.pack.js';
 import { createWorld } from '../core/fanren-index.js';
 import { shapeOf } from '../core/content/shapes.js';
@@ -52,6 +54,16 @@ test('動作：受擊、倒地用各自的姿勢，不是把站姿轉倒', () =>
   assert.match(swing('thrust'), /ready>strike>guard/); assert.match(swing('chop'), /ready>chop/); assert.match(swing('cast'), /cast/); assert.notEqual(swing('thrust'), swing('chop'));
   const fall = play((t) => ({ falling: Math.min(1, t / 1900) }), 1200); assert.equal(fall.pose, 'down'); assert.ok(fall.rot === undefined);
   assert.ok(play((t) => ({ falling: Math.min(1, t / 1900 + 0.5) }), 900).gone > 0.5);
+});
+test('鏡頭震動在低幀率也會平息，不會越震越大', () => {
+  for (const ms of [8, 16, 33, 60, 100, 200, 400]) { let x = 0, v = 1, top = 0; for (let t = 0; t < 2000; t += ms) { [x, v] = settle(x, v, ms); top = Math.max(top, Math.abs(x)); } assert.ok(top <= 0.06 && Math.abs(x) < 0.001, `每格 ${ms} 毫秒：最大 ${top}，最後 ${x}`); }
+});
+test('首領圖鑑：資料、造型與場景都對得上遊戲', async () => {
+  const w = await createWorld({}), all = [...w.protos.values()].filter((p) => !p.type); assert.equal(new Set(CODEX.map((x) => x.id)).size, CODEX.length); assert.ok(CODEX.length >= 35 && has('codex.webp'));
+  for (const x of CODEX) {
+    const p = all.find((n) => (n.name === x.name || n.name.startsWith(`${x.name}（`)) && n.level === x.level); assert.ok(p, `${x.name} 不在遊戲裡，請重跑 tools/codex.mjs`);
+    assert.equal(castOf({ name: p.name, shape: shapeOf(p), look: lookOf(p), female: x.female, rank: x.rank }, '@1'), x.id, x.name); assert.equal(auraOf(p), x.aura, `${x.name} 氣焰`); assert.ok(ARTS.includes(x.scene.art) && x.place, x.name);
+  }
 });
 test('人物與場景素材不超過規格上限', () => {
   const kb = (d) => fs.readdirSync(path.join(DIR, d)).reduce((n, f) => n + fs.statSync(path.join(DIR, d, f)).size, 0) / 1024;

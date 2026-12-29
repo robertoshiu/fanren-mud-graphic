@@ -2,6 +2,7 @@
 import { createPainter } from './painter.js';
 import { createMotion, FALL_MS } from './motion.js';
 import { startTitle } from './title.js';
+import { createCodex } from './codex.js';
 import { ARTS, CAST, castOf, dyeOf, EFFECTS, sceneOf } from './catalog.js';
 
 const Q = new URLSearchParams(location.search), base = new URL('.', import.meta.url).href;
@@ -51,6 +52,7 @@ async function start() {
       const scale = (a.rank === 'boss' ? 1.14 : a.rank === 'elite' ? 1.06 : 1) * (1 + vary); return { id, scale, tall: scale * CAST[id].tall + CAST[id].fly, dye: ref === 'me' || a.look || a.rank === 'boss' ? null : dyeOf(a.name), near: n ? ((n >> 9) % 9) / 100 : 0 };
     },
     render({ V, figures, sky, dim, shake, still, look }) {
+      if (codex.on) return; // 畫布借給圖鑑了
       const feet = off.y + V.h * 0.885;
       painter.size(box.w, box.h, V.dpr, feet, room.focus);
       const now = performance.now(), dt = Math.min(60, now - (before || now)); before = now; const g = stride(), figs = []; if (!still) motion.tick(dt);
@@ -111,7 +113,13 @@ async function start() {
     ctx.save(); ctx.globalAlpha *= alpha; ctx.imageSmoothingQuality = 'high'; ctx.translate(x, y - ((pose?.hop || 0) + c.fly) * size); ctx.rotate(rot); ctx.scale(dir, 1); ctx.drawImage(img, -c.poses.idle.foot * W, -H, W, H); ctx.restore(); return true;
   });
   stage.avatar();
-  window.FANREN_ART = { layer, painter };
+  // 圖鑑：借用同一塊畫布。入口在登入頁與遊戲的工具列
+  let wasHidden = true;
+  const codex = createCodex({ painter, still: stage.settings?.still, base, borrow: () => { wasHidden = canvas.hidden; canvas.hidden = false; return canvas; }, giveBack: () => { column.prepend(canvas); canvas.hidden = wasHidden; measure(); stage.syncArt(); } });
+  const entry = (id, cls) => { const b = Object.assign(document.createElement('button'), { type: 'button', id, className: cls, textContent: '首領圖鑑' }); b.addEventListener('click', () => codex.open()); return b; };
+  document.querySelector('.hero-cta')?.append(entry('codex-login', 'hero-link')); document.getElementById('font-face')?.after(entry('codex-game', ''));
+  if (location.hash === '#codex') codex.open();
+  window.FANREN_ART = { layer, painter, codex };
 }
 startTitle({ base, still: stage?.settings?.still });
 start().catch((e) => { console.error('[online] 原畫層無法啟動，沿用原本畫面', e); document.querySelector('.paint-canvas')?.remove(); window.FANREN_PAINTED = null; stage?.avatar(); });

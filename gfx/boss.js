@@ -11,7 +11,7 @@ export const INTRO_MS = 2400;
 const FONT = '"Noto Serif TC","Songti TC","PMingLiU",serif';
 
 // 首領的氣焰顏色：看名號與頭銜，看不出來就用深紫
-const AURA = [[/血|赤|燃|紅|炎|火/, '#ff5a48'], [/冰|寒|雪|晶|霜/, '#8fdcff'], [/雷|電/, '#b79cf2'], [/冥|屍|鬼|煞|陰|泉|影|蠱|毒/, '#5fe0b0'], [/道祖|天尊|天庭|聖|仙|靈王|盟主|掌門/, '#ffd27a'], [/蛟|海|水|龍/, '#5fb4ff'], [/魔|妖|獸/, '#d06bff']];
+const AURA = [[/血|赤|燃|紅|炎|火/, '#ff5a48'], [/冰|寒|雪|晶|霜/, '#8fdcff'], [/雷|電/, '#b79cf2'], [/冥|屍|鬼|煞|陰|泉|影|蠱|毒/, '#5fe0b0'], [/始祖|聖祖|魔主/, '#b06bff'], [/道祖|天尊|天庭|聖|仙|靈王|盟主|掌門/, '#ffd27a'], [/蛟|海|水|龍/, '#5fb4ff'], [/魔|妖|獸/, '#d06bff']];
 export const auraOf = (a) => AURA.find(([re]) => re.test(a.name || ''))?.[1] || AURA.find(([re]) => re.test(a.title || ''))?.[1] || '#b47bff';
 
 export function createBossIntro() {

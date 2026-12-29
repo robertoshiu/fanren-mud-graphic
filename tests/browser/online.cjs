@@ -1,5 +1,5 @@
 // 線上版實測：開局 → 走到試煉崖 → 打一場，全程用真的遊戲。需先 node tools/build-online.mjs。
-// 用法：node tests/browser/online.cjs [desk|phone|hud|tour|fallback|webgpu …]　SHOT=前綴 可存截圖
+// 用法：node tests/browser/online.cjs [desk|phone|hud|tour|fallback|codex|webgpu …]　SHOT=前綴 可存截圖
 const { chromium, devices } = require('playwright');
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
 const SITE = path.join(__dirname, '../../.work/online'), TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.webp': 'image/webp', '.png': 'image/png', '.json': 'application/json' };
@@ -82,6 +82,21 @@ const T = {
     block = /assets\/scenes/; const p = await open(b, { viewport: { width: 1000, height: 700 } }); block = null; await p.waitForTimeout(2500);
     ok('素材載入失敗：沿用原本畫面', await p.evaluate(() => !document.body.classList.contains('gfx-painted') && window.FANREN_GFX.stage.view.stats.frames > 0 && !window.FANREN_GFX.failed));
     await run(p, 'east'); ok('素材載入失敗：遊戲照常', /試煉崖/.test(await p.textContent('.gfx-title')));
+  },
+  // 首領圖鑑：登入頁與遊戲中都能開；五種動作、標記、關閉後遊戲畫面要還原
+  async codex(b) {
+    const c = await b.newContext({ viewport: { width: 1100, height: 720 } }), p = await c.newPage(); p.setDefaultTimeout(20000); p.errs = []; p.on('pageerror', (e) => p.errs.push(e.message)); await p.goto(`${base}?gl=1`);
+    const ready = () => p.waitForFunction(() => document.querySelector('.cx-wait')?.hidden === true, null, { timeout: 30000 }).then(() => true, () => false), pose = () => p.evaluate(() => { const s = window.FANREN_ART.codex.state; return { id: s.id, foe: s.foe.pose, me: s.me.pose, fall: s.foe.falling, push: s.me.flash > 0 }; });
+    await p.click('#codex-login'); ok('圖鑑：登入頁可開啟', await ready()); await shot(p, 'codex-login');
+    await p.click('#cx-freeze'); await p.click('#cx-act-strike'); await p.waitForFunction(() => window.FANREN_ART.codex.state.me.pose === 'hurt', null, { timeout: 9000, polling: 100 }).catch(() => {}); let s = await pose(); ok('圖鑑：出招定格，主角受創', s.foe === 'attack' && s.me === 'hurt', JSON.stringify(s));
+    const until = (f, ms = 9000) => p.waitForFunction(f, null, { timeout: ms, polling: 100 }).then(() => true, () => false); await p.click('#cx-act-hurt'); ok('圖鑑：首領受創', await until(() => window.FANREN_ART.codex.state.foe.pose === 'hurt')); await p.click('#cx-act-down'); ok('圖鑑：首領倒下', await until(() => window.FANREN_ART.codex.state.foe.falling > 0.3)); s = await pose();
+    await p.click('#cx-realm-xianjie'); await p.click('#cx-next'); ok('圖鑑：分界與換人', await p.locator('.cx-item').count() < 15 && (await pose()).id !== s.id);
+    await p.click('#cx-mark'); await p.fill('#cx-note', '帽子換掉'); const name = await p.getAttribute('.cx-name', 'aria-label'); ok('圖鑑：標記與清單', await p.isVisible('#cx-copy') && await p.locator('.cx-item.marked').count() === 1);
+    await p.click('#cx-copy'); await p.waitForTimeout(200); ok('圖鑑：清單帶出名號與說明', await p.evaluate(async (n) => { const x = document.querySelector('#cx-sheet'), t = x.hidden ? await navigator.clipboard.readText().catch(() => null) : x.value; return t === null ? /已複製/.test(document.querySelector('.cx-said').textContent) : t.includes(n) && t.includes('帽子換掉'); }, name));
+    await p.reload(); await p.click('#codex-login'); ok('圖鑑：重新整理後標記還在', await p.isVisible('#cx-copy')); await p.keyboard.press('Escape');
+    await p.fill('#login-id', 'hanli'); await p.fill('#create-name', '韓立測試'); await p.click('#btn-ascend'); await on(p); await p.click('#codex-game'); await ready(); await p.click('#cx-close'); await p.waitForTimeout(500);
+    const back = await p.evaluate(async () => { const { painter: a, layer } = window.FANREN_ART, n = a.stat.frames, t0 = performance.now(); while (a.stat.frames < n + 3 && performance.now() - t0 < 9000) await new Promise((r) => { setTimeout(r, 50); }); const k = document.querySelector('.console > .paint-canvas'); return { on: layer.on, home: !!k && !k.hidden, frames: a.stat.frames - n, ms: Math.round(performance.now() - t0), raf: window.FANREN_GFX.stage.view.raf }; }); ok('圖鑑：關閉後遊戲畫面還原', back.on && back.home && back.frames >= 3, JSON.stringify(back)); await shot(p, 'codex-back');
+    ok('圖鑑：沒有錯誤', p.errs.length === 0, p.errs.slice(0, 2).join('｜'));
   },
   async webgpu(b) { const p = await open(b, { viewport: { width: 900, height: 600 } }, ''); ok('WebGPU：原畫顯示', await on(p), await p.evaluate(() => window.FANREN_ART?.painter.stat.backend)); ok('WebGPU：沒有錯誤', p.errs.length === 0, p.errs.slice(0, 2).join('｜')); },
 };

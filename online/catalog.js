@@ -22,7 +22,7 @@ export function sceneOf(room, scene) {
   if (ROOMS[room.id]) return { ...ROOMS[room.id], indoor: scene.indoor };
   const b = scene.biome === 'town' && HALL.test(room.name || '') ? BIOME.sect : BIOME[scene.biome]; if (!b) return null;
   const n = Number(scene.seed) || 0;
-  const want = pickArt(room, scene, b.art, n), [art, wash] = PAINTED.includes(want) ? [want, null] : STAND_IN[want]; return { art, mirror: n % 2 === 1, focus: ((n >> 1) % 7 - 3) * 0.035, tint: wash || TONE[scene.tone] || null, indoor: scene.indoor || art === 'cave' };
+  const want = pickArt(room, scene, b.art, n), [art, wash] = PAINTED.includes(want) ? [want, null] : STAND_IN[want]; return { art, mirror: n % 2 === 1, focus: ((n >> 1) % 7 - 3) * 0.035, tint: wash || (['demon', 'ice', 'volcano'].includes(art) ? null : TONE[scene.tone]) || null, indoor: scene.indoor || art === 'cave' };
 }
 export const ROOM_IDS = Object.keys(ROOMS);
 

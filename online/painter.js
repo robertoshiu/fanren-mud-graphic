@@ -5,6 +5,7 @@ import * as THREE from 'three/webgpu';
 import { Fn, pass, texture, uniform, uv, vec2, vec3, vec4, float, mix, smoothstep, max, dot, normalize, pow, sin, time, screenUV, screenCoordinate, saturate, luminance, positionLocal } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { createEffects } from './effects.js';
+import { settle } from './motion.js';
 
 const ART = 1.6;            // 母圖寬高比
 const FEET = 0.62;          // 人物腳底在母圖由上往下的位置（見 art/blender/kit.py 的鏡位）
@@ -235,7 +236,8 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
         q.u.c.value.set(...hex(f.aura)); q.u.a.value = (0.72 + 0.22 * f.rage) * (f.alpha ?? 1); q.u.rage.value = f.rage; q.u.at.value = i * 0.37; q.mesh.position.set(X(f.x), Y(f.y) + T * 0.47, 0); q.mesh.scale.set(W, T, 1); q.mesh.renderOrder = 3.9 + (f.order || 0);
       });
       // 重擊時鏡頭往落點一推，隨即彈回
-      punchV += (-punch * 420 - punchV * 26) * dt / 1000; punch += punchV * dt / 1000; const z = 1 + Math.max(-0.02, punch); cam.zoom = z; cam.position.x = punchAt.x * (1 - 1 / z); cam.position.y = punchAt.y * (1 - 1 / z); cam.updateProjectionMatrix();
+      [punch, punchV] = settle(punch, punchV, dt); const z = 1 + Math.max(0, punch); // 只往前推、不往後拉，畫邊才不會露出來
+      cam.zoom = z; cam.position.x = punchAt.x * (1 - 1 / z); cam.position.y = punchAt.y * (1 - 1 / z); cam.updateProjectionMatrix();
       if (fx?.step(dt / 16.667)) { fxTex.needsUpdate = true; stat.uploads = (stat.uploads || 0) + 1; }
       post.render(); stat.frames++; stat.ms += performance.now() - t0;
       sweep(performance.now()); stat.held = ready.size;
