@@ -12,6 +12,8 @@ import { CUT_NAMES } from '../gfx/effects.js';
 import { ISLES } from '../gfx/map-isles.js';
 import { skin as vectorSkin } from '../gfx/map-skin.js';
 import { ISLE, PAGE, TILE } from '../online/map.gen.js';
+import { arrange, createPilot, GAP, HIGH, LOW } from '../online/flight/pilot.js';
+import { FLY } from '../online/flight/fly.gen.js';
 import { createMapSkin, tileOf } from '../online/mapart.js';
 import { FX } from '../online/fx.gen.js';
 import { createSpells, MELEE, wants } from '../online/spells.js';
@@ -142,6 +144,22 @@ test('地圖原畫：每間房都有地磚、43 個板塊都有島，向量外�
   const sv = (tag, at2, ...c) => ({ tag, at: { ...at2 }, c: c.flat(9).filter(Boolean), style: {}, setAttribute(k, v) { this.at[k] = v; } }), all = (n) => [n, ...(n.c || []).flatMap(all)], skin = createMapSkin({ base: '', vector: { ...vectorSkin }, me: () => 'hanli', wrap: { dataset: {} } });
   const lift = skin.badges(sv, 10, 20, [['師', '師父']]), g = skin.tile(sv, { id: 'w-renjie-x/a', name: '七玄門外院', biome: 'sect' }, 10, 20, { cur: true, n: 1 }), nodes = all(g); assert.ok(nodes.some((n) => n.at?.class === 'box') && nodes.some((n) => n.at?.class === 'me-pin') && /translate/.test(lift.at.transform)); assert.ok(!all(g).some((n) => Object.values(n.at || {}).some((v) => /NaN|undefined/.test(String(v)))));
   const isle = all(skin.island(sv, { x: 0, y: 0, w: 200, h: 80 }, { id: 'w-renjie-dajin' }, { cur: true, sel: false, top: 43 })); assert.ok(isle.filter((n) => n.tag === 'image').length === 2 && !isle.some((n) => Object.values(n.at || {}).some((v) => /NaN|undefined/.test(String(v)))));
+});
+test('御劍雲海：三界每座島都有立體素材、不重疊、任兩島都飛得到，入口真的存在', () => {
+  const w = createGfxWorld({ logger() {} }), rooms = [...w.rooms.values()], all = [];
+  for (const realm of ['renjie', 'lingjie', 'xianjie']) {
+    const { blocks, links } = w.d.ui[`${realm}Overview`](), L = arrange(blocks); assert.deepEqual(arrange(blocks), L, '佈局每次要相同'); all.push(...blocks.map((b) => b.id.slice(2)));
+    for (const a of L) for (const b of L) if (a.id < b.id) assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > GAP * 0.97 && Math.hypot(a.x - b.x, a.z - b.z) > (a.w + b.w) * 0.55, `${a.id}、${b.id} 太近`);
+    for (const l of links) assert.ok(L.some((i) => i.id === l.a) && L.some((i) => i.id === l.b), `${l.a}→${l.b}`);
+    for (const b of blocks) assert.ok(rooms.some((r) => r.name === b.entry && r.id.startsWith(`${b.id}/`)), `${b.id} 的入口「${b.entry}」不在島上`);
+    const P = createPilot(L), S = P.state; for (const from of L) for (const to of L) { if (from === to) continue; P.start(from.id); assert.equal(S.near, from.id); P.go(to.id); let t = 0; while (S.mode === 'auto' && t < 20000) { P.step(40); t += 40; } assert.ok(S.mode === 'hover' && S.near === to.id, `${from.id} 飛不到 ${to.id}`); }
+    // 亂飛也不會飛丟、鑽雲、穿島
+    P.start(L[0].id); let far = 0; for (let n = 0; n < 6000; n++) { P.step(40, { steer: [Math.sin(n * 0.013) * (n % 700 < 300 ? 1 : 0), Math.sin(n * 0.021)], gas: n % 900 < 500 ? 1 : 0 }); far = Math.max(far, Math.hypot(S.x, S.z)); assert.ok(S.y > LOW - 6 && S.y < HIGH + 12 && [S.x, S.y, S.z, S.yaw, S.pitch, S.bank].every(Number.isFinite), `第 ${n} 步 ${S.y}`); for (const i of L) assert.ok(Math.hypot(S.x - i.x, S.z - i.z) > i.w * 0.42 || Math.abs(S.y - i.y) > i.w * 0.3, `穿過 ${i.id}`); } assert.ok(far < P.edge + 170, `飛出去 ${far}`);
+    assert.ok(P.jump(L[1].id) && S.near === L[1].id && S.mode === 'hover'); assert.equal(P.go('沒有這座島'), false); assert.ok(has(`fly/sky-${realm}.webp`));
+  }
+  assert.equal(all.length, 43); for (const id of all) assert.ok(FLY[id]?.length === 3 && has(`fly/${id}.webp`), `${id} 沒有立體素材`);
+  for (const f of ['rider', 'cloud', 'deco', 'sea']) assert.ok(has(`fly/${f}.webp`), f); assert.deepEqual(Object.keys(FLY.rider).sort(), ['hera_go', 'hera_turn', 'hero_go', 'hero_turn']);
+  assert.ok(fs.readdirSync(path.join(DIR, 'fly')).reduce((n, f) => n + fs.statSync(path.join(DIR, 'fly', f)).size, 0) < 6 * 1048576, '雲海素材太大');
 });
 test('人物與場景素材不超過規格上限', () => {
   const kb = (d) => fs.readdirSync(path.join(DIR, d)).reduce((n, f) => n + fs.statSync(path.join(DIR, d, f)).size, 0) / 1024;

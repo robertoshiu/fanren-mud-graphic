@@ -260,6 +260,8 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
     // 法術的光照在人與景上
     flare(px, py, k, color) { flash = Math.max(flash, k); if (color) flashColor = hex(color); U.flashAt.value.set(X(px) / ART + 0.5, Y(py) + 0.5); },
     kick(px, py, k) { punchAt.x = X(px); punchAt.y = Y(py); punchV += k; },
+    // 借給御劍雲海：同一塊畫布、同一個繪圖環境；用完歸還時重設大小
+    lend: () => { api.paused = true; return { renderer, noise, giveBack() { F.w = 0; last = 0; api.paused = false; } }; },
     dispose: () => renderer.dispose(),
   };
   return api;

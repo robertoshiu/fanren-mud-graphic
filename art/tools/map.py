@@ -30,7 +30,9 @@ for sheet, o in json.load(open(ORDER)).items():
             t, (bx, by) = cut(im.crop(box), True, where=True, gaps=45)
             a = np.asarray(t)[..., 3] > 128; mid = round(ch * .62) - by; band = a[max(0, mid - 14):mid + 26]; xs = np.where(band.any(0))[0]; l, r = xs[0], xs[-1] + 1; k = min(1, 104 / ((r - l) / 2))      # 浮石最寬處 = 菱形左右角
             tiles[n] = t.resize((round(t.width * k), round(t.height * k)), Image.LANCZOS); info[n] = [round((r - l) / 2 * k, 1), round((l + r) / 2 * k, 1), round(mid * k, 1)]
-        else: t = own(im, box, 0 if n == 'renjie-dajin' else 70); k = min(1, 470 / t.width, 330 / t.height); isles[n.split('-')[0]][n] = t.resize((round(t.width * k), round(t.height * k)), Image.LANCZOS)
+        else:
+            if n == 'renjie-dajin': box = (*box[:3], round(box[1] + (box[3] - box[1]) * .955))      # 這格下緣帶到鄰格的底色
+            t = own(im, box, 0 if n == 'renjie-dajin' else 70); k = min(1, 470 / t.width, 330 / t.height); isles[n.split('-')[0]][n] = t.resize((round(t.width * k), round(t.height * k)), Image.LANCZOS)
 page, T, I = {}, {}, {}
 A, at = pack(tiles, 2048); A.save(f'{OUT}/tiles.webp', quality=84, method=6, exact=True); page['tiles'] = A.size; T = {n: [*at[n], *info[n]] for n in sorted(at)}
 for w, S in isles.items():
