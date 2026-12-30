@@ -274,7 +274,7 @@ export function createStage({ client, settings, sound = null }) {
     const { lit, shade, spark } = lights.at(battle.on ? battleX(ref) : x);
     drawFigure(ctx, a, { x, y: battle.on ? battleY(ref) : groundY(), size: figure(), shade, colors: figureColors(V.land.P, wash, { hostile: a.hostile, flash: o.flash, lit, spark }), max: battle.on ? (narrow() ? 1.4 : settings.level === 'rich' ? 3 : 2.3) : settings.level === 'rich' ? 4 : 3, t: settings.still ? 0 : V.t, ...o });
   }
-  const player = () => ({ shape: 'human', kind: 'player', name: V.me?.name || '你', tier: V.me?.tier || 0, female: V.me?.female, weapon: V.me?.weapon ?? 'sword', phase: 0 });
+  const player = () => ({ shape: 'human', kind: 'player', name: V.me?.name || '你', tier: V.me?.tier || 0, female: V.me?.female, wear: V.me?.wear || null, weapon: V.me?.weapon ?? 'sword', phase: 0 });
 
   // ---------- 原畫繪圖層（只有線上版會掛上；離線單檔沒有，下面這些都不會執行） ----------
   // art = { layer, on, sync(room, scene), figure(actor, state), render(frame) }；人物有原畫就交給它，沒有就照舊畫在這張畫布上

@@ -3,6 +3,7 @@ import { mix, rgba } from './util.js';
 import { outfitOf } from './wardrobe.js';
 import { LOOK_ATTIRE } from './attire-looks.js';
 import { visageOf } from './visage.js';
+import { wearOf } from './wear.js';
 
 // 主角五個境界：布衣 → 青衫 → 玄甲 → 紫金 → 白金仙尊
 const HERO = [
@@ -12,18 +13,25 @@ const HERO = [
   { mood: 'cold', gesture: 'orb', main: '#241f45', inner: '#e4def0', trim: '#8a74d8', gold: '#e2bd68', hair: '#d9d8ea', eye: '#8a6cf0', style: 'tail', crown: 'guan', sleeves: 'wide', shoulder: 2, cape: '#3b2f7a', tabard: '#efe9f8', ribbons: '#a894f4', halo: '#a88cff', mark: '#9a6cff', fancy: true, emblem: true, wild: true, glow: '#b79cff', gem: '#b48cff', volume: 14, hairLen: 1.15 },
   { mood: 'proud', gesture: 'seal', main: '#efe8dc', inner: '#ffffff', trim: '#c9a24e', gold: '#eac56c', hair: '#f3f1f8', eye: '#e0a83a', style: 'tail', crown: 'high', sleeves: 'wide', shoulder: 2, cape: '#26396a', tabard: '#2a4176', ribbons: '#9fd4ff', halo: '#ffd680', mark: '#ffb03a', fancy: true, wild: true, belt: '#2a3c66', glow: '#ffe2a0', gem: '#5fc8ff', volume: 16, hairLen: 1.25, lapel: '#2a4176' },
 ];
+// 穿了特定衣甲就照那一套的底子與衣色；布衣或沒穿則看境界
+const WORN = {
+  qing: [1, { main: '#24605f', trim: '#8fc4ba', tabard: '#dfe8e2', ribbons: '#8fd0c0' }], can: [1, { main: '#d9e4ee', inner: '#ffffff', trim: '#8fb8dc', tabard: '#f2f6fa', ribbons: '#a8d0f0' }],
+  xuan: [2, { main: '#17171c', inner: '#7a2028', trim: '#c79a45', tabard: '#24201c', cape: '#141318', ribbons: '#c79a45' }], bing: [2, { main: '#2c5f8c', inner: '#eef6ff', trim: '#cfe6f6', gold: '#dfe9f2', cape: '#9cc6e4', tabard: '#dcecf8', ribbons: '#bfe2ff' }],
+  jin: [3, { main: '#8a6c24', inner: '#7a1f2c', trim: '#e0bd62', cape: '#6a1c28', tabard: '#a8842f', ribbons: '#d05a5a' }], xian: [4, { main: '#eef4fa', trim: '#8fc4e8', cape: '#cfe6f6', tabard: '#ffffff', ribbons: '#8fd0ff' }],
+  ming: [2, { main: '#15282b', inner: '#2f6a68', trim: '#3fd0c0', gold: '#7a8a8c', cape: '#0c1416', tabard: '#1a3436', ribbons: '#3fd0c0' }], ziwei: [4, { main: '#4a2a78', inner: '#efe4ff', trim: '#e8c060', cape: '#5a2f92', tabard: '#7a52b0', ribbons: '#d8b0ff' }],
+};
 const EYES = ['#4a6a8c', '#5a4a3a', '#3f7f6a', '#6a5a9a', '#7a4a3a'];
 const HAIRS = ['#191a24', '#1d1820', '#2a211e', '#20242e', '#3a2a2a'];
 
 const cache = new Map();
 export function attireOf(a) {
-  const key = `${a.look || ''}|${a.name}|${a.female ? 1 : 0}|${a.tier ?? ''}|${a.rank || ''}`;
+  const key = `${a.look || ''}|${a.name}|${a.female ? 1 : 0}|${a.tier ?? ''}|${a.rank || ''}|${a.wear || ''}`;
   let A = cache.get(key);
   if (A) return A;
   if (a.look && LOOK_ATTIRE[a.look]) A = { ...LOOK_ATTIRE[a.look] };
   else {
     const f = outfitOf(a), h = f.h, pick = (l, n = 0) => l[(h >>> n) % l.length];
-    if (f.role === 'hero') { A = { ...HERO[Math.min(4, a.tier || 0)], female: !!a.female }; if (a.female) Object.assign(A, { crown: 'pins', style: 'loose', skin: 'fair', flower: mix(A.trim, '#ffffff', 0.4), shoulder: A.shoulder ? 1 : 0 }); } else {
+    if (f.role === 'hero') { const [t, c] = WORN[wearOf(a.wear)?.[0]] || [Math.min(4, a.tier || 0)]; A = { ...HERO[t], ...c, female: !!a.female }; if (a.female) Object.assign(A, { crown: 'pins', style: 'loose', skin: 'fair', flower: mix(A.trim, '#ffffff', 0.4), shoulder: A.shoulder ? 1 : 0 }); } else {
       const dark = mix(f.silk, '#0c1020', 0.42);
       A = { main: dark, inner: mix(f.trim, '#f2efe6', 0.55), trim: mix(f.trim, f.silk, 0.25), gold: pick(['#cfa75c', '#b8bfc9', '#c89a58'], 2), hair: pick(HAIRS, 3), eye: pick(EYES, 5), female: !!a.female, skin: h % 3 ? 'fair' : 'warm', style: a.female ? 'loose' : h % 3 === 1 ? 'loose' : 'tail', crown: a.female ? 'pins' : h % 2 ? 'guan' : 'cord', sleeves: h % 2 || a.female ? 'wide' : 'bracer', tabard: h % 3 === 0 ? mix(f.trim, '#ffffff', 0.2) : null, wild: h % 4 === 0, flower: mix(f.trim, '#ffd0e0', 0.4), gem: pick(['#58d8c0', '#5fc8ff', '#e0605a', '#b48cff'], 4) };
       const R = {

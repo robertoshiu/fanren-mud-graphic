@@ -1,6 +1,6 @@
 // 走進洞府：洞府分頁的立體版。看得到誰守在哪、石庫有沒有東西、擴建後會多哪幾間；按鈕送出的都是洞府分頁原本的指令。
 // 介面全部是一般網頁元件，房間清單可以只用鍵盤操作。還沒有洞府的人可以先逛三階樣品。
-import { castOf, dyeOf, isLead } from '../catalog.js';
+import { castOf, dressOf, dyeOf, isLead } from '../catalog.js';
 import { lightAt } from '../painter.js';
 import { actionsOf, MAIN, postings, sample, TIERS } from './plan.js';
 import { createCave3 } from './world.js';
@@ -59,7 +59,7 @@ export function createAbode({ painter, client, gfx, base, borrow, giveBack }) {
 
   // ---------- 資料更新：格局變了才重建，其餘只換人、換標示 ----------
   function folk() {
-    const list = []; const female = gfx.stage.view.me?.female; if (data.hereKey) list.push({ ref: 'me', id: castOf({ female }, 'me'), key: data.hereKey, name: '你' });
+    const list = []; if (data.hereKey) list.push({ ref: 'me', ...dressOf(gfx.stage.view.me), key: data.hereKey, name: '你' });
     for (const g of data.guards) if (g.alive) { const a = { name: g.kind === 'puppet' && !isLead(g.name) ? `${g.name}傀儡` : g.name, kind: 'npc', shape: 'human', female: g.kind === 'partner' }; let id = null; try { id = castOf(a, `g:${g.id}`); } catch { id = null; } list.push({ ref: `g:${g.id}`, id: id || 'golem', key: g.roomKey, name: g.name, dye: isLead(a.name) || g.kind === 'default' ? null : dyeOf(g.name) }); } return list;
   }
   function refresh() {

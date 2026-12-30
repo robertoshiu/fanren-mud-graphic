@@ -1,6 +1,6 @@
 // 御劍雲海：總覽圖的立體版。在三界的雲海上飛行，飛到島前按「前往」，送出的是原本的移動指令；規則、存檔都不變。
 // 介面全部是一般網頁元件：不會飛的人可以從清單直接點島，鍵盤與朗讀也能用。
-import { castOf } from '../catalog.js';
+import { dressOf } from '../catalog.js';
 import { arrange, createPilot } from './pilot.js';
 import { createWorld3 } from './world.js';
 import { lightAt } from '../painter.js';
@@ -46,9 +46,9 @@ export function createFlight({ painter, client, gfx, base, borrow, giveBack }) {
   function visit(r) { if (data?.realm === r) return; const first = { renjie: 'w-renjie-jingzhou', lingjie: 'w-lingjie-mortal', xianjie: 'w-xianjie-zhongtu' }[r]; ask(r === realmOf(hereZone()) ? 'ui map' : `ui map ${first}`, r); }
   function ask(cmd, r) { asked = true; wantRealm = r; over.wait.hidden = false; client.send(cmd); setTimeout(() => { if (asked) { over.wait.textContent = '這裡沒有雲海可看'; } }, 4000); }
   async function build() {
-    world?.dispose(); world = null; near = ''; pick = null; over.card.hidden = true; over.wait.hidden = false; over.wait.textContent = '雲開霧散中'; const isles = arrange(data.blocks), cur = hereZone(), me = castOf({ female: gfx.stage.view.me?.female }, 'me') === 'hera' ? 'hera' : 'hero'; pilot = createPilot(isles); pilot.start(isles.some((i) => i.id === cur) ? cur : isles[0].id); lite = !!gfx.settings?.lite || matchMedia('(max-width: 720px), (pointer: coarse)').matches;
+    world?.dispose(); world = null; near = ''; pick = null; over.card.hidden = true; over.wait.hidden = false; over.wait.textContent = '雲開霧散中'; const isles = arrange(data.blocks), cur = hereZone(), me = dressOf(gfx.stage.view.me); pilot = createPilot(isles); pilot.start(isles.some((i) => i.id === cur) ? cur : isles[0].id); lite = !!gfx.settings?.lite || matchMedia('(max-width: 720px), (pointer: coarse)').matches;
     for (const r of Object.keys(REALM)) document.getElementById(`fl-${r}`).setAttribute('aria-pressed', String(r === data.realm));
-    const w = createWorld3({ renderer: lent.renderer, noise: lent.noise, base: `${base}assets/`, realm: data.realm, isles, links: data.links || [], look: me, lite, still: still() }); world = w; w.light(...sky()); w.mark(cur, null); names(); fit(); w.stream(pilot.state);
+    const w = createWorld3({ renderer: lent.renderer, noise: lent.noise, base: `${base}assets/`, realm: data.realm, isles, links: data.links || [], look: me.id, dye: me.dye, lite, still: still() }); world = w; w.light(...sky()); w.mark(cur, null); names(); fit(); w.stream(pilot.state);
     try { await w.ready; } catch (e) { console.warn('[online] 御劍雲海素材沒有載入', e?.message || e); over.wait.textContent = '雲海載入失敗，請改用平面地圖'; return; }
     if (world !== w) return; over.wait.hidden = true; last = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
   }

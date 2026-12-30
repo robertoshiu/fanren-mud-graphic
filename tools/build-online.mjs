@@ -9,10 +9,11 @@ const { build } = await import(pathToFileURL(path.join(SRC, 'node_modules/esbuil
 
 const done = (await fs.readdir(path.join(SRC, 'assets/scenes'))).filter((f) => /^\w+\.webp$/.test(f)).map((f) => f.slice(0, -5)).sort();
 await fs.writeFile(path.join(SRC, 'scenes.gen.js'), `// 由 tools/build-online.mjs 產生：已畫好的場景\nexport const PAINTED = ${JSON.stringify(done)};\n`);
-// 併包：同一界的浮空島、同一件法寶的模型與圖，本來就一起下載。儀式單獨用到的幾座島除外，免得為了三座島抓整界
+// 併包：同一界的浮空島、同一件法寶的模型與圖、同一張場景的法線與深度，本來就一起下載。儀式單獨用到的幾座島除外，免得為了三座島抓整界
 const ls = async (d) => (await fs.readdir(path.join(SRC, 'assets', d))).sort(), alone = new Set((await fs.readFile(path.join(SRC, 'rite/index.js'), 'utf8')).match(/'(?:ling|xian)jie-[a-z-]+'/g).map((s) => s.slice(1, -1))), packs = {};
 for (const f of await ls('fly')) { const m = f.match(/^((ren|ling|xian)jie)-.+\.webp$/); if (m && !alone.has(f.slice(0, -5))) (packs[`fly/isles-${m[1]}`] ??= []).push(`fly/${f}`); }
 for (const f of await ls('relic')) { const m = f.match(/^(.+?)(-lo)?\.json$/); if (m) (packs[`relic/${m[1]}.pack`] ??= [`relic/${m[1]}.webp`]).push(`relic/${f}`); }
+for (const f of await ls('scenes')) { const m = f.match(/^(\w+)\.(normal|depth)\.webp$/); if (m) (packs[`scenes/${m[1]}.relief`] ??= []).push(`scenes/${f}`); }
 const key = (f) => f.replace(/\.webp$/, ''), index = Object.fromEntries(Object.entries(packs).flatMap(([p, l]) => l.map((f) => [key(f), p])));
 await fs.writeFile(path.join(SRC, 'pack.gen.js'), `// 由 tools/build-online.mjs 產生：哪個素材併在哪一包\nexport const PACK = ${JSON.stringify(index)};\n`);
 await fs.rm(OUT, { recursive: true, force: true }); await fs.mkdir(OUT, { recursive: true });

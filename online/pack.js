@@ -8,6 +8,8 @@ const bag = (root, name) => {
   }
   return open.get(name);
 };
+// 素材實際放在哪個檔
+export const where = (root, key) => (PACK[key] ? `${root}${PACK[key]}.json` : `${root}${key}.webp`);
 // 圖片網址：併進包裡的回傳內嵌資料，其餘照原路徑
 export const picture = async (root, key) => (PACK[key] ? `data:image/webp;base64,${(await bag(root, PACK[key]))[key]}` : `${root}${key}.webp`);
 // 立體模型資料

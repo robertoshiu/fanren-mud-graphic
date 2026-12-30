@@ -15,7 +15,7 @@ export const LENGTH = { breakthrough: [7.4, 4.3], ascend: [9.4, 5.6] };
 // 需要的圖：[代號, 檔名, 是否顏色]。飛昇用到御劍雲海的天幕與浮島
 export const NEED = { breakthrough: ['storm', 'dawn', 'altar', 'wheel', 'lotus', 'cloud'], ascend: ['storm', 'dawn', 'wheel', 'cloud', 'gate'] };
 
-export function createRiteWorld({ renderer, noise, tex, d, look, lite = false, prefs = {} }) {
+export function createRiteWorld({ renderer, noise, tex, d, look, dye = null, lite = false, prefs = {} }) {
   const up = d.kind === 'ascend', ok = d.result !== 'fail', plane = d.plane === 'lingjie' ? 'lingjie' : 'xianjie', scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(42, 1.6, 0.1, 900), trash = [], stat = { frames: 0, tris: 0, calls: 0 }, R = rng(up ? 9176 : 4127), el = up ? (plane === 'lingjie' ? [0.45, 1.0, 0.86] : GOLD) : ELEMENT[d.el] || [0.56, 0.85, 1.0];
   const U = { t: num(), win: num(), lose: num(), dark: num(1), flash: num(), hit: num(), el: v3(el), tone: v3(el), eye: v3(), right: v3([1, 0, 0]), up: v3([0, 1, 0]), warp: num(), white: num(), arrive: num(), amb: v3([0.4, 0.45, 0.55]) }, N = (p) => texture(noise, p).level(0);
   const basic = (o = {}) => Object.assign(new THREE.MeshBasicNodeMaterial(o), { forceSinglePass: true }), add = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }, put = (g, m, order = 0) => { const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = order; scene.add(o); trash.push(g, m); return o; };
@@ -37,7 +37,8 @@ export function createRiteWorld({ renderer, noise, tex, d, look, lite = false, p
     m.positionNode = Fn(() => { const q = uv(), wind = fig ? sin(U.t.mul(3.2).add(q.y.mul(7)).add(q.x.mul(3))).mul(0.014).mul(up ? smoothstep(0.75, 0.05, q.y) : smoothstep(0.25, 0.0, abs(q.x.sub(0.5)).oneMinus().sub(0.5).max(0))) : float(0); return vec3(positionGeometry.x.add(wind).mul(wide), positionGeometry.y.mul(tall), z(q).sub(0.35).mul(wide * deep)); })();
     m.colorNode = Fn(() => {
       const q = uv().clamp(0.003, 0.997), c = t.sample(vec2(q.x, q.y.mul(1 - K).add(K))), e = 0.012, n = normalize(vec3(z(q.sub(vec2(e, 0))).sub(z(q.add(vec2(e, 0)))).mul(3.4), z(q.sub(vec2(0, e))).sub(z(q.add(vec2(0, e)))).mul(3.4), 1)), l = saturate(dot(n, normalize(vec3(-0.35, 0.72, 0.62)))).mul(0.75).add(0.38), rim = pow(float(1).sub(n.z), 1.4);
-      let col = c.rgb.mul(light).mul(l).mul(1.55).add(U.tone.mul(rim).mul(U.win.mul(0.9).add(U.hit.mul(1.4)).add(0.30))); if (fig) { const vein = smoothstep(0.10, 0.0, abs(q.y.sub(rise))).mul(0.8).add(smoothstep(rise.add(0.02), rise.sub(0.35), q.y).mul(0.22)); col = col.add(U.tone.mul(vein).mul(luminance(c.rgb).add(0.12)).mul(1.5)); col = mix(col, vec3(luminance(col)).mul(vec3(0.62, 0.66, 0.76)), scorch); }
+      const cloth = fig && dye ? c.rgb.mul(mix(vec3(...dye), vec3(1), smoothstep(0.06, 0.20, c.r.sub(c.b)).mul(smoothstep(0.35, 0.60, c.r)))) : c.rgb;
+      let col = cloth.mul(light).mul(l).mul(1.55).add(U.tone.mul(rim).mul(U.win.mul(0.9).add(U.hit.mul(1.4)).add(0.30))); if (fig) { const vein = smoothstep(0.10, 0.0, abs(q.y.sub(rise))).mul(0.8).add(smoothstep(rise.add(0.02), rise.sub(0.35), q.y).mul(0.22)); col = col.add(U.tone.mul(vein).mul(luminance(c.rgb).add(0.12)).mul(1.5)); col = mix(col, vec3(luminance(col)).mul(vec3(0.62, 0.66, 0.76)), scorch); }
       if (gleam) col = col.add(c.rgb.mul(smoothstep(0.55, 0.85, luminance(c.rgb))).mul(gleam)); return vec4(up ? veil(col, positionWorld, 60, 230) : col, c.a.mul(a)); })(); m.alphaTest = 0.22;
     const o = put(plate(wide, tall, seg), m, order); return { o, a, scorch, rise, wide, tall };
   }

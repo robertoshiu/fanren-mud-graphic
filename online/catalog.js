@@ -1,6 +1,7 @@
 // 原畫目錄：哪個房間用哪張場景、哪個人用哪套原畫。量測值在 cast.gen.js，由工具產生。
 import { MEASURED } from './cast.gen.js';
 import { PAINTED } from './scenes.gen.js';
+import { LOOKS, wearOf } from '../gfx/wear.js';
 
 // ---------- 場景 ----------
 // 有專屬原畫的房間；其餘依地貌取通用場景，同地貌以房號左右鏡射、錯開取景
@@ -59,10 +60,11 @@ const KIND = {
   chengtian: [1.03, 'sword'], wangtian: [1.05, 'palm'], xiaojin: [1.06, 'palm'], xiongshan: [1.14, 'fist'], shichuan: [1.04, 'palm'], guqian: [1.10, 'spear'], ekuai: [1.04, 'palm'], tianjiang: [1.10, 'spear'], guhuo: [1.10, 'palm'], jinyuan: [1.02, 'palm'], qiling: [1.06, 'palm', 0.03],
   shiling: [1.22, 'fist'], yecha: [1.14, 'spear'], jiaochi: [1.18, 'spear'], heidao: [1.02, 'sword'], husan: [1.03, 'palm'], heifeng: [1.08, 'palm'], xingmo: [1.16, 'palm'], laozu: [1.02, 'spear'], tianlan: [0.98, 'claw'], sanshou: [1.10, 'claw'], jinjiao: [1.04, 'claw'], jinkui: [1.26, 'fist'], xuankui: [1.26, 'fist'],
 };
-export const CAST = Object.fromEntries(Object.entries(KIND).filter(([id]) => MEASURED[id]).map(([id, [tall, arm, fly = 0]]) => [id, {
+for (const k of Object.keys(LOOKS)) { KIND[`hero_${k}`] = KIND.hero; KIND[`hera_${k}`] = KIND.hera; } // 主角的各套衣裝
+export const CAST = Object.fromEntries(Object.entries(KIND).filter(([id]) => MEASURED[id]).map(([id, [size, arm, fly = 0]]) => [id, ((tall) => ({
   arm, fly, tall, face: MEASURED[id].face,
   poses: Object.fromEntries(Object.entries(MEASURED[id].poses).map(([p, [h, foot, span]]) => [p, { h: +(tall * Math.min(1.25, Math.max(p === 'down' ? 0.15 : 0.5, h))).toFixed(3), foot: fly ? 0.5 : MEASURED[id].face[2] > 0.5 && p === 'strike' ? 0.45 : foot, shadow: +Math.min(1.1, Math.max(0.34 * tall, span * tall * h * 1.1)).toFixed(2), lift: p === 'down' ? 0 : fly }])),
-}]));
+}))(size * (MEASURED[id].grow || 1))]));
 export const EFFECTS = ['slash', 'stab', 'heavy', 'claw', 'fist', 'hit', 'parry', 'dust'];
 
 const first = (...ids) => ids.find((id) => CAST[id]) || null;
@@ -95,8 +97,13 @@ const LORDS = [
 // 引擎送來的人物 → 原畫代號。先看專屬，再看身分；同一個名字每次都是同一套
 const nameId = (name) => NAME_OF.get(name) || NAME_OF.get(name.replace(/（.*$/, '')) || null; // 「狐三（天狐聖城）」也是狐三
 export const isLead = (name) => LEADS.has(name);
+// 主角穿什麼就畫什麼：{ id 原畫, dye 染色 }。沒有對應造型就是布衣
+export function dressOf(a) {
+  const who = a?.female ? 'hera' : 'hero', [look, dye = null] = wearOf(a?.wear) || [], id = `${who}_${look}`;
+  return look && CAST[id] ? { id, dye } : { id: first(who, 'hero'), dye: look === 'qing' ? dye : null };
+}
 export function castOf(a, ref) {
-  if (ref === 'me' || a.kind === 'player') return first(a.female ? 'hera' : 'hero');
+  if (ref === 'me' || a.kind === 'player') return dressOf(a).id;
   const name = String(a.name || '');
   if (a.look && CAST[a.look]) return a.look;                      // 要角有專屬原畫
   { const id = nameId(name); if (id && CAST[id]) return id; }

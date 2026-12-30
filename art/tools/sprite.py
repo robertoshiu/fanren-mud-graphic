@@ -50,7 +50,7 @@ def cut(src, out, seg, dep, HT=1024, effects=False):
     Image.fromarray(np.dstack([np.uint8(np.clip(rgb, 0, 255)), np.uint8(a * 255)])[y0:y1, x0:x1], 'RGBA').resize(S, Image.LANCZOS).save(out + '.color.webp', quality=92, method=6, exact=True)
     Image.fromarray(np.uint8(np.clip(nrm * .5 + .5, 0, 1) * 255 + .5)[y0:y1, x0:x1]).resize(S, Image.LANCZOS).save(out + '.normal.webp', quality=92, method=6)
     b = body[y0:y1, x0:x1] > .43; f = a[y0:y1, x0:x1] > .43; rb = np.where(b.any(1))[0].max(); c = np.where(b[int(rb - (rb - np.where(b.any(1))[0].min()) * .07):rb + 1].any(0))[0]
-    info = {'body': float(b.sum() / max(1, f.sum())), 'foot': float((c.min() + c.max()) / 2 / b.shape[1]), 'span': float((c.max() - c.min()) / b.shape[0])}
+    info = {'body': float(b.sum() / max(1, f.sum())), 'foot': float((c.min() + c.max()) / 2 / b.shape[1]), 'span': float((c.max() - c.min()) / b.shape[0]), 'box': [int(x0), int(y0), int(x1), int(y1)]}
     print('完成', out, S, '覆蓋', f'{(a > .5).mean():.0%}')
     return info
 

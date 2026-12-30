@@ -1,5 +1,6 @@
 // 線上版的原畫繪圖層：場景與人物用 Three.js 畫在底下的畫布，其餘（名牌、血條、天氣、招名、傷害數字）仍由 gfx/stage.js 負責。
 // 只接收「這一格要畫什麼」，不認得遊戲規則；任何錯誤都回報給舞台，舞台改用原本的畫法。
+import { picture, where } from './pack.js';
 import { PACK } from './cast.pack.js';
 import * as THREE from 'three/webgpu';
 import { Fn, pass, texture, uniform, uv, vec2, vec3, vec4, float, mix, smoothstep, max, dot, normalize, pow, sin, time, screenUV, screenCoordinate, saturate, luminance, positionLocal } from 'three/tsl';
@@ -44,7 +45,7 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
   // ---------- 素材：用到才下載；同一張只抓一次，失敗可重試 ----------
   const loader = new THREE.TextureLoader(), files = new Map(), stat = { backend, frames: 0, ms: 0, loaded: 0, fx: false };
   const get = (f, srgb) => {
-    if (!files.has(f)) files.set(f, loader.loadAsync(base + f).then((t) => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; stat.loaded++; return t; }).catch((e) => { files.delete(f); throw e; }));
+    if (!files.has(f)) files.set(f, picture(base, f.replace(/\.webp$/, '')).then((u) => loader.loadAsync(u)).then((t) => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; stat.loaded++; return t; }).catch((e) => { files.delete(f); throw e; }));
     return files.get(f);
   };
   const ready = new Map(); // 已可使用的場景與人物
@@ -199,7 +200,7 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
     stat, fxReady, onReady: null, catalog,
     // 預先下載：這一房與相鄰房
     // 先放進瀏覽器快取，不佔顯示記憶體
-    preload: (id) => { if (!id || fetched.has(id)) return false; fetched.add(id); for (const e of ['', '.normal', '.depth']) fetch(`${base}scenes/${id}${e}.webp`).then((r) => r.blob()).then(() => { if (e === '.depth') api.onReady?.(`f:${id}`); }).catch(() => {}); return true; },
+    preload: (id) => { if (!id || fetched.has(id)) return false; fetched.add(id); const all = [...new Set(['', '.normal', '.depth'].map((e) => where(base, `scenes/${id}${e}`)))]; for (const u of all) fetch(u).then((r) => r.blob()).then(() => { if (u === all.at(-1)) api.onReady?.(`f:${id}`); }).catch(() => {}); return true; },
     has: (id, pose = 'idle') => !!(catalog.cast[id]?.poses[pose] && ready.get(`c:${id}.${pose}`)),
     sceneReady: (id) => !!sceneSet(id),
     image: (id) => ready.get(`c:${id}.idle`)?.[0].image || null,

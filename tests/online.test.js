@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ARTS, CAST, castOf, dyeOf, EFFECTS, NAMED, ROOM_IDS, sceneOf } from '../online/catalog.js';
+import { ARTS, CAST, castOf, dressOf, dyeOf, EFFECTS, NAMED, ROOM_IDS, sceneOf } from '../online/catalog.js';
 import { createMotion, settle } from '../online/motion.js';
 import { CODEX } from '../online/codex.gen.js';
 import { iconOf, techOf } from '../online/items.js';
@@ -33,6 +33,10 @@ import { richData } from './browser/rich.mjs';
 import { ICONS } from '../online/items.gen.js';
 import { createWorld as createGfxWorld } from '../ext/index.js';
 import { auraOf } from '../gfx/boss.js';
+import { LOOKS, WEAR } from '../gfx/wear.js';
+import { ATTIRE } from '../online/attire.gen.js';
+import { list as attireList } from '../tools/attire.mjs';
+import { attireOf } from '../gfx/attire.js';
 import { PACK } from '../online/cast.pack.js';
 import { createWorld } from '../core/fanren-index.js';
 import { shapeOf } from '../core/content/shapes.js';
@@ -206,8 +210,26 @@ test('法寶立體模型：二十四件齊全、面數在預算內、頂點與�
   for (const id of ids) assert.ok(has(`relic/${id}.webp`), id); assert.ok(has('relic/hall.webp')); assert.ok(total / 1048576 < 7.5, `模型共 ${(total / 1048576).toFixed(1)} MB`);
 });
 test('儀式素材：男女坐姿與飛昇、孤峰、天門、法輪、天幕都在', () => {
-  assert.deepEqual(Object.keys(RITE).sort(), ['altar', 'gate', 'hera_rise', 'hera_sit', 'hero_rise', 'hero_sit']); for (const f of [...Object.keys(RITE), 'wheel', 'lotus', 'sky-storm', 'sky-dawn']) assert.ok(has(`rite/${f}.webp`), f); for (const f of ['xianjie-zhongtu', 'xianjie-beihan', 'xianjie-manhuang', 'lingjie-tianyuan', 'lingjie-lingzu', 'lingjie-feiling']) assert.ok(has(`fly/${f}.webp`), f);
-  assert.ok(fs.readdirSync(path.join(DIR, 'rite')).reduce((n, f) => n + fs.statSync(path.join(DIR, 'rite', f)).size, 0) < 3 * 1048576, '儀式素材太大');
+  for (const f of ['altar', 'gate', 'hera_rise', 'hera_sit', 'hero_rise', 'hero_sit']) assert.ok(RITE[f], f); for (const f of [...Object.keys(RITE), 'wheel', 'lotus', 'sky-storm', 'sky-dawn']) assert.ok(has(`rite/${f}.webp`), f); for (const f of ['xianjie-zhongtu', 'xianjie-beihan', 'xianjie-manhuang', 'lingjie-tianyuan', 'lingjie-lingzu', 'lingjie-feiling']) assert.ok(has(`fly/${f}.webp`), f);
+  assert.ok(fs.readdirSync(path.join(DIR, 'rite')).reduce((n, f) => n + fs.statSync(path.join(DIR, 'rite', f)).size, 0) < 5 * 1048576, '儀式素材太大');
+});
+test('主角換裝：每件身體護具都有對應，七套造型男女各九個動作與打坐、飛昇齊全', () => {
+  const w = createGfxWorld({ logger() {} }), body = [...w.protos].filter(([, p]) => p.armor?.slot === 'body').map(([id]) => id); assert.deepEqual(ATTIRE, attireList(), '衣裝清單過期，請重跑 node tools/attire.mjs');
+  for (const id of Object.keys(WEAR)) assert.ok(body.includes(id), `${id} 不是引擎裡的身體護具`); assert.deepEqual(ATTIRE.flatMap((a) => a.items.map((i) => i.id)).sort(), body.sort(), '有護具沒有歸到任何一套');
+  assert.deepEqual(ATTIRE[0].items.map((i) => i.name).sort(), ['粗布麻衣', '道袍', '麻布道袍'].sort(), '只有布衣類維持原樣'); const base = Object.keys(CAST.hero.poses).sort(), seen = new Set();
+  for (const id of body) for (const female of [false, true]) { const d = dressOf({ female, wear: id }), [look, dye] = WEAR[id] || []; assert.equal(d.id, `${female ? 'hera' : 'hero'}${look && look !== 'qing' ? `_${look}` : ''}`, id); assert.deepEqual(d.dye, dye || null); if (dye) assert.ok(dye.every((v) => v >= 0.7 && v <= 2.1), id); seen.add(`${d.id}|${d.dye}`); }
+  assert.equal(seen.size, (body.length - 3 + 1) * 2, '每件護具穿起來都不同樣子（布衣類共用一種）'); assert.deepEqual(dressOf({}), { id: 'hero', dye: null }); assert.deepEqual(dressOf({ wear: '沒有這件' }), { id: 'hero', dye: null });
+  for (const k of Object.keys(LOOKS)) if (k !== 'qing') for (const who of ['hero', 'hera']) {
+    const id = `${who}_${k}`, c = CAST[id], b = CAST[who]; assert.deepEqual(Object.keys(c.poses).sort(), base, id); assert.ok(Math.abs(c.tall / b.tall - 1) < 0.08, `${id} 身高與布衣差太多`); for (const p of base) assert.ok(Math.abs(c.poses[p].h / b.poses[p].h - 1) < 0.22, `${id} ${p} 的比例與布衣差太多：${c.poses[p].h}／${b.poses[p].h}`);
+    assert.ok(RITE[`${id}_sit`] && RITE[`${id}_rise`] && has(`rite/${id}_sit.webp`) && has(`rite/${id}_rise.webp`), `${id} 缺打坐或飛昇`);
+  }
+  // 離線版：衣色跟著換，同一套相同、不同套不同
+  const tone = (wear) => attireOf({ kind: 'player', name: '甲', tier: 1, wear }).main, some = ['qing', 'can', 'xuan', 'bing', 'jin', 'xian', 'ming', 'ziwei'].map((k) => tone(Object.keys(WEAR).find((id) => WEAR[id][0] === k))); assert.equal(new Set([tone(null), ...some]).size, 9);
+});
+test('主角換裝：穿上、換下當場通知畫面，場景資料也帶著', async () => {
+  const w = makeWorld({ seed: 5 }), { s, player: p } = await createPlayer(w, { id: 'dressa', name: '厲飛雨' }), got = []; s.conn.panels = true; s.conn.data = (t, d) => { if (t === 'attire') got.push(d); };
+  assert.equal(w.d.view.scene(p).me.wear, p.equip.body?.protoId || null); const it = w.clone('renjie/sj-rj-t1-body'); it.moveTo(p); await s.input('remove all'); got.length = 0;
+  await s.input(`wear ${it.name}`); assert.deepEqual(got.at(-1), { wear: 'renjie/sj-rj-t1-body', name: '青布道袍' }); assert.equal(w.d.view.scene(p).me.wear, 'renjie/sj-rj-t1-body'); const n = got.length; await s.input('look'); assert.equal(got.length, n, '沒換就不重送'); await s.input(`remove ${it.name}`); assert.deepEqual(got.at(-1), { wear: null, name: null });
 });
 test('人物與場景素材不超過規格上限', () => {
   const kb = (d) => fs.readdirSync(path.join(DIR, d)).reduce((n, f) => n + fs.statSync(path.join(DIR, d, f)).size, 0) / 1024;

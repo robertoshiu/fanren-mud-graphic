@@ -2454,6 +2454,7 @@ const furnace = __require("ext/daemons/furnace.js").default;
 const furnaceCmds = __require("ext/commands/furnace.js").default;
 const { galleryOf, atlasOf } = __require("ext/daemons/showcase.js");
 const { withNeighbours } = __require("ext/daemons/neighbours.js");
+const { wornOf } = __require("ext/daemons/attire.js");
 
 function createWorld(opts = {}) {
   const w = createCoreWorld({ ...opts, pureLingjie: true, lingjie: true });
@@ -2461,7 +2462,7 @@ function createWorld(opts = {}) {
   w.registerCommands([...furnaceCmds]);
   w.d.view = withNeighbours(w);
   w.saveFields = ['furnace']; // 隨角色存檔（洞府由引擎存檔）
-  w.extraPanels = { furnace: (p) => w.d.furnace.snapshot(p), gallery: (p) => galleryOf(w, p), atlas: (p) => atlasOf(w, p) }; // 介面分頁
+  w.extraPanels = { furnace: (p) => w.d.furnace.snapshot(p), gallery: (p) => galleryOf(w, p), atlas: (p) => atlasOf(w, p), attire: wornOf }; // 介面分頁
   w.config.name = '凡人修仙傳・三界篇';
   return w;
 }
@@ -92299,17 +92300,24 @@ Object.defineProperty(__exports, "atlasOf", { enumerable: true, get: () => atlas
 __defs["ext/daemons/neighbours.js"] = function (__exports, __require) {
 // 場景資料附上隔壁幾間房的地貌與房號：線上版據此只預先下載走得到的場景，不必整包抓。
 const { biomeOf } = __require("core/daemons/view.js");
+const { wornOf } = __require("ext/daemons/attire.js");
 
 const neighboursOf = (w, room) => [...new Set(Object.values(room?.exits || {}))].slice(0, 8).map((id) => w.room(id)).filter(Boolean)
   .map((r) => ({ id: r.id, name: r.name, biome: biomeOf(r.id)?.[0] || 'mountain', seed: w.d.login.roomNum(r.id) || 7 }));
 
 function withNeighbours(w) {
   const view = w.d.view;
-  return Object.assign(Object.create(view), { scene(p) { const s = view.scene.call(this, p); return s && { ...s, near: neighboursOf(w, p.room?.()) }; } });
+  return Object.assign(Object.create(view), { scene(p) { const s = view.scene.call(this, p); return s && { ...s, me: { ...s.me, wear: wornOf(p).wear }, near: neighboursOf(w, p.room?.()) }; } });
 }
 
 Object.defineProperty(__exports, "neighboursOf", { enumerable: true, get: () => neighboursOf });
 Object.defineProperty(__exports, "withNeighbours", { enumerable: true, get: () => withNeighbours });
+};
+__defs["ext/daemons/attire.js"] = function (__exports, __require) {
+// 身上穿的衣甲：線上版據此替主角換裝，離線版據此換衣色。掛在分頁資料上，引擎只在內容有變時才送。
+const wornOf = (p) => ({ wear: p?.equip?.body?.protoId || null, name: p?.equip?.body?.name || null });
+
+Object.defineProperty(__exports, "wornOf", { enumerable: true, get: () => wornOf });
 };
 __defs["web/edition.js"] = function (__exports, __require) {
 // 單機版的版本設定。文字版用預設值；圖形版在載入 local-fanren.js 之前呼叫 setEdition，
@@ -97446,6 +97454,7 @@ function start(client) {
 
   const routes = {
     room: safe((d) => { stage.setRoom(d); if (d.scene?.me) stage.setMe(d.scene.me); }),
+    attire: safe((d) => stage.setMe({ wear: d.wear, wearing: d.name })),
     actors: safe((d) => stage.setActors(d)),
     sky: safe((d) => stage.setSky(d)),
     vitals: safe((d) => stage.setVitals(d)),
@@ -97961,7 +97970,7 @@ function createStage({ client, settings, sound = null }) {
     const { lit, shade, spark } = lights.at(battle.on ? battleX(ref) : x);
     drawFigure(ctx, a, { x, y: battle.on ? battleY(ref) : groundY(), size: figure(), shade, colors: figureColors(V.land.P, wash, { hostile: a.hostile, flash: o.flash, lit, spark }), max: battle.on ? (narrow() ? 1.4 : settings.level === 'rich' ? 3 : 2.3) : settings.level === 'rich' ? 4 : 3, t: settings.still ? 0 : V.t, ...o });
   }
-  const player = () => ({ shape: 'human', kind: 'player', name: V.me?.name || '你', tier: V.me?.tier || 0, female: V.me?.female, weapon: V.me?.weapon ?? 'sword', phase: 0 });
+  const player = () => ({ shape: 'human', kind: 'player', name: V.me?.name || '你', tier: V.me?.tier || 0, female: V.me?.female, wear: V.me?.wear || null, weapon: V.me?.weapon ?? 'sword', phase: 0 });
 
   function usePainter(art) { V.art = art; syncArt(); battle.cutSkin = art ? (c, dir, x, y, size) => V.art?.on && art.cut(c, dir, x, y, size, V) : null; battle.onLand = art ? (c, x, y, size, dir) => (V.art?.on ? art.land(c, x, y, size, dir) : false) : null; wake(); }
   function syncArt() {
@@ -99285,6 +99294,7 @@ const { mix, rgba } = __require("gfx/util.js");
 const { outfitOf } = __require("gfx/wardrobe.js");
 const { LOOK_ATTIRE } = __require("gfx/attire-looks.js");
 const { visageOf } = __require("gfx/visage.js");
+const { wearOf } = __require("gfx/wear.js");
 
 const HERO = [
   { mood: 'calm', gesture: 'aloof', main: '#4c6076', inner: '#c9ccc6', trim: '#8fa3b5', gold: '#a8906a', hair: '#1a1b26', eye: '#4a6a8c', style: 'tail', crown: 'cord', cord: '#b8c8d8', sleeves: 'bracer', belt: '#3a2c22', glow: '#a8d4ff' },
@@ -99293,18 +99303,24 @@ const HERO = [
   { mood: 'cold', gesture: 'orb', main: '#241f45', inner: '#e4def0', trim: '#8a74d8', gold: '#e2bd68', hair: '#d9d8ea', eye: '#8a6cf0', style: 'tail', crown: 'guan', sleeves: 'wide', shoulder: 2, cape: '#3b2f7a', tabard: '#efe9f8', ribbons: '#a894f4', halo: '#a88cff', mark: '#9a6cff', fancy: true, emblem: true, wild: true, glow: '#b79cff', gem: '#b48cff', volume: 14, hairLen: 1.15 },
   { mood: 'proud', gesture: 'seal', main: '#efe8dc', inner: '#ffffff', trim: '#c9a24e', gold: '#eac56c', hair: '#f3f1f8', eye: '#e0a83a', style: 'tail', crown: 'high', sleeves: 'wide', shoulder: 2, cape: '#26396a', tabard: '#2a4176', ribbons: '#9fd4ff', halo: '#ffd680', mark: '#ffb03a', fancy: true, wild: true, belt: '#2a3c66', glow: '#ffe2a0', gem: '#5fc8ff', volume: 16, hairLen: 1.25, lapel: '#2a4176' },
 ];
+const WORN = {
+  qing: [1, { main: '#24605f', trim: '#8fc4ba', tabard: '#dfe8e2', ribbons: '#8fd0c0' }], can: [1, { main: '#d9e4ee', inner: '#ffffff', trim: '#8fb8dc', tabard: '#f2f6fa', ribbons: '#a8d0f0' }],
+  xuan: [2, { main: '#17171c', inner: '#7a2028', trim: '#c79a45', tabard: '#24201c', cape: '#141318', ribbons: '#c79a45' }], bing: [2, { main: '#2c5f8c', inner: '#eef6ff', trim: '#cfe6f6', gold: '#dfe9f2', cape: '#9cc6e4', tabard: '#dcecf8', ribbons: '#bfe2ff' }],
+  jin: [3, { main: '#8a6c24', inner: '#7a1f2c', trim: '#e0bd62', cape: '#6a1c28', tabard: '#a8842f', ribbons: '#d05a5a' }], xian: [4, { main: '#eef4fa', trim: '#8fc4e8', cape: '#cfe6f6', tabard: '#ffffff', ribbons: '#8fd0ff' }],
+  ming: [2, { main: '#15282b', inner: '#2f6a68', trim: '#3fd0c0', gold: '#7a8a8c', cape: '#0c1416', tabard: '#1a3436', ribbons: '#3fd0c0' }], ziwei: [4, { main: '#4a2a78', inner: '#efe4ff', trim: '#e8c060', cape: '#5a2f92', tabard: '#7a52b0', ribbons: '#d8b0ff' }],
+};
 const EYES = ['#4a6a8c', '#5a4a3a', '#3f7f6a', '#6a5a9a', '#7a4a3a'];
 const HAIRS = ['#191a24', '#1d1820', '#2a211e', '#20242e', '#3a2a2a'];
 
 const cache = new Map();
 function attireOf(a) {
-  const key = `${a.look || ''}|${a.name}|${a.female ? 1 : 0}|${a.tier ?? ''}|${a.rank || ''}`;
+  const key = `${a.look || ''}|${a.name}|${a.female ? 1 : 0}|${a.tier ?? ''}|${a.rank || ''}|${a.wear || ''}`;
   let A = cache.get(key);
   if (A) return A;
   if (a.look && LOOK_ATTIRE[a.look]) A = { ...LOOK_ATTIRE[a.look] };
   else {
     const f = outfitOf(a), h = f.h, pick = (l, n = 0) => l[(h >>> n) % l.length];
-    if (f.role === 'hero') { A = { ...HERO[Math.min(4, a.tier || 0)], female: !!a.female }; if (a.female) Object.assign(A, { crown: 'pins', style: 'loose', skin: 'fair', flower: mix(A.trim, '#ffffff', 0.4), shoulder: A.shoulder ? 1 : 0 }); } else {
+    if (f.role === 'hero') { const [t, c] = WORN[wearOf(a.wear)?.[0]] || [Math.min(4, a.tier || 0)]; A = { ...HERO[t], ...c, female: !!a.female }; if (a.female) Object.assign(A, { crown: 'pins', style: 'loose', skin: 'fair', flower: mix(A.trim, '#ffffff', 0.4), shoulder: A.shoulder ? 1 : 0 }); } else {
       const dark = mix(f.silk, '#0c1020', 0.42);
       A = { main: dark, inner: mix(f.trim, '#f2efe6', 0.55), trim: mix(f.trim, f.silk, 0.25), gold: pick(['#cfa75c', '#b8bfc9', '#c89a58'], 2), hair: pick(HAIRS, 3), eye: pick(EYES, 5), female: !!a.female, skin: h % 3 ? 'fair' : 'warm', style: a.female ? 'loose' : h % 3 === 1 ? 'loose' : 'tail', crown: a.female ? 'pins' : h % 2 ? 'guan' : 'cord', sleeves: h % 2 || a.female ? 'wide' : 'bracer', tabard: h % 3 === 0 ? mix(f.trim, '#ffffff', 0.2) : null, wild: h % 4 === 0, flower: mix(f.trim, '#ffd0e0', 0.4), gem: pick(['#58d8c0', '#5fc8ff', '#e0605a', '#b48cff'], 4) };
       const R = {
@@ -99420,6 +99436,27 @@ const LOOK_ATTIRE = {
 for (const [k, v] of Object.entries(LOOK_ATTIRE)) v.name = k;
 
 Object.defineProperty(__exports, "LOOK_ATTIRE", { enumerable: true, get: () => LOOK_ATTIRE });
+};
+__defs["gfx/wear.js"] = function (__exports, __require) {
+const R = 'w-lingjie-gear/lj-gear-';
+const WEAR = {
+  'renjie/sj-rj-t1-body': ['qing', [0.80, 1.75, 1.62]], [`${R}lianqi-robe`]: ['qing', [0.86, 1.50, 2.05]],
+  'renjie/sj-rj-t2-body': ['can'], [`${R}lianqi_zhuji-robe`]: ['can', [0.93, 1.02, 0.97]], 'w-lingjie-tianyuan/huashen-robe': ['can', [1.03, 0.98, 0.92]],
+  'renjie/sj-rj-t3-body': ['xuan'], [`${R}jiedan-robe`]: ['xuan', [0.94, 1, 1.14]], 'xian/sj-x4-body': ['xuan', [1.24, 0.94, 0.90]],
+  'renjie/sj-rj-t4-body': ['bing'], [`${R}yuanying-robe`]: ['bing', [0.94, 1.03, 0.98]], 'xian/sj-x2-body': ['bing', [1.08, 1.05, 1.03]],
+  'renjie/sj-rj-t5-body': ['jin'], [`${R}huashen-robe`]: ['jin', [1.05, 0.96, 0.96]], [`${R}lianxu-robe`]: ['jin', [0.93, 1.03, 1.05]], [`${R}heti-robe`]: ['jin', [0.96, 0.98, 1.18]], [`${R}daxing-robe`]: ['jin', [1.10, 1.06, 1.02]],
+  'xian/sj-x1-body': ['xian'],
+  'xian/taisui-xuanming-jia': ['ming', [1.05, 1, 0.95]], 'xian/sj-x3-body': ['ming'],
+  'xian/sj-x5-body': ['ziwei'], 'w-xianjie-gear/linghuang-shengjia': ['ziwei', [1.12, 1.06, 0.92]],
+};
+const LOOKS = { qing: '青布道袍', can: '靈蠶法衣', xuan: '玄金法袍', bing: '天蠶冰甲', jin: '化神金縷衣', xian: '靈寰仙袍', ming: '太歲玄冥仙甲', ziwei: '天庭紫微神甲' };
+const wearOf = (id) => WEAR[id] || null;
+const PLAIN = '麻布道袍';
+
+Object.defineProperty(__exports, "WEAR", { enumerable: true, get: () => WEAR });
+Object.defineProperty(__exports, "LOOKS", { enumerable: true, get: () => LOOKS });
+Object.defineProperty(__exports, "wearOf", { enumerable: true, get: () => wearOf });
+Object.defineProperty(__exports, "PLAIN", { enumerable: true, get: () => PLAIN });
 };
 __defs["gfx/finish.js"] = function (__exports, __require) {
 const { mix, newCanvas, rgba } = __require("gfx/util.js");

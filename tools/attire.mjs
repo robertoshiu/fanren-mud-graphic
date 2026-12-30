@@ -1,0 +1,11 @@
+// 主角衣裝清單：每套造型用在哪些衣甲、名稱與說明取自引擎，供圖鑑展示。用法：node tools/attire.mjs
+import fs from 'node:fs'; import { fileURLToPath } from 'node:url';
+import { createWorld } from '../ext/index.js'; import { LOOKS, WEAR } from '../gfx/wear.js';
+const plane = (id) => (/^(xian|w-xianjie)/.test(id) ? 'xianjie' : /^w-lingjie/.test(id) ? 'lingjie' : 'renjie');
+// 每套造型的展示場景與題字
+const SHOW = { cloth: ['yard', '初入道途'], qing: ['peak', '練氣'], can: ['grove', '築基'], xuan: ['hall', '結丹'], bing: ['ice', '元嬰'], jin: ['temple', '化神'], xian: ['jadealtar', '真仙'], ming: ['styx', '太乙'], ziwei: ['heavengate', '道祖'] };
+export function list() {
+  const w = createWorld({ logger() {} }), of = (id) => { const p = w.protos.get(id); return { id, name: p.name, level: p.level || p.minLevel || p.req?.level || p.armor?.level || 0, realm: plane(id), desc: p.desc || '' }; }, plain = [...w.protos].filter(([id, p]) => p.armor?.slot === 'body' && !WEAR[id]).map(([id]) => of(id));
+  return ['cloth', ...Object.keys(LOOKS)].map((look) => { const items = look === 'cloth' ? plain : Object.entries(WEAR).filter(([, [l]]) => l === look).map(([id]) => of(id)); return { look, title: SHOW[look][1], art: SHOW[look][0], items }; });
+}
+if (process.argv[1] === fileURLToPath(import.meta.url)) { const l = list(); fs.writeFileSync(new URL('../online/attire.gen.js', import.meta.url), `// 由 tools/attire.mjs 產生，請勿手改\nexport const ATTIRE = ${JSON.stringify(l, null, 1)};\n`); for (const x of l) console.log(x.look, x.title, x.items.map((i) => `${i.name}(${i.level})`).join('、')); }

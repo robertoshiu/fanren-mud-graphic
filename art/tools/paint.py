@@ -25,7 +25,7 @@ for j in jobs:
     def step(p, i, ts, kw): print(f"  {j['id']} 第 {i + 1} 步 {time.time() - tick[0]:.0f} 秒", flush=True); tick[0] = time.time(); return kw
     ref = [Image.open(os.path.join(here, r)).convert('RGB') for r in j.get('ref', [])] or None
     if ref and j.get('refmax'):                                          # 參考圖縮小：省下約一半時間，長相與衣著仍保留得住
-        for q in ref: q.thumbnail((j['refmax'], j['refmax']), Image.LANCZOS)
+        for i, q in enumerate(ref): m = j['refmax'] if isinstance(j['refmax'], int) else j['refmax'][min(i, len(j['refmax']) - 1)]; q.thumbnail((m, m), Image.LANCZOS)
         ref = [q.crop((0, 0, q.width // 16 * 16, q.height // 16 * 16)) for q in ref]
     im = pipe(image=ref, prompt_embeds=torch.load(key(j['prompt'])), width=j['w'], height=j['h'], num_inference_steps=j.get('steps', 4), guidance_scale=1.0,
               generator=torch.Generator('cpu').manual_seed(j.get('seed', 1)), callback_on_step_end=step).images[0]
