@@ -163,5 +163,5 @@ async function start() {
 }
 startTitle({ base, still: stage?.settings?.still });
 if (window.FANREN_GFX?.setItemSkin) startItems({ base, gfx: window.FANREN_GFX }).then(async (it) => { window.FANREN_ITEMS = it; it.panels = await startPanels({ base, items: it }); }).catch((e) => console.warn('[online] 物品原畫沒有載入，沿用原本圖示', e.message)); // 與場景繪圖層無關，沒有 WebGL 也能用
-if (window.FANREN_GFX?.setMapArt) startMap({ base, gfx: window.FANREN_GFX, me: () => castOf({ female: stage?.view.me?.female }, 'me') }).then((m) => { window.FANREN_MAP = m; }).catch((e) => console.warn('[online] 地圖原畫沒有載入，沿用向量外觀', e.message));
+if (window.FANREN_GFX?.setMapArt) startMap({ base, gfx: window.FANREN_GFX, me: () => castOf(stage?.view.me || {}, 'me') }).then((m) => { window.FANREN_MAP = m; }).catch((e) => console.warn('[online] 地圖原畫沒有載入，沿用向量外觀', e.message));
 start().catch((e) => { console.error('[online] 原畫層無法啟動，沿用原本畫面', e); document.querySelector('.paint-canvas')?.remove(); window.FANREN_PAINTED = null; stage?.avatar(); });

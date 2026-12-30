@@ -40,10 +40,11 @@ export function createCodex({ painter, borrow, giveBack, still, base, self = () 
     toggle('cx-female', '女修', '男修', () => female, (v) => { female = v; if (cur.hero) { fillStrip(); select(cur); } }));
   const tabs = el('div', { className: 'cx-tabs', role: 'group', ariaLabel: '界別' }, ...REALMS.map(([k, t]) => el('button', { type: 'button', id: `cx-realm-${k}`, on: { click: () => { realm = k; if (!shown().includes(cur)) select(shown()[0]); fillStrip(); } } }, t)));
   const review = el('div', { className: 'cx-review' }, mark, noteBox, tally, sheet, said), ladies = opts.querySelector('#cx-female');
+  const head = el('strong', {}, '首領圖鑑');
   const strip = el('div', { className: 'cx-strip', role: 'listbox', ariaLabel: '首領', tabIndex: 0 });
   const step = (d) => { const l = shown(), i = l.indexOf(cur); select(l[(i + d + l.length) % l.length]); };
   const dialog = el('dialog', { className: 'cx', 'aria-labelledby': 'cx-name' },
-    el('div', { className: 'cx-top' }, el('strong', {}, '首領圖鑑'), tabs, el('button', { type: 'button', id: 'cx-close', className: 'cx-close', ariaLabel: '關閉圖鑑', on: { click: () => dialog.close() } }, '關閉')),
+    el('div', { className: 'cx-top' }, head, tabs, el('button', { type: 'button', id: 'cx-close', className: 'cx-close', ariaLabel: '關閉圖鑑', on: { click: () => dialog.close() } }, '關閉')),
     view, el('div', { className: 'cx-side' }, meta, story, also, review),
     el('div', { className: 'cx-bar' }, el('button', { type: 'button', id: 'cx-prev', className: 'cx-step', ariaLabel: '上一位', on: { click: () => step(-1) } }, '‹'), acts, opts, el('button', { type: 'button', id: 'cx-next', className: 'cx-step', ariaLabel: '下一位', on: { click: () => step(1) } }, '›')), strip);
   view.append(wait, el('div', { className: 'cx-sign' }, name, title)); document.body.append(dialog);
@@ -51,10 +52,10 @@ export function createCodex({ painter, borrow, giveBack, still, base, self = () 
   dialog.addEventListener('close', shut);
 
   // 衣裝的頭像直接裁自站姿原畫
-  function suitFace(id) { const [, , w, h] = PACK[id].idle, [fx, fy, fs] = CAST[id].face, s = fs * h * 1.5, k = 100 / s, W = w, H = h * 2 + 4, x = fx * h - s / 2, y = Math.max(0, fy * h - s * 0.42); return `background-color:#c9cac4;background-image:url("${base}assets/cast/${id}.idle.webp");background-size:${W * k}% ${H * k}%;background-position:${x / (W - s) * 100}% ${y / (H - s) * 100}%`; }
+  function suitFace(id, dye) { const [, , w, h] = PACK[id].idle, [fx, fy, fs] = CAST[id].face, s = fs * h * 1.5, k = 100 / s, W = w, H = h * 2 + 4, x = fx * h - s / 2, y = Math.max(0, fy * h - s * 0.42); return `background-color:#c9cac4;background-image:${dye ? 'linear-gradient(transparent 62%,rgba(10,120,104,.5) 76%)' : 'none'},url("${base}assets/cast/${id}.idle.webp");background-size:auto,${W * k}% ${H * k}%;background-position:0 0,${x / (W - s) * 100}% ${y / (H - s) * 100}%`; }
   function fillStrip() {
-    strip.replaceChildren(...shown().map((x) => { const i = CODEX.indexOf(x); return el('button', { type: 'button', id: `cx-item-${x.id}`, className: 'cx-item', role: 'option', on: { click: () => select(x) } }, Object.assign(el('span', { className: 'cx-face' }), { style: x.hero ? suitFace(suit(x).id) : `background-image:url("${base}assets/codex.webp");background-size:${COLS * 100}% ${Math.ceil(CODEX.length / COLS) * 100}%;background-position:${(i % COLS) / (COLS - 1) * 100}% ${Math.floor(i / COLS) / (Math.ceil(CODEX.length / COLS) - 1) * 100}%` }), el('span', { className: 'cx-label' }, x.name)); }));
-    for (const [k] of REALMS) tabs.querySelector(`#cx-realm-${k}`).setAttribute('aria-pressed', String(k === realm)); lit(false);
+    strip.replaceChildren(...shown().map((x) => { const i = CODEX.indexOf(x); return el('button', { type: 'button', id: `cx-item-${x.id}`, className: 'cx-item', role: 'option', on: { click: () => select(x) } }, Object.assign(el('span', { className: 'cx-face' }), { style: x.hero ? suitFace(suit(x).id, suit(x).dye) : `background-image:url("${base}assets/codex.webp");background-size:${COLS * 100}% ${Math.ceil(CODEX.length / COLS) * 100}%;background-position:${(i % COLS) / (COLS - 1) * 100}% ${Math.floor(i / COLS) / (Math.ceil(CODEX.length / COLS) - 1) * 100}%` }), el('span', { className: 'cx-label' }, x.name)); }));
+    for (const [k] of REALMS) tabs.querySelector(`#cx-realm-${k}`).setAttribute('aria-pressed', String(k === realm)); head.textContent = realm === 'hero' ? '主角衣裝' : '首領圖鑑'; lit(false);
   }
   function lit(scroll = true) {
     for (const b of strip.children) { const id = b.id.slice(8), on = id === cur.id; b.setAttribute('aria-selected', String(on)); b.classList.toggle('marked', !!marks[id]?.on); if (on && scroll) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: still ? 'auto' : 'smooth' }); }

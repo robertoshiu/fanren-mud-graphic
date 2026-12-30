@@ -6,6 +6,7 @@ import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { fxaa } from 'three/addons/tsl/display/FXAANode.js';
 import { FLY } from '../flight/fly.gen.js';
 import { RITE } from './rite.gen.js';
+import { tinted } from '../dye.js';
 
 const TAU = Math.PI * 2, clampf = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ss = (a, b, t) => { const k = clampf((t - a) / (b - a)); return k * k * (3 - 2 * k); }, lerp = (a, b, k) => a + (b - a) * k, ease = (k) => 1 - (1 - k) ** 3;
 const num = (v = 0) => uniform(v), v3 = (a = [0, 0, 0]) => uniform(new THREE.Vector3(...a)), rng = (s) => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
@@ -37,7 +38,7 @@ export function createRiteWorld({ renderer, noise, tex, d, look, dye = null, lit
     m.positionNode = Fn(() => { const q = uv(), wind = fig ? sin(U.t.mul(3.2).add(q.y.mul(7)).add(q.x.mul(3))).mul(0.014).mul(up ? smoothstep(0.75, 0.05, q.y) : smoothstep(0.25, 0.0, abs(q.x.sub(0.5)).oneMinus().sub(0.5).max(0))) : float(0); return vec3(positionGeometry.x.add(wind).mul(wide), positionGeometry.y.mul(tall), z(q).sub(0.35).mul(wide * deep)); })();
     m.colorNode = Fn(() => {
       const q = uv().clamp(0.003, 0.997), c = t.sample(vec2(q.x, q.y.mul(1 - K).add(K))), e = 0.012, n = normalize(vec3(z(q.sub(vec2(e, 0))).sub(z(q.add(vec2(e, 0)))).mul(3.4), z(q.sub(vec2(0, e))).sub(z(q.add(vec2(0, e)))).mul(3.4), 1)), l = saturate(dot(n, normalize(vec3(-0.35, 0.72, 0.62)))).mul(0.75).add(0.38), rim = pow(float(1).sub(n.z), 1.4);
-      const cloth = fig && dye ? c.rgb.mul(mix(vec3(...dye), vec3(1), smoothstep(0.06, 0.20, c.r.sub(c.b)).mul(smoothstep(0.35, 0.60, c.r)))) : c.rgb;
+      const cloth = fig && dye ? tinted(c.rgb, vec3(...dye)) : c.rgb;
       let col = cloth.mul(light).mul(l).mul(1.55).add(U.tone.mul(rim).mul(U.win.mul(0.9).add(U.hit.mul(1.4)).add(0.30))); if (fig) { const vein = smoothstep(0.10, 0.0, abs(q.y.sub(rise))).mul(0.8).add(smoothstep(rise.add(0.02), rise.sub(0.35), q.y).mul(0.22)); col = col.add(U.tone.mul(vein).mul(luminance(c.rgb).add(0.12)).mul(1.5)); col = mix(col, vec3(luminance(col)).mul(vec3(0.62, 0.66, 0.76)), scorch); }
       if (gleam) col = col.add(c.rgb.mul(smoothstep(0.55, 0.85, luminance(c.rgb))).mul(gleam)); return vec4(up ? veil(col, positionWorld, 60, 230) : col, c.a.mul(a)); })(); m.alphaTest = 0.22;
     const o = put(plate(wide, tall, seg), m, order); return { o, a, scorch, rise, wide, tall };

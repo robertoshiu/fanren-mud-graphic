@@ -114,6 +114,15 @@
 | 孤峰、天門、法輪、金蓮、劫雲與霞光天幕、藏寶閣 | 只用文字描述。去背與浮雕為自製程式 | FLUX.2 [klein] 4B（Apache 2.0） | 同上 |
 | 雷、陣紋、光柱、通道、雲海 | 自製程式即時繪製 | 無 | `online/rite/world.js` |
 
+## 主角衣裝
+
+| 素材 | 製作方式 | 模型或工具與授權 | 種子與提示詞 |
+| --- | --- | --- | --- |
+| 7 套衣裝，男女各 9 個動作 | 以本專案的主角原畫為參考，只換衣服；動作圖另以抹掉劍的衣服樣張為參考 | FLUX.2 [klein] 4B（Apache 2.0） | `art/jobs/make_outfit.py` → `outfit-idle.json`、`outfit-pose.json`、`art/tools/unsword.py` |
+| 7 套衣裝的打坐與飛昇背影 | 同上，以主角的打坐與飛昇圖為參考 | FLUX.2 [klein] 4B（Apache 2.0） | 同上 |
+| 去背、法線、比例 | 去背與深度用模型，其餘為自製程式；比例沿用布衣的量測 | BiRefNet（MIT）、Depth Anything V2 Small（Apache 2.0） | `art/tools/dress.py`、`art/tools/rite.py` |
+| 青布道袍與同套不同色的衣甲 | 執行時染色，不另外畫圖 | 無 | `gfx/wear.js` |
+
 量測工具：YuNet 人臉偵測（MIT），只用於校準比例，不隨遊戲發行。
 
 程式相依：Three.js 0.188.0（MIT）、esbuild 0.25.0（MIT，僅建置用）。

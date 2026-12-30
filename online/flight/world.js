@@ -1,6 +1,7 @@
 // 御劍雲海的 3D 世界：流動的雲海、立體浮雕的浮空島、光橋、雲團、仙鶴與御劍的人。只負責畫，航行由 pilot.js 計算。
 // 遠處一律溶進同一片天幕，雲、島、橋才不會各自浮著。
 import { picture } from '../pack.js';
+import { tinted } from '../dye.js';
 import * as THREE from 'three/webgpu';
 import { Fn, abs, asin, atan, attribute, cameraPosition, clamp, cos, dot, float, floor, fract, length, luminance, max, mix, mod, normalLocal, normalize, pass, positionGeometry, positionLocal, positionWorld, pow, saturate, screenCoordinate, screenUV, select, sin, smoothstep, step, texture, uniform, uv, varying, vec2, vec3, vec4 } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
@@ -118,7 +119,7 @@ export function createWorld3({ renderer, base, noise, realm, isles, links, look,
   const gold = () => jade([0.36, 0.22, 0.06], [1.0, 0.78, 0.36]); part(blade, jade([0.01, 0.20, 0.12], [0.30, 0.82, 0.50], 0.10), 0, 0, 0); for (const s of [-1, 1]) part(new THREE.ConeGeometry(0.13, 0.80, 8).rotateZ(-s * Math.PI / 2).rotateY(s * 0.38), gold(), s * 0.42, 0, 1.46, 0.025); part(new THREE.OctahedronGeometry(0.24, 1).scale(1, 0.6, 1.2), gold(), 0, 0, 1.56, 0.025); part(new THREE.CylinderGeometry(0.055, 0.075, 0.78, 8).rotateX(Math.PI / 2), jade([0.12, 0.03, 0.03], [0.52, 0.16, 0.12]), 0, 0, 2.05, 0.022); part(new THREE.OctahedronGeometry(0.115, 1), gold(), 0, 0, 2.48, 0.022);
   // 換了衣裝就用那一套的背影（飛昇的浮雕圖，上半是顏色），布衣才有入彎的另一張
   const base0 = look.split('_')[0], R = RITE[`${look}_rise`], suit = look !== base0 && R ? [0, R[2] / (R[1] + R[2]), 1, R[1] / (R[1] + R[2]), R[0] / R[1]] : null;
-  const body = basic({ transparent: true, side: THREE.DoubleSide }), bodyT = texture(none), pose = uniform(new THREE.Vector4(0, 0, 0.25, 1)), sway = num(0); { const u = uv(), low = u.y, wind = sin(U.t.mul(7).add(u.y.mul(9))).mul(0.010).mul(smoothstep(0.75, 0.05, low)).mul(U.rush.mul(0.8).add(0.5)), k = bodyT.sample(vec2(pose.x.add(u.x.add(wind).clamp(0.004, 0.996).mul(pose.z)), pose.y.add(u.y.mul(pose.w)))); const cloth = dye ? k.rgb.mul(mix(vec3(...dye), vec3(1), smoothstep(0.06, 0.20, k.r.sub(k.b)).mul(smoothstep(0.35, 0.60, k.r)))) : k.rgb; body.colorNode = vec4(cloth.mul(U.amb.mul(0.95).add(U.sun.mul(0.50))), k.a); body.alphaTest = 0.25; }
+  const body = basic({ transparent: true, side: THREE.DoubleSide }), bodyT = texture(none), pose = uniform(new THREE.Vector4(0, 0, 0.25, 1)), sway = num(0); { const u = uv(), low = u.y, wind = sin(U.t.mul(7).add(u.y.mul(9))).mul(0.010).mul(smoothstep(0.75, 0.05, low)).mul(U.rush.mul(0.8).add(0.5)), k = bodyT.sample(vec2(pose.x.add(u.x.add(wind).clamp(0.004, 0.996).mul(pose.z)), pose.y.add(u.y.mul(pose.w)))); const cloth = dye ? tinted(k.rgb, vec3(...dye)) : k.rgb; body.colorNode = vec4(cloth.mul(U.amb.mul(0.95).add(U.sun.mul(0.50))), k.a); body.alphaTest = 0.25; }
   const man = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), body); man.renderOrder = 10; rider.add(man); trash.push(man.geometry, body);
 
   // ---------- 劍尾的光帶與疾風 ----------

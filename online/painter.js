@@ -1,6 +1,7 @@
 // 線上版的原畫繪圖層：場景與人物用 Three.js 畫在底下的畫布，其餘（名牌、血條、天氣、招名、傷害數字）仍由 gfx/stage.js 負責。
 // 只接收「這一格要畫什麼」，不認得遊戲規則；任何錯誤都回報給舞台，舞台改用原本的畫法。
 import { picture, where } from './pack.js';
+import { tinted } from './dye.js';
 import { PACK } from './cast.pack.js';
 import * as THREE from 'three/webgpu';
 import { Fn, pass, texture, uniform, uv, vec2, vec3, vec4, float, mix, smoothstep, max, dot, normalize, pow, sin, time, screenUV, screenCoordinate, saturate, luminance, positionLocal } from 'three/tsl';
@@ -129,7 +130,7 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
       const at = vec2(uv().x.sub(0.5).mul(u.at.z).add(u.at.x), uv().y.mul(u.at.w).add(u.at.y));
       const rim = pow(saturate(float(1).sub(n.z)), 2.2).mul(saturate(dot(normalize(vec3(n.xy, 0.2)), U.dir).add(0.2)));
       // 換衣色時避開膚色（偏紅而亮的地方）
-      const skin = smoothstep(0.06, 0.20, s.r.sub(s.b)).mul(smoothstep(0.35, 0.60, s.r)), base = s.rgb.mul(mix(u.dye, vec3(1, 1, 1), skin)).mul(mix(vec3(1, 1, 1), U.tint, 0.45));
+      const base = tinted(s.rgb, u.dye).mul(mix(vec3(1, 1, 1), U.tint, 0.45));
       const c = shade(base, n, at, float(0.30)).mul(smoothstep(0.0, 0.10, uv().y).mul(0.3).add(0.7)).add(U.sun.mul(rim).mul(0.26));
       // 倒下後化墨：由碎斑吃掉身形，邊緣留一圈濃墨
       const speck = texture(noise, uv().mul(vec2(1.6, 1.3))).r.mul(0.75).add(texture(noise, uv().mul(5)).b.mul(0.25)), cut = u.gone.mul(1.25).sub(0.12), stay = mix(float(1), smoothstep(cut, cut.add(0.10), speck), smoothstep(0.0, 0.05, u.gone)), edge = smoothstep(cut.add(0.26), cut.add(0.06), speck).mul(smoothstep(0.0, 0.08, u.gone));

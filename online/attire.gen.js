@@ -195,18 +195,18 @@ export const ATTIRE = [
   "art": "styx",
   "items": [
    {
-    "id": "xian/taisui-xuanming-jia",
-    "name": "太歲玄冥甲",
-    "level": 0,
-    "realm": "xianjie",
-    "desc": "太歲仙府寶庫所藏上古防禦仙甲，玄冥之氣流轉護體；穿上可大幅減免陰煞與法則傷害（armor 體甲槽）。"
-   },
-   {
     "id": "xian/sj-x3-body",
     "name": "太歲玄冥仙甲",
     "level": 2789,
     "realm": "xianjie",
     "desc": "太乙階（X3・需 L2789）護具「太歲玄冥仙甲」，護身甲袍以靈蠶絲線與仙礦薄片層疊織就。"
+   },
+   {
+    "id": "xian/taisui-xuanming-jia",
+    "name": "太歲玄冥甲",
+    "level": 0,
+    "realm": "xianjie",
+    "desc": "太歲仙府寶庫所藏上古防禦仙甲，玄冥之氣流轉護體；穿上可大幅減免陰煞與法則傷害（armor 體甲槽）。"
    }
   ]
  },

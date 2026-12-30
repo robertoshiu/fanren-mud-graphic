@@ -11,7 +11,10 @@ MEAN, STD = np.array([.485, .456, .406], np.float32), np.array([.229, .224, .225
 def run(model, im, size):
     if model not in SESSION: o = ort.SessionOptions(); o.enable_cpu_mem_arena = o.enable_mem_pattern = not os.environ.get('LOWMEM'); SESSION[model] = ort.InferenceSession(model, o, providers=['CPUExecutionProvider'])      # 模型只載入一次，批次切圖快很多
     s = SESSION[model]; i = s.get_inputs()[0]; x = (np.asarray(im.resize(size, Image.BICUBIC), np.float32) / 255 - MEAN) / STD
-    return s.run(None, {i.name: x.transpose(2, 0, 1)[None]})[0].squeeze()
+    key = os.environ.get('SEGLOCK') if size == (1024, 1024) else None                         # 去背一次要十幾 GB：多個程序並行時輪流來
+    if not key: return s.run(None, {i.name: x.transpose(2, 0, 1)[None]})[0].squeeze()
+    import fcntl
+    with open(key, 'w') as f: fcntl.flock(f, fcntl.LOCK_EX); return s.run(None, {i.name: x.transpose(2, 0, 1)[None]})[0].squeeze()
 fit = lambda a, wh: np.asarray(Image.fromarray(a.astype(np.float32)).resize(wh, Image.BICUBIC))
 
 def cut(src, out, seg, dep, HT=1024, effects=False):

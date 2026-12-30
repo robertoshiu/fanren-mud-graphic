@@ -10,7 +10,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_ready.png",
-   "../../.work/paint/i_hero_can_idle.png"
+   "../../.work/robe/i_hero_can_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: a luminous moon-white spirit-silk robe with wide sleeves, faint silver-blue woven cloud pattern along the hem and cuffs, a pale blue inner collar, a sky-blue sash and a small white jade belt ornament. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -25,7 +25,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_strike.png",
-   "../../.work/paint/i_hero_can_idle.png"
+   "../../.work/robe/i_hero_can_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: a luminous moon-white spirit-silk robe with wide sleeves, faint silver-blue woven cloud pattern along the hem and cuffs, a pale blue inner collar, a sky-blue sash and a small white jade belt ornament. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -40,7 +40,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_cast.png",
-   "../../.work/paint/i_hero_can_idle.png"
+   "../../.work/robe/i_hero_can_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: a luminous moon-white spirit-silk robe with wide sleeves, faint silver-blue woven cloud pattern along the hem and cuffs, a pale blue inner collar, a sky-blue sash and a small white jade belt ornament. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -55,7 +55,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_chop.png",
-   "../../.work/paint/i_hero_can_idle.png"
+   "../../.work/robe/i_hero_can_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: a luminous moon-white spirit-silk robe with wide sleeves, faint silver-blue woven cloud pattern along the hem and cuffs, a pale blue inner collar, a sky-blue sash and a small white jade belt ornament. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -70,7 +70,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_down.png",
-   "../../.work/paint/i_hero_can_idle.png"
+   "../../.work/robe/i_hero_can_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: a luminous moon-white spirit-silk robe with wide sleeves, faint silver-blue woven cloud pattern along the hem and cuffs, a pale blue inner collar, a sky-blue sash and a small white jade belt ornament. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -85,7 +85,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_guard.png",
-   "../../.work/paint/i_hero_can_idle.png"
+   "../../.work/robe/i_hero_can_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: a luminous moon-white spirit-silk robe with wide sleeves, faint silver-blue woven cloud pattern along the hem and cuffs, a pale blue inner collar, a sky-blue sash and a small white jade belt ornament. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -100,9 +100,9 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_hurt.png",
-   "../../.work/paint/i_hero_can_idle.png"
+   "../../.work/robe/i_hero_can_idle.png"
   ],
-  "prompt": "Dress the man of image 1 in the clothing of image 2: a luminous moon-white spirit-silk robe with wide sleeves, faint silver-blue woven cloud pattern along the hem and cuffs, a pale blue inner collar, a sky-blue sash and a small white jade belt ornament. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of the pose in image 1: the man has just been struck and recoils off balance, the whole upper body bent far backwards, head thrown back with clenched teeth and closed eyes, a young smooth clean-shaven chin and jaw, one arm flung up high, knees bent, a single jade-green sword in one hand, robe and hair whipping. Only the clothing changes: a luminous moon-white spirit-silk robe with wide sleeves, faint silver-blue woven cloud pattern along the hem and cuffs, a pale blue inner collar, a sky-blue sash and a small white jade belt ornament. Image 2 only shows the fabric and colours, do not copy its upright standing pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "i_hero_can_walk",
@@ -115,24 +115,24 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_walk.png",
-   "../../.work/paint/i_hero_can_idle.png"
+   "../../.work/robe/i_hero_can_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: a luminous moon-white spirit-silk robe with wide sleeves, faint silver-blue woven cloud pattern along the hem and cuffs, a pale blue inner collar, a sky-blue sash and a small white jade belt ornament. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
-  "id": "x_hero_can_go",
+  "id": "x_hero_can_rise",
   "w": 704,
-  "h": 896,
+  "h": 960,
   "seed": 40,
   "refmax": [
    640,
    416
   ],
   "ref": [
-   "../../.work/paint/fly_hero_go.png",
-   "../../.work/paint/i_hero_can_idle.png"
+   "../../.work/paint/rt_hero_rise.png",
+   "../../.work/robe/i_hero_can_idle.png"
   ],
-  "prompt": "Dress the man of image 1 in the clothing of image 2: a luminous moon-white spirit-silk robe with wide sleeves, faint silver-blue woven cloud pattern along the hem and cuffs, a pale blue inner collar, a sky-blue sash and a small white jade belt ornament. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of image 1, a back view: the man floats in the air seen from behind, the back of the head and the loose hair towards the viewer, both arms spread low and open, robe hem streaming to the right, wearing the same dark cloth shoes as in image 1. Only the clothing changes: seen from behind, the clothing is a luminous moon-white spirit-silk robe with wide sleeves, faint silver-blue woven cloud pattern along the hem and cuffs, a pale blue inner collar, a sky-blue sash and a small white jade belt ornament. Image 2 only shows the fabric and colours, do not copy its pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "x_hero_can_sit",
@@ -145,9 +145,9 @@
   ],
   "ref": [
    "../../.work/ready/rt_hero_sit.png",
-   "../../.work/paint/i_hero_can_idle.png"
+   "../../.work/robe/i_hero_can_idle.png"
   ],
-  "prompt": "Dress the man of image 1 in the clothing of image 2: a luminous moon-white spirit-silk robe with wide sleeves, faint silver-blue woven cloud pattern along the hem and cuffs, a pale blue inner collar, a sky-blue sash and a small white jade belt ornament. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of image 1: the man sits cross-legged in meditation facing the viewer, eyes gently closed, calm face, both hands resting on the knees with thumb and finger touching, no sword. Only the clothing changes: a luminous moon-white spirit-silk robe with wide sleeves, faint silver-blue woven cloud pattern along the hem and cuffs, a pale blue inner collar, a sky-blue sash and a small white jade belt ornament. Image 2 only shows the fabric and colours, do not copy its pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "i_hera_can_ready",
@@ -160,7 +160,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_ready.png",
-   "../../.work/paint/i_hera_can_idle.png"
+   "../../.work/robe/i_hera_can_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: a luminous moon-white spirit-silk robe with wide sleeves, faint silver-blue woven cloud pattern along the hem and cuffs, a pale blue inner collar, a sky-blue sash and a small white jade belt ornament. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -175,7 +175,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_strike.png",
-   "../../.work/paint/i_hera_can_idle.png"
+   "../../.work/robe/i_hera_can_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: a luminous moon-white spirit-silk robe with wide sleeves, faint silver-blue woven cloud pattern along the hem and cuffs, a pale blue inner collar, a sky-blue sash and a small white jade belt ornament. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -190,7 +190,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_cast.png",
-   "../../.work/paint/i_hera_can_idle.png"
+   "../../.work/robe/i_hera_can_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: a luminous moon-white spirit-silk robe with wide sleeves, faint silver-blue woven cloud pattern along the hem and cuffs, a pale blue inner collar, a sky-blue sash and a small white jade belt ornament. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -205,7 +205,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_chop.png",
-   "../../.work/paint/i_hera_can_idle.png"
+   "../../.work/robe/i_hera_can_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: a luminous moon-white spirit-silk robe with wide sleeves, faint silver-blue woven cloud pattern along the hem and cuffs, a pale blue inner collar, a sky-blue sash and a small white jade belt ornament. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -220,7 +220,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_down.png",
-   "../../.work/paint/i_hera_can_idle.png"
+   "../../.work/robe/i_hera_can_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: a luminous moon-white spirit-silk robe with wide sleeves, faint silver-blue woven cloud pattern along the hem and cuffs, a pale blue inner collar, a sky-blue sash and a small white jade belt ornament. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -235,7 +235,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_guard.png",
-   "../../.work/paint/i_hera_can_idle.png"
+   "../../.work/robe/i_hera_can_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: a luminous moon-white spirit-silk robe with wide sleeves, faint silver-blue woven cloud pattern along the hem and cuffs, a pale blue inner collar, a sky-blue sash and a small white jade belt ornament. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -250,9 +250,9 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_hurt.png",
-   "../../.work/paint/i_hera_can_idle.png"
+   "../../.work/robe/i_hera_can_idle.png"
   ],
-  "prompt": "Dress the woman of image 1 in the clothing of image 2: a luminous moon-white spirit-silk robe with wide sleeves, faint silver-blue woven cloud pattern along the hem and cuffs, a pale blue inner collar, a sky-blue sash and a small white jade belt ornament. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of the pose in image 1: the woman has just been struck and recoils off balance, the whole upper body bent far backwards, head thrown back with clenched teeth and closed eyes, one arm flung up high, knees bent, a single jade-green sword in one hand, robe and hair whipping. Only the clothing changes: a luminous moon-white spirit-silk robe with wide sleeves, faint silver-blue woven cloud pattern along the hem and cuffs, a pale blue inner collar, a sky-blue sash and a small white jade belt ornament. Image 2 only shows the fabric and colours, do not copy its upright standing pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "i_hera_can_walk",
@@ -265,24 +265,24 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_walk.png",
-   "../../.work/paint/i_hera_can_idle.png"
+   "../../.work/robe/i_hera_can_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: a luminous moon-white spirit-silk robe with wide sleeves, faint silver-blue woven cloud pattern along the hem and cuffs, a pale blue inner collar, a sky-blue sash and a small white jade belt ornament. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
-  "id": "x_hera_can_go",
+  "id": "x_hera_can_rise",
   "w": 704,
-  "h": 896,
+  "h": 960,
   "seed": 40,
   "refmax": [
    640,
    416
   ],
   "ref": [
-   "../../.work/paint/fly_hera_go.png",
-   "../../.work/paint/i_hera_can_idle.png"
+   "../../.work/paint/rt_hera_rise.png",
+   "../../.work/robe/i_hera_can_idle.png"
   ],
-  "prompt": "Dress the woman of image 1 in the clothing of image 2: a luminous moon-white spirit-silk robe with wide sleeves, faint silver-blue woven cloud pattern along the hem and cuffs, a pale blue inner collar, a sky-blue sash and a small white jade belt ornament. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of image 1, a back view: the woman floats in the air seen from behind, the back of the head and the loose hair towards the viewer, both arms spread low and open, robe hem streaming to the right, wearing the same dark cloth shoes as in image 1. Only the clothing changes: seen from behind, the clothing is a luminous moon-white spirit-silk robe with wide sleeves, faint silver-blue woven cloud pattern along the hem and cuffs, a pale blue inner collar, a sky-blue sash and a small white jade belt ornament. Image 2 only shows the fabric and colours, do not copy its pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "x_hera_can_sit",
@@ -295,9 +295,9 @@
   ],
   "ref": [
    "../../.work/ready/rt_hera_sit.png",
-   "../../.work/paint/i_hera_can_idle.png"
+   "../../.work/robe/i_hera_can_idle.png"
   ],
-  "prompt": "Dress the woman of image 1 in the clothing of image 2: a luminous moon-white spirit-silk robe with wide sleeves, faint silver-blue woven cloud pattern along the hem and cuffs, a pale blue inner collar, a sky-blue sash and a small white jade belt ornament. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of image 1: the woman sits cross-legged in meditation facing the viewer, eyes gently closed, calm face, both hands resting on the knees with thumb and finger touching, no sword. Only the clothing changes: a luminous moon-white spirit-silk robe with wide sleeves, faint silver-blue woven cloud pattern along the hem and cuffs, a pale blue inner collar, a sky-blue sash and a small white jade belt ornament. Image 2 only shows the fabric and colours, do not copy its pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "i_hero_xuan_ready",
@@ -310,7 +310,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_ready.png",
-   "../../.work/paint/i_hero_xuan_idle.png"
+   "../../.work/robe/i_hero_xuan_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: a stately black silk robe with wide sleeves, broad gold-embroidered cloud borders on collar, cuffs and hem, a short black shoulder cape edged with gold, a dark red inner collar and a wide black belt with a gold plaque. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -325,7 +325,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_strike.png",
-   "../../.work/paint/i_hero_xuan_idle.png"
+   "../../.work/robe/i_hero_xuan_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: a stately black silk robe with wide sleeves, broad gold-embroidered cloud borders on collar, cuffs and hem, a short black shoulder cape edged with gold, a dark red inner collar and a wide black belt with a gold plaque. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -340,7 +340,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_cast.png",
-   "../../.work/paint/i_hero_xuan_idle.png"
+   "../../.work/robe/i_hero_xuan_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: a stately black silk robe with wide sleeves, broad gold-embroidered cloud borders on collar, cuffs and hem, a short black shoulder cape edged with gold, a dark red inner collar and a wide black belt with a gold plaque. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -355,7 +355,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_chop.png",
-   "../../.work/paint/i_hero_xuan_idle.png"
+   "../../.work/robe/i_hero_xuan_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: a stately black silk robe with wide sleeves, broad gold-embroidered cloud borders on collar, cuffs and hem, a short black shoulder cape edged with gold, a dark red inner collar and a wide black belt with a gold plaque. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -370,7 +370,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_down.png",
-   "../../.work/paint/i_hero_xuan_idle.png"
+   "../../.work/robe/i_hero_xuan_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: a stately black silk robe with wide sleeves, broad gold-embroidered cloud borders on collar, cuffs and hem, a short black shoulder cape edged with gold, a dark red inner collar and a wide black belt with a gold plaque. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -385,7 +385,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_guard.png",
-   "../../.work/paint/i_hero_xuan_idle.png"
+   "../../.work/robe/i_hero_xuan_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: a stately black silk robe with wide sleeves, broad gold-embroidered cloud borders on collar, cuffs and hem, a short black shoulder cape edged with gold, a dark red inner collar and a wide black belt with a gold plaque. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -400,9 +400,9 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_hurt.png",
-   "../../.work/paint/i_hero_xuan_idle.png"
+   "../../.work/robe/i_hero_xuan_idle.png"
   ],
-  "prompt": "Dress the man of image 1 in the clothing of image 2: a stately black silk robe with wide sleeves, broad gold-embroidered cloud borders on collar, cuffs and hem, a short black shoulder cape edged with gold, a dark red inner collar and a wide black belt with a gold plaque. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of the pose in image 1: the man has just been struck and recoils off balance, the whole upper body bent far backwards, head thrown back with clenched teeth and closed eyes, a young smooth clean-shaven chin and jaw, one arm flung up high, knees bent, a single jade-green sword in one hand, robe and hair whipping. Only the clothing changes: a stately black silk robe with wide sleeves, broad gold-embroidered cloud borders on collar, cuffs and hem, a short black shoulder cape edged with gold, a dark red inner collar and a wide black belt with a gold plaque. Image 2 only shows the fabric and colours, do not copy its upright standing pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "i_hero_xuan_walk",
@@ -415,24 +415,24 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_walk.png",
-   "../../.work/paint/i_hero_xuan_idle.png"
+   "../../.work/robe/i_hero_xuan_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: a stately black silk robe with wide sleeves, broad gold-embroidered cloud borders on collar, cuffs and hem, a short black shoulder cape edged with gold, a dark red inner collar and a wide black belt with a gold plaque. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
-  "id": "x_hero_xuan_go",
+  "id": "x_hero_xuan_rise",
   "w": 704,
-  "h": 896,
+  "h": 960,
   "seed": 40,
   "refmax": [
    640,
    416
   ],
   "ref": [
-   "../../.work/paint/fly_hero_go.png",
-   "../../.work/paint/i_hero_xuan_idle.png"
+   "../../.work/paint/rt_hero_rise.png",
+   "../../.work/robe/i_hero_xuan_idle.png"
   ],
-  "prompt": "Dress the man of image 1 in the clothing of image 2: a stately black silk robe with wide sleeves, broad gold-embroidered cloud borders on collar, cuffs and hem, a short black shoulder cape edged with gold, a dark red inner collar and a wide black belt with a gold plaque. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of image 1, a back view: the man floats in the air seen from behind, the back of the head and the loose hair towards the viewer, both arms spread low and open, robe hem streaming to the right, wearing the same dark cloth shoes as in image 1. Only the clothing changes: seen from behind, the clothing is a stately black silk robe with wide sleeves, broad gold-embroidered cloud borders on collar, cuffs and hem, a short black shoulder cape edged with gold, a dark red inner collar and a wide black belt with a gold plaque. Image 2 only shows the fabric and colours, do not copy its pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "x_hero_xuan_sit",
@@ -445,9 +445,9 @@
   ],
   "ref": [
    "../../.work/ready/rt_hero_sit.png",
-   "../../.work/paint/i_hero_xuan_idle.png"
+   "../../.work/robe/i_hero_xuan_idle.png"
   ],
-  "prompt": "Dress the man of image 1 in the clothing of image 2: a stately black silk robe with wide sleeves, broad gold-embroidered cloud borders on collar, cuffs and hem, a short black shoulder cape edged with gold, a dark red inner collar and a wide black belt with a gold plaque. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of image 1: the man sits cross-legged in meditation facing the viewer, eyes gently closed, calm face, both hands resting on the knees with thumb and finger touching, no sword. Only the clothing changes: a stately black silk robe with wide sleeves, broad gold-embroidered cloud borders on collar, cuffs and hem, a short black shoulder cape edged with gold, a dark red inner collar and a wide black belt with a gold plaque. Image 2 only shows the fabric and colours, do not copy its pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "i_hera_xuan_ready",
@@ -460,7 +460,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_ready.png",
-   "../../.work/paint/i_hera_xuan_idle.png"
+   "../../.work/robe/i_hera_xuan_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: a stately black silk robe with wide sleeves, broad gold-embroidered cloud borders on collar, cuffs and hem, a short black shoulder cape edged with gold, a dark red inner collar and a wide black belt with a gold plaque. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -475,7 +475,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_strike.png",
-   "../../.work/paint/i_hera_xuan_idle.png"
+   "../../.work/robe/i_hera_xuan_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: a stately black silk robe with wide sleeves, broad gold-embroidered cloud borders on collar, cuffs and hem, a short black shoulder cape edged with gold, a dark red inner collar and a wide black belt with a gold plaque. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -490,7 +490,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_cast.png",
-   "../../.work/paint/i_hera_xuan_idle.png"
+   "../../.work/robe/i_hera_xuan_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: a stately black silk robe with wide sleeves, broad gold-embroidered cloud borders on collar, cuffs and hem, a short black shoulder cape edged with gold, a dark red inner collar and a wide black belt with a gold plaque. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -505,7 +505,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_chop.png",
-   "../../.work/paint/i_hera_xuan_idle.png"
+   "../../.work/robe/i_hera_xuan_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: a stately black silk robe with wide sleeves, broad gold-embroidered cloud borders on collar, cuffs and hem, a short black shoulder cape edged with gold, a dark red inner collar and a wide black belt with a gold plaque. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -520,7 +520,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_down.png",
-   "../../.work/paint/i_hera_xuan_idle.png"
+   "../../.work/robe/i_hera_xuan_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: a stately black silk robe with wide sleeves, broad gold-embroidered cloud borders on collar, cuffs and hem, a short black shoulder cape edged with gold, a dark red inner collar and a wide black belt with a gold plaque. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -535,7 +535,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_guard.png",
-   "../../.work/paint/i_hera_xuan_idle.png"
+   "../../.work/robe/i_hera_xuan_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: a stately black silk robe with wide sleeves, broad gold-embroidered cloud borders on collar, cuffs and hem, a short black shoulder cape edged with gold, a dark red inner collar and a wide black belt with a gold plaque. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -550,9 +550,9 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_hurt.png",
-   "../../.work/paint/i_hera_xuan_idle.png"
+   "../../.work/robe/i_hera_xuan_idle.png"
   ],
-  "prompt": "Dress the woman of image 1 in the clothing of image 2: a stately black silk robe with wide sleeves, broad gold-embroidered cloud borders on collar, cuffs and hem, a short black shoulder cape edged with gold, a dark red inner collar and a wide black belt with a gold plaque. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of the pose in image 1: the woman has just been struck and recoils off balance, the whole upper body bent far backwards, head thrown back with clenched teeth and closed eyes, one arm flung up high, knees bent, a single jade-green sword in one hand, robe and hair whipping. Only the clothing changes: a stately black silk robe with wide sleeves, broad gold-embroidered cloud borders on collar, cuffs and hem, a short black shoulder cape edged with gold, a dark red inner collar and a wide black belt with a gold plaque. Image 2 only shows the fabric and colours, do not copy its upright standing pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "i_hera_xuan_walk",
@@ -565,24 +565,24 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_walk.png",
-   "../../.work/paint/i_hera_xuan_idle.png"
+   "../../.work/robe/i_hera_xuan_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: a stately black silk robe with wide sleeves, broad gold-embroidered cloud borders on collar, cuffs and hem, a short black shoulder cape edged with gold, a dark red inner collar and a wide black belt with a gold plaque. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
-  "id": "x_hera_xuan_go",
+  "id": "x_hera_xuan_rise",
   "w": 704,
-  "h": 896,
+  "h": 960,
   "seed": 40,
   "refmax": [
    640,
    416
   ],
   "ref": [
-   "../../.work/paint/fly_hera_go.png",
-   "../../.work/paint/i_hera_xuan_idle.png"
+   "../../.work/paint/rt_hera_rise.png",
+   "../../.work/robe/i_hera_xuan_idle.png"
   ],
-  "prompt": "Dress the woman of image 1 in the clothing of image 2: a stately black silk robe with wide sleeves, broad gold-embroidered cloud borders on collar, cuffs and hem, a short black shoulder cape edged with gold, a dark red inner collar and a wide black belt with a gold plaque. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of image 1, a back view: the woman floats in the air seen from behind, the back of the head and the loose hair towards the viewer, both arms spread low and open, robe hem streaming to the right, wearing the same dark cloth shoes as in image 1. Only the clothing changes: seen from behind, the clothing is a stately black silk robe with wide sleeves, broad gold-embroidered cloud borders on collar, cuffs and hem, a short black shoulder cape edged with gold, a dark red inner collar and a wide black belt with a gold plaque. Image 2 only shows the fabric and colours, do not copy its pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "x_hera_xuan_sit",
@@ -595,9 +595,9 @@
   ],
   "ref": [
    "../../.work/ready/rt_hera_sit.png",
-   "../../.work/paint/i_hera_xuan_idle.png"
+   "../../.work/robe/i_hera_xuan_idle.png"
   ],
-  "prompt": "Dress the woman of image 1 in the clothing of image 2: a stately black silk robe with wide sleeves, broad gold-embroidered cloud borders on collar, cuffs and hem, a short black shoulder cape edged with gold, a dark red inner collar and a wide black belt with a gold plaque. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of image 1: the woman sits cross-legged in meditation facing the viewer, eyes gently closed, calm face, both hands resting on the knees with thumb and finger touching, no sword. Only the clothing changes: a stately black silk robe with wide sleeves, broad gold-embroidered cloud borders on collar, cuffs and hem, a short black shoulder cape edged with gold, a dark red inner collar and a wide black belt with a gold plaque. Image 2 only shows the fabric and colours, do not copy its pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "i_hero_bing_ready",
@@ -610,7 +610,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_ready.png",
-   "../../.work/paint/i_hero_bing_idle.png"
+   "../../.work/robe/i_hero_bing_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: Chinese ice armour: a full close-fitting chest cuirass, waist guard and layered shoulder guards of overlapping frost-white crystal scales with silver edges, worn over a deep glacier-blue robe, a white frost pattern climbing up from the hem, silver belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -625,7 +625,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_strike.png",
-   "../../.work/paint/i_hero_bing_idle.png"
+   "../../.work/robe/i_hero_bing_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: Chinese ice armour: a full close-fitting chest cuirass, waist guard and layered shoulder guards of overlapping frost-white crystal scales with silver edges, worn over a deep glacier-blue robe, a white frost pattern climbing up from the hem, silver belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -640,7 +640,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_cast.png",
-   "../../.work/paint/i_hero_bing_idle.png"
+   "../../.work/robe/i_hero_bing_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: Chinese ice armour: a full close-fitting chest cuirass, waist guard and layered shoulder guards of overlapping frost-white crystal scales with silver edges, worn over a deep glacier-blue robe, a white frost pattern climbing up from the hem, silver belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -655,7 +655,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_chop.png",
-   "../../.work/paint/i_hero_bing_idle.png"
+   "../../.work/robe/i_hero_bing_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: Chinese ice armour: a full close-fitting chest cuirass, waist guard and layered shoulder guards of overlapping frost-white crystal scales with silver edges, worn over a deep glacier-blue robe, a white frost pattern climbing up from the hem, silver belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -670,7 +670,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_down.png",
-   "../../.work/paint/i_hero_bing_idle.png"
+   "../../.work/robe/i_hero_bing_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: Chinese ice armour: a full close-fitting chest cuirass, waist guard and layered shoulder guards of overlapping frost-white crystal scales with silver edges, worn over a deep glacier-blue robe, a white frost pattern climbing up from the hem, silver belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -685,7 +685,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_guard.png",
-   "../../.work/paint/i_hero_bing_idle.png"
+   "../../.work/robe/i_hero_bing_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: Chinese ice armour: a full close-fitting chest cuirass, waist guard and layered shoulder guards of overlapping frost-white crystal scales with silver edges, worn over a deep glacier-blue robe, a white frost pattern climbing up from the hem, silver belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -700,9 +700,9 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_hurt.png",
-   "../../.work/paint/i_hero_bing_idle.png"
+   "../../.work/robe/i_hero_bing_idle.png"
   ],
-  "prompt": "Dress the man of image 1 in the clothing of image 2: Chinese ice armour: a full close-fitting chest cuirass, waist guard and layered shoulder guards of overlapping frost-white crystal scales with silver edges, worn over a deep glacier-blue robe, a white frost pattern climbing up from the hem, silver belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of the pose in image 1: the man has just been struck and recoils off balance, the whole upper body bent far backwards, head thrown back with clenched teeth and closed eyes, a young smooth clean-shaven chin and jaw, one arm flung up high, knees bent, a single jade-green sword in one hand, robe and hair whipping. Only the clothing changes: Chinese ice armour: a full close-fitting chest cuirass, waist guard and layered shoulder guards of overlapping frost-white crystal scales with silver edges, worn over a deep glacier-blue robe, a white frost pattern climbing up from the hem, silver belt. Image 2 only shows the fabric and colours, do not copy its upright standing pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "i_hero_bing_walk",
@@ -715,24 +715,24 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_walk.png",
-   "../../.work/paint/i_hero_bing_idle.png"
+   "../../.work/robe/i_hero_bing_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: Chinese ice armour: a full close-fitting chest cuirass, waist guard and layered shoulder guards of overlapping frost-white crystal scales with silver edges, worn over a deep glacier-blue robe, a white frost pattern climbing up from the hem, silver belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
-  "id": "x_hero_bing_go",
+  "id": "x_hero_bing_rise",
   "w": 704,
-  "h": 896,
+  "h": 960,
   "seed": 40,
   "refmax": [
    640,
    416
   ],
   "ref": [
-   "../../.work/paint/fly_hero_go.png",
-   "../../.work/paint/i_hero_bing_idle.png"
+   "../../.work/paint/rt_hero_rise.png",
+   "../../.work/robe/i_hero_bing_idle.png"
   ],
-  "prompt": "Dress the man of image 1 in the clothing of image 2: Chinese ice armour: a full close-fitting chest cuirass, waist guard and layered shoulder guards of overlapping frost-white crystal scales with silver edges, worn over a deep glacier-blue robe, a white frost pattern climbing up from the hem, silver belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of image 1, a back view: the man floats in the air seen from behind, the back of the head and the loose hair towards the viewer, both arms spread low and open, robe hem streaming to the right, wearing the same dark cloth shoes as in image 1. Only the clothing changes: seen from behind, the clothing is Chinese ice armour: a full close-fitting chest cuirass, waist guard and layered shoulder guards of overlapping frost-white crystal scales with silver edges, worn over a deep glacier-blue robe, a white frost pattern climbing up from the hem, silver belt. Image 2 only shows the fabric and colours, do not copy its pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "x_hero_bing_sit",
@@ -745,9 +745,9 @@
   ],
   "ref": [
    "../../.work/ready/rt_hero_sit.png",
-   "../../.work/paint/i_hero_bing_idle.png"
+   "../../.work/robe/i_hero_bing_idle.png"
   ],
-  "prompt": "Dress the man of image 1 in the clothing of image 2: Chinese ice armour: a full close-fitting chest cuirass, waist guard and layered shoulder guards of overlapping frost-white crystal scales with silver edges, worn over a deep glacier-blue robe, a white frost pattern climbing up from the hem, silver belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of image 1: the man sits cross-legged in meditation facing the viewer, eyes gently closed, calm face, both hands resting on the knees with thumb and finger touching, no sword. Only the clothing changes: Chinese ice armour: a full close-fitting chest cuirass, waist guard and layered shoulder guards of overlapping frost-white crystal scales with silver edges, worn over a deep glacier-blue robe, a white frost pattern climbing up from the hem, silver belt. Image 2 only shows the fabric and colours, do not copy its pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "i_hera_bing_ready",
@@ -760,7 +760,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_ready.png",
-   "../../.work/paint/i_hera_bing_idle.png"
+   "../../.work/robe/i_hera_bing_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: Chinese ice armour: a full close-fitting chest cuirass, waist guard and layered shoulder guards of overlapping frost-white crystal scales with silver edges, worn over a deep glacier-blue robe, a white frost pattern climbing up from the hem, silver belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -775,7 +775,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_strike.png",
-   "../../.work/paint/i_hera_bing_idle.png"
+   "../../.work/robe/i_hera_bing_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: Chinese ice armour: a full close-fitting chest cuirass, waist guard and layered shoulder guards of overlapping frost-white crystal scales with silver edges, worn over a deep glacier-blue robe, a white frost pattern climbing up from the hem, silver belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -790,7 +790,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_cast.png",
-   "../../.work/paint/i_hera_bing_idle.png"
+   "../../.work/robe/i_hera_bing_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: Chinese ice armour: a full close-fitting chest cuirass, waist guard and layered shoulder guards of overlapping frost-white crystal scales with silver edges, worn over a deep glacier-blue robe, a white frost pattern climbing up from the hem, silver belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -805,7 +805,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_chop.png",
-   "../../.work/paint/i_hera_bing_idle.png"
+   "../../.work/robe/i_hera_bing_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: Chinese ice armour: a full close-fitting chest cuirass, waist guard and layered shoulder guards of overlapping frost-white crystal scales with silver edges, worn over a deep glacier-blue robe, a white frost pattern climbing up from the hem, silver belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -820,7 +820,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_down.png",
-   "../../.work/paint/i_hera_bing_idle.png"
+   "../../.work/robe/i_hera_bing_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: Chinese ice armour: a full close-fitting chest cuirass, waist guard and layered shoulder guards of overlapping frost-white crystal scales with silver edges, worn over a deep glacier-blue robe, a white frost pattern climbing up from the hem, silver belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -835,7 +835,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_guard.png",
-   "../../.work/paint/i_hera_bing_idle.png"
+   "../../.work/robe/i_hera_bing_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: Chinese ice armour: a full close-fitting chest cuirass, waist guard and layered shoulder guards of overlapping frost-white crystal scales with silver edges, worn over a deep glacier-blue robe, a white frost pattern climbing up from the hem, silver belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -850,9 +850,9 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_hurt.png",
-   "../../.work/paint/i_hera_bing_idle.png"
+   "../../.work/robe/i_hera_bing_idle.png"
   ],
-  "prompt": "Dress the woman of image 1 in the clothing of image 2: Chinese ice armour: a full close-fitting chest cuirass, waist guard and layered shoulder guards of overlapping frost-white crystal scales with silver edges, worn over a deep glacier-blue robe, a white frost pattern climbing up from the hem, silver belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of the pose in image 1: the woman has just been struck and recoils off balance, the whole upper body bent far backwards, head thrown back with clenched teeth and closed eyes, one arm flung up high, knees bent, a single jade-green sword in one hand, robe and hair whipping. Only the clothing changes: Chinese ice armour: a full close-fitting chest cuirass, waist guard and layered shoulder guards of overlapping frost-white crystal scales with silver edges, worn over a deep glacier-blue robe, a white frost pattern climbing up from the hem, silver belt. Image 2 only shows the fabric and colours, do not copy its upright standing pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "i_hera_bing_walk",
@@ -865,24 +865,24 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_walk.png",
-   "../../.work/paint/i_hera_bing_idle.png"
+   "../../.work/robe/i_hera_bing_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: Chinese ice armour: a full close-fitting chest cuirass, waist guard and layered shoulder guards of overlapping frost-white crystal scales with silver edges, worn over a deep glacier-blue robe, a white frost pattern climbing up from the hem, silver belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
-  "id": "x_hera_bing_go",
+  "id": "x_hera_bing_rise",
   "w": 704,
-  "h": 896,
+  "h": 960,
   "seed": 40,
   "refmax": [
    640,
    416
   ],
   "ref": [
-   "../../.work/paint/fly_hera_go.png",
-   "../../.work/paint/i_hera_bing_idle.png"
+   "../../.work/paint/rt_hera_rise.png",
+   "../../.work/robe/i_hera_bing_idle.png"
   ],
-  "prompt": "Dress the woman of image 1 in the clothing of image 2: Chinese ice armour: a full close-fitting chest cuirass, waist guard and layered shoulder guards of overlapping frost-white crystal scales with silver edges, worn over a deep glacier-blue robe, a white frost pattern climbing up from the hem, silver belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of image 1, a back view: the woman floats in the air seen from behind, the back of the head and the loose hair towards the viewer, both arms spread low and open, robe hem streaming to the right, wearing the same dark cloth shoes as in image 1. Only the clothing changes: seen from behind, the clothing is Chinese ice armour: a full close-fitting chest cuirass, waist guard and layered shoulder guards of overlapping frost-white crystal scales with silver edges, worn over a deep glacier-blue robe, a white frost pattern climbing up from the hem, silver belt. Image 2 only shows the fabric and colours, do not copy its pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "x_hera_bing_sit",
@@ -895,9 +895,9 @@
   ],
   "ref": [
    "../../.work/ready/rt_hera_sit.png",
-   "../../.work/paint/i_hera_bing_idle.png"
+   "../../.work/robe/i_hera_bing_idle.png"
   ],
-  "prompt": "Dress the woman of image 1 in the clothing of image 2: Chinese ice armour: a full close-fitting chest cuirass, waist guard and layered shoulder guards of overlapping frost-white crystal scales with silver edges, worn over a deep glacier-blue robe, a white frost pattern climbing up from the hem, silver belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of image 1: the woman sits cross-legged in meditation facing the viewer, eyes gently closed, calm face, both hands resting on the knees with thumb and finger touching, no sword. Only the clothing changes: Chinese ice armour: a full close-fitting chest cuirass, waist guard and layered shoulder guards of overlapping frost-white crystal scales with silver edges, worn over a deep glacier-blue robe, a white frost pattern climbing up from the hem, silver belt. Image 2 only shows the fabric and colours, do not copy its pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "i_hero_jin_ready",
@@ -910,7 +910,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_ready.png",
-   "../../.work/paint/i_hero_jin_idle.png"
+   "../../.work/robe/i_hero_jin_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: a ceremonial robe woven of shimmering old-gold thread with a fine scale-like weave, worn open over a deep crimson inner robe, crimson cuffs and a long crimson sash with gold tassels. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -925,7 +925,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_strike.png",
-   "../../.work/paint/i_hero_jin_idle.png"
+   "../../.work/robe/i_hero_jin_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: a ceremonial robe woven of shimmering old-gold thread with a fine scale-like weave, worn open over a deep crimson inner robe, crimson cuffs and a long crimson sash with gold tassels. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -940,7 +940,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_cast.png",
-   "../../.work/paint/i_hero_jin_idle.png"
+   "../../.work/robe/i_hero_jin_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: a ceremonial robe woven of shimmering old-gold thread with a fine scale-like weave, worn open over a deep crimson inner robe, crimson cuffs and a long crimson sash with gold tassels. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -955,7 +955,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_chop.png",
-   "../../.work/paint/i_hero_jin_idle.png"
+   "../../.work/robe/i_hero_jin_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: a ceremonial robe woven of shimmering old-gold thread with a fine scale-like weave, worn open over a deep crimson inner robe, crimson cuffs and a long crimson sash with gold tassels. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -970,7 +970,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_down.png",
-   "../../.work/paint/i_hero_jin_idle.png"
+   "../../.work/robe/i_hero_jin_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: a ceremonial robe woven of shimmering old-gold thread with a fine scale-like weave, worn open over a deep crimson inner robe, crimson cuffs and a long crimson sash with gold tassels. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -985,7 +985,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_guard.png",
-   "../../.work/paint/i_hero_jin_idle.png"
+   "../../.work/robe/i_hero_jin_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: a ceremonial robe woven of shimmering old-gold thread with a fine scale-like weave, worn open over a deep crimson inner robe, crimson cuffs and a long crimson sash with gold tassels. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1000,9 +1000,9 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_hurt.png",
-   "../../.work/paint/i_hero_jin_idle.png"
+   "../../.work/robe/i_hero_jin_idle.png"
   ],
-  "prompt": "Dress the man of image 1 in the clothing of image 2: a ceremonial robe woven of shimmering old-gold thread with a fine scale-like weave, worn open over a deep crimson inner robe, crimson cuffs and a long crimson sash with gold tassels. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of the pose in image 1: the man has just been struck and recoils off balance, the whole upper body bent far backwards, head thrown back with clenched teeth and closed eyes, a young smooth clean-shaven chin and jaw, one arm flung up high, knees bent, a single jade-green sword in one hand, robe and hair whipping. Only the clothing changes: a ceremonial robe woven of shimmering old-gold thread with a fine scale-like weave, worn open over a deep crimson inner robe, crimson cuffs and a long crimson sash with gold tassels. Image 2 only shows the fabric and colours, do not copy its upright standing pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "i_hero_jin_walk",
@@ -1015,24 +1015,24 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_walk.png",
-   "../../.work/paint/i_hero_jin_idle.png"
+   "../../.work/robe/i_hero_jin_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: a ceremonial robe woven of shimmering old-gold thread with a fine scale-like weave, worn open over a deep crimson inner robe, crimson cuffs and a long crimson sash with gold tassels. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
-  "id": "x_hero_jin_go",
+  "id": "x_hero_jin_rise",
   "w": 704,
-  "h": 896,
+  "h": 960,
   "seed": 40,
   "refmax": [
    640,
    416
   ],
   "ref": [
-   "../../.work/paint/fly_hero_go.png",
-   "../../.work/paint/i_hero_jin_idle.png"
+   "../../.work/paint/rt_hero_rise.png",
+   "../../.work/robe/i_hero_jin_idle.png"
   ],
-  "prompt": "Dress the man of image 1 in the clothing of image 2: a ceremonial robe woven of shimmering old-gold thread with a fine scale-like weave, worn open over a deep crimson inner robe, crimson cuffs and a long crimson sash with gold tassels. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of image 1, a back view: the man floats in the air seen from behind, the back of the head and the loose hair towards the viewer, both arms spread low and open, robe hem streaming to the right, wearing the same dark cloth shoes as in image 1. Only the clothing changes: seen from behind, the clothing is a ceremonial robe woven of shimmering old-gold thread with a fine scale-like weave, worn open over a deep crimson inner robe, crimson cuffs and a long crimson sash with gold tassels. Image 2 only shows the fabric and colours, do not copy its pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "x_hero_jin_sit",
@@ -1045,9 +1045,9 @@
   ],
   "ref": [
    "../../.work/ready/rt_hero_sit.png",
-   "../../.work/paint/i_hero_jin_idle.png"
+   "../../.work/robe/i_hero_jin_idle.png"
   ],
-  "prompt": "Dress the man of image 1 in the clothing of image 2: a ceremonial robe woven of shimmering old-gold thread with a fine scale-like weave, worn open over a deep crimson inner robe, crimson cuffs and a long crimson sash with gold tassels. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of image 1: the man sits cross-legged in meditation facing the viewer, eyes gently closed, calm face, both hands resting on the knees with thumb and finger touching, no sword. Only the clothing changes: a ceremonial robe woven of shimmering old-gold thread with a fine scale-like weave, worn open over a deep crimson inner robe, crimson cuffs and a long crimson sash with gold tassels. Image 2 only shows the fabric and colours, do not copy its pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "i_hera_jin_ready",
@@ -1060,7 +1060,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_ready.png",
-   "../../.work/paint/i_hera_jin_idle.png"
+   "../../.work/robe/i_hera_jin_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: a ceremonial robe woven of shimmering old-gold thread with a fine scale-like weave, worn open over a deep crimson inner robe, crimson cuffs and a long crimson sash with gold tassels. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1075,7 +1075,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_strike.png",
-   "../../.work/paint/i_hera_jin_idle.png"
+   "../../.work/robe/i_hera_jin_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: a ceremonial robe woven of shimmering old-gold thread with a fine scale-like weave, worn open over a deep crimson inner robe, crimson cuffs and a long crimson sash with gold tassels. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1090,7 +1090,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_cast.png",
-   "../../.work/paint/i_hera_jin_idle.png"
+   "../../.work/robe/i_hera_jin_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: a ceremonial robe woven of shimmering old-gold thread with a fine scale-like weave, worn open over a deep crimson inner robe, crimson cuffs and a long crimson sash with gold tassels. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1105,7 +1105,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_chop.png",
-   "../../.work/paint/i_hera_jin_idle.png"
+   "../../.work/robe/i_hera_jin_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: a ceremonial robe woven of shimmering old-gold thread with a fine scale-like weave, worn open over a deep crimson inner robe, crimson cuffs and a long crimson sash with gold tassels. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1120,7 +1120,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_down.png",
-   "../../.work/paint/i_hera_jin_idle.png"
+   "../../.work/robe/i_hera_jin_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: a ceremonial robe woven of shimmering old-gold thread with a fine scale-like weave, worn open over a deep crimson inner robe, crimson cuffs and a long crimson sash with gold tassels. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1135,7 +1135,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_guard.png",
-   "../../.work/paint/i_hera_jin_idle.png"
+   "../../.work/robe/i_hera_jin_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: a ceremonial robe woven of shimmering old-gold thread with a fine scale-like weave, worn open over a deep crimson inner robe, crimson cuffs and a long crimson sash with gold tassels. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1150,9 +1150,9 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_hurt.png",
-   "../../.work/paint/i_hera_jin_idle.png"
+   "../../.work/robe/i_hera_jin_idle.png"
   ],
-  "prompt": "Dress the woman of image 1 in the clothing of image 2: a ceremonial robe woven of shimmering old-gold thread with a fine scale-like weave, worn open over a deep crimson inner robe, crimson cuffs and a long crimson sash with gold tassels. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of the pose in image 1: the woman has just been struck and recoils off balance, the whole upper body bent far backwards, head thrown back with clenched teeth and closed eyes, one arm flung up high, knees bent, a single jade-green sword in one hand, robe and hair whipping. Only the clothing changes: a ceremonial robe woven of shimmering old-gold thread with a fine scale-like weave, worn open over a deep crimson inner robe, crimson cuffs and a long crimson sash with gold tassels. Image 2 only shows the fabric and colours, do not copy its upright standing pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "i_hera_jin_walk",
@@ -1165,24 +1165,24 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_walk.png",
-   "../../.work/paint/i_hera_jin_idle.png"
+   "../../.work/robe/i_hera_jin_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: a ceremonial robe woven of shimmering old-gold thread with a fine scale-like weave, worn open over a deep crimson inner robe, crimson cuffs and a long crimson sash with gold tassels. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
-  "id": "x_hera_jin_go",
+  "id": "x_hera_jin_rise",
   "w": 704,
-  "h": 896,
+  "h": 960,
   "seed": 40,
   "refmax": [
    640,
    416
   ],
   "ref": [
-   "../../.work/paint/fly_hera_go.png",
-   "../../.work/paint/i_hera_jin_idle.png"
+   "../../.work/paint/rt_hera_rise.png",
+   "../../.work/robe/i_hera_jin_idle.png"
   ],
-  "prompt": "Dress the woman of image 1 in the clothing of image 2: a ceremonial robe woven of shimmering old-gold thread with a fine scale-like weave, worn open over a deep crimson inner robe, crimson cuffs and a long crimson sash with gold tassels. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of image 1, a back view: the woman floats in the air seen from behind, the back of the head and the loose hair towards the viewer, both arms spread low and open, robe hem streaming to the right, wearing the same dark cloth shoes as in image 1. Only the clothing changes: seen from behind, the clothing is a ceremonial robe woven of shimmering old-gold thread with a fine scale-like weave, worn open over a deep crimson inner robe, crimson cuffs and a long crimson sash with gold tassels. Image 2 only shows the fabric and colours, do not copy its pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "x_hera_jin_sit",
@@ -1195,9 +1195,9 @@
   ],
   "ref": [
    "../../.work/ready/rt_hera_sit.png",
-   "../../.work/paint/i_hera_jin_idle.png"
+   "../../.work/robe/i_hera_jin_idle.png"
   ],
-  "prompt": "Dress the woman of image 1 in the clothing of image 2: a ceremonial robe woven of shimmering old-gold thread with a fine scale-like weave, worn open over a deep crimson inner robe, crimson cuffs and a long crimson sash with gold tassels. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of image 1: the woman sits cross-legged in meditation facing the viewer, eyes gently closed, calm face, both hands resting on the knees with thumb and finger touching, no sword. Only the clothing changes: a ceremonial robe woven of shimmering old-gold thread with a fine scale-like weave, worn open over a deep crimson inner robe, crimson cuffs and a long crimson sash with gold tassels. Image 2 only shows the fabric and colours, do not copy its pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "i_hero_xian_ready",
@@ -1210,7 +1210,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_ready.png",
-   "../../.work/paint/i_hero_xian_idle.png"
+   "../../.work/robe/i_hero_xian_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: a flowing immortal robe in layers of white and pale azure gauze with wide sleeves, silver star-and-cloud embroidery, a long translucent azure ribbon floating around the shoulders and arms, and a pale gold belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1225,7 +1225,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_strike.png",
-   "../../.work/paint/i_hero_xian_idle.png"
+   "../../.work/robe/i_hero_xian_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: a flowing immortal robe in layers of white and pale azure gauze with wide sleeves, silver star-and-cloud embroidery, a long translucent azure ribbon floating around the shoulders and arms, and a pale gold belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1240,7 +1240,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_cast.png",
-   "../../.work/paint/i_hero_xian_idle.png"
+   "../../.work/robe/i_hero_xian_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: a flowing immortal robe in layers of white and pale azure gauze with wide sleeves, silver star-and-cloud embroidery, a long translucent azure ribbon floating around the shoulders and arms, and a pale gold belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1255,7 +1255,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_chop.png",
-   "../../.work/paint/i_hero_xian_idle.png"
+   "../../.work/robe/i_hero_xian_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: a flowing immortal robe in layers of white and pale azure gauze with wide sleeves, silver star-and-cloud embroidery, a long translucent azure ribbon floating around the shoulders and arms, and a pale gold belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1270,7 +1270,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_down.png",
-   "../../.work/paint/i_hero_xian_idle.png"
+   "../../.work/robe/i_hero_xian_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: a flowing immortal robe in layers of white and pale azure gauze with wide sleeves, silver star-and-cloud embroidery, a long translucent azure ribbon floating around the shoulders and arms, and a pale gold belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1285,7 +1285,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_guard.png",
-   "../../.work/paint/i_hero_xian_idle.png"
+   "../../.work/robe/i_hero_xian_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: a flowing immortal robe in layers of white and pale azure gauze with wide sleeves, silver star-and-cloud embroidery, a long translucent azure ribbon floating around the shoulders and arms, and a pale gold belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1300,9 +1300,9 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_hurt.png",
-   "../../.work/paint/i_hero_xian_idle.png"
+   "../../.work/robe/i_hero_xian_idle.png"
   ],
-  "prompt": "Dress the man of image 1 in the clothing of image 2: a flowing immortal robe in layers of white and pale azure gauze with wide sleeves, silver star-and-cloud embroidery, a long translucent azure ribbon floating around the shoulders and arms, and a pale gold belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of the pose in image 1: the man has just been struck and recoils off balance, the whole upper body bent far backwards, head thrown back with clenched teeth and closed eyes, a young smooth clean-shaven chin and jaw, one arm flung up high, knees bent, a single jade-green sword in one hand, robe and hair whipping. Only the clothing changes: a flowing immortal robe in layers of white and pale azure gauze with wide sleeves, silver star-and-cloud embroidery, a long translucent azure ribbon floating around the shoulders and arms, and a pale gold belt. Image 2 only shows the fabric and colours, do not copy its upright standing pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "i_hero_xian_walk",
@@ -1315,24 +1315,24 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_walk.png",
-   "../../.work/paint/i_hero_xian_idle.png"
+   "../../.work/robe/i_hero_xian_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: a flowing immortal robe in layers of white and pale azure gauze with wide sleeves, silver star-and-cloud embroidery, a long translucent azure ribbon floating around the shoulders and arms, and a pale gold belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
-  "id": "x_hero_xian_go",
+  "id": "x_hero_xian_rise",
   "w": 704,
-  "h": 896,
+  "h": 960,
   "seed": 40,
   "refmax": [
    640,
    416
   ],
   "ref": [
-   "../../.work/paint/fly_hero_go.png",
-   "../../.work/paint/i_hero_xian_idle.png"
+   "../../.work/paint/rt_hero_rise.png",
+   "../../.work/robe/i_hero_xian_idle.png"
   ],
-  "prompt": "Dress the man of image 1 in the clothing of image 2: a flowing immortal robe in layers of white and pale azure gauze with wide sleeves, silver star-and-cloud embroidery, a long translucent azure ribbon floating around the shoulders and arms, and a pale gold belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of image 1, a back view: the man floats in the air seen from behind, the back of the head and the loose hair towards the viewer, both arms spread low and open, robe hem streaming to the right, wearing the same dark cloth shoes as in image 1. Only the clothing changes: seen from behind, the clothing is a flowing immortal robe in layers of white and pale azure gauze with wide sleeves, silver star-and-cloud embroidery, a long translucent azure ribbon floating around the shoulders and arms, and a pale gold belt. Image 2 only shows the fabric and colours, do not copy its pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "x_hero_xian_sit",
@@ -1345,9 +1345,9 @@
   ],
   "ref": [
    "../../.work/ready/rt_hero_sit.png",
-   "../../.work/paint/i_hero_xian_idle.png"
+   "../../.work/robe/i_hero_xian_idle.png"
   ],
-  "prompt": "Dress the man of image 1 in the clothing of image 2: a flowing immortal robe in layers of white and pale azure gauze with wide sleeves, silver star-and-cloud embroidery, a long translucent azure ribbon floating around the shoulders and arms, and a pale gold belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of image 1: the man sits cross-legged in meditation facing the viewer, eyes gently closed, calm face, both hands resting on the knees with thumb and finger touching, no sword. Only the clothing changes: a flowing immortal robe in layers of white and pale azure gauze with wide sleeves, silver star-and-cloud embroidery, a long translucent azure ribbon floating around the shoulders and arms, and a pale gold belt. Image 2 only shows the fabric and colours, do not copy its pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "i_hera_xian_ready",
@@ -1360,7 +1360,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_ready.png",
-   "../../.work/paint/i_hera_xian_idle.png"
+   "../../.work/robe/i_hera_xian_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: a flowing immortal robe in layers of white and pale azure gauze with wide sleeves, silver star-and-cloud embroidery, a long translucent azure ribbon floating around the shoulders and arms, and a pale gold belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1375,7 +1375,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_strike.png",
-   "../../.work/paint/i_hera_xian_idle.png"
+   "../../.work/robe/i_hera_xian_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: a flowing immortal robe in layers of white and pale azure gauze with wide sleeves, silver star-and-cloud embroidery, a long translucent azure ribbon floating around the shoulders and arms, and a pale gold belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1390,7 +1390,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_cast.png",
-   "../../.work/paint/i_hera_xian_idle.png"
+   "../../.work/robe/i_hera_xian_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: a flowing immortal robe in layers of white and pale azure gauze with wide sleeves, silver star-and-cloud embroidery, a long translucent azure ribbon floating around the shoulders and arms, and a pale gold belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1405,7 +1405,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_chop.png",
-   "../../.work/paint/i_hera_xian_idle.png"
+   "../../.work/robe/i_hera_xian_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: a flowing immortal robe in layers of white and pale azure gauze with wide sleeves, silver star-and-cloud embroidery, a long translucent azure ribbon floating around the shoulders and arms, and a pale gold belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1420,7 +1420,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_down.png",
-   "../../.work/paint/i_hera_xian_idle.png"
+   "../../.work/robe/i_hera_xian_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: a flowing immortal robe in layers of white and pale azure gauze with wide sleeves, silver star-and-cloud embroidery, a long translucent azure ribbon floating around the shoulders and arms, and a pale gold belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1435,7 +1435,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_guard.png",
-   "../../.work/paint/i_hera_xian_idle.png"
+   "../../.work/robe/i_hera_xian_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: a flowing immortal robe in layers of white and pale azure gauze with wide sleeves, silver star-and-cloud embroidery, a long translucent azure ribbon floating around the shoulders and arms, and a pale gold belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1450,9 +1450,9 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_hurt.png",
-   "../../.work/paint/i_hera_xian_idle.png"
+   "../../.work/robe/i_hera_xian_idle.png"
   ],
-  "prompt": "Dress the woman of image 1 in the clothing of image 2: a flowing immortal robe in layers of white and pale azure gauze with wide sleeves, silver star-and-cloud embroidery, a long translucent azure ribbon floating around the shoulders and arms, and a pale gold belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of the pose in image 1: the woman has just been struck and recoils off balance, the whole upper body bent far backwards, head thrown back with clenched teeth and closed eyes, one arm flung up high, knees bent, a single jade-green sword in one hand, robe and hair whipping. Only the clothing changes: a flowing immortal robe in layers of white and pale azure gauze with wide sleeves, silver star-and-cloud embroidery, a long translucent azure ribbon floating around the shoulders and arms, and a pale gold belt. Image 2 only shows the fabric and colours, do not copy its upright standing pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "i_hera_xian_walk",
@@ -1465,24 +1465,24 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_walk.png",
-   "../../.work/paint/i_hera_xian_idle.png"
+   "../../.work/robe/i_hera_xian_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: a flowing immortal robe in layers of white and pale azure gauze with wide sleeves, silver star-and-cloud embroidery, a long translucent azure ribbon floating around the shoulders and arms, and a pale gold belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
-  "id": "x_hera_xian_go",
+  "id": "x_hera_xian_rise",
   "w": 704,
-  "h": 896,
+  "h": 960,
   "seed": 40,
   "refmax": [
    640,
    416
   ],
   "ref": [
-   "../../.work/paint/fly_hera_go.png",
-   "../../.work/paint/i_hera_xian_idle.png"
+   "../../.work/paint/rt_hera_rise.png",
+   "../../.work/robe/i_hera_xian_idle.png"
   ],
-  "prompt": "Dress the woman of image 1 in the clothing of image 2: a flowing immortal robe in layers of white and pale azure gauze with wide sleeves, silver star-and-cloud embroidery, a long translucent azure ribbon floating around the shoulders and arms, and a pale gold belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of image 1, a back view: the woman floats in the air seen from behind, the back of the head and the loose hair towards the viewer, both arms spread low and open, robe hem streaming to the right, wearing the same dark cloth shoes as in image 1. Only the clothing changes: seen from behind, the clothing is a flowing immortal robe in layers of white and pale azure gauze with wide sleeves, silver star-and-cloud embroidery, a long translucent azure ribbon floating around the shoulders and arms, and a pale gold belt. Image 2 only shows the fabric and colours, do not copy its pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "x_hera_xian_sit",
@@ -1495,9 +1495,9 @@
   ],
   "ref": [
    "../../.work/ready/rt_hera_sit.png",
-   "../../.work/paint/i_hera_xian_idle.png"
+   "../../.work/robe/i_hera_xian_idle.png"
   ],
-  "prompt": "Dress the woman of image 1 in the clothing of image 2: a flowing immortal robe in layers of white and pale azure gauze with wide sleeves, silver star-and-cloud embroidery, a long translucent azure ribbon floating around the shoulders and arms, and a pale gold belt. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of image 1: the woman sits cross-legged in meditation facing the viewer, eyes gently closed, calm face, both hands resting on the knees with thumb and finger touching, no sword. Only the clothing changes: a flowing immortal robe in layers of white and pale azure gauze with wide sleeves, silver star-and-cloud embroidery, a long translucent azure ribbon floating around the shoulders and arms, and a pale gold belt. Image 2 only shows the fabric and colours, do not copy its pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat medium grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "i_hero_ming_ready",
@@ -1510,7 +1510,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_ready.png",
-   "../../.work/paint/i_hero_ming_idle.png"
+   "../../.work/robe/i_hero_ming_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: dark Chinese lamellar armour of black iron plates with thin glowing turquoise seams on chest and shoulders, over a deep teal-black robe, black shoulder guards shaped like turtle shell, and a long black cloak. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1525,7 +1525,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_strike.png",
-   "../../.work/paint/i_hero_ming_idle.png"
+   "../../.work/robe/i_hero_ming_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: dark Chinese lamellar armour of black iron plates with thin glowing turquoise seams on chest and shoulders, over a deep teal-black robe, black shoulder guards shaped like turtle shell, and a long black cloak. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1540,7 +1540,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_cast.png",
-   "../../.work/paint/i_hero_ming_idle.png"
+   "../../.work/robe/i_hero_ming_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: dark Chinese lamellar armour of black iron plates with thin glowing turquoise seams on chest and shoulders, over a deep teal-black robe, black shoulder guards shaped like turtle shell, and a long black cloak. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1555,7 +1555,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_chop.png",
-   "../../.work/paint/i_hero_ming_idle.png"
+   "../../.work/robe/i_hero_ming_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: dark Chinese lamellar armour of black iron plates with thin glowing turquoise seams on chest and shoulders, over a deep teal-black robe, black shoulder guards shaped like turtle shell, and a long black cloak. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1570,7 +1570,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_down.png",
-   "../../.work/paint/i_hero_ming_idle.png"
+   "../../.work/robe/i_hero_ming_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: dark Chinese lamellar armour of black iron plates with thin glowing turquoise seams on chest and shoulders, over a deep teal-black robe, black shoulder guards shaped like turtle shell, and a long black cloak. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1585,7 +1585,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_guard.png",
-   "../../.work/paint/i_hero_ming_idle.png"
+   "../../.work/robe/i_hero_ming_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: dark Chinese lamellar armour of black iron plates with thin glowing turquoise seams on chest and shoulders, over a deep teal-black robe, black shoulder guards shaped like turtle shell, and a long black cloak. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1600,9 +1600,9 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_hurt.png",
-   "../../.work/paint/i_hero_ming_idle.png"
+   "../../.work/robe/i_hero_ming_idle.png"
   ],
-  "prompt": "Dress the man of image 1 in the clothing of image 2: dark Chinese lamellar armour of black iron plates with thin glowing turquoise seams on chest and shoulders, over a deep teal-black robe, black shoulder guards shaped like turtle shell, and a long black cloak. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of the pose in image 1: the man has just been struck and recoils off balance, the whole upper body bent far backwards, head thrown back with clenched teeth and closed eyes, a young smooth clean-shaven chin and jaw, one arm flung up high, knees bent, a single jade-green sword in one hand, robe and hair whipping. Only the clothing changes: dark Chinese lamellar armour of black iron plates with thin glowing turquoise seams on chest and shoulders, over a deep teal-black robe, black shoulder guards shaped like turtle shell, and a long black cloak. Image 2 only shows the fabric and colours, do not copy its upright standing pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "i_hero_ming_walk",
@@ -1615,24 +1615,24 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_walk.png",
-   "../../.work/paint/i_hero_ming_idle.png"
+   "../../.work/robe/i_hero_ming_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: dark Chinese lamellar armour of black iron plates with thin glowing turquoise seams on chest and shoulders, over a deep teal-black robe, black shoulder guards shaped like turtle shell, and a long black cloak. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
-  "id": "x_hero_ming_go",
+  "id": "x_hero_ming_rise",
   "w": 704,
-  "h": 896,
+  "h": 960,
   "seed": 40,
   "refmax": [
    640,
    416
   ],
   "ref": [
-   "../../.work/paint/fly_hero_go.png",
-   "../../.work/paint/i_hero_ming_idle.png"
+   "../../.work/paint/rt_hero_rise.png",
+   "../../.work/robe/i_hero_ming_idle.png"
   ],
-  "prompt": "Dress the man of image 1 in the clothing of image 2: dark Chinese lamellar armour of black iron plates with thin glowing turquoise seams on chest and shoulders, over a deep teal-black robe, black shoulder guards shaped like turtle shell, and a long black cloak. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of image 1, a back view: the man floats in the air seen from behind, the back of the head and the loose hair towards the viewer, both arms spread low and open, robe hem streaming to the right, wearing the same dark cloth shoes as in image 1. Only the clothing changes: seen from behind, the clothing is dark Chinese lamellar armour of black iron plates with thin glowing turquoise seams on chest and shoulders, over a deep teal-black robe, black shoulder guards shaped like turtle shell, and a long black cloak. Image 2 only shows the fabric and colours, do not copy its pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "x_hero_ming_sit",
@@ -1645,9 +1645,9 @@
   ],
   "ref": [
    "../../.work/ready/rt_hero_sit.png",
-   "../../.work/paint/i_hero_ming_idle.png"
+   "../../.work/robe/i_hero_ming_idle.png"
   ],
-  "prompt": "Dress the man of image 1 in the clothing of image 2: dark Chinese lamellar armour of black iron plates with thin glowing turquoise seams on chest and shoulders, over a deep teal-black robe, black shoulder guards shaped like turtle shell, and a long black cloak. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of image 1: the man sits cross-legged in meditation facing the viewer, eyes gently closed, calm face, both hands resting on the knees with thumb and finger touching, no sword. Only the clothing changes: dark Chinese lamellar armour of black iron plates with thin glowing turquoise seams on chest and shoulders, over a deep teal-black robe, black shoulder guards shaped like turtle shell, and a long black cloak. Image 2 only shows the fabric and colours, do not copy its pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "i_hera_ming_ready",
@@ -1660,7 +1660,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_ready.png",
-   "../../.work/paint/i_hera_ming_idle.png"
+   "../../.work/robe/i_hera_ming_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: dark Chinese lamellar armour of black iron plates with thin glowing turquoise seams on chest and shoulders, over a deep teal-black robe, black shoulder guards shaped like turtle shell, and a long black cloak. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1675,7 +1675,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_strike.png",
-   "../../.work/paint/i_hera_ming_idle.png"
+   "../../.work/robe/i_hera_ming_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: dark Chinese lamellar armour of black iron plates with thin glowing turquoise seams on chest and shoulders, over a deep teal-black robe, black shoulder guards shaped like turtle shell, and a long black cloak. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1690,7 +1690,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_cast.png",
-   "../../.work/paint/i_hera_ming_idle.png"
+   "../../.work/robe/i_hera_ming_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: dark Chinese lamellar armour of black iron plates with thin glowing turquoise seams on chest and shoulders, over a deep teal-black robe, black shoulder guards shaped like turtle shell, and a long black cloak. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1705,7 +1705,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_chop.png",
-   "../../.work/paint/i_hera_ming_idle.png"
+   "../../.work/robe/i_hera_ming_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: dark Chinese lamellar armour of black iron plates with thin glowing turquoise seams on chest and shoulders, over a deep teal-black robe, black shoulder guards shaped like turtle shell, and a long black cloak. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1720,7 +1720,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_down.png",
-   "../../.work/paint/i_hera_ming_idle.png"
+   "../../.work/robe/i_hera_ming_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: dark Chinese lamellar armour of black iron plates with thin glowing turquoise seams on chest and shoulders, over a deep teal-black robe, black shoulder guards shaped like turtle shell, and a long black cloak. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1735,7 +1735,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_guard.png",
-   "../../.work/paint/i_hera_ming_idle.png"
+   "../../.work/robe/i_hera_ming_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: dark Chinese lamellar armour of black iron plates with thin glowing turquoise seams on chest and shoulders, over a deep teal-black robe, black shoulder guards shaped like turtle shell, and a long black cloak. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1750,9 +1750,9 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_hurt.png",
-   "../../.work/paint/i_hera_ming_idle.png"
+   "../../.work/robe/i_hera_ming_idle.png"
   ],
-  "prompt": "Dress the woman of image 1 in the clothing of image 2: dark Chinese lamellar armour of black iron plates with thin glowing turquoise seams on chest and shoulders, over a deep teal-black robe, black shoulder guards shaped like turtle shell, and a long black cloak. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of the pose in image 1: the woman has just been struck and recoils off balance, the whole upper body bent far backwards, head thrown back with clenched teeth and closed eyes, one arm flung up high, knees bent, a single jade-green sword in one hand, robe and hair whipping. Only the clothing changes: dark Chinese lamellar armour of black iron plates with thin glowing turquoise seams on chest and shoulders, over a deep teal-black robe, black shoulder guards shaped like turtle shell, and a long black cloak. Image 2 only shows the fabric and colours, do not copy its upright standing pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "i_hera_ming_walk",
@@ -1765,24 +1765,24 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_walk.png",
-   "../../.work/paint/i_hera_ming_idle.png"
+   "../../.work/robe/i_hera_ming_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: dark Chinese lamellar armour of black iron plates with thin glowing turquoise seams on chest and shoulders, over a deep teal-black robe, black shoulder guards shaped like turtle shell, and a long black cloak. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
-  "id": "x_hera_ming_go",
+  "id": "x_hera_ming_rise",
   "w": 704,
-  "h": 896,
+  "h": 960,
   "seed": 40,
   "refmax": [
    640,
    416
   ],
   "ref": [
-   "../../.work/paint/fly_hera_go.png",
-   "../../.work/paint/i_hera_ming_idle.png"
+   "../../.work/paint/rt_hera_rise.png",
+   "../../.work/robe/i_hera_ming_idle.png"
   ],
-  "prompt": "Dress the woman of image 1 in the clothing of image 2: dark Chinese lamellar armour of black iron plates with thin glowing turquoise seams on chest and shoulders, over a deep teal-black robe, black shoulder guards shaped like turtle shell, and a long black cloak. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of image 1, a back view: the woman floats in the air seen from behind, the back of the head and the loose hair towards the viewer, both arms spread low and open, robe hem streaming to the right, wearing the same dark cloth shoes as in image 1. Only the clothing changes: seen from behind, the clothing is dark Chinese lamellar armour of black iron plates with thin glowing turquoise seams on chest and shoulders, over a deep teal-black robe, black shoulder guards shaped like turtle shell, and a long black cloak. Image 2 only shows the fabric and colours, do not copy its pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "x_hera_ming_sit",
@@ -1795,9 +1795,9 @@
   ],
   "ref": [
    "../../.work/ready/rt_hera_sit.png",
-   "../../.work/paint/i_hera_ming_idle.png"
+   "../../.work/robe/i_hera_ming_idle.png"
   ],
-  "prompt": "Dress the woman of image 1 in the clothing of image 2: dark Chinese lamellar armour of black iron plates with thin glowing turquoise seams on chest and shoulders, over a deep teal-black robe, black shoulder guards shaped like turtle shell, and a long black cloak. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of image 1: the woman sits cross-legged in meditation facing the viewer, eyes gently closed, calm face, both hands resting on the knees with thumb and finger touching, no sword. Only the clothing changes: dark Chinese lamellar armour of black iron plates with thin glowing turquoise seams on chest and shoulders, over a deep teal-black robe, black shoulder guards shaped like turtle shell, and a long black cloak. Image 2 only shows the fabric and colours, do not copy its pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "i_hero_ziwei_ready",
@@ -1810,7 +1810,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_ready.png",
-   "../../.work/paint/i_hero_ziwei_idle.png"
+   "../../.work/robe/i_hero_ziwei_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: majestic celestial armour: gold lamellar plates on chest, waist and cloud-shaped shoulder guards over an imperial purple robe with gold star embroidery, a long purple cape and a small gold hair crown around the topknot. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1825,7 +1825,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_strike.png",
-   "../../.work/paint/i_hero_ziwei_idle.png"
+   "../../.work/robe/i_hero_ziwei_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: majestic celestial armour: gold lamellar plates on chest, waist and cloud-shaped shoulder guards over an imperial purple robe with gold star embroidery, a long purple cape and a small gold hair crown around the topknot. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1833,16 +1833,16 @@
   "id": "i_hero_ziwei_cast",
   "w": 768,
   "h": 768,
-  "seed": 22,
+  "seed": 78,
   "refmax": [
    640,
    416
   ],
   "ref": [
    "../../.work/ready/i_hero_cast.png",
-   "../../.work/paint/i_hero_ziwei_idle.png"
+   "../../.work/robe/i_hero_ziwei_idle.png"
   ],
-  "prompt": "Dress the man of image 1 in the clothing of image 2: majestic celestial armour: gold lamellar plates on chest, waist and cloud-shaped shoulder guards over an imperial purple robe with gold star embroidery, a long purple cape and a small gold hair crown around the topknot. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Dress the man of image 1 in the clothing of image 2: majestic celestial armour: gold lamellar plates on chest, waist and cloud-shaped shoulder guards over an imperial purple robe with gold star embroidery, a long purple cape and a small gold hair crown around the topknot. He raises the left hand in front of the chest in a two-finger casting gesture while the jade-green sword floats above the open right palm. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "i_hero_ziwei_chop",
@@ -1855,7 +1855,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_chop.png",
-   "../../.work/paint/i_hero_ziwei_idle.png"
+   "../../.work/robe/i_hero_ziwei_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: majestic celestial armour: gold lamellar plates on chest, waist and cloud-shaped shoulder guards over an imperial purple robe with gold star embroidery, a long purple cape and a small gold hair crown around the topknot. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1870,7 +1870,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_down.png",
-   "../../.work/paint/i_hero_ziwei_idle.png"
+   "../../.work/robe/i_hero_ziwei_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: majestic celestial armour: gold lamellar plates on chest, waist and cloud-shaped shoulder guards over an imperial purple robe with gold star embroidery, a long purple cape and a small gold hair crown around the topknot. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1885,7 +1885,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_guard.png",
-   "../../.work/paint/i_hero_ziwei_idle.png"
+   "../../.work/robe/i_hero_ziwei_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: majestic celestial armour: gold lamellar plates on chest, waist and cloud-shaped shoulder guards over an imperial purple robe with gold star embroidery, a long purple cape and a small gold hair crown around the topknot. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1893,16 +1893,16 @@
   "id": "i_hero_ziwei_hurt",
   "w": 704,
   "h": 768,
-  "seed": 26,
+  "seed": 77,
   "refmax": [
    640,
    416
   ],
   "ref": [
    "../../.work/ready/i_hero_hurt.png",
-   "../../.work/paint/i_hero_ziwei_idle.png"
+   "../../.work/robe/i_hero_ziwei_idle.png"
   ],
-  "prompt": "Dress the man of image 1 in the clothing of image 2: majestic celestial armour: gold lamellar plates on chest, waist and cloud-shaped shoulder guards over an imperial purple robe with gold star embroidery, a long purple cape and a small gold hair crown around the topknot. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of the pose in image 1: the man has just been struck and recoils off balance, the whole upper body bent far backwards, head thrown back with clenched teeth and closed eyes, a young smooth clean-shaven chin and jaw, one arm flung up high, knees bent, a single jade-green sword in one hand, robe and hair whipping. Only the clothing changes: majestic celestial armour: gold lamellar plates on chest, waist and cloud-shaped shoulder guards over an imperial purple robe with gold star embroidery, a long purple cape and a small gold hair crown around the topknot. Image 2 only shows the fabric and colours, do not copy its upright standing pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "i_hero_ziwei_walk",
@@ -1915,24 +1915,24 @@
   ],
   "ref": [
    "../../.work/ready/i_hero_walk.png",
-   "../../.work/paint/i_hero_ziwei_idle.png"
+   "../../.work/robe/i_hero_ziwei_idle.png"
   ],
   "prompt": "Dress the man of image 1 in the clothing of image 2: majestic celestial armour: gold lamellar plates on chest, waist and cloud-shaped shoulder guards over an imperial purple robe with gold star embroidery, a long purple cape and a small gold hair crown around the topknot. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
-  "id": "x_hero_ziwei_go",
+  "id": "x_hero_ziwei_rise",
   "w": 704,
-  "h": 896,
+  "h": 960,
   "seed": 40,
   "refmax": [
    640,
    416
   ],
   "ref": [
-   "../../.work/paint/fly_hero_go.png",
-   "../../.work/paint/i_hero_ziwei_idle.png"
+   "../../.work/paint/rt_hero_rise.png",
+   "../../.work/robe/i_hero_ziwei_idle.png"
   ],
-  "prompt": "Dress the man of image 1 in the clothing of image 2: majestic celestial armour: gold lamellar plates on chest, waist and cloud-shaped shoulder guards over an imperial purple robe with gold star embroidery, a long purple cape and a small gold hair crown around the topknot. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of image 1, a back view: the man floats in the air seen from behind, the back of the head and the loose hair towards the viewer, both arms spread low and open, robe hem streaming to the right, wearing the same dark cloth shoes as in image 1. Only the clothing changes: seen from behind, the clothing is majestic celestial armour: gold lamellar plates on chest, waist and cloud-shaped shoulder guards over an imperial purple robe with gold star embroidery, a long purple cape and a small gold hair crown around the topknot. Image 2 only shows the fabric and colours, do not copy its pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "x_hero_ziwei_sit",
@@ -1945,9 +1945,9 @@
   ],
   "ref": [
    "../../.work/ready/rt_hero_sit.png",
-   "../../.work/paint/i_hero_ziwei_idle.png"
+   "../../.work/robe/i_hero_ziwei_idle.png"
   ],
-  "prompt": "Dress the man of image 1 in the clothing of image 2: majestic celestial armour: gold lamellar plates on chest, waist and cloud-shaped shoulder guards over an imperial purple robe with gold star embroidery, a long purple cape and a small gold hair crown around the topknot. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of image 1: the man sits cross-legged in meditation facing the viewer, eyes gently closed, calm face, both hands resting on the knees with thumb and finger touching, no sword. Only the clothing changes: majestic celestial armour: gold lamellar plates on chest, waist and cloud-shaped shoulder guards over an imperial purple robe with gold star embroidery, a long purple cape and a small gold hair crown around the topknot. Image 2 only shows the fabric and colours, do not copy its pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "i_hera_ziwei_ready",
@@ -1960,7 +1960,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_ready.png",
-   "../../.work/paint/i_hera_ziwei_idle.png"
+   "../../.work/robe/i_hera_ziwei_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: majestic celestial armour: gold lamellar plates on chest, waist and cloud-shaped shoulder guards over an imperial purple robe with gold star embroidery, a long purple cape and a small gold hair crown around the topknot. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1975,7 +1975,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_strike.png",
-   "../../.work/paint/i_hera_ziwei_idle.png"
+   "../../.work/robe/i_hera_ziwei_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: majestic celestial armour: gold lamellar plates on chest, waist and cloud-shaped shoulder guards over an imperial purple robe with gold star embroidery, a long purple cape and a small gold hair crown around the topknot. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -1990,7 +1990,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_cast.png",
-   "../../.work/paint/i_hera_ziwei_idle.png"
+   "../../.work/robe/i_hera_ziwei_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: majestic celestial armour: gold lamellar plates on chest, waist and cloud-shaped shoulder guards over an imperial purple robe with gold star embroidery, a long purple cape and a small gold hair crown around the topknot. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -2005,7 +2005,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_chop.png",
-   "../../.work/paint/i_hera_ziwei_idle.png"
+   "../../.work/robe/i_hera_ziwei_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: majestic celestial armour: gold lamellar plates on chest, waist and cloud-shaped shoulder guards over an imperial purple robe with gold star embroidery, a long purple cape and a small gold hair crown around the topknot. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -2020,7 +2020,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_down.png",
-   "../../.work/paint/i_hera_ziwei_idle.png"
+   "../../.work/robe/i_hera_ziwei_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: majestic celestial armour: gold lamellar plates on chest, waist and cloud-shaped shoulder guards over an imperial purple robe with gold star embroidery, a long purple cape and a small gold hair crown around the topknot. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -2035,7 +2035,7 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_guard.png",
-   "../../.work/paint/i_hera_ziwei_idle.png"
+   "../../.work/robe/i_hera_ziwei_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: majestic celestial armour: gold lamellar plates on chest, waist and cloud-shaped shoulder guards over an imperial purple robe with gold star embroidery, a long purple cape and a small gold hair crown around the topknot. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
@@ -2050,9 +2050,9 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_hurt.png",
-   "../../.work/paint/i_hera_ziwei_idle.png"
+   "../../.work/robe/i_hera_ziwei_idle.png"
   ],
-  "prompt": "Dress the woman of image 1 in the clothing of image 2: majestic celestial armour: gold lamellar plates on chest, waist and cloud-shaped shoulder guards over an imperial purple robe with gold star embroidery, a long purple cape and a small gold hair crown around the topknot. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of the pose in image 1: the woman has just been struck and recoils off balance, the whole upper body bent far backwards, head thrown back with clenched teeth and closed eyes, one arm flung up high, knees bent, a single jade-green sword in one hand, robe and hair whipping. Only the clothing changes: majestic celestial armour: gold lamellar plates on chest, waist and cloud-shaped shoulder guards over an imperial purple robe with gold star embroidery, a long purple cape and a small gold hair crown around the topknot. Image 2 only shows the fabric and colours, do not copy its upright standing pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "i_hera_ziwei_walk",
@@ -2065,24 +2065,24 @@
   ],
   "ref": [
    "../../.work/ready/i_hera_walk.png",
-   "../../.work/paint/i_hera_ziwei_idle.png"
+   "../../.work/robe/i_hera_ziwei_idle.png"
   ],
   "prompt": "Dress the woman of image 1 in the clothing of image 2: majestic celestial armour: gold lamellar plates on chest, waist and cloud-shaped shoulder guards over an imperial purple robe with gold star embroidery, a long purple cape and a small gold hair crown around the topknot. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
-  "id": "x_hera_ziwei_go",
+  "id": "x_hera_ziwei_rise",
   "w": 704,
-  "h": 896,
+  "h": 960,
   "seed": 40,
   "refmax": [
    640,
    416
   ],
   "ref": [
-   "../../.work/paint/fly_hera_go.png",
-   "../../.work/paint/i_hera_ziwei_idle.png"
+   "../../.work/paint/rt_hera_rise.png",
+   "../../.work/robe/i_hera_ziwei_idle.png"
   ],
-  "prompt": "Dress the woman of image 1 in the clothing of image 2: majestic celestial armour: gold lamellar plates on chest, waist and cloud-shaped shoulder guards over an imperial purple robe with gold star embroidery, a long purple cape and a small gold hair crown around the topknot. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of image 1, a back view: the woman floats in the air seen from behind, the back of the head and the loose hair towards the viewer, both arms spread low and open, robe hem streaming to the right, wearing the same dark cloth shoes as in image 1. Only the clothing changes: seen from behind, the clothing is majestic celestial armour: gold lamellar plates on chest, waist and cloud-shaped shoulder guards over an imperial purple robe with gold star embroidery, a long purple cape and a small gold hair crown around the topknot. Image 2 only shows the fabric and colours, do not copy its pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  },
  {
   "id": "x_hera_ziwei_sit",
@@ -2095,8 +2095,8 @@
   ],
   "ref": [
    "../../.work/ready/rt_hera_sit.png",
-   "../../.work/paint/i_hera_ziwei_idle.png"
+   "../../.work/robe/i_hera_ziwei_idle.png"
   ],
-  "prompt": "Dress the woman of image 1 in the clothing of image 2: majestic celestial armour: gold lamellar plates on chest, waist and cloud-shaped shoulder guards over an imperial purple robe with gold star embroidery, a long purple cape and a small gold hair crown around the topknot. Keep the pose, body position, camera angle, framing, face, hair, hands and weapon of image 1 exactly. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
+  "prompt": "Exact copy of image 1: the woman sits cross-legged in meditation facing the viewer, eyes gently closed, calm face, both hands resting on the knees with thumb and finger touching, no sword. Only the clothing changes: majestic celestial armour: gold lamellar plates on chest, waist and cloud-shaped shoulder guards over an imperial purple robe with gold star embroidery, a long purple cape and a small gold hair crown around the topknot. Image 2 only shows the fabric and colours, do not copy its pose. Refined Chinese ink wash and gouache character painting for a cinematic xianxia game, rich wet ink washes with soft dry-brush texture and believable cloth weight, not anime. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. Chinese hanfu, collar closing to the right, nothing Japanese or European. No text."
  }
 ]
