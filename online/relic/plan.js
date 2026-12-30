@@ -19,7 +19,7 @@ export const LOOK = {
   'zhenlei-gu': { c: [0.50, 0.66, 1.0], gloss: 0.5, glow: 1.0, fx: 'bolt' },
   'potian-chui': { size: 1.08, c: [0.50, 0.74, 1.0], gloss: 0.9, glow: 1.2, fx: 'bolt' },
   'tianpeng-spear': { size: 1.22, c: [0.74, 0.88, 1.0], gloss: 1.0, glow: 0.4, fx: 'feather' },
-  'liuji-banner': { size: 1.18, c: [0.62, 0.42, 1.0], gloss: 0.2, glow: 0.7, move: 'cloth', fx: 'soul' },
+  'liuji-banner': { size: 1.34, c: [0.62, 0.42, 1.0], gloss: 0.2, glow: 0.7, move: 'cloth', fx: 'soul' },
   'zhenmo-suo': { c: [0.62, 0.42, 1.0], gloss: 0.8, glow: 1.2, fx: 'soul' },
   'jiugong-tiangan-tu': { c: [0.42, 0.78, 1.0], gloss: 0.2, glow: 1.3, move: 'silk', fx: 'star' },
   'zhongshui-zhenlun': { c: [0.35, 0.68, 1.0], gloss: 1.2, glow: 0.8, spin: 'disc', fx: 'water' },

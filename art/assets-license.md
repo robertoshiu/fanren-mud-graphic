@@ -104,6 +104,16 @@
 | 牆面與陳設的立體浮雕 | 由上述原畫放大後估計深度 | Real-ESRGAN（BSD-3）、Depth Anything V2 Small（Apache 2.0） | `art/tools/cave.py` |
 | 山體、走道、地脈流光、雲霧、微粒 | 自製程式即時產生 | 無 | `online/cave/world.js` |
 
+## 儀式與法寶
+
+| 素材 | 製作方式 | 模型或工具與授權 | 種子與提示詞 |
+| --- | --- | --- | --- |
+| 24 件法寶的原畫 | 只用文字描述；數量或輪廓有要求的七件以自製草圖為構圖參考 | FLUX.2 [klein] 4B（Apache 2.0） | `art/jobs/make_relic.py` → `relic.json`、`art/tools/relic_sketch.py`、`art/tools/paint.py` |
+| 24 件法寶的立體模型 | 自製程式由原畫輪廓長出形體並取面，再把原畫投影回去；沒有使用生成式 3D 模型 | 自製；scikit-image（BSD-3）、fast-simplification（MIT）、Real-ESRGAN（BSD-3）、Depth Anything V2 Small（Apache 2.0） | `art/tools/carve.py` |
+| 打坐與飛昇的主角（男女） | 以本專案的主角站姿為參考 | FLUX.2 [klein] 4B（Apache 2.0）、BiRefNet（MIT） | 同上、`art/tools/rite.py` |
+| 孤峰、天門、法輪、金蓮、劫雲與霞光天幕、藏寶閣 | 只用文字描述。去背與浮雕為自製程式 | FLUX.2 [klein] 4B（Apache 2.0） | 同上 |
+| 雷、陣紋、光柱、通道、雲海 | 自製程式即時繪製 | 無 | `online/rite/world.js` |
+
 量測工具：YuNet 人臉偵測（MIT），只用於校準比例，不隨遊戲發行。
 
 程式相依：Three.js 0.188.0（MIT）、esbuild 0.25.0（MIT，僅建置用）。

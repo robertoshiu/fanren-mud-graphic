@@ -25,8 +25,8 @@ export function createRelic3({ renderer, base, noise, lite = false, still = fals
   const sat = (c) => max(c.r, max(c.g, c.b)).sub(min(c.r, min(c.g, c.b)));
 
   // ---------- 藏寶閣 ----------
-  const skyT = texture(blank, vec2(0.5)), hall = (d, blur = 0) => { const e = asin(clamp(d.y, -0.999, 0.999)), a = atan(d.x, d.z.negate()).div(TAU).mul(2); return skyT.sample(vec2(a.add(0.25), float(0.52).add(e.div(1.15)).clamp(0.02, 0.98))).level(blur).rgb; };
-  put(new THREE.SphereGeometry(60, 32, 16), Object.assign(basic({ side: THREE.BackSide, depthWrite: false, depthTest: false }), { colorNode: Fn(() => { const d = normalize(positionGeometry), c = hall(d, 2.2), l = luminance(c); return vec4(mix(vec3(l), c, 0.72).mul(0.34).mul(mix(vec3(1), U.c, 0.22)).mul(smoothstep(-1.1, 0.35, d.y).mul(0.6).add(0.4)), 1); })(), positionNode: positionGeometry.add(U.eye) }), -10);
+  const skyT = texture(blank, vec2(0.5)), hall = (d, blur = 0) => { const e = asin(clamp(d.y, -0.999, 0.999)), a = atan(d.x, d.z.negate()).div(TAU).mul(4); return skyT.sample(vec2(a.add(0.5), float(0.50).add(e.div(0.80)).clamp(0.02, 0.98))).level(blur).rgb; };
+  put(new THREE.SphereGeometry(60, 32, 16), Object.assign(basic({ side: THREE.BackSide, depthWrite: false, depthTest: false }), { colorNode: Fn(() => { const d = normalize(positionGeometry), c = hall(d, 1.0), l = luminance(c); return vec4(mix(vec3(l), c, 0.72).mul(0.34).mul(mix(vec3(1), U.c, 0.22)).mul(smoothstep(-1.1, 0.35, d.y).mul(0.6).add(0.4)), 1); })(), positionNode: positionGeometry.add(U.eye) }), -10);
   // 石座：石面紋理沿用洞府的岩地，中央是發光的陣紋
   const landT = texture(blank, vec2(0.5)), FLOOR = -1.42; {
     const prof = [[0.001, 0], [1.02, 0], [1.10, -0.05], [1.10, -0.16], [1.22, -0.20], [1.24, -0.42], [1.46, -0.50], [1.50, -0.80], [1.30, -1.5], [0.7, -3.0], [0.001, -3.2]].map(([x, y]) => new THREE.Vector2(x, y)).reverse(), g = new THREE.LatheGeometry(prof, 72), m = basic(), n = normalize(varying(attribute('normal', 'vec3')));

@@ -28,10 +28,10 @@ S = lambda a=0, b=1, **k: (a, b, 'slab', k)
 M = lambda a=0, b=1, **k: (a, b, 'mid', k)
 PLAN = {
     'zhangtian-ping': [R()], 'qingzhu-sword': [S(0, .70, t=.020, edge=.030), M(.70, .80, t=.036, edge=.02), R(.80, 1)], 'xutian-ding': [R(0, .24), (.24, 1, 'body', dict(body=[[.24, .295], [.30, .37], [.335, .405], [.38, .40], [.42, .425], [.54, .45], [.66, .435], [.74, .395], [.78, .365], [.82, .325], [.86, .25], [.90, .13], [.925, 0]], zs=.09, zc=-.24, fat=.07))], 'fenglei-chi': [S(t=.050, edge=.05)],
-    'yuanci-shenshan': [R(squash=.80)], 'ganlan-bingyan': [R(0, .55), (.55, 1, 'star', dict(n=3, t=.05, edge=.03, core=.10))], 'shanhe-zhu': [R(0, .70), (.70, 1, 'body', dict(body=[[.70, .37], [.76, .345], [.90, .34], [.915, .30], [.93, 0]], quad=1, fat=.07))], 'pingtian-chi': [S(t=.040, edge=.018)], 'baling-chi': [S(t=.046, edge=.018)], 'suiyue-shendeng': [M(0, .50, t=.022, edge=.02, only=.30), R(.50, 1)],
-    'xuantian-hulu': [M(0, .22, t=.05, edge=.03), R(.22, 1)], 'zhanling-jian': [S(0, .70, t=.034, edge=.05), M(.70, .82, t=.05, edge=.03), R(.82, 1)], 'qiyan-shan': [S(0, .72, t=.030, edge=.03), R(.72, 1)], 'zhenlei-gu': [S(0, .82, t=.20, edge=.045), S(.82, 1, t=.22, edge=.02)],
+    'yuanci-shenshan': [R(squash=.80)], 'ganlan-bingyan': [R(0, .605), (.605, 1, 'star', dict(n=3, t=.055, edge=.03))], 'shanhe-zhu': [R(0, .70), (.70, 1, 'body', dict(body=[[.70, .37], [.76, .345], [.90, .34], [.915, .30], [.93, 0]], quad=1, fat=.07))], 'pingtian-chi': [S(t=.040, edge=.018)], 'baling-chi': [S(t=.046, edge=.018)], 'suiyue-shendeng': [(0, .455, 'body', dict(body=[[.19, .02], [.22, .035], [.26, .055], [.30, .085], [.34, .12], [.42, .145], [.455, .15]], c=.505, fat=.020, zs=-.02, zc=-.02)), R(.455, 1)],
+    'xuantian-hulu': [(0, .21, 'body', dict(body=[[.095, .08], [.10, .085], [.21, .115]], c=.475, fat=.028)), R(.21, 1)], 'zhanling-jian': [S(0, .70, t=.034, edge=.05), M(.70, .82, t=.05, edge=.03), R(.82, 1)], 'qiyan-shan': [S(0, .72, t=.030, edge=.03), R(.72, 1)], 'zhenlei-gu': [S(0, .82, t=.20, edge=.045), S(.82, 1, t=.22, edge=.02)],
     'liudao-lunhui-pan': [S(t=.060, edge=.03)], 'miejianzhu': [R(0, .56), (.56, 1, 'body', dict(body=[[.56, .455], [.62, .43], [.68, .38], [.74, .31], [.79, .22], [.80, .16], [.84, .20], [.88, .30], [.97, .30], [1, .22]], quad=1, fat=.06))], 'zhongshui-zhenlun': [S(t=.085, edge=.06)], 'tianpeng-spear': [S(0, .29, t=.024, edge=.04), (.29, .50, 'body', dict(body=[[.29, .075], [.36, .07], [.46, .055], [.50, .05]], fat=.035)), M(.50, 1, t=.02, edge=.02)], 'potian-chui': [R(0, .42, squash=.62), R(.42, 1)],
-    'zhuque-huan': [S(t=.075, edge=.05)], 'zhenmo-suo': [S(t=.26, edge=.10)], 'liuji-banner': [S(t=.022, edge=.02)], 'jinfuzi-mu-ren': [S(t=.040, edge=.05)], 'jiugong-tiangan-tu': [S(t=.020, edge=.01, rolls=.10)],
+    'zhuque-huan': [S(t=.075, edge=.05)], 'zhenmo-suo': [(0, .25, 'body', dict(body=[[0, 0]], fat=.045)), S(.25, 1, t=.30, edge=.17, thin=.15)], 'liuji-banner': [S(t=.022, edge=.012, thin=.13)], 'jinfuzi-mu-ren': [S(t=.040, edge=.05)], 'jiugong-tiangan-tu': [S(t=.020, edge=.01, rolls=.135)],
 }
 GAPS = {'xutian-ding', 'suiyue-shendeng', 'zhongshui-zhenlun', 'zhuque-huan', 'zhenmo-suo', 'liuji-banner', 'jinfuzi-mu-ren', 'fenglei-chi', 'miejianzhu', 'shanhe-zhu', 'xuantian-hulu', 'tianpeng-spear', 'zhenlei-gu', 'liudao-lunhui-pan'}
 SWARM = {'qingzhu-sword'}                                                       # 身邊還有成群分身的，另存一份精簡模型
@@ -71,7 +71,7 @@ def field(m, plan, h):                                                        # 
             c, r = calm(y, i); xs = slice(max(0, a - 1), min(W, b + 1)); way = mode
             if mode == 'mid': way = 'round' if abs(c - W / 2) < W * .06 and (b - a) < W * o.get('only', .9) else 'slab'
             if mode == 'legs': way = 'round'; dz = (H * .20 if abs(c - W / 2) < W * .12 else -H * .10) * min(1, (y / H - a0) / .06)
-            if o.get('rolls') and (b - a) < W * .2: way = 'round'
+            if o.get('rolls') and (b - a) < W * .2 or (b - a) < W * o.get('thin', 0): way = 'round'
             if way == 'round': k = o.get('squash', 1); d = np.sqrt((X[xs, None] - c) ** 2 + ((z - dz)[None] / k) ** 2) - r; side[y, xs] = 1; cen[y, xs] = c
             else:
                 t, e = o.get('t', .04) * H, o.get('edge', .04) * H; q = np.clip(inner[y, xs] / e, 0, 1); T = t / 2 * np.sqrt(np.clip(1 - (1 - q) ** 2, 0, 1)) + (h[y, xs] - .5) * t * .35 * q
