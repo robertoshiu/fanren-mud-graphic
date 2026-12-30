@@ -79,7 +79,7 @@ export function createCeremony({ settings, onTrial }) {
     };
     const skip = () => me.end();
     const frame = (ts) => {
-      const dt = (ts - (last || ts)) / 1000; // 用實際時間：跑得慢只會掉格，不會拖長
+      const gap = (ts - (last || ts)) / 1000, dt = Math.min(0.5, gap); // 用實際時間：跑得慢只會掉格，不會拖長；但單次卡頓最多算半秒，免得一下跳過結果
       last = ts;
       me.t += dt;
       if (me.t >= until()) { me.end(); return; }
@@ -87,7 +87,7 @@ export function createCeremony({ settings, onTrial }) {
       try { scene.draw(me.t, dt); } catch (e) { if (me.mode === '3d') { console.warn('[gfx] 儀式改用 2D：', e?.message || e); const k = me.t / scene.length; flat(); me.t = k * scene.length; } else { me.end(true); throw e; } }
       me.frames++;
       // 開頭 10 格平均間隔超過 90 毫秒：這台裝置跑不動 3D，換 2D 接著播
-      me.busy += dt;
+      me.busy += gap;
       if (me.mode === '3d' && me.frames === 11 && me.busy / 10 > 0.09 && !force3d) {
         slow = true;
         if (!short) { const k = me.t / scene.length; flat(); me.t = k * scene.length; }
