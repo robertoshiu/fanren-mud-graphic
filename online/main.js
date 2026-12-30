@@ -8,6 +8,8 @@ import { startPanels } from './panels.js';
 import { startMap } from './mapart.js';
 import { createFlight } from './flight/index.js';
 import { createAbode } from './cave/index.js';
+import { createRelics } from './relic/index.js';
+import { createRites } from './rite/index.js';
 import { createSpells, melee, wants } from './spells.js';
 import { CAST, castOf, dyeOf, EFFECTS, isLead, RAISE, sceneOf } from './catalog.js';
 
@@ -23,7 +25,7 @@ async function start() {
   const ro = new ResizeObserver(measure); ro.observe(column); ro.observe(stage.root);
   const tint = { sword: [0.45, 0.95, 0.80], claw: [1.0, 0.55, 0.40], fist: [0.75, 0.62, 1.0] }, KIND = { sword: 'sword', blade: 'sword', spear: 'spear', staff: 'spear', claw: 'claw', fist: 'fist', unarmed: 'fist', palm: 'fist', spells: 'spell', whip: 'sword' };
 
-  let flight = null, abode = null;
+  let flight = null, abode = null, relics = null, rites = null;
   const motion = createMotion({ has: (id, p) => painter.has(id, p), thud: (a) => { if (painter.magic.ready) spells.puff(a.x, a.y, a.size); else painter.play('dust', a.x, a.y - a.size * 0.05, a.size, { glow: 0.1 }); painter.kick(a.x, a.y, 0.5); } });
   // 法術與飛劍：一招的時間軸由 battle 管，這裡換成原畫
   const spells = createSpells({ lite: () => !!stage.settings?.lite }), aimOf = (c, B, sx = 0, sy = 0) => { const p = (r) => [B.x(r) + off.x + sx, B.y(r) + off.y + sy], from = p(c.e.from), to = p(c.e.to); return { from, to, size: B.size, dir: Math.sign(to[0] - from[0]) || 1, dx: B.stance(c.e.from).dx }; };
@@ -62,7 +64,7 @@ async function start() {
       const scale = (a.rank === 'boss' ? 1.14 : a.rank === 'elite' ? 1.06 : 1) * (1 + vary); return { id, scale, tall: scale * CAST[id].tall + CAST[id].fly, dye: ref === 'me' || a.look || isLead(a.name) ? null : dyeOf(a.name), near: n ? ((n >> 9) % 9) / 100 : 0 };
     },
     render({ V, figures, sky, dim, shake, still, look }) {
-      if (codex.on || flight?.on || abode?.on) return; // 畫布借給圖鑑、御劍雲海或洞府了
+      if (codex.on || flight?.on || abode?.on || relics?.on || rites?.on) return; // 畫布借給圖鑑或立體舞台了
       const feet = off.y + V.h * 0.885;
       painter.size(box.w, box.h, V.dpr, feet, room.focus);
       const now = performance.now(), dt = Math.min(60, now - (before || now)); before = now; const g = stride(), figs = []; if (!still) motion.tick(dt);
@@ -146,7 +148,15 @@ async function start() {
   { const box = document.getElementById('tp-cave'), door = () => { // 分頁每次重畫都會清掉，所以補掛
     const own = abode.live?.established, at = box?.querySelector('.shop-mode'), mine = box?.querySelector('.shop-mode button')?.classList.contains('on'), have = box?.querySelector('#cave-3d'); if (!at || !mine) return; if (have) { if (have.dataset.own === String(!!own)) return; have.remove(); }
     const b = Object.assign(document.createElement('button'), { type: 'button', id: 'cave-3d', className: 'cave-3d', innerHTML: own ? '<b>走進洞府</b><small>立體全景，點房間就能操作</small>' : '<b>先逛樣品洞府</b><small>三階各一座，看看擴建後的模樣</small>' }); b.dataset.own = String(!!own); b.addEventListener('click', () => abode.open(own ? {} : { demo: 1 })); at.after(b); }; if (box) { door(); new MutationObserver(door).observe(box, { childList: true, subtree: true }); } }
-  window.FANREN_ART = { layer, painter, codex, spells, flight, abode };
+  // 法寶閣：細看換成立體模型；登入頁可以看全部樣品與四種儀式
+  const lendCanvas = { borrow: () => { wasHidden = canvas.hidden; canvas.hidden = false; return canvas; }, giveBack: () => { column.prepend(canvas); canvas.hidden = wasHidden; measure(); stage.syncArt(); stage.setMe({}); } };
+  // 儀式：原畫立體版。素材登入後趁空檔先備好；圖鑑或舞台開著時先收起，儀式才看得到
+  rites = createRites({ painter, gfx: G, base, ...lendCanvas, clear: () => { codex.close(); flight.shut(); abode.shut(); relics.shut(); } }); G.setRite?.(rites.make);
+  window.FANREN_CLIENT.onData((() => { let once = false; return () => { if (once || navigator.connection?.saveData) return; once = true; setTimeout(() => (window.requestIdleCallback || setTimeout)(() => rites.warm({ kind: 'breakthrough' }).then(() => rites.warm({ kind: 'ascend', plane: 'lingjie' })).then(() => rites.warm({ kind: 'ascend', plane: 'xianjie' })).catch(() => {})), 9000); }; })());
+  relics = createRelics({ painter, client: window.FANREN_CLIENT, gfx: G, base, warm: (d) => rites.warm(d), ...lendCanvas }); G.setTreasureView?.((it) => { relics.open(it); return true; });
+  { const b = Object.assign(document.createElement('button'), { type: 'button', id: 'relics-login', className: 'hero-link', textContent: '法寶與儀式' }); b.addEventListener('click', () => relics.open(null, { sample: true })); document.getElementById('abode-login')?.after(b); }
+  if (location.hash === '#relics') relics.open(null, { sample: true });
+  window.FANREN_ART = { layer, painter, codex, spells, flight, abode, relics, rites };
 }
 startTitle({ base, still: stage?.settings?.still });
 if (window.FANREN_GFX?.setItemSkin) startItems({ base, gfx: window.FANREN_GFX }).then(async (it) => { window.FANREN_ITEMS = it; it.panels = await startPanels({ base, items: it }); }).catch((e) => console.warn('[online] 物品原畫沒有載入，沿用原本圖示', e.message)); // 與場景繪圖層無關，沒有 WebGL 也能用

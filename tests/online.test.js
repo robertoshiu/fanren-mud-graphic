@@ -18,6 +18,12 @@ import { actionsOf, DECOR, DOOR, HALF, layout, LINKS, postings, ROOMS, sample, S
 import { MOON, PROPS } from '../online/cave/props.gen.js';
 import { CAVE_ROOM_KEYS, CAVE_TIERS } from '../core/daemons/cave-abode.js';
 import { createPlayer, makeWorld } from './_helpers.mjs';
+import { LIST } from '../online/relic/list.gen.js';
+import { LOOK } from '../online/relic/plan.js';
+import { RELIC } from '../online/relic/relic.gen.js';
+import { RITE } from '../online/rite/rite.gen.js';
+import { list as relicList } from '../tools/relic.mjs';
+import { GALLERY } from '../ext/daemons/showcase.js';
 import { createMapSkin, tileOf } from '../online/mapart.js';
 import { FX } from '../online/fx.gen.js';
 import { createSpells, MELEE, wants } from '../online/spells.js';
@@ -190,6 +196,18 @@ test('洞府按鈕：每一顆都交給真的引擎執行，能按的都有效�
   for (const a of postings(snap(), 'yard')) assert.match(a.cmd, /^cave guard (partner|puppet|avatar) .+ yard$/); await press(find('gate', /出洞/)); assert.equal(snap().inCave, false);
   // 還能擴建的：下一階的房間只有「擴建」，修為不夠時說清楚
   const q = await createPlayer(w, { id: 'cavetwo', name: '厲飛雨', origin: '2' }); q.player.gold = 5e6; w.d.move.teleport(q.player, [...w.rooms.values()].find((r) => r.zone.startsWith('w-lingjie-') && w.d.cave.canEstablishHere(q.player, r).ok)); assert.equal(w.d.cave.establish(q.player, '').ok, true); const e = w.d.ui.build(q.player, 'cave'), up = actionsOf(e, 'time_tower'); assert.equal(e.tier, 2); assert.ok(up.length === 1 && up[0].cmd === 'cave upgrade' && up[0].confirm && /需 L2027/.test(up[0].why));
+});
+test('法寶立體模型：二十四件齊全、面數在預算內、頂點與貼圖座標合理，說明與引擎一致', () => {
+  assert.equal(GALLERY.length, 24); assert.deepEqual(LIST, relicList(), '法寶清單過期，請重跑 node tools/relic.mjs'); const ids = GALLERY.map((g) => g.id).sort(); assert.deepEqual(Object.keys(LOOK).sort(), ids); assert.deepEqual(Object.keys(RELIC).sort(), ids); let total = 0;
+  for (const id of ids) for (const f of [id, ...(LOOK[id].fx === 'swords' ? [`${id}-lo`] : [])]) {
+    const p = path.join(DIR, 'relic', `${f}.json`), j = JSON.parse(fs.readFileSync(p, 'utf8')), buf = (s) => { const b = Buffer.from(s, 'base64'); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); }, P = new Int16Array(buf(j.p)), uv = new Uint16Array(buf(j.uv)), nr = new Int8Array(buf(j.nr)), sd = new Uint8Array(buf(j.sd)), I = new Uint16Array(buf(j.i)); total += fs.statSync(p).size;
+    assert.ok(P.length === j.n * 3 && uv.length === j.n * 3 && nr.length === j.n * 4 && sd.length === j.n && I.length % 3 === 0, `${f} 長度不符`); assert.ok(I.length / 3 > 600 && I.length / 3 <= 15000, `${f} ${I.length / 3} 面`); assert.ok(I.every((v) => v < j.n), `${f} 索引超出`); let lo = 1e9, hi = -1e9, thick = 0, bad = 0; for (let i = 0; i < j.n; i++) { lo = Math.min(lo, P[i * 3 + 1]); hi = Math.max(hi, P[i * 3 + 1]); thick = Math.max(thick, Math.abs(P[i * 3 + 2])); if (Math.abs(Math.hypot(nr[i * 4], nr[i * 4 + 1], nr[i * 4 + 2]) / 127 - 1) > 0.05) bad++; } assert.ok(thick / j.k > 0.01 && thick / j.k < 1.05 && Math.max(hi, -lo) / j.k < 1.1, `${f} 尺寸 ${thick / j.k}`); assert.ok(bad < j.n * 0.01, `${f} 法線 ${bad}`);
+  }
+  for (const id of ids) assert.ok(has(`relic/${id}.webp`), id); assert.ok(has('relic/hall.webp')); assert.ok(total / 1048576 < 7.5, `模型共 ${(total / 1048576).toFixed(1)} MB`);
+});
+test('儀式素材：男女坐姿與飛昇、孤峰、天門、法輪、天幕都在', () => {
+  assert.deepEqual(Object.keys(RITE).sort(), ['altar', 'gate', 'hera_rise', 'hera_sit', 'hero_rise', 'hero_sit']); for (const f of [...Object.keys(RITE), 'wheel', 'lotus', 'sky-storm', 'sky-dawn']) assert.ok(has(`rite/${f}.webp`), f); for (const f of ['xianjie-zhongtu', 'xianjie-beihan', 'xianjie-manhuang', 'lingjie-tianyuan', 'lingjie-lingzu', 'lingjie-feiling']) assert.ok(has(`fly/${f}.webp`), f);
+  assert.ok(fs.readdirSync(path.join(DIR, 'rite')).reduce((n, f) => n + fs.statSync(path.join(DIR, 'rite', f)).size, 0) < 3 * 1048576, '儀式素材太大');
 });
 test('人物與場景素材不超過規格上限', () => {
   const kb = (d) => fs.readdirSync(path.join(DIR, d)).reduce((n, f) => n + fs.statSync(path.join(DIR, d, f)).size, 0) / 1024;

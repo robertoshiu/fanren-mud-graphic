@@ -15,7 +15,7 @@ const seal = (x) => { const parts = x.title.replace(/（[^）]*）/g, '').split(
 const store = { read() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }, write(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* 無法儲存時只在本次開啟有效 */ } } };
 
 export function createCodex({ painter, borrow, giveBack, still, base }) {
-  let marks = store.read(), realm = 'all', cur = CODEX[0], act = 'idle', night = false, hurtBad = false, freeze = !!still, raf = 0, last = 0, clock = 0, slow = 0, me = null, foe = null, stop = null, motion = null;
+  let marks = store.read(), realm = 'all', cur = CODEX[0], act = 'idle', night = false, hurtBad = false, freeze = !!still, raf = 0, held = false, last = 0, clock = 0, slow = 0, me = null, foe = null, stop = null, motion = null;
   const shown = () => CODEX.filter((x) => realm === 'all' || x.realm === realm);
 
   // ---------- 版面 ----------
@@ -99,8 +99,8 @@ export function createCodex({ painter, borrow, giveBack, still, base }) {
 
   function open(id) {
     if (dialog.open) return; const at = CODEX.find((x) => x.id === id); motion = createMotion({ has: (i, p) => painter.has(i, p), thud: (a) => { painter.play('dust', a.x, a.y - a.size * 0.05, a.size, { glow: 0.1 }); painter.kick(a.x, a.y, 0.6); } });
-    view.prepend(borrow()); dialog.showModal(); fillStrip(); select(at || cur); last = 0; raf = requestAnimationFrame(frame);
+    view.prepend(borrow()); held = true; dialog.showModal(); fillStrip(); select(at || cur); last = 0; raf = requestAnimationFrame(frame);
   }
-  function shut() { cancelAnimationFrame(raf); raf = 0; giveBack(); }
-  return { open, close: () => dialog.close(), get on() { return dialog.open; }, dialog, perform, select: (id) => select(CODEX.find((x) => x.id === id)), get state() { return { id: cur.id, act, freeze, foe, me }; } };
+  function shut() { if (!held) return; held = false; cancelAnimationFrame(raf); raf = 0; giveBack(); }
+  return { open, close: () => { if (!dialog.open) return; dialog.close(); shut(); }, get on() { return dialog.open; }, dialog, perform, select: (id) => select(CODEX.find((x) => x.id === id)), get state() { return { id: cur.id, act, freeze, foe, me }; } };
 }

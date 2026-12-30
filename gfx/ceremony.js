@@ -12,6 +12,9 @@ const BOOT_LIMIT = 1000; // 毫秒；超過就改 2D
 
 const caption = (d) => (d.kind === 'ascend' ? [`飛昇・${d.plane === 'lingjie' ? '靈界' : '仙界'}`, d.plane === 'lingjie' ? '跨越空間節點，踏入靈界' : '雷劫散盡，超脫凡塵'] : d.result === 'fail' ? ['衝關未成', '道基未損，底蘊更厚一分'] : [`破境・${d.to}`, d.from ? `${d.from}圓滿，桎梏應聲而破` : '桎梏應聲而破']);
 
+// 線上版可以接手儀式畫面：make(d, root, prefs) 回傳與 rites.js 相同的 { length, result, draw } 加上 dispose，或回傳 null 用原本的
+let deluxe = null;
+export const setRite = (make) => { deluxe = make; };
 export function createCeremony({ settings, onTrial }) {
   let cur = null;
   let slow = false; // 這台裝置跑不動 3D：之後直接用 2D，不再嘗試
@@ -42,8 +45,10 @@ export function createCeremony({ settings, onTrial }) {
       canvas.width = Math.round(root.clientWidth * dpr); canvas.height = Math.round(root.clientHeight * dpr);
       return dpr;
     };
-    const flat = () => { if (G) G.dispose(); G = null; const dpr = mount(); me.mode = '2d'; scene = flatRite(canvas.getContext('2d'), root.clientWidth, root.clientHeight, dpr, d, prefs); };
-    if ((settings.level === 'rich' && !slow) || force3d) {
+    const free = () => { try { scene?.dispose?.(); } catch { /* 已釋放 */ } };
+    const flat = () => { free(); if (G) G.dispose(); G = null; const dpr = mount(); me.mode = '2d'; scene = flatRite(canvas.getContext('2d'), root.clientWidth, root.clientHeight, dpr, d, prefs); };
+    try { scene = slow ? null : deluxe?.(d, root, prefs); } catch (e) { console.warn('[gfx] 原畫儀式無法播放：', e?.message || e); scene = null; }
+    if (scene) me.mode = '3d'; else if ((settings.level === 'rich' && !slow) || force3d) {
       try {
         const t0 = performance.now();
         mount();
@@ -68,7 +73,7 @@ export function createCeremony({ settings, onTrial }) {
       cancelAnimationFrame(raf);
       window.removeEventListener('keydown', skip, true);
       document.removeEventListener('visibilitychange', skip);
-      const clean = () => { if (G) G.dispose(); G = null; root.remove(); };
+      const clean = () => { free(); if (G) G.dispose(); G = null; root.remove(); };
       if (now) clean(); else { root.classList.add('out'); setTimeout(clean, 320); }
       me.resolve?.();
     };

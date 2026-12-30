@@ -367,7 +367,7 @@ const T = {
     await p.waitForTimeout(400);
     // 法寶閣
     await p.click('#tab-more'); await p.click('#tab-gallery'); await p.waitForTimeout(400);
-    ok('法寶閣：12 件，開局已有掌天瓶', (await p.locator('.relic').count()) === 12 && (await p.locator('.relic:not(.locked)').count()) === 1);
+    ok('法寶閣：24 件，開局已有掌天瓶', (await p.locator('.relic').count()) === 24 && (await p.locator('.relic:not(.locked)').count()) === 1);
     await p.click('.relic:not(.locked)');
     await p.waitForTimeout(900);
     const v1 = await p.locator('.view-canvas').screenshot();

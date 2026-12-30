@@ -75,11 +75,15 @@ function viewer({ cls, title, settings, make, onFail, onFrame, view }) {
   return { dlg, stage, get gl() { return G; }, get scene() { return scene; } };
 }
 
+// 線上版可以接手法寶檢視（原畫立體版）：回傳 true 表示已處理
+let deluxe = null;
+export const setTreasureView = (fn) => { deluxe = fn; };
 export function installShowcase(client, settings) {
   const { h, act } = client;
   const api = { view: null };
 
   function openTreasure(it) {
+    if (deluxe?.(it)) return;
     api.view = viewer({
       cls: 'treasure', title: it.name, settings, view: { yaw: 0.5, pitch: 0.2, zoom: 1, spin: 0.45, zoomMin: 0.7 },
       make: (G) => treasureView(G, it.id),
@@ -94,7 +98,7 @@ export function installShowcase(client, settings) {
       if (!d) return h('p', { class: 'empty' }, '尚未取得法寶閣資料。');
       const n = d.items.filter((x) => x.owned).length;
       return [
-        h('p', { class: 'note' }, `十二件標誌法寶，已得 ${n} 件。得到後可以取出細看。`),
+        h('p', { class: 'note' }, `二十四件標誌法寶，已得 ${n} 件。得到後可以取出細看。`),
         h('div', { class: 'gallery' }, d.items.map((it) => h('button', {
           type: 'button', class: `card relic${it.owned ? '' : ' locked'}`, 'data-fk': `relic:${it.id}`, onclick: () => (it.owned ? openTreasure(it) : act(`intel ${it.name}`)),
           'aria-label': `${it.name}，${it.owned ? '細看' : '尚未取得，查來源'}`,

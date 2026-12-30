@@ -85,7 +85,7 @@ export function createFlight({ painter, client, gfx, base, borrow, giveBack }) {
   function open() {
     if (dlg?.open) return; if (!dlg) shell(); lent = painter.lend(); over.view.prepend(borrow()); dlg.showModal(); keys.clear(); slow = 0; foughtBefore = !!gfx.stage.battle?.on; over.view.focus({ preventScroll: true }); const home = realmOf(hereZone()) || 'renjie'; if (data?.realm === home && data.blocks.length) build(); else ask('ui map', null);
   }
-  function shut() { dlg?.close(); }
-  function done() { cancelAnimationFrame(raf); raf = 0; asked = false; world?.dispose(); world = null; pilot = null; lent?.giveBack(); lent = null; giveBack(); if (data && data.realm !== realmOf(hereZone())) client.send('ui map'); }
+  function shut() { if (!dlg?.open) return; dlg.close(); done(); } // 關閉事件會晚一步，畫布要立刻歸還
+  function done() { if (!lent) return; cancelAnimationFrame(raf); raf = 0; asked = false; world?.dispose(); world = null; pilot = null; lent?.giveBack(); lent = null; giveBack(); if (data && data.realm !== realmOf(hereZone())) client.send('ui map'); }
   return { open, shut, fly, get on() { return !!dlg?.open; }, get state() { return { ...pilot?.state, realm: data?.realm, near, tris: world?.stat.tris, calls: world?.stat.calls, frames: world?.stat.frames || 0, loaded: world?.land.filter((i) => i.ready).length || 0, isles: world?.land.length || 0, slow, lite }; }, get debug() { return { world, pilot, data }; } };
 }

@@ -11,8 +11,8 @@ import { installItems, setItemSkin } from './items.js';
 import { createOpening } from './opening.js';
 import { openAtelier, serve } from './atelier.js';
 import { createSound } from './sound.js';
-import { installShowcase } from './showcase.js';
-import { createCeremony } from './ceremony.js';
+import { installShowcase, setTreasureView } from './showcase.js';
+import { createCeremony, setRite } from './ceremony.js';
 import { installMap, setMapArt } from './map-skin.js';
 
 function start(client) {
@@ -77,7 +77,7 @@ function start(client) {
   const open1 = () => { try { opening = createOpening({ settings }); } catch (e) { console.error('[gfx] 開場畫無法顯示', e); document.querySelector('.gfx-opening')?.remove(); window.FANREN_LOGIN?.sky.start(); } };
   if (window.FANREN_LOGIN) open1(); else document.addEventListener('DOMContentLoaded', open1, { once: true });
   // 測試與除錯用
-  window.FANREN_GFX = { reopen: open1, setItemSkin, setMapArt, sprites: spriteStats, settings, stage, sound, get opening() { return opening; }, ceremony, showcase, get failed() { return failed; } };
+  window.FANREN_GFX = { reopen: open1, setItemSkin, setMapArt, setRite, setTreasureView, sprites: spriteStats, settings, stage, sound, get opening() { return opening; }, ceremony, showcase, get failed() { return failed; } };
 }
 
 // 自動畫質：入場後量一秒的實際耗時，夠快才開華麗；之後連續 3 秒低於 30 格就降檔

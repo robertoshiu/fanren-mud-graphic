@@ -87,7 +87,7 @@ export function createAbode({ painter, client, gfx, base, borrow, giveBack }) {
     if (dlg?.open) return; if (!dlg) shell(); lent = painter.lend(); over.view.prepend(borrow()); dlg.showModal(); slow = sum = cnt = 0; shape = ''; pick = who = armed = null; tier = demo; foughtBefore = !!gfx.stage.battle?.on; over.wait.hidden = false; over.wait.textContent = '石門開啟中'; over.card.hidden = true; over.toast.hidden = true; over.view.focus({ preventScroll: true }); listen();
     if (tier) { data = sample(tier); refresh(); return; } if (live?.established) { data = live; refresh(); client.requestData('cave'); return; } waiting = true; client.requestData('cave'); setTimeout(() => { if (waiting && dlg.open) over.wait.textContent = '等不到洞府資料，請改用洞府分頁'; }, 5000);
   }
-  function shut() { dlg?.close(); }
-  function done() { cancelAnimationFrame(raf); raf = 0; waiting = false; watcher?.disconnect(); watcher = null; hand.clear(); world?.dispose(); world = null; lent?.giveBack(); lent = null; giveBack(); }
+  function shut() { if (!dlg?.open) return; dlg.close(); done(); } // 關閉事件會晚一步，畫布要立刻歸還
+  function done() { if (!lent) return; cancelAnimationFrame(raf); raf = 0; waiting = false; watcher?.disconnect(); watcher = null; hand.clear(); world?.dispose(); world = null; lent?.giveBack(); lent = null; giveBack(); }
   return { open, shut, focus, get on() { return !!dlg?.open; }, get live() { return live; }, get state() { return { tier: data?.tier, realm: data?.realm, preview: preview(), pick, rooms: world?.rooms.length || 0, loaded: world?.rooms.filter((r) => r.ready).length || 0, people: world ? [...world.people.values()].map((p) => [p.name, p.key, p.o.visible]) : [], tris: world?.stat.tris, calls: world?.stat.calls, frames: world?.stat.frames || 0, missing: world?.stat.missing || 0, slow, lite }; }, get debug() { return { world, data }; }, MAIN };
 }

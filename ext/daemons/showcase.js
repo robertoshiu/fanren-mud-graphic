@@ -13,6 +13,18 @@ export const GALLERY = Object.freeze([
   { id: 'suiyue-shendeng', name: '歲月神燈', items: ['xian/suiyue-shendeng', 'w-xianjie-gear/suiyue-shendeng'] },
   { id: 'xuantian-hulu', name: '玄天葫蘆', items: ['w-lingjie-treasure/xuantian-hulu', 'xian/xuantian-gourd', 'w-xianjie-gear/xuantian-hulu'] },
   { id: 'zhanling-jian', name: '玄天斬靈劍', items: ['w-lingjie-tianyuan/xuantian-zhanling-jian', 'w-lingjie-canon/xuantian-zhanling-jian'] },
+  { id: 'jinfuzi-mu-ren', name: '金蚨子母刃', items: ['renjie/jinfuzi-mu-ren'], wheel: 'jinfuzi-mu-ren' },
+  { id: 'zhuque-huan', name: '朱雀環', items: ['renjie/zhuque-huan', 'w-lingjie-treasure/zhuque-huan'], wheel: 'zhuque-huan' },
+  { id: 'miejianzhu', name: '滅仙珠', items: ['renjie/miejianzhu', 'w-xianjie-gear/miexian-zhu'], wheel: 'miejianzhu' },
+  { id: 'qiyan-shan', name: '七焰扇', items: ['w-lingjie-treasure/qiyan-shan'], wheel: 'qiyan-shan' },
+  { id: 'zhenlei-gu', name: '震天雷鼓', items: ['w-lingjie-treasure/zhenlei-gu'], wheel: 'zhenlei-gu' },
+  { id: 'potian-chui', name: '破天錘', items: ['w-lingjie-treasure/potian-chui'], wheel: 'potian-chui' },
+  { id: 'tianpeng-spear', name: '白璧天鵬槍', items: ['w-lingjie-fengyuan-clans/tianpeng-spear'], wheel: 'tianpeng-spear' },
+  { id: 'liuji-banner', name: '六極魔幡', items: ['w-lingjie-mojie/liuji-banner'], wheel: 'liuji-banner' },
+  { id: 'zhenmo-suo', name: '鎮魔鎖', items: ['w-lingjie-tianyuan/zhenmo-suo'], wheel: 'zhenmo-suo' },
+  { id: 'jiugong-tiangan-tu', name: '九宮天乾陣圖', items: ['w-lingjie-canon/jiugong-tiangan-tu'], wheel: 'jiugong-tiangan-tu' },
+  { id: 'zhongshui-zhenlun', name: '重水真輪', items: ['xian/zhongshui-zhenlun', 'w-xianjie-gear/zhongshui-zhenlun'] },
+  { id: 'liudao-lunhui-pan', name: '六道輪迴盤', items: ['xian/liudao-lunhui-pan', 'w-xianjie-gear/liudao-lunhui-pan'], wheel: 'liudao-lunhui-pan' },
 ]);
 
 export function galleryOf(w, p) {

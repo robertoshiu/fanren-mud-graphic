@@ -1,0 +1,28 @@
+// 每件法寶的光色、材質與動態。gloss：反光強弱；glow：自發光強弱；move：形體怎麼動；fx：身邊的異象；spin：自轉（以自身中軸或盤面）
+export const LOOK = {
+  'zhangtian-ping': { c: [0.42, 0.95, 0.62], gloss: 0.8, glow: 0.7, fx: 'mist' },
+  'qingzhu-sword': { size: 1.18, c: [0.45, 1.0, 0.66], gloss: 0.9, glow: 0.7, fx: 'swords' },
+  'xutian-ding': { c: [0.45, 0.70, 1.0], gloss: 0.9, glow: 1.0, fx: 'frost' },
+  'fenglei-chi': { c: [0.66, 0.60, 1.0], gloss: 0.4, glow: 0.8, move: 'flap', fx: 'bolt' },
+  'yuanci-shenshan': { c: [1.0, 0.78, 0.45], gloss: 0.3, glow: 1.0, fx: 'rings' },
+  'ganlan-bingyan': { c: [0.35, 0.72, 1.0], gloss: 0.5, glow: 1.0, move: 'flame', fx: 'frost' },
+  'shanhe-zhu': { c: [0.45, 0.95, 0.85], gloss: 1.0, glow: 0.4, fx: 'mist' },
+  'pingtian-chi': { size: 1.10, c: [1.0, 0.80, 0.40], gloss: 0.9, glow: 0.5, fx: 'gold' },
+  'baling-chi': { size: 1.10, c: [0.55, 1.0, 0.80], gloss: 0.8, glow: 1.1, fx: 'eight' },
+  'suiyue-shendeng': { size: 1.12, c: [1.0, 0.70, 0.32], gloss: 0.8, glow: 1.2, fx: 'ember' },
+  'xuantian-hulu': { c: [0.62, 0.95, 0.42], gloss: 1.0, glow: 0.6, fx: 'mist' },
+  'zhanling-jian': { size: 1.18, c: [1.0, 0.28, 0.32], gloss: 0.9, glow: 1.3, fx: 'ember' },
+  'jinfuzi-mu-ren': { c: [1.0, 0.80, 0.34], gloss: 1.3, glow: 0.4, spin: 'disc', fx: 'gold' },
+  'zhuque-huan': { c: [1.0, 0.46, 0.22], gloss: 1.0, glow: 0.9, fx: 'ember' },
+  'miejianzhu': { c: [0.70, 0.50, 1.0], gloss: 1.1, glow: 1.4, fx: 'bolt' },
+  'qiyan-shan': { c: [1.0, 0.52, 0.20], gloss: 0.3, glow: 1.0, move: 'fan', fx: 'ember' },
+  'zhenlei-gu': { c: [0.50, 0.66, 1.0], gloss: 0.5, glow: 1.0, fx: 'bolt' },
+  'potian-chui': { size: 1.08, c: [0.50, 0.74, 1.0], gloss: 0.9, glow: 1.2, fx: 'bolt' },
+  'tianpeng-spear': { size: 1.22, c: [0.74, 0.88, 1.0], gloss: 1.0, glow: 0.4, fx: 'feather' },
+  'liuji-banner': { size: 1.18, c: [0.62, 0.42, 1.0], gloss: 0.2, glow: 0.7, move: 'cloth', fx: 'soul' },
+  'zhenmo-suo': { c: [0.62, 0.42, 1.0], gloss: 0.8, glow: 1.2, fx: 'soul' },
+  'jiugong-tiangan-tu': { c: [0.42, 0.78, 1.0], gloss: 0.2, glow: 1.3, move: 'silk', fx: 'star' },
+  'zhongshui-zhenlun': { c: [0.35, 0.68, 1.0], gloss: 1.2, glow: 0.8, spin: 'disc', fx: 'water' },
+  'liudao-lunhui-pan': { c: [1.0, 0.82, 0.46], gloss: 1.0, glow: 1.1, spin: 'slow', fx: 'star' },
+};
+export const SKY = { 人界: 'renjie', 靈界: 'lingjie', 仙界: 'xianjie' };
