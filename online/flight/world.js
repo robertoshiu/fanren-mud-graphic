@@ -1,5 +1,6 @@
 // 御劍雲海的 3D 世界：流動的雲海、立體浮雕的浮空島、光橋、雲團、仙鶴與御劍的人。只負責畫，航行由 pilot.js 計算。
 // 遠處一律溶進同一片天幕，雲、島、橋才不會各自浮著。
+import { picture } from '../pack.js';
 import * as THREE from 'three/webgpu';
 import { Fn, abs, asin, atan, attribute, cameraPosition, clamp, cos, dot, float, floor, fract, length, luminance, max, mix, mod, normalLocal, normalize, pass, positionGeometry, positionLocal, positionWorld, pow, saturate, screenCoordinate, screenUV, select, sin, smoothstep, step, texture, uniform, uv, varying, vec2, vec3, vec4 } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
@@ -16,7 +17,7 @@ const v3 = (a = [0, 0, 0]) => uniform(new THREE.Vector3(...a)), num = (v = 0) =>
 
 export function createWorld3({ renderer, base, noise, realm, isles, links, look, lite = false, still = false }) {
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(56, 1.6, 0.3, 1400), tone = TONE[realm] || TONE.renjie, loader = new THREE.TextureLoader(), stat = { frames: 0, tris: 0, calls: 0, loaded: 0 }, trash = [];
-  const load = (f, srgb = true, wrap = false) => loader.loadAsync(`${base}fly/${f}.webp`).then((t) => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; if (wrap) { t.wrapS = THREE.MirroredRepeatWrapping; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; } else { t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; } trash.push(t); stat.loaded++; return t; });
+  const load = (f, srgb = true, wrap = false) => picture(base, `fly/${f}`).then((u) => loader.loadAsync(u)).then((t) => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; if (wrap) { t.wrapS = THREE.MirroredRepeatWrapping; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; } else { t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; } trash.push(t); stat.loaded++; return t; });
   let clock = 0; const blank = new THREE.DataTexture(new Uint8Array([128, 150, 165, 255]), 1, 1); blank.needsUpdate = true; trash.push(blank); const none = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1); none.needsUpdate = true; trash.push(none);
   const U = { t: num(), sun: v3([1, 1, 1]), amb: v3([0.5, 0.5, 0.5]), dir: v3([0.5, 0.6, -0.6]), night: num(), at: v3(), right: v3([1, 0, 0]), up: v3([0, 1, 0]), man: v3(), rush: num(), shade: v3(tone.shade), haze: v3(tone.haze), top: v3(tone.top), glow: v3(tone.glow) };
   const mesh = (g, m, order = 0) => { const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = order; scene.add(o); trash.push(g, m); return o; };

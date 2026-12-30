@@ -1,4 +1,5 @@
 // 法寶檢視的 3D 世界：立體模型來自原畫（art/tools/carve.py），貼圖由正面投影，圓身的側面依圓周取色。只負責畫。
+import { picture, shape } from '../pack.js';
 import * as THREE from 'three/webgpu';
 import { Fn, abs, asin, atan, attribute, cameraPosition, clamp, cos, dot, float, floor, fract, length, luminance, max, min, mix, normalize, pass, positionGeometry, positionWorld, pow, reflect, saturate, screenCoordinate, screenUV, sin, smoothstep, texture, uniform, uv, varying, vec2, vec3, vec4 } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
@@ -18,7 +19,7 @@ export function unpack(j) {
 
 export function createRelic3({ renderer, base, noise, lite = false, still = false }) {
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(34, 1.6, 0.1, 200), loader = new THREE.TextureLoader(), trash = [], stat = { frames: 0, tris: 0, calls: 0 }, cache = new Map();
-  const load = (f, { srgb = true, wrap = false } = {}) => loader.loadAsync(`${base}${f}.webp`).then((t) => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; if (wrap) t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; trash.push(t); return t; });
+  const load = (f, { srgb = true, wrap = false } = {}) => picture(base, f).then((u) => loader.loadAsync(u)).then((t) => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; if (wrap) t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; trash.push(t); return t; });
   const dot1 = (...c) => { const t = new THREE.DataTexture(new Uint8Array(c), 1, 1); t.needsUpdate = true; trash.push(t); return t; }, blank = dot1(34, 38, 44, 255);
   const U = { t: num(), c: v3([0.5, 0.8, 1]), right: v3([1, 0, 0]), up: v3([0, 1, 0]), eye: v3([0, 0, 5]), key: v3([-0.4, 0.7, 0.6]), show: num(0), lock: num(0) }, N2 = (p) => texture(noise, p).level(0);
   const basic = (o = {}) => Object.assign(new THREE.MeshBasicNodeMaterial(o), { forceSinglePass: true }), put = (g, m, order = 0, to = scene) => { const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = order; to.add(o); trash.push(g, m); return o; };
@@ -68,7 +69,7 @@ export function createRelic3({ renderer, base, noise, lite = false, still = fals
     const ink = basic({ side: THREE.BackSide }); ink.colorNode = vec4(0.012, 0.016, 0.022, 1); ink.positionNode = shape().add(attribute('normal', 'vec3').mul(mix(float(copy ? 0.02 : 0.0085), float(0.0015), smoothstep(1.4, 1.6, attribute('aRound', 'float')))));
     return { m, ink, holderN };
   }
-  const file = (id) => fetch(`${base}relic/${id}.json`).then((r) => { if (!r.ok) throw new Error(`${id} ${r.status}`); return r.json(); }), solid = (j) => { const D = unpack(j), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(D.P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(D.N, 3)); g.setAttribute('aMap', new THREE.BufferAttribute(D.A, 4)); g.setAttribute('aRound', new THREE.BufferAttribute(D.S, 1)); g.setIndex(new THREE.BufferAttribute(D.I, 1)); trash.push(g); return g; };
+  const file = (id) => shape(base, `relic/${id}`), solid = (j) => { const D = unpack(j), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(D.P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(D.N, 3)); g.setAttribute('aMap', new THREE.BufferAttribute(D.A, 4)); g.setAttribute('aRound', new THREE.BufferAttribute(D.S, 1)); g.setIndex(new THREE.BufferAttribute(D.I, 1)); trash.push(g); return g; };
   const model = (id) => { if (!cache.has(id)) cache.set(id, Promise.all([file(id), load(`relic/${id}`), LOOK[id].fx === 'swords' ? file(`${id}-lo`) : null]).then(([j, t, lo]) => { const g = solid(j); return { g, t, lo: lo && solid(lo), tris: g.index.count / 3 }; }).catch((e) => { cache.delete(id); throw e; })); return cache.get(id); };
   // 換一件：載入後才換，換的時候原地化光
   async function show(id, { locked = false } = {}) {
