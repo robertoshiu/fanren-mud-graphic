@@ -86,6 +86,15 @@
 | --- | --- | --- | --- |
 | 166 件物品圖示 | 每張圖集九件；兵器、衣冠、書籍、器皿以自製輪廓草圖為參考。切格去背為自製程式 | FLUX.2 [klein] 4B（Apache 2.0） | `art/jobs/items.json`（由 `make_items.py` 產生）、`art/tools/item_sketch.py` |
 
+## 御劍雲海
+
+| 素材 | 製作方式 | 模型或工具與授權 | 種子與提示詞 |
+| --- | --- | --- | --- |
+| 三界天幕、雲團、雲面筆觸、漂浮小景、仙鶴 | 只用文字描述。切格去背為自製程式 | FLUX.2 [klein] 4B（Apache 2.0） | `art/jobs/make_fly.py` → `fly.json`、`art/tools/paint.py`、`art/tools/fly.py` |
+| 主角御劍背影四張 | 以本專案的主角站姿為參考；原圖中的劍以程式去除 | FLUX.2 [klein] 4B（Apache 2.0）、BiRefNet（MIT） | 同上 |
+| 43 座島的立體浮雕 | 本專案的地圖原畫，放大後估計深度 | Real-ESRGAN（BSD-3）、Depth Anything V2 Small（Apache 2.0） | `art/tools/fly.py` |
+| 飛劍、光橋、光柱、雲面起伏 | 自製程式即時繪製 | 無 | `online/flight/world.js` |
+
 量測工具：YuNet 人臉偵測（MIT），只用於校準比例，不隨遊戲發行。
 
 程式相依：Three.js 0.188.0（MIT）、esbuild 0.25.0（MIT，僅建置用）。
