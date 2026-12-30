@@ -78,8 +78,8 @@ export const compose = (id, poses, url, base) => { const run = line.then(() => b
 async function build(id, poses, url, base) {
   const S = SETS.get(id), all = poses.map((pose) => { const list = S.look ? place(S.body, pose, S.look) : [], [x, ny] = PACK[S.body][pose]; return { F: { ...frame(S.body, pose, list), x, ny }, list, box: S.look ? ARMS[S.look].box : null, dye: S.dye, tint: S.tint }; }), W = worker();
   if (W) try {
-    const [body, arms] = await Promise.all([sent === url ? null : file(url), S.look && !W.armed ? file(`${base}arms.webp`) : null]); sent = url; if (arms) W.armed = true;
-    return await Promise.all(all.map((job, i) => new Promise((ok, no) => { const n = ++turn; jobs.set(n, [ok, no]); W.postMessage({ id: n, key: url, sheet: i ? null : body, sprites: i ? null : arms, job }); stat.worker++; })));
+    const [body, arms] = await Promise.all([sent === url ? null : file(url), S.look && !W.armed ? file(`${base}arms.webp`) : null]); if (crew !== W) throw new Error('背景執行緒開不起來'); sent = url; if (arms) W.armed = true; // 被瀏覽器擋下時是事後才報錯，可能就在等圖檔的這段時間
+    return await Promise.all(all.map((job, i) => new Promise((ok, no) => { const n = ++turn, late = setTimeout(() => { jobs.delete(n); no(new Error('背景執行緒沒有回應')); }, 20000); jobs.set(n, [(r) => { clearTimeout(late); ok(r); }, (e) => { clearTimeout(late); no(e); }]); W.postMessage({ id: n, key: url, sheet: i ? null : body, sprites: i ? null : arms, job }); stat.worker++; })));
   } catch (e) { console.warn('[online] 兵器改在主執行緒組裝', e?.message || e); crew = false; }
   const sheet = await decode(url), sprites = S.look ? await (sprites1 ??= decode(`${base}arms.webp`)).catch((e) => { sprites1 = null; console.warn('[online] 兵器圖集沒有載入，先空手', e?.message || e); return null; }) : null, out = [];
   for (const job of all) { await new Promise((r) => { setTimeout(r, 0); }); const [C, N] = merge(here, { ...job, sheet, sprites }), { W: w, H: h } = job.F; stat.local++; out.push(await Promise.all([bitmap(C, w, h), bitmap(N, w, h)])); } return out;

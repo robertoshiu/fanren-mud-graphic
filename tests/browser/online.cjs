@@ -170,6 +170,7 @@ const T = {
     const good = (p) => p.waitForFunction(() => { const A = window.FANREN_ART, id = A.codex.state.left; return id.includes('~') && A.painter.has(id, 'strike'); }, null, { timeout: 30000, polling: 100 }).then(() => true, () => false), used = (p) => p.evaluate(() => ({ ...window.FANREN_ART.arms.stat }));
     let p = await boot(); ok('兵器：平常在背景組裝', await good(p) && (await used(p)).worker >= 9 && (await used(p)).local === 0, JSON.stringify(await used(p))); await p.context().close();
     p = await boot(() => { window.Worker = class { constructor() { throw new Error('不支援'); } }; }); ok('兵器：開不了背景執行緒時改在主執行緒組裝', await good(p) && (await used(p)).local >= 9, JSON.stringify(await used(p))); ok('兵器：退路沒有錯誤', p.errs.length === 0, p.errs.join('｜')); await p.context().close();
+    p = await boot(() => { const m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy'; m.content = "worker-src 'none'"; const put = () => (document.head ? document.head.prepend(m) : setTimeout(put, 0)); put(); }); ok('兵器：瀏覽器事後擋下背景執行緒時也會改用退路', await good(p) && (await used(p)).local >= 9, JSON.stringify(await used(p))); await p.context().close();
     p = await boot(null, /arms\.webp/); ok('兵器：圖集抓不到時主角仍然出場（空手）', await p.waitForFunction(() => document.querySelector('.cx-wait').hidden, null, { timeout: 30000 }).then(() => true, () => false)); await p.context().close();
   },
   async flight(b) {
