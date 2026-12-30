@@ -1,0 +1,373 @@
+[
+ {
+  "id": "cv_f_hall",
+  "w": 768,
+  "h": 768,
+  "seed": 9100,
+  "prompt": "A square game floor texture seen exactly straight from above like a map, flat orthographic top view, completely filling the picture edge to edge, no walls, no perspective, no horizon, no people, no furniture standing up. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Even soft light. The floor: pale jade-green stone slabs with one big round spirit-gathering formation in the exact centre, concentric rings carved with cloud scrolls and softly glowing pale cyan lines."
+ },
+ {
+  "id": "cv_w_vault",
+  "w": 1152,
+  "h": 512,
+  "seed": 9101,
+  "prompt": "A flat straight-on front elevation of one stone interior wall of a cave dwelling, orthographic like an architectural drawing, completely filling the picture edge to edge from the floor line at the bottom to the top of the wall, no floor visible, no ceiling visible, no side walls, no perspective, no people. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Even soft light. The wall: floor-to-ceiling dark wooden treasure shelves in many square compartments filled with jade bottles, golden ingots, scroll boxes, small caskets, swords on stands and glowing gems, iron bars at both ends."
+ },
+ {
+  "id": "cv_moongate",
+  "w": 896,
+  "h": 768,
+  "seed": 9102,
+  "prompt": "A flat straight-on front view of a free-standing round Chinese moon gate frame for a game: only a thick carved grey-green stone ring forming a perfect circle standing on a low stone step, carved with cloud scrolls, small bronze studs, the round opening inside is completely empty and shows the same plain background. Whole and centred, on one flat plain pale warm grey background without shadow. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. "
+ },
+ {
+  "id": "cv_furnace",
+  "w": 768,
+  "h": 768,
+  "seed": 9103,
+  "prompt": "One single object for a game, whole and centred with wide empty margin on every side, seen from the front and slightly from above, on one flat plain pale warm grey background without shadow. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. The object: a huge ancient bronze alchemy cauldron furnace with three stout legs, two dragon-shaped handles, a tall pagoda-like lid with small round vents, bands of cloud and beast relief, bright orange fire glowing through the round belly openings."
+ },
+ {
+  "id": "cv_f_gate",
+  "w": 768,
+  "h": 768,
+  "seed": 9104,
+  "prompt": "A square game floor texture seen exactly straight from above like a map, flat orthographic top view, completely filling the picture edge to edge, no walls, no perspective, no horizon, no people, no furniture standing up. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Even soft light. The floor: large worn dark slate flagstones, a straight central path of paler stone running from bottom to top, inlaid thin bronze lines and softly glowing teal spirit runes along the path, small moss in the cracks."
+ },
+ {
+  "id": "cv_f_vault",
+  "w": 768,
+  "h": 768,
+  "seed": 9105,
+  "prompt": "A square game floor texture seen exactly straight from above like a map, flat orthographic top view, completely filling the picture edge to edge, no walls, no perspective, no horizon, no people, no furniture standing up. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Even soft light. The floor: heavy dark iron-grey stone slabs bound with riveted black iron bands in a square grid, a square golden sealing formation in the centre with thin glowing gold lines."
+ },
+ {
+  "id": "cv_f_yard",
+  "w": 768,
+  "h": 768,
+  "seed": 9106,
+  "prompt": "A square game floor texture seen exactly straight from above like a map, flat orthographic top view, completely filling the picture edge to edge, no walls, no perspective, no horizon, no people, no furniture standing up. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Even soft light. The floor: irregular bluestone paving with grass tufts and moss between the stones, some straw, scratches and a faint circular training ring in the centre."
+ },
+ {
+  "id": "cv_f_alchemy",
+  "w": 768,
+  "h": 768,
+  "seed": 9107,
+  "prompt": "A square game floor texture seen exactly straight from above like a map, flat orthographic top view, completely filling the picture edge to edge, no walls, no perspective, no horizon, no people, no furniture standing up. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Even soft light. The floor: scorched dark red-brown bricks around a round bronze star plate with seven round studs in the centre, thin cracks of glowing orange earth fire running outward."
+ },
+ {
+  "id": "cv_f_chamber",
+  "w": 768,
+  "h": 768,
+  "seed": 9108,
+  "prompt": "A square game floor texture seen exactly straight from above like a map, flat orthographic top view, completely filling the picture edge to edge, no walls, no perspective, no horizon, no people, no furniture standing up. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Even soft light. The floor: a herb garden seen from above: four rectangular earth beds planted with neat rows of small glowing blue, green and pink spirit herbs, narrow clear water channels and a stepping-stone cross path between them."
+ },
+ {
+  "id": "cv_f_array_core",
+  "w": 768,
+  "h": 768,
+  "seed": 9109,
+  "prompt": "A square game floor texture seen exactly straight from above like a map, flat orthographic top view, completely filling the picture edge to edge, no walls, no perspective, no horizon, no people, no furniture standing up. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Even soft light. The floor: dark blue-black polished stone with one huge round star-chart formation filling the floor, twelve small round sockets evenly spaced on the outer ring, fine glowing blue and silver constellation lines."
+ },
+ {
+  "id": "cv_f_time_tower",
+  "w": 768,
+  "h": 768,
+  "seed": 9110,
+  "prompt": "A square game floor texture seen exactly straight from above like a map, flat orthographic top view, completely filling the picture edge to edge, no walls, no perspective, no horizon, no people, no furniture standing up. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Even soft light. The floor: polished black jade slabs with a big golden sundial-like disc of many concentric rings and radiating fine ticks in the centre, faint flowing golden light."
+ },
+ {
+  "id": "cv_f_puppet_hall",
+  "w": 768,
+  "h": 768,
+  "seed": 9111,
+  "prompt": "A square game floor texture seen exactly straight from above like a map, flat orthographic top view, completely filling the picture edge to edge, no walls, no perspective, no horizon, no people, no furniture standing up. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Even soft light. The floor: dark grey stone slabs engraved with interlocking bronze gear wheels and straight mechanical grooves, dull red cinnabar lines."
+ },
+ {
+  "id": "cv_f_immortal_spring",
+  "w": 768,
+  "h": 768,
+  "seed": 9112,
+  "prompt": "A square game floor texture seen exactly straight from above like a map, flat orthographic top view, completely filling the picture edge to edge, no walls, no perspective, no horizon, no people, no furniture standing up. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Even soft light. The floor: a round clear turquoise spirit pool filling most of the floor, seen from above, ringed by smooth pale rocks and moss, a few round lotus leaves and white lotus flowers near the edge."
+ },
+ {
+  "id": "cv_w_gate",
+  "w": 1152,
+  "h": 512,
+  "seed": 9113,
+  "prompt": "A flat straight-on front elevation of one stone interior wall of a cave dwelling, orthographic like an architectural drawing, completely filling the picture edge to edge from the floor line at the bottom to the top of the wall, no floor visible, no ceiling visible, no side walls, no perspective, no people. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Even soft light. The wall: rough dark cave rock below and dressed grey stone blocks above, two tall bronze plaques with cloud and beast reliefs, hanging unlit chains, glowing teal rune lines."
+ },
+ {
+  "id": "cv_w_hall",
+  "w": 1152,
+  "h": 512,
+  "seed": 9114,
+  "prompt": "A flat straight-on front elevation of one stone interior wall of a cave dwelling, orthographic like an architectural drawing, completely filling the picture edge to edge from the floor line at the bottom to the top of the wall, no floor visible, no ceiling visible, no side walls, no perspective, no people. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Even soft light. The wall: smooth pale jade stone panels carved in low relief with drifting clouds and flying cranes, between slim jade columns, soft cyan glow at the base."
+ },
+ {
+  "id": "cv_w_yard",
+  "w": 1152,
+  "h": 512,
+  "seed": 9115,
+  "prompt": "A flat straight-on front elevation of one stone interior wall of a cave dwelling, orthographic like an architectural drawing, completely filling the picture edge to edge from the floor line at the bottom to the top of the wall, no floor visible, no ceiling visible, no side walls, no perspective, no people. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Even soft light. The wall: rough bluestone blocks with climbing ivy, a wooden beam with hanging leather harness, rope and beast collars, a big round bronze beast-head ring in the middle."
+ },
+ {
+  "id": "cv_w_alchemy",
+  "w": 1152,
+  "h": 512,
+  "seed": 9116,
+  "prompt": "A flat straight-on front elevation of one stone interior wall of a cave dwelling, orthographic like an architectural drawing, completely filling the picture edge to edge from the floor line at the bottom to the top of the wall, no floor visible, no ceiling visible, no side walls, no perspective, no people. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Even soft light. The wall: sooty dark red brick with tall wooden medicine cabinets of many tiny drawers, rows of hanging gourds and dried herbs, a round furnace flue in the middle glowing orange."
+ },
+ {
+  "id": "cv_w_chamber",
+  "w": 1152,
+  "h": 512,
+  "seed": 9117,
+  "prompt": "A flat straight-on front elevation of one stone interior wall of a cave dwelling, orthographic like an architectural drawing, completely filling the picture edge to edge from the floor line at the bottom to the top of the wall, no floor visible, no ceiling visible, no side walls, no perspective, no people. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Even soft light. The wall: pale limestone rock overgrown with hanging wisteria, vines and small ferns, a thin waterfall in a mossy niche, bamboo lattice screens on both sides."
+ },
+ {
+  "id": "cv_w_array_core",
+  "w": 1152,
+  "h": 512,
+  "seed": 9118,
+  "prompt": "A flat straight-on front elevation of one stone interior wall of a cave dwelling, orthographic like an architectural drawing, completely filling the picture edge to edge from the floor line at the bottom to the top of the wall, no floor visible, no ceiling visible, no side walls, no perspective, no people. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Even soft light. The wall: dark blue-black stone carved with a huge silver star map and constellations, two tall niches each holding a glowing blue spirit crystal."
+ },
+ {
+  "id": "cv_w_time_tower",
+  "w": 1152,
+  "h": 512,
+  "seed": 9119,
+  "prompt": "A flat straight-on front elevation of one stone interior wall of a cave dwelling, orthographic like an architectural drawing, completely filling the picture edge to edge from the floor line at the bottom to the top of the wall, no floor visible, no ceiling visible, no side walls, no perspective, no people. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Even soft light. The wall: polished black jade panels inlaid with flowing gold lines like rivers of time, a large golden crescent and many concentric gold arcs, slim gilded columns."
+ },
+ {
+  "id": "cv_w_puppet_hall",
+  "w": 1152,
+  "h": 512,
+  "seed": 9120,
+  "prompt": "A flat straight-on front elevation of one stone interior wall of a cave dwelling, orthographic like an architectural drawing, completely filling the picture edge to edge from the floor line at the bottom to the top of the wall, no floor visible, no ceiling visible, no side walls, no perspective, no people. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Even soft light. The wall: dark stone with four tall narrow niches, in each niche one dormant bronze-and-wood armoured puppet warrior standing upright with arms at its sides, red cinnabar rune lines between them."
+ },
+ {
+  "id": "cv_w_immortal_spring",
+  "w": 1152,
+  "h": 512,
+  "seed": 9121,
+  "prompt": "A flat straight-on front elevation of one stone interior wall of a cave dwelling, orthographic like an architectural drawing, completely filling the picture edge to edge from the floor line at the bottom to the top of the wall, no floor visible, no ceiling visible, no side walls, no perspective, no people. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Even soft light. The wall: pale wet cavern rock with long smooth stalactites and flowing silver waterfalls, glowing turquoise minerals, white mist at the bottom."
+ },
+ {
+  "id": "cv_doors",
+  "w": 896,
+  "h": 768,
+  "seed": 9122,
+  "prompt": "A flat straight-on front view of one massive closed double stone door of an immortal cave dwelling: heavy arched dark rock frame, two tall slate door leaves with bronze studs and two big bronze beast-head rings, thin glowing teal rune lines down the middle seam. Whole and centred, on one flat plain pale warm grey background without shadow. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. "
+ },
+ {
+  "id": "cv_jadebed",
+  "w": 832,
+  "h": 704,
+  "seed": 9123,
+  "prompt": "One single object for a game, whole and centred with wide empty margin on every side, seen from the front and slightly from above, on one flat plain pale warm grey background without shadow. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. The object: a low round white-jade meditation platform with three wide circular steps carved with clouds, one simple round blue cushion on top, four tiny jade lamps around the rim, faint cyan mist."
+ },
+ {
+  "id": "cv_core",
+  "w": 704,
+  "h": 832,
+  "seed": 9124,
+  "prompt": "One single object for a game, whole and centred with wide empty margin on every side, seen from the front and slightly from above, on one flat plain pale warm grey background without shadow. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. The object: the heart of a defensive formation: a tall octagonal dark stone pedestal with bronze trigram bands, above it a big upright glowing green-blue crystal floating inside two thin tilted bronze rings."
+ },
+ {
+  "id": "cv_sphere",
+  "w": 768,
+  "h": 832,
+  "seed": 9125,
+  "prompt": "One single object for a game, whole and centred with wide empty margin on every side, seen from the front and slightly from above, on one flat plain pale warm grey background without shadow. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. The object: a large golden armillary sphere of many thin rings with small star beads, resting on a square black jade altar with gold inlay and three steps."
+ },
+ {
+  "id": "cv_spring",
+  "w": 832,
+  "h": 768,
+  "seed": 9126,
+  "prompt": "One single object for a game, whole and centred with wide empty margin on every side, seen from the front and slightly from above, on one flat plain pale warm grey background without shadow. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. The object: a pale limestone rock formation with a clear thin silver waterfall falling in two steps, green moss, ferns and two white lotus flowers at its foot."
+ },
+ {
+  "id": "cv_puppets",
+  "w": 832,
+  "h": 768,
+  "seed": 9127,
+  "prompt": "One single object for a game, whole and centred with wide empty margin on every side, seen from the front and slightly from above, on one flat plain pale warm grey background without shadow. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. The object: one heavy bronze and dark wood frame holding exactly two dormant armoured puppet warriors standing side by side, faceless bronze helmets, jointed wooden limbs, a dim red rune on each chest."
+ },
+ {
+  "id": "cv_tea",
+  "w": 832,
+  "h": 704,
+  "seed": 9128,
+  "prompt": "One single object for a game, whole and centred with wide empty margin on every side, seen from the front and slightly from above, on one flat plain pale warm grey background without shadow. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. The object: a low carved wooden daybed with a pale silk cushion under a small bamboo canopy with hanging wisteria, and a tiny tea table with a white teapot and two cups in front."
+ },
+ {
+  "id": "cv_s_gate",
+  "w": 960,
+  "h": 960,
+  "seed": 9129,
+  "prompt": "A game art sheet: exactly four separate objects in a neat 2 by 2 grid with very wide empty gaps between them, each whole and centred in its cell, seen from the front and slightly from above, on one flat plain pale warm grey background without shadows. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Top left: a tall round bronze formation pillar covered with glowing teal runes and a flaming pearl on top. Top right: a seated stone guardian lion-dog beast on a square plinth. Bottom left: a tall standing bronze palace lantern with warm light. Bottom right: a blank tall stone stele on the back of a stone tortoise."
+ },
+ {
+  "id": "cv_s_yard",
+  "w": 960,
+  "h": 960,
+  "seed": 9130,
+  "prompt": "A game art sheet: exactly four separate objects in a neat 2 by 2 grid with very wide empty gaps between them, each whole and centred in its cell, seen from the front and slightly from above, on one flat plain pale warm grey background without shadows. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Top left: a wooden weapon rack with spears and sabres. Top right: a wooden martial training post with short crossing arms, no person. Bottom left: a small stone beast den with an arched dark opening and straw. Bottom right: a large glazed water jar beside a feeding trough."
+ },
+ {
+  "id": "cv_s_herb",
+  "w": 960,
+  "h": 960,
+  "seed": 9131,
+  "prompt": "A game art sheet: exactly four separate objects in a neat 2 by 2 grid with very wide empty gaps between them, each whole and centred in its cell, seen from the front and slightly from above, on one flat plain pale warm grey background without shadows. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Top left: a clump of tall glowing blue spirit orchids in an earth mound. Top right: a big red lingzhi mushroom cluster on a mossy stone. Bottom left: a clump of slender green bamboo. Bottom right: a small gnarled peach tree with pink blossoms on a mound."
+ },
+ {
+  "id": "cv_s_alch",
+  "w": 960,
+  "h": 960,
+  "seed": 9132,
+  "prompt": "A game art sheet: exactly four separate objects in a neat 2 by 2 grid with very wide empty gaps between them, each whole and centred in its cell, seen from the front and slightly from above, on one flat plain pale warm grey background without shadows. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Top left: a tall wooden medicine cabinet with many small drawers and gourds on top. Top right: a wooden worktable with a stone mortar, porcelain pill bottles and herbs. Bottom left: a heap of glowing orange fire crystals and charcoal. Bottom right: a large brown pottery jar with a cloth lid and a ladle."
+ },
+ {
+  "id": "cv_s_rock",
+  "w": 960,
+  "h": 960,
+  "seed": 9133,
+  "prompt": "A game art sheet: exactly four separate objects in a neat 2 by 2 grid with very wide empty gaps between them, each whole and centred in its cell, seen from the front and slightly from above, on one flat plain pale warm grey background without shadows. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Top left: a cluster of tall pointed grey stalagmites. Top right: a cluster of glowing blue spirit crystals growing from a rock. Bottom left: a mossy boulder with ferns. Bottom right: a cluster of violet crystals growing from a dark rock."
+ },
+ {
+  "id": "cv_s_array",
+  "w": 960,
+  "h": 960,
+  "seed": 9134,
+  "prompt": "A game art sheet: exactly four separate objects in a neat 2 by 2 grid with very wide empty gaps between them, each whole and centred in its cell, seen from the front and slightly from above, on one flat plain pale warm grey background without shadows. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Top left: a triangular green silk formation flag on a bronze pole with glowing runes, no letters. Top right: a triangular golden silk formation flag on a bronze pole with glowing runes, no letters. Bottom left: a bronze three-legged incense burner with a thin curl of smoke. Bottom right: a big gleaming heap of golden boat-shaped ingots and jade coins."
+ },
+ {
+  "id": "cv_s_vault",
+  "w": 960,
+  "h": 960,
+  "seed": 9135,
+  "prompt": "A game art sheet: exactly four separate objects in a neat 2 by 2 grid with very wide empty gaps between them, each whole and centred in its cell, seen from the front and slightly from above, on one flat plain pale warm grey background without shadows. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Top left: a large closed iron-bound lacquered treasure chest. Top right: the same large treasure chest wide open, overflowing with golden ingots, jade and glowing gems. Bottom left: a low wooden rack holding rolled scrolls and jade slips. Bottom right: a wooden stand with one upright sheathed sword and jade bottles."
+ },
+ {
+  "id": "cv_t_rock",
+  "w": 896,
+  "h": 896,
+  "seed": 9136,
+  "prompt": "A flat repeating surface texture completely filling the picture edge to edge: rugged grey-brown mountain rock face painted with layered axe-cut brush strokes, cracks, small ledges, patches of green moss, evenly spread everywhere, no centre, no sky, no objects. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. "
+ },
+ {
+  "id": "cv_t_path",
+  "w": 768,
+  "h": 768,
+  "seed": 9137,
+  "prompt": "A square game floor texture seen exactly straight from above like a map, flat orthographic top view, completely filling the picture edge to edge, no walls, no perspective, no horizon, no people, no furniture standing up. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Even soft light. The floor: plain grey stone paving slabs of similar size in staggered rows, thin moss lines in the joints, evenly spread, no pattern in the centre."
+ },
+ {
+  "id": "cv_sky_renjie",
+  "w": 1536,
+  "h": 512,
+  "seed": 9138,
+  "prompt": "An extremely wide panoramic background painting inside one gigantic underground cavern world, horizon exactly in the middle of the picture. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Soft light, no people, no birds, no boats. Far away misty walls of dark blue-green rock with huge stalactites hanging from above and stalagmites rising from a sea of pale mist below, soft shafts of daylight falling from small openings, distant glowing teal spirit veins, layered paler with distance."
+ },
+ {
+  "id": "cv_sky_lingjie",
+  "w": 1536,
+  "h": 512,
+  "seed": 9139,
+  "prompt": "An extremely wide panoramic background painting inside one gigantic underground cavern world, horizon exactly in the middle of the picture. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Soft light, no people, no birds, no boats. Far away colossal violet and teal crystal pillars and giant glowing mushrooms rising from lavender mist, faint aurora light under a dark high vault, layered paler with distance."
+ },
+ {
+  "id": "cv_sky_xianjie",
+  "w": 1536,
+  "h": 512,
+  "seed": 9140,
+  "prompt": "An extremely wide panoramic background painting inside one gigantic underground cavern world, horizon exactly in the middle of the picture. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Soft light, no people, no birds, no boats. A heavenly grotto world: distant floating peaks with tiny golden-roofed pavilions and thin waterfalls above a sea of golden-white clouds, pearly high vault with soft starlight, layered paler with distance."
+ },
+ {
+  "id": "cv_f_gate2",
+  "w": 768,
+  "h": 768,
+  "seed": 9141,
+  "prompt": "A square game floor texture seen exactly straight from above like a map, flat orthographic top view, completely filling the picture edge to edge, no walls, no perspective, no horizon, no people, no furniture standing up. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Even soft light. The floor: large worn dark slate flagstones, a straight central path of paler stone running from the bottom edge to the top edge, the path edged with thin bronze bands and inlaid with one continuous flowing vine-like cloud scroll pattern of softly glowing teal lines made only of smooth curls and spirals, small moss in the cracks. Absolutely no letters, no characters, no symbols."
+ },
+ {
+  "id": "cv_w_gate2",
+  "w": 1152,
+  "h": 512,
+  "seed": 9142,
+  "prompt": "A flat straight-on front elevation of one stone interior wall of a cave dwelling, orthographic like an architectural drawing, completely filling the picture edge to edge from the floor line at the bottom to the top of the wall, no floor visible, no ceiling visible, no side walls, no perspective, no people. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Even soft light. The wall: rough dark cave rock below and dressed grey stone blocks above, two tall plain bronze relief panels each showing only one coiling dragon among clouds, thin teal glowing cloud-scroll lines made of smooth curls between the stones. Absolutely no letters, no characters, no symbols, no writing."
+ },
+ {
+  "id": "cv_w_alchemy2",
+  "w": 1152,
+  "h": 512,
+  "seed": 9143,
+  "prompt": "A flat straight-on front elevation of one stone interior wall of a cave dwelling, orthographic like an architectural drawing, completely filling the picture edge to edge from the floor line at the bottom to the top of the wall, no floor visible, no ceiling visible, no side walls, no perspective, no people. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Even soft light. The wall: sooty dark red brick with tall wooden Chinese medicine cabinets of many tiny drawers, rows of hanging gourds and dried herbs, in the middle an arched stone niche with a carved bronze beast mask breathing orange earth fire. No metal pipe, no stove, no chimney."
+ },
+ {
+  "id": "cv_w_puppet_hall2",
+  "w": 1152,
+  "h": 512,
+  "seed": 9144,
+  "prompt": "A flat straight-on front elevation of one stone interior wall of a cave dwelling, orthographic like an architectural drawing, completely filling the picture edge to edge from the floor line at the bottom to the top of the wall, no floor visible, no ceiling visible, no side walls, no perspective, no people. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Even soft light. The wall: dark stone blocks with four tall narrow rectangular niches, in each niche one dormant ancient Chinese mechanical puppet made of dark carved wood and bronze plates, smooth blank mask face, visible round wooden joints, arms hanging at its sides, bronze gears and pulleys between the niches. No Roman or European armour. Absolutely no letters, no characters, no writing."
+ },
+ {
+  "id": "cv_w_array_core2",
+  "w": 1152,
+  "h": 512,
+  "seed": 9145,
+  "prompt": "A flat straight-on front elevation of one stone interior wall of a cave dwelling, orthographic like an architectural drawing, completely filling the picture edge to edge from the floor line at the bottom to the top of the wall, no floor visible, no ceiling visible, no side walls, no perspective, no people. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Even soft light. The wall: dark blue-black stone filled with a big ancient Chinese star map: silver dots joined by thin silver lines into many constellations, the seven stars of the Big Dipper large in the middle, faint concentric circles, two square carved niches each holding a glowing blue spirit crystal. No compass rose, no gothic arch. Absolutely no letters, no characters."
+ },
+ {
+  "id": "cv_w_immortal_spring2",
+  "w": 1152,
+  "h": 512,
+  "seed": 9146,
+  "prompt": "A flat straight-on front elevation of one stone interior wall of a cave dwelling, orthographic like an architectural drawing, completely filling the picture edge to edge from the floor line at the bottom to the top of the wall, no floor visible, no ceiling visible, no side walls, no perspective, no people. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Even soft light. The wall: wet grey-green cavern rock in deep mid tones filling the whole picture, long smooth stalactites along the top, three thin silver waterfalls running down the rock face, glowing turquoise crystals and moss in the hollows. No white background, no white areas except the falling water."
+ },
+ {
+  "id": "cv_core2",
+  "w": 704,
+  "h": 832,
+  "seed": 9147,
+  "prompt": "One single object for a game, whole and centred with wide empty margin on every side, seen from the front and slightly from above, on one flat plain pale warm grey background without shadow. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. The object: the heart of a defensive formation: a tall plain octagonal dark stone pedestal with smooth bronze bands, above it a big upright glowing green-blue crystal floating in the middle of two thin perfectly circular bronze rings tilted at different angles like a gyroscope. Absolutely no letters, no characters, no symbols."
+ },
+ {
+  "id": "cv_puppets2",
+  "w": 832,
+  "h": 768,
+  "seed": 9148,
+  "prompt": "One single object for a game, whole and centred with wide empty margin on every side, seen from the front and slightly from above, on one flat plain pale warm grey background without shadow. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. The object: one dark wooden rack with a tiled roof beam holding exactly two dormant ancient Chinese mechanical wooden puppets standing side by side: bodies of polished dark wood and bronze plates like Han dynasty lamellar armour, smooth blank white mask faces, black topknot, visible round ball joints, long wooden fingers, one small glowing red gem in each chest. Absolutely no letters, no characters, no symbols, no writing on any object. Ancient China only, nothing medieval European."
+ },
+ {
+  "id": "cv_x1",
+  "w": 960,
+  "h": 960,
+  "seed": 9149,
+  "prompt": "A game art sheet: exactly four separate objects in a neat 2 by 2 grid with very wide empty gaps between them, each whole and centred in its cell, seen from the front and slightly from above, on one flat plain pale warm grey background without shadows. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Top left: a tall round bronze column with coiling dragon relief, thin glowing teal bands and a flaming pearl on top. Top right: a traditional Chinese stone guardian lion shishi with round curly mane, round eyes and one paw on a carved ball, on a square plinth. Bottom left: a wing chun wooden dummy, one thick upright wooden post with three short wooden arms and one bent leg sticking out, on a cross base, no person. Bottom right: a lingzhi reishi fungus cluster, several flat glossy dark-red kidney-shaped caps with golden rims growing in layers on a mossy rock. Absolutely no letters, no characters, no symbols, no writing on any object. Ancient China only, nothing medieval European."
+ },
+ {
+  "id": "cv_x2",
+  "w": 960,
+  "h": 960,
+  "seed": 9150,
+  "prompt": "A game art sheet: exactly four separate objects in a neat 2 by 2 grid with very wide empty gaps between them, each whole and centred in its cell, seen from the front and slightly from above, on one flat plain pale warm grey background without shadows. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Top left: a tall upright bronze pole with a plain green silk triangular pennant with gold tassel edge flying to the right. Top right: a tall upright bronze pole with a plain golden silk triangular pennant with red tassel edge flying to the right. Bottom left: a Chinese bronze ding incense burner with two upright handles, three legs, a round pierced lid with a small lion knob and a thin curl of blue smoke. Bottom right: a low Chinese wooden alchemist table with a stone mortar, small blue-and-white porcelain gourd bottles with cork stoppers and bundles of herbs. Absolutely no letters, no characters, no symbols, no writing on any object. Ancient China only, nothing medieval European."
+ },
+ {
+  "id": "cv_x3",
+  "w": 960,
+  "h": 960,
+  "seed": 9151,
+  "prompt": "A game art sheet: exactly four separate objects in a neat 2 by 2 grid with very wide empty gaps between them, each whole and centred in its cell, seen from the front and slightly from above, on one flat plain pale warm grey background without shadows. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. Top left: a large closed Chinese red-black lacquer treasure chest with a flat lid, golden cloud-shaped brass corners and a round brass lock plate. Top right: the same large Chinese lacquer chest with its flat lid open, overflowing with golden boat-shaped yuanbao ingots, jade rings, pearls and glowing gems. Bottom left: a Chinese carved wooden sword stand holding one straight jian sword horizontally in a dark scabbard with golden fittings and a red tassel, two small jade bottles in front. Bottom right: a Chinese wooden weapon rack with upright red-tasselled spears, a guandao and a halberd. Absolutely no letters, no characters, no symbols, no writing on any object. Ancient China only, nothing medieval European."
+ },
+ {
+  "id": "cv_t_ground",
+  "w": 896,
+  "h": 896,
+  "seed": 9152,
+  "prompt": "A flat ground texture seen exactly straight from above, completely filling the picture edge to edge: dark grey-brown rough cave floor made of irregular lumpy rock plates and small rounded stones of many sizes in random directions, soft cracks, patches of dark green moss and tiny pebbles in the hollows, evenly spread everywhere, no stripes, no diagonal lines, no centre, no objects. Chinese ink wash and thick opaque gouache with crisp expressive dark ink outlines, rich mineral colours and visible brush texture, for an ancient Chinese xianxia fantasy game, nothing Japanese and nothing European, no lettering, no writing, no frame. "
+ }
+]

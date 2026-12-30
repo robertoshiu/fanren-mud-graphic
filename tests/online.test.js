@@ -14,6 +14,10 @@ import { skin as vectorSkin } from '../gfx/map-skin.js';
 import { ISLE, PAGE, TILE } from '../online/map.gen.js';
 import { arrange, createPilot, GAP, HIGH, LOW } from '../online/flight/pilot.js';
 import { FLY } from '../online/flight/fly.gen.js';
+import { actionsOf, DECOR, DOOR, HALF, layout, LINKS, postings, ROOMS, sample, SIDES, standAt, TIERS } from '../online/cave/plan.js';
+import { MOON, PROPS } from '../online/cave/props.gen.js';
+import { CAVE_ROOM_KEYS, CAVE_TIERS } from '../core/daemons/cave-abode.js';
+import { createPlayer, makeWorld } from './_helpers.mjs';
 import { createMapSkin, tileOf } from '../online/mapart.js';
 import { FX } from '../online/fx.gen.js';
 import { createSpells, MELEE, wants } from '../online/spells.js';
@@ -160,6 +164,32 @@ test('御劍雲海：三界每座島都有立體素材、不重疊、任兩島�
   assert.equal(all.length, 43); for (const id of all) assert.ok(FLY[id]?.length === 3 && has(`fly/${id}.webp`), `${id} 沒有立體素材`);
   for (const f of ['rider', 'cloud', 'deco', 'sea']) assert.ok(has(`fly/${f}.webp`), f); assert.deepEqual(Object.keys(FLY.rider).sort(), ['hera_go', 'hera_turn', 'hero_go', 'hero_turn']);
   assert.ok(fs.readdirSync(path.join(DIR, 'fly')).reduce((n, f) => n + fs.statSync(path.join(DIR, 'fly', f)).size, 0) < 6 * 1048576, '雲海素材太大');
+});
+test('洞府格局：房間、名稱、連通與引擎一致；門洞成對，陳設都有圖且不擋人', () => {
+  const defs = [1, 2, 3].flatMap((t) => (CAVE_TIERS[t].rooms || CAVE_TIERS[t].extraRooms).map((r) => ({ ...r, tier: t }))); assert.deepEqual(Object.keys(ROOMS).sort(), [...CAVE_ROOM_KEYS].sort());
+  for (const r of defs) { assert.deepEqual([ROOMS[r.key].name, ROOMS[r.key].desc, ROOMS[r.key].tier], [r.name, r.desc, r.tier], r.key); for (const o of Object.values(r.exits)) assert.ok(LINKS.some((l) => l.includes(r.key) && l.includes(o)), `${r.key}→${o}`); } for (const t of [1, 2, 3]) assert.equal(TIERS[t], CAVE_TIERS[t].name);
+  assert.equal(LINKS.length, defs.reduce((n, r) => n + Object.keys(r.exits).length, 0) - (defs.filter((r) => r.tier === 1).length - 1)); // 一階的出口兩邊都列，其餘只列一邊
+  for (const t of [1, 2, 3]) {
+    const d = sample(t), next = Object.entries(ROOMS).filter(([, r]) => r.tier === t + 1).map(([key, r]) => ({ key, ...r })), L = layout(d.rooms, next); assert.equal(d.rooms.length, CAVE_TIERS[t].roomCount); assert.equal(L.links.filter((l) => !l.ghost).length, d.rooms.length - 1, '每間房都走得到');
+    for (const r of L.rooms) { for (const [s, [dx, dz]] of Object.entries(SIDES)) { if (r.walls[s] !== 'door') continue; const o = L.rooms.find((x) => x.x === r.x + dx && x.y === r.y + dz), back = Object.keys(SIDES).find((k) => SIDES[k][0] === -dx && SIDES[k][1] === -dz); assert.ok(o && o.walls[back] === 'door', `${r.key} 的 ${s} 門通往實牆`); } if (r.ghost) assert.ok(Object.values(r.walls).every((w) => w !== 'door')); }
+  }
+  for (const [k, D] of Object.entries(DECOR)) { assert.ok(ROOMS[k] && D.props.some((p) => p[4]) === (k !== 'gate'), k); for (const [art, x, z, h] of D.props) { assert.ok(PROPS[art], `缺陳設 ${art}`); assert.ok(Math.abs(x) < HALF && Math.abs(z) < HALF && h < 8, `${k} ${art}`); } for (let i = 0; i < 5; i++) { const [x, z] = standAt(i); assert.ok(D.props.every((p) => Math.hypot(p[1] - x, p[2] - z) > 1.2), `${k} 第 ${i} 人站到陳設裡`); } }
+  for (let i = 0; i < 14; i++) { const [x, z] = standAt(i); assert.ok(Math.abs(x) < HALF && Math.abs(z) < HALF); for (let j = 0; j < i; j++) assert.ok(Math.hypot(standAt(j)[0] - x, standAt(j)[1] - z) > 0.8); }
+  for (const a of ['moongate', 'doors', 'flag_jade', 'flag_gold', 'chest_open', 'stalagmite', 'violet', 'orchid', 'peach']) assert.ok(PROPS[a], a); assert.ok(MOON[2] > 0.2 && MOON[2] < 0.45 && DOOR.y - DOOR.r > 0.2);
+  for (const k of Object.keys(ROOMS)) assert.ok(has(`cave/room-${k}.webp`), k); for (const f of ['props', 'props-z', 'rock', 'ground', 'path', 'sky-renjie', 'sky-lingjie', 'sky-xianjie']) assert.ok(has(`cave/${f}.webp`), f);
+  assert.ok(fs.readdirSync(path.join(DIR, 'cave')).reduce((n, f) => n + fs.statSync(path.join(DIR, 'cave', f)).size, 0) < 9 * 1048576, '洞府素材太大');
+});
+test('洞府按鈕：每一顆都交給真的引擎執行，能按的都有效、不能按的都說明原因', async () => {
+  const w = makeWorld({ seed: 45 }), { player: p, s, out } = await createPlayer(w, { id: 'cavebtn', name: '韓厲', origin: '4' }), snap = () => w.d.ui.build(p, 'cave'), press = async (a) => { out.length = 0; await s.input(a.cmd); const t = out.join(''); assert.ok(t.trim() && !/未知的 cave|沒有這個指令|不認得|用法：/.test(t), `${a.cmd}：${t.slice(0, 80)}`); return t; };
+  p.gold = 5e6; w.d.move.teleport(p, [...w.rooms.values()].find((r) => r.zone.startsWith('w-xianjie-') && w.d.cave.canEstablishHere(p, r).ok)); assert.equal(w.d.cave.establish(p, '試劍洞').ok, true);
+  const find = (key, re) => { const a = actionsOf(snap(), key).find((x) => re.test(x.label)); assert.ok(a, `${key} 沒有「${re}」`); return a; };
+  assert.equal(find('hall', /打坐/).why, '先歸洞'); await press(find('hall', /玉簡直達/)); assert.equal(snap().hereKey, 'hall'); assert.equal(find('hall', /打坐/).why, ''); assert.ok(!actionsOf(snap(), 'hall').some((a) => /走過去|直達/.test(a.label)));
+  for (const k of CAVE_ROOM_KEYS) if (snap().hereKey !== k) { await press(find(k, /走過去/)); assert.equal(snap().hereKey, k); }
+  const ward = snap().wardLevel, arr = snap().arrayLevel; await press(find('array_core', /護洞禁制/)); await press(find('array_core', /護府大陣/)); assert.deepEqual([snap().wardLevel, snap().arrayLevel], [ward + 1, arr + 1]);
+  assert.equal(find('vault', /領取/).why, '石庫是空的'); p.cave.list[0].storehouse.gold = 777; const gold = p.gold; await press(find('vault', /領取/)); assert.equal(p.gold, gold + 777); p.gold = 0; assert.match(find('array_core', /護洞禁制/).why, /還差/);
+  for (const a of postings(snap(), 'yard')) assert.match(a.cmd, /^cave guard (partner|puppet|avatar) .+ yard$/); await press(find('gate', /出洞/)); assert.equal(snap().inCave, false);
+  // 還能擴建的：下一階的房間只有「擴建」，修為不夠時說清楚
+  const q = await createPlayer(w, { id: 'cavetwo', name: '厲飛雨', origin: '2' }); q.player.gold = 5e6; w.d.move.teleport(q.player, [...w.rooms.values()].find((r) => r.zone.startsWith('w-lingjie-') && w.d.cave.canEstablishHere(q.player, r).ok)); assert.equal(w.d.cave.establish(q.player, '').ok, true); const e = w.d.ui.build(q.player, 'cave'), up = actionsOf(e, 'time_tower'); assert.equal(e.tier, 2); assert.ok(up.length === 1 && up[0].cmd === 'cave upgrade' && up[0].confirm && /需 L2027/.test(up[0].why));
 });
 test('人物與場景素材不超過規格上限', () => {
   const kb = (d) => fs.readdirSync(path.join(DIR, d)).reduce((n, f) => n + fs.statSync(path.join(DIR, d, f)).size, 0) / 1024;
