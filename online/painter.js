@@ -78,9 +78,9 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
     const key = `c:${id}.${pose}`; used.set(group(key), performance.now()); if (ready.has(key)) return ready.get(key);
     const kit = armed(id), body = kit?.body || id, part = pose === 'idle' ? 'idle' : 'moves', all = Object.keys(PACK[body] || {}).filter((p) => (p === 'idle') === (part === 'idle')), keys = all.map((p) => `c:${id}.${p}`); keys.forEach((k) => ready.set(k, null)); if (!all.includes(pose)) { ready.set(key, null); return null; }
     (async () => {
-      const img = new Image(); img.src = `${base}cast/${body}.${part}.webp`; await img.decode();
-      if (kit) { const sets = []; for (const p of all) sets.push((await compose(id, p, img, base)).map((im, i) => skin(im, i === 0))); sets.forEach((s, i) => ready.set(keys[i], s)); stat.loaded++; api.onReady?.(keys[0]); if (part === 'idle') setTimeout(() => api.warm(id), 200); return; } // 主角拿著兵器：一個姿勢一個姿勢組好
-
+      const url = new URL(`${base}cast/${body}.${part}.webp`, document.baseURI).href;
+      if (kit) { const made = await compose(id, all, url, new URL(base, document.baseURI).href); made.forEach(([c, n], i) => ready.set(keys[i], [skin(c, true), skin(n, false)])); stat.loaded++; api.onReady?.(keys[0]); if (part === 'idle') setTimeout(() => api.warm(id), 200); return; } // 主角拿著兵器：組好整套才換上
+      const img = new Image(); img.src = url; await img.decode();
       const sets = await Promise.all(all.map((p) => { const [x, ny, w, h] = PACK[id][p]; return Promise.all([slice(img, x, 0, w, h, true), slice(img, x, ny, w, h, false)]); }));
       sets.forEach((s, i) => ready.set(keys[i], s)); stat.loaded++; api.onReady?.(keys[0]); if (part === 'idle') setTimeout(() => api.warm(id), 200);
     })().catch(() => { setTimeout(() => keys.forEach((k) => ready.delete(k)), 4000); api.onFail?.(key); });

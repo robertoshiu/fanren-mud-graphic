@@ -123,6 +123,16 @@
 | 去背、法線、比例 | 去背與深度用模型，其餘為自製程式；比例沿用布衣的量測 | BiRefNet（MIT）、Depth Anything V2 Small（Apache 2.0） | `art/tools/dress.py`、`art/tools/rite.py` |
 | 青布道袍與同套不同色的衣甲 | 執行時染色，不另外畫圖 | 無 | `gfx/wear.js` |
 
+## 主角兵器
+
+| 素材 | 製作方式 | 模型或工具與授權 | 種子與提示詞 |
+| --- | --- | --- | --- |
+| 39 件兵器原畫 | 只用文字描述；劍、刀、棍、戟與冰索以自製輪廓草圖定形 | FLUX.2 [klein] 4B（Apache 2.0） | `art/jobs/make_arms.py` → `arms.json`、`art/tools/arm_sketch.py` |
+| 另外 13 件 | 沿用本專案的法寶原畫 | 同「儀式與法寶」 | `art/tools/arms.py` 的 `RELIC` |
+| 站立、格擋、躍劈的「沒有劍」版本 48 張 | 以本專案同一張動作圖為參考改畫，只取用被劍擋住的部分 | FLUX.2 [klein] 4B（Apache 2.0）；去背 BiRefNet（MIT） | `art/jobs/make_bare.py` → `bare.json` |
+| 主角動作圖拿掉原本的劍、手指遮罩、握點 | 自製程式；上面三個動作嵌入「沒有劍」版本，其餘六個動作以周圍顏色補 | 自製；OpenCV（Apache 2.0）、SciPy（BSD-3） | `art/tools/disarm.py`、`art/tools/grip.py` |
+| 同款不同階的兵器 | 執行時染色，不另外畫圖 | 無 | `online/armory.js` |
+
 量測工具：YuNet 人臉偵測（MIT），只用於校準比例，不隨遊戲發行。
 
 程式相依：Three.js 0.188.0（MIT）、esbuild 0.25.0（MIT，僅建置用）。

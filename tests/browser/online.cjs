@@ -1,5 +1,5 @@
 // 線上版實測：開局 → 走到試煉崖 → 打一場，全程用真的遊戲。需先 node tools/build-online.mjs。
-// 用法：node tests/browser/online.cjs [desk|phone|hud|tour|fallback|items|panels|spells|map|scenes|codex|dress|flight|flightfall|abode|abodefall|relics|rites|webgpu …]　SHOT=前綴 可存截圖
+// 用法：node tests/browser/online.cjs [desk|phone|hud|tour|fallback|items|panels|spells|map|scenes|codex|dress|dressfall|flight|flightfall|abode|abodefall|relics|rites|webgpu …]　SHOT=前綴 可存截圖
 const { chromium, devices } = require('playwright');
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
 const SITE = process.env.SITE || path.join(__dirname, '../../.work/online'), TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.webp': 'image/webp', '.png': 'image/png', '.json': 'application/json' };
@@ -164,6 +164,13 @@ const T = {
     ok('換裝：儀式也用這一套', await p.evaluate(() => window.FANREN_ART.rites.need({ kind: 'breakthrough' }).includes('hero_xuan_sit') && window.FANREN_ART.rites.need({ kind: 'ascend', plane: 'xianjie' }).includes('hero_xuan_rise')));
     await p.evaluate(() => window.__push({ t: 'attire', d: { wear: 'renjie/sj-rj-t1-body', name: '青布道袍', arm: null } })); ok('換裝：青布道袍染成青色、放下兵器就空手', await until(() => window.FANREN_ART.dress.now().id.startsWith('hero~bare~0_')) && await until(() => [...document.querySelectorAll('canvas')].some((x) => (x.dataset.art || '').startsWith('hero~bare')))); await p.evaluate(() => window.__push({ t: 'attire', d: { wear: null, name: null, arm: null } })); ok('換裝：脫下恢復布衣', await until(() => window.FANREN_ART.dress.now().id === 'hero'));
     ok('換裝：沒有錯誤', p.errs.length === 0, p.errs.slice(0, 2).join('｜')); await c.close();
+  },
+  async dressfall(b) {                                                     // 背景執行緒開不起來、兵器圖抓不到時的退路
+    const boot = async (init, block) => { const c = await b.newContext({ viewport: { width: 760, height: 520 } }), p = await c.newPage(); p.setDefaultTimeout(20000); p.errs = []; p.on('pageerror', (e) => p.errs.push(e.message)); if (init) await p.addInitScript(init); if (block) await p.route(block, (r) => r.abort()); await p.goto(`${base}?gl=1`); await p.waitForFunction(() => window.FANREN_ART?.arms, null, { timeout: 30000 }); await p.click('#dress-login'); return p; };
+    const good = (p) => p.waitForFunction(() => { const A = window.FANREN_ART, id = A.codex.state.left; return id.includes('~') && A.painter.has(id, 'strike'); }, null, { timeout: 30000, polling: 100 }).then(() => true, () => false), used = (p) => p.evaluate(() => ({ ...window.FANREN_ART.arms.stat }));
+    let p = await boot(); ok('兵器：平常在背景組裝', await good(p) && (await used(p)).worker >= 9 && (await used(p)).local === 0, JSON.stringify(await used(p))); await p.context().close();
+    p = await boot(() => { window.Worker = class { constructor() { throw new Error('不支援'); } }; }); ok('兵器：開不了背景執行緒時改在主執行緒組裝', await good(p) && (await used(p)).local >= 9, JSON.stringify(await used(p))); ok('兵器：退路沒有錯誤', p.errs.length === 0, p.errs.join('｜')); await p.context().close();
+    p = await boot(null, /arms\.webp/); ok('兵器：圖集抓不到時主角仍然出場（空手）', await p.waitForFunction(() => document.querySelector('.cx-wait').hidden, null, { timeout: 30000 }).then(() => true, () => false)); await p.context().close();
   },
   async flight(b) {
     const p = await open(b, { viewport: { width: 760, height: 480 } }); await on(p); const st = () => p.evaluate(() => window.FANREN_ART.flight.state), until = (f, a, ms = 30000) => p.waitForFunction(f, a, { timeout: ms, polling: 100 }).then(() => true, () => false);

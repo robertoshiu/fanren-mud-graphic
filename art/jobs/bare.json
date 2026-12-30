@@ -1,0 +1,530 @@
+[
+ {
+  "id": "n_hero_guard",
+  "w": 640,
+  "h": 768,
+  "seed": 61,
+  "ref": [
+   "../../.work/ready/i_hero_guard.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The man keeps exactly the same pose, face, hair, clothing, colours, position and size: the fist on the left of the picture stays clenched in front of the body and the open hand on the right stays raised, both hands empty, and the chest, collar, belt and sleeves that the sword used to cover are now fully painted with clean folds and ink lines. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hero_can_guard",
+  "w": 640,
+  "h": 768,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hero_can_guard.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The man keeps exactly the same pose, face, hair, clothing, colours, position and size: the fist on the left of the picture stays clenched in front of the body and the open hand on the right stays raised, both hands empty, and the chest, collar, belt and sleeves that the sword used to cover are now fully painted with clean folds and ink lines. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hero_xuan_guard",
+  "w": 640,
+  "h": 768,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hero_xuan_guard.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The man keeps exactly the same pose, face, hair, clothing, colours, position and size: the fist on the left of the picture stays clenched in front of the body and the open hand on the right stays raised, both hands empty, and the chest, collar, belt and sleeves that the sword used to cover are now fully painted with clean folds and ink lines. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hero_bing_guard",
+  "w": 640,
+  "h": 768,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hero_bing_guard.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The man keeps exactly the same pose, face, hair, clothing, colours, position and size: the fist on the left of the picture stays clenched in front of the body and the open hand on the right stays raised, both hands empty, and the chest, collar, belt and sleeves that the sword used to cover are now fully painted with clean folds and ink lines. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hero_jin_guard",
+  "w": 640,
+  "h": 768,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hero_jin_guard.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The man keeps exactly the same pose, face, hair, clothing, colours, position and size: the fist on the left of the picture stays clenched in front of the body and the open hand on the right stays raised, both hands empty, and the chest, collar, belt and sleeves that the sword used to cover are now fully painted with clean folds and ink lines. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hero_xian_guard",
+  "w": 640,
+  "h": 768,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hero_xian_guard.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The man keeps exactly the same pose, face, hair, clothing, colours, position and size: the fist on the left of the picture stays clenched in front of the body and the open hand on the right stays raised, both hands empty, and the chest, collar, belt and sleeves that the sword used to cover are now fully painted with clean folds and ink lines. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hero_ming_guard",
+  "w": 640,
+  "h": 768,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hero_ming_guard.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The man keeps exactly the same pose, face, hair, clothing, colours, position and size: the fist on the left of the picture stays clenched in front of the body and the open hand on the right stays raised, both hands empty, and the chest, collar, belt and sleeves that the sword used to cover are now fully painted with clean folds and ink lines. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hero_ziwei_guard",
+  "w": 640,
+  "h": 768,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hero_ziwei_guard.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The man keeps exactly the same pose, face, hair, clothing, colours, position and size: the fist on the left of the picture stays clenched in front of the body and the open hand on the right stays raised, both hands empty, and the chest, collar, belt and sleeves that the sword used to cover are now fully painted with clean folds and ink lines. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hera_guard",
+  "w": 640,
+  "h": 768,
+  "seed": 61,
+  "ref": [
+   "../../.work/ready/i_hera_guard.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The woman keeps exactly the same pose, face, hair, clothing, colours, position and size: the fist on the left of the picture stays clenched in front of the body and the open hand on the right stays raised, both hands empty, and the chest, collar, belt and sleeves that the sword used to cover are now fully painted with clean folds and ink lines. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hera_can_guard",
+  "w": 640,
+  "h": 768,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hera_can_guard.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The woman keeps exactly the same pose, face, hair, clothing, colours, position and size: the fist on the left of the picture stays clenched in front of the body and the open hand on the right stays raised, both hands empty, and the chest, collar, belt and sleeves that the sword used to cover are now fully painted with clean folds and ink lines. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hera_xuan_guard",
+  "w": 640,
+  "h": 768,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hera_xuan_guard.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The woman keeps exactly the same pose, face, hair, clothing, colours, position and size: the fist on the left of the picture stays clenched in front of the body and the open hand on the right stays raised, both hands empty, and the chest, collar, belt and sleeves that the sword used to cover are now fully painted with clean folds and ink lines. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hera_bing_guard",
+  "w": 640,
+  "h": 768,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hera_bing_guard.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The woman keeps exactly the same pose, face, hair, clothing, colours, position and size: the fist on the left of the picture stays clenched in front of the body and the open hand on the right stays raised, both hands empty, and the chest, collar, belt and sleeves that the sword used to cover are now fully painted with clean folds and ink lines. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hera_jin_guard",
+  "w": 640,
+  "h": 768,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hera_jin_guard.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The woman keeps exactly the same pose, face, hair, clothing, colours, position and size: the fist on the left of the picture stays clenched in front of the body and the open hand on the right stays raised, both hands empty, and the chest, collar, belt and sleeves that the sword used to cover are now fully painted with clean folds and ink lines. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hera_xian_guard",
+  "w": 640,
+  "h": 768,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hera_xian_guard.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The woman keeps exactly the same pose, face, hair, clothing, colours, position and size: the fist on the left of the picture stays clenched in front of the body and the open hand on the right stays raised, both hands empty, and the chest, collar, belt and sleeves that the sword used to cover are now fully painted with clean folds and ink lines. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hera_ming_guard",
+  "w": 640,
+  "h": 768,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hera_ming_guard.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The woman keeps exactly the same pose, face, hair, clothing, colours, position and size: the fist on the left of the picture stays clenched in front of the body and the open hand on the right stays raised, both hands empty, and the chest, collar, belt and sleeves that the sword used to cover are now fully painted with clean folds and ink lines. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hera_ziwei_guard",
+  "w": 640,
+  "h": 768,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hera_ziwei_guard.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The woman keeps exactly the same pose, face, hair, clothing, colours, position and size: the fist on the left of the picture stays clenched in front of the body and the open hand on the right stays raised, both hands empty, and the chest, collar, belt and sleeves that the sword used to cover are now fully painted with clean folds and ink lines. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hero_idle",
+  "w": 640,
+  "h": 1024,
+  "seed": 61,
+  "ref": [
+   "../../.work/ready/i_hero_idle.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The man keeps exactly the same pose, face, hair, clothing, colours, position and size: the hand on the right of the picture hangs down beside the skirt as a loosely closed empty fist, and the belt, skirt and sleeve edge that the sword used to cover are now fully painted with clean folds and ink lines; nothing hangs from the belt except the small gourd bottle. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hero_can_idle",
+  "w": 640,
+  "h": 1024,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hero_can_idle.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The man keeps exactly the same pose, face, hair, clothing, colours, position and size: the hand on the right of the picture hangs down beside the skirt as a loosely closed empty fist, and the belt, skirt and sleeve edge that the sword used to cover are now fully painted with clean folds and ink lines; nothing hangs from the belt except the small gourd bottle. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hero_xuan_idle",
+  "w": 640,
+  "h": 1024,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hero_xuan_idle.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The man keeps exactly the same pose, face, hair, clothing, colours, position and size: the hand on the right of the picture hangs down beside the skirt as a loosely closed empty fist, and the belt, skirt and sleeve edge that the sword used to cover are now fully painted with clean folds and ink lines; nothing hangs from the belt except the small gourd bottle. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hero_bing_idle",
+  "w": 640,
+  "h": 1024,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hero_bing_idle.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The man keeps exactly the same pose, face, hair, clothing, colours, position and size: the hand on the right of the picture hangs down beside the skirt as a loosely closed empty fist, and the belt, skirt and sleeve edge that the sword used to cover are now fully painted with clean folds and ink lines; nothing hangs from the belt except the small gourd bottle. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hero_jin_idle",
+  "w": 640,
+  "h": 1024,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hero_jin_idle.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The man keeps exactly the same pose, face, hair, clothing, colours, position and size: the hand on the right of the picture hangs down beside the skirt as a loosely closed empty fist, and the belt, skirt and sleeve edge that the sword used to cover are now fully painted with clean folds and ink lines; nothing hangs from the belt except the small gourd bottle. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hero_xian_idle",
+  "w": 640,
+  "h": 1024,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hero_xian_idle.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The man keeps exactly the same pose, face, hair, clothing, colours, position and size: the hand on the right of the picture hangs down beside the skirt as a loosely closed empty fist, and the belt, skirt and sleeve edge that the sword used to cover are now fully painted with clean folds and ink lines; nothing hangs from the belt except the small gourd bottle. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hero_ming_idle",
+  "w": 640,
+  "h": 1024,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hero_ming_idle.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The man keeps exactly the same pose, face, hair, clothing, colours, position and size: the hand on the right of the picture hangs down beside the skirt as a loosely closed empty fist, and the belt, skirt and sleeve edge that the sword used to cover are now fully painted with clean folds and ink lines; nothing hangs from the belt except the small gourd bottle. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hero_ziwei_idle",
+  "w": 640,
+  "h": 1024,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hero_ziwei_idle.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The man keeps exactly the same pose, face, hair, clothing, colours, position and size: the hand on the right of the picture hangs down beside the skirt as a loosely closed empty fist, and the belt, skirt and sleeve edge that the sword used to cover are now fully painted with clean folds and ink lines; nothing hangs from the belt except the small gourd bottle. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hera_idle",
+  "w": 640,
+  "h": 1024,
+  "seed": 61,
+  "ref": [
+   "../../.work/ready/i_hera_idle.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The woman keeps exactly the same pose, face, hair, clothing, colours, position and size: the hand on the right of the picture hangs down beside the skirt as a loosely closed empty fist, and the belt, skirt and sleeve edge that the sword used to cover are now fully painted with clean folds and ink lines; nothing hangs from the belt except the small gourd bottle. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hera_can_idle",
+  "w": 640,
+  "h": 1024,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hera_can_idle.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The woman keeps exactly the same pose, face, hair, clothing, colours, position and size: the hand on the right of the picture hangs down beside the skirt as a loosely closed empty fist, and the belt, skirt and sleeve edge that the sword used to cover are now fully painted with clean folds and ink lines; nothing hangs from the belt except the small gourd bottle. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hera_xuan_idle",
+  "w": 640,
+  "h": 1024,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hera_xuan_idle.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The woman keeps exactly the same pose, face, hair, clothing, colours, position and size: the hand on the right of the picture hangs down beside the skirt as a loosely closed empty fist, and the belt, skirt and sleeve edge that the sword used to cover are now fully painted with clean folds and ink lines; nothing hangs from the belt except the small gourd bottle. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hera_bing_idle",
+  "w": 640,
+  "h": 1024,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hera_bing_idle.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The woman keeps exactly the same pose, face, hair, clothing, colours, position and size: the hand on the right of the picture hangs down beside the skirt as a loosely closed empty fist, and the belt, skirt and sleeve edge that the sword used to cover are now fully painted with clean folds and ink lines; nothing hangs from the belt except the small gourd bottle. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hera_jin_idle",
+  "w": 640,
+  "h": 1024,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hera_jin_idle.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The woman keeps exactly the same pose, face, hair, clothing, colours, position and size: the hand on the right of the picture hangs down beside the skirt as a loosely closed empty fist, and the belt, skirt and sleeve edge that the sword used to cover are now fully painted with clean folds and ink lines; nothing hangs from the belt except the small gourd bottle. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hera_xian_idle",
+  "w": 640,
+  "h": 1024,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hera_xian_idle.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The woman keeps exactly the same pose, face, hair, clothing, colours, position and size: the hand on the right of the picture hangs down beside the skirt as a loosely closed empty fist, and the belt, skirt and sleeve edge that the sword used to cover are now fully painted with clean folds and ink lines; nothing hangs from the belt except the small gourd bottle. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hera_ming_idle",
+  "w": 640,
+  "h": 1024,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hera_ming_idle.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The woman keeps exactly the same pose, face, hair, clothing, colours, position and size: the hand on the right of the picture hangs down beside the skirt as a loosely closed empty fist, and the belt, skirt and sleeve edge that the sword used to cover are now fully painted with clean folds and ink lines; nothing hangs from the belt except the small gourd bottle. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hera_ziwei_idle",
+  "w": 640,
+  "h": 1024,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hera_ziwei_idle.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The woman keeps exactly the same pose, face, hair, clothing, colours, position and size: the hand on the right of the picture hangs down beside the skirt as a loosely closed empty fist, and the belt, skirt and sleeve edge that the sword used to cover are now fully painted with clean folds and ink lines; nothing hangs from the belt except the small gourd bottle. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hero_chop",
+  "w": 832,
+  "h": 704,
+  "seed": 61,
+  "ref": [
+   "../../.work/ready/i_hero_chop.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The man keeps exactly the same pose, face, hair, clothing, colours, position and size: both hands stay closed as empty fists in the same places, no pole, no stick and no scabbard anywhere, and the sleeves, belt and robe that the sword and its long handle used to cover are now fully painted with clean folds and ink lines. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hero_can_chop",
+  "w": 832,
+  "h": 704,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hero_can_chop.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The man keeps exactly the same pose, face, hair, clothing, colours, position and size: both hands stay closed as empty fists in the same places, no pole, no stick and no scabbard anywhere, and the sleeves, belt and robe that the sword and its long handle used to cover are now fully painted with clean folds and ink lines. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hero_xuan_chop",
+  "w": 832,
+  "h": 704,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hero_xuan_chop.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The man keeps exactly the same pose, face, hair, clothing, colours, position and size: both hands stay closed as empty fists in the same places, no pole, no stick and no scabbard anywhere, and the sleeves, belt and robe that the sword and its long handle used to cover are now fully painted with clean folds and ink lines. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hero_bing_chop",
+  "w": 832,
+  "h": 704,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hero_bing_chop.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The man keeps exactly the same pose, face, hair, clothing, colours, position and size: both hands stay closed as empty fists in the same places, no pole, no stick and no scabbard anywhere, and the sleeves, belt and robe that the sword and its long handle used to cover are now fully painted with clean folds and ink lines. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hero_jin_chop",
+  "w": 832,
+  "h": 704,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hero_jin_chop.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The man keeps exactly the same pose, face, hair, clothing, colours, position and size: both hands stay closed as empty fists in the same places, no pole, no stick and no scabbard anywhere, and the sleeves, belt and robe that the sword and its long handle used to cover are now fully painted with clean folds and ink lines. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hero_xian_chop",
+  "w": 832,
+  "h": 704,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hero_xian_chop.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The man keeps exactly the same pose, face, hair, clothing, colours, position and size: both hands stay closed as empty fists in the same places, no pole, no stick and no scabbard anywhere, and the sleeves, belt and robe that the sword and its long handle used to cover are now fully painted with clean folds and ink lines. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hero_ming_chop",
+  "w": 832,
+  "h": 704,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hero_ming_chop.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The man keeps exactly the same pose, face, hair, clothing, colours, position and size: both hands stay closed as empty fists in the same places, no pole, no stick and no scabbard anywhere, and the sleeves, belt and robe that the sword and its long handle used to cover are now fully painted with clean folds and ink lines. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hero_ziwei_chop",
+  "w": 832,
+  "h": 704,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hero_ziwei_chop.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The man keeps exactly the same pose, face, hair, clothing, colours, position and size: both hands stay closed as empty fists in the same places, no pole, no stick and no scabbard anywhere, and the sleeves, belt and robe that the sword and its long handle used to cover are now fully painted with clean folds and ink lines. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hera_chop",
+  "w": 832,
+  "h": 704,
+  "seed": 61,
+  "ref": [
+   "../../.work/ready/i_hera_chop.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The woman keeps exactly the same pose, face, hair, clothing, colours, position and size: both hands stay closed as empty fists in the same places, no pole, no stick and no scabbard anywhere, and the sleeves, belt and robe that the sword and its long handle used to cover are now fully painted with clean folds and ink lines. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hera_can_chop",
+  "w": 832,
+  "h": 704,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hera_can_chop.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The woman keeps exactly the same pose, face, hair, clothing, colours, position and size: both hands stay closed as empty fists in the same places, no pole, no stick and no scabbard anywhere, and the sleeves, belt and robe that the sword and its long handle used to cover are now fully painted with clean folds and ink lines. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hera_xuan_chop",
+  "w": 832,
+  "h": 704,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hera_xuan_chop.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The woman keeps exactly the same pose, face, hair, clothing, colours, position and size: both hands stay closed as empty fists in the same places, no pole, no stick and no scabbard anywhere, and the sleeves, belt and robe that the sword and its long handle used to cover are now fully painted with clean folds and ink lines. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hera_bing_chop",
+  "w": 832,
+  "h": 704,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hera_bing_chop.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The woman keeps exactly the same pose, face, hair, clothing, colours, position and size: both hands stay closed as empty fists in the same places, no pole, no stick and no scabbard anywhere, and the sleeves, belt and robe that the sword and its long handle used to cover are now fully painted with clean folds and ink lines. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hera_jin_chop",
+  "w": 832,
+  "h": 704,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hera_jin_chop.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The woman keeps exactly the same pose, face, hair, clothing, colours, position and size: both hands stay closed as empty fists in the same places, no pole, no stick and no scabbard anywhere, and the sleeves, belt and robe that the sword and its long handle used to cover are now fully painted with clean folds and ink lines. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hera_xian_chop",
+  "w": 832,
+  "h": 704,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hera_xian_chop.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The woman keeps exactly the same pose, face, hair, clothing, colours, position and size: both hands stay closed as empty fists in the same places, no pole, no stick and no scabbard anywhere, and the sleeves, belt and robe that the sword and its long handle used to cover are now fully painted with clean folds and ink lines. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hera_ming_chop",
+  "w": 832,
+  "h": 704,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hera_ming_chop.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The woman keeps exactly the same pose, face, hair, clothing, colours, position and size: both hands stay closed as empty fists in the same places, no pole, no stick and no scabbard anywhere, and the sleeves, belt and robe that the sword and its long handle used to cover are now fully painted with clean folds and ink lines. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ },
+ {
+  "id": "n_hera_ziwei_chop",
+  "w": 832,
+  "h": 704,
+  "seed": 61,
+  "ref": [
+   "../../.work/paint/i_hera_ziwei_chop.png"
+  ],
+  "refmax": 768,
+  "prompt": "Remove the green sword, its guard and its handle completely from this picture. The woman keeps exactly the same pose, face, hair, clothing, colours, position and size: both hands stay closed as empty fists in the same places, no pole, no stick and no scabbard anywhere, and the sleeves, belt and robe that the sword and its long handle used to cover are now fully painted with clean folds and ink lines. Refined Chinese ink wash and gouache character painting, plain flat light grey background, no weapon anywhere. No text."
+ }
+]

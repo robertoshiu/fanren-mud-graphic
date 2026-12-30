@@ -16,3 +16,4 @@ FIST = {                                                     # 兩隻手：x, y,
 }
 EXTRA = {('hero', 'chop'): [(118, 72), (176, 52), (352, 228), (300, 268)], ('hera', 'guard'): [(248, 188), (304, 212), (298, 236), (244, 214)], ('hera', 'ready'): [(56, 194), (90, 199), (88, 224), (54, 222)]}                             # 另外要抹的長條（背上的劍鞘、護手尾端）
 GUARD = {'hero': 'ready strike cast chop guard hurt'.split(), 'hera': 'idle ready strike cast chop guard hurt walk down'.split()}   # 看得到護手的姿勢
+PALM = {f'hero_{k}': (30, -36, .6, -.8) for k in ('xuan', 'bing', 'jin', 'xian', 'ming', 'ziwei')}   # 這幾套格擋時張開的手，重畫後掌心朝上：手的位移與方向
