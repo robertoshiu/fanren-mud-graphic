@@ -31,7 +31,8 @@ export function createAbode({ painter, client, gfx, base, borrow, giveBack }) {
     v.addEventListener('wheel', (e) => { e.preventDefault(); world?.zoom(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * 0.0022)); }, { passive: false });
     v.addEventListener('keydown', (e) => { const k = { ArrowLeft: [-0.16, 0], ArrowRight: [0.16, 0], ArrowUp: [0, 0.09], ArrowDown: [0, -0.09] }[e.key]; if (k) { world?.orbit(...k); e.preventDefault(); } else if (/^[+=]$/.test(e.key)) world?.zoom(0.88); else if (e.key === '-') world?.zoom(1.14); });
   }
-  function tap(x, y) { if (!world) return; const b = over.view.getBoundingClientRect(), h = world.hit(x - b.left, y - b.top); if (!h) return; who = h.kind === 'person' ? h.id : null; focus(h.key, h.kind === 'prop' ? h.id : null); }
+  const label = (x, y) => [...tags].find(([, t]) => { if (t.style.visibility === 'hidden') return false; const b = t.getBoundingClientRect(); return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; })?.[0]; // 名牌不擋拖曳，輕點時才算點到
+  function tap(x, y) { if (!world) return; const on = label(x, y); if (on) { who = null; focus(on); return; } const b = over.view.getBoundingClientRect(), h = world.hit(x - b.left, y - b.top); if (!h) return; who = h.kind === 'person' ? h.id : null; focus(h.key, h.kind === 'prop' ? h.id : null); }
   function focus(key, part = null) {
     if (!world) return; toggle(false); armed = null; if (!key) { pick = null; who = null; over.card.hidden = true; world.overview(); say('洞府全景'); return; }
     if (pick !== key) world.focus(key); pick = key; card(); const r = data.rooms.find((x) => x.key === key) || data.nextTier?.rooms.find((x) => x.key === key); say(`${r?.name || ''}${part ? `・${part}` : ''}`);
@@ -46,7 +47,7 @@ export function createAbode({ painter, client, gfx, base, borrow, giveBack }) {
     if (pick === 'vault' && !preview()) { const count = new Map(); for (const n of d.vault.items) count.set(n, (count.get(n) || 0) + 1); kids.push(count.size ? el('ul', { className: 'ab-loot' }, [...count].slice(0, 12).map(([n, c]) => el('li', { textContent: c > 1 ? `${n} ×${c}` : n })), count.size > 12 ? el('li', { textContent: `另有 ${count.size - 12} 種` }) : null) : el('p', { textContent: '侵入者在洞府裡伏誅後，他們的東西會自動收進來。' })); }
     if (guards.length) kids.push(el('ul', { className: 'ab-guards' }, guards.map((x) => el('li', { className: who === `g:${x.id}` ? 'on' : '' }, el('b', { textContent: x.name }), el('small', { textContent: `${KIND[x.kind] || '護衛'}・L${x.level}・${x.fighting ? '交戰中' : x.alive ? '在崗' : `${x.backMin} 分鐘後歸位`}` }), x.kind === 'default' || preview() ? null : el('button', { type: 'button', textContent: '撤回', on: { click: () => run({ cmd: `cave unguard ${x.name}` }) } })))));
     kids.push(el('div', { className: 'fl-go' }, actionsOf(d, pick, { tabs }).map(act))); const post = r && !preview() ? postings(d, pick) : []; if (post.length) { const x = el('details', { open: !!kept }, el('summary', { textContent: `派人駐守（${post.length}）` }), el('div', { className: 'fl-go' }, post.map((a) => el('button', { type: 'button', textContent: a.label, on: { click: () => run(a) } })))); kids.push(x); }
-    if (preview()) kids.push(el('p', { className: 'ab-note', textContent: '這是樣品屋，修為到 L230 後可在野外開闢自己的洞府。' })); over.card.replaceChildren(...kids); over.card.hidden = false;
+    if (preview()) kids.push(el('p', { className: 'ab-note', textContent: '這是樣品屋，修為到 L230 後可在野外開闢自己的洞府。' })); const next = el('div', {}, kids); over.card.hidden = false; if (next.innerHTML === over.card.innerHTML) return; const at = over.card.contains(document.activeElement) ? document.activeElement.id : ''; over.card.replaceChildren(...next.childNodes); if (at) document.getElementById(at)?.focus({ preventScroll: true }); // 內容沒變就不重畫，按到一半的按鈕才不會被換掉
   }
   const marks = (r, ghost) => { const n = data.guards.filter((g) => g.roomKey === r.key).length; return [ghost ? '擴建後開放' : '', r.key === data.hereKey ? '你在這裡' : '', n ? `守衛 ${n}` : '', r.key === 'vault' && !preview() && (data.vault.items.length || data.vault.gold) ? '有戰利品' : ''].filter(Boolean).join('・'); };
   function names() {
@@ -74,8 +75,9 @@ export function createAbode({ painter, client, gfx, base, borrow, giveBack }) {
   function frame(t) {
     if (gfx.stage.battle?.on && !foughtBefore) { shut(); return; } // 洞裡打起來了：回到戰場
     raf = requestAnimationFrame(frame); if (!world || document.hidden) { last = 0; return; } const ms = Math.min(120, last ? t - last : 16); last = t; const r = over.view.getBoundingClientRect(); if (r.width !== fit.w || r.height !== fit.h) fit(); world.lift = !over.card.hidden && r.width < 720 ? 0.34 : 0; world.side = !over.card.hidden && r.width >= 900 ? 0.24 : 0;
+    sum += ms; cnt++; if (sum > 2500) { if (sum / cnt > 40 && slow < 2) { slow++; fit(); } sum = cnt = 0; } // 太慢就降解析度；改尺寸會清空畫布，所以一定排在繪製之前
     try { world.render(ms, { select: pick, person: who }); } catch (e) { console.error('[online] 洞府停用', e); over.wait.hidden = false; over.wait.textContent = '這台裝置畫不出洞府，請改用洞府分頁'; cancelAnimationFrame(raf); return; }
-    sum += ms; cnt++; if (sum > 2500) { if (sum / cnt > 40 && slow < 2) { slow++; fit(); } sum = cnt = 0; } place(r); if (toastAt && t > toastAt) { toastAt = 0; over.toast.hidden = true; } over.hint.textContent = pick ? '' : '拖曳繞著看・點房間走近';
+    place(r); if (toastAt && t > toastAt) { toastAt = 0; over.toast.hidden = true; } over.hint.textContent = pick ? '' : '拖曳繞著看・點房間走近';
   }
   function place(r) { for (const o of world.rooms) { const t = tags.get(o.key); if (!t) continue; const p = pick === o.key || (pick && pick !== o.key && world.view.dist < 45) ? null : world.where(o.cx, o.ghost ? 1.5 : 5.2, o.cz); if (!p || p[0] < -50 || p[0] > r.width + 50 || p[1] < 50 || p[1] > r.height - 10) { t.style.visibility = 'hidden'; continue; } t.style.visibility = 'visible'; t.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px) translate(-50%, -50%)`; } }
   // 遊戲的回覆印在主畫面的文字區，按下按鈕後把頭兩行轉過來，才知道有沒有成功；平時的旁人動靜不打擾

@@ -11,7 +11,8 @@ const el = (tag, props = {}, ...kids) => { const { on = {}, ...rest } = props, e
 export function createFlight({ painter, client, gfx, base, borrow, giveBack }) {
   let over = null, dlg = null, lent = null, world = null, pilot = null, raf = 0, last = 0, tags = new Map(), pick = null, asked = false, wantRealm = null, slow = 0, lite = false, dpr = 1, foughtBefore = false, near = '', data = null;
   const keys = new Set(), stick = { on: false, id: null, x: 0, y: 0, sx: 0, sy: 0, moved: false }, still = () => !!gfx.settings?.still, hereZone = () => String(gfx.stage.view.room?.id || '').split('/')[0];
-  client.onData((t, d) => { if (t !== 'map' || !d?.overview?.blocks?.length) return; const r = realmOf(d.overview.blocks[0].id); if (!r) return; data = { ...d.overview, realm: r }; if (dlg?.open && asked && (!wantRealm || wantRealm === r)) { asked = false; build(); } });
+  client.onData((t, d) => { if (t !== 'map' || !d?.overview?.blocks?.length) return; const r = realmOf(d.overview.blocks[0].id); if (!r) return; const got = { ...d.overview, realm: r }; if (!dlg?.open) { data = got; return; }
+    if (asked) { if (!wantRealm || wantRealm === r) { asked = false; data = got; build(); } return; } if (data?.realm === r) data = got; }); // 人在趕路時，遊戲會順手送來所在界的地圖，不能蓋掉正在看的這一界
 
   function shell() {
     const tab = (r) => el('button', { type: 'button', className: 'fl-realm', id: `fl-${r}`, textContent: REALM[r], on: { click: () => visit(r) } });
@@ -34,8 +35,9 @@ export function createFlight({ painter, client, gfx, base, borrow, giveBack }) {
     const up = (e) => { if (e.pointerId !== stick.id) return; const tap = stick.on && !stick.moved && e.type === 'pointerup'; Object.assign(stick, { on: false, id: null, sx: 0, sy: 0 }); if (tap) hit(e.clientX, e.clientY); }; v.addEventListener('pointerup', up); v.addEventListener('pointercancel', up);
     dlg.addEventListener('keydown', (e) => { const c = e.code; if (/^(Arrow|Key[WASD]$|Shift|Space)/.test(c) && !/INPUT|BUTTON|SELECT/.test(e.target.tagName)) { keys.add(c); e.preventDefault(); } }); dlg.addEventListener('keyup', (e) => keys.delete(e.code)); dlg.addEventListener('cancel', () => {}); window.addEventListener('blur', () => keys.clear());
   }
+  const label = (x, y) => [...tags].find(([, t]) => { if (t.style.visibility === 'hidden') return false; const b = t.getBoundingClientRect(); return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; })?.[0]; // 名牌不擋拖曳，輕點時才算點到
   function hit(x, y) { // 點在哪座島上
-    if (!world) return; const b = over.view.getBoundingClientRect(); let best = null, bd = 1e9; for (const i of world.land) { const p = world.where(i, b.width, b.height); if (!p) continue; const r = i.w / p[2] * b.height * 0.52, d = Math.hypot(x - b.left - p[0], (y - b.top - p[1] - r * 0.62)); if (d < r && p[2] < bd) { bd = p[2]; best = i; } } if (best) fly(best.id);
+    if (!world) return; const on = label(x, y); if (on) { fly(on); return; } const b = over.view.getBoundingClientRect(); let best = null, bd = 1e9; for (const i of world.land) { const p = world.where(i, b.width, b.height); if (!p) continue; const r = i.w / p[2] * b.height * 0.52, d = Math.hypot(x - b.left - p[0], (y - b.top - p[1] - r * 0.62)); if (d < r && p[2] < bd) { bd = p[2]; best = i; } } if (best) fly(best.id);
   }
   const has = (...c) => c.some((k) => keys.has(k)), input = () => { const x = (has('ArrowRight', 'KeyD') ? 1 : 0) - (has('ArrowLeft', 'KeyA') ? 1 : 0) + stick.sx, y = (has('ArrowUp', 'KeyW') ? 1 : 0) - (has('ArrowDown', 'KeyS') ? 1 : 0) + stick.sy; return { steer: [Math.max(-1, Math.min(1, x)), Math.max(-1, Math.min(1, y))], gas: has('ShiftLeft', 'ShiftRight') ? 1 : has('Space') ? -1 : 0 }; };
   function fly(id) { if (!pilot) return; if (still()) pilot.jump(id); else pilot.go(id); pick = id; if (id !== near) { over.card.hidden = true; } world.mark(hereZone(), id); const b = data.blocks.find((x) => x.id === id); over.said.textContent = `往${b.short || b.name}飛去`; over.list.hidden = true; over.listBtn.setAttribute('aria-expanded', 'false'); over.view.focus({ preventScroll: true }); }
@@ -45,10 +47,10 @@ export function createFlight({ painter, client, gfx, base, borrow, giveBack }) {
   function ask(cmd, r) { asked = true; wantRealm = r; over.wait.hidden = false; client.send(cmd); setTimeout(() => { if (asked) { over.wait.textContent = '這裡沒有雲海可看'; } }, 4000); }
   async function build() {
     world?.dispose(); world = null; near = ''; pick = null; over.card.hidden = true; over.wait.hidden = false; over.wait.textContent = '雲開霧散中'; const isles = arrange(data.blocks), cur = hereZone(), me = castOf({ female: gfx.stage.view.me?.female }, 'me') === 'hera' ? 'hera' : 'hero'; pilot = createPilot(isles); pilot.start(isles.some((i) => i.id === cur) ? cur : isles[0].id); lite = !!gfx.settings?.lite || matchMedia('(max-width: 720px), (pointer: coarse)').matches;
-    for (const r of Object.keys(REALM)) document.getElementById(`fl-${r}`).setAttribute('aria-pressed', String(r === data.realm)); const now = data;
+    for (const r of Object.keys(REALM)) document.getElementById(`fl-${r}`).setAttribute('aria-pressed', String(r === data.realm));
     const w = createWorld3({ renderer: lent.renderer, noise: lent.noise, base: `${base}assets/`, realm: data.realm, isles, links: data.links || [], look: me, lite, still: still() }); world = w; w.light(...sky()); w.mark(cur, null); names(); fit(); w.stream(pilot.state);
     try { await w.ready; } catch (e) { console.warn('[online] 御劍雲海素材沒有載入', e?.message || e); over.wait.textContent = '雲海載入失敗，請改用平面地圖'; return; }
-    if (world !== w || now !== data) return; over.wait.hidden = true; last = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
+    if (world !== w) return; over.wait.hidden = true; last = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
   }
   function sky() { const s = gfx.stage.view.sky?.shichen ?? 6, L = lightAt(s), lum = L.sun[0] * 0.4 + L.sun[1] * 0.6; return [L, Math.max(0, Math.min(1, (0.85 - lum) / 0.4))]; }
   function names() {
@@ -67,9 +69,9 @@ export function createFlight({ painter, client, gfx, base, borrow, giveBack }) {
   function frame(t) {
     if (gfx.stage.battle?.on && !foughtBefore) { shut(); return; } // 飛到一半遇敵：收劍回戰場
     raf = requestAnimationFrame(frame); if (!world || !pilot || document.hidden) { last = 0; return; } const ms = Math.min(120, last ? t - last : 16); last = t; const r = over.view.getBoundingClientRect(); if (r.width !== fit.w || r.height !== fit.h) fit();
-    const s = pilot.step(ms, input()); try { world.render(s, ms); } catch (e) { console.error('[online] 御劍雲海停用', e); over.wait.hidden = false; over.wait.textContent = '這台裝置畫不出雲海，請改用平面地圖'; cancelAnimationFrame(raf); return; }
-    // 太慢就降解析度，只降兩次
+    // 太慢就降解析度，只降兩次；改尺寸會清空畫布，所以一定排在繪製之前
     frame.sum = (frame.sum || 0) + ms; frame.n = (frame.n || 0) + 1; if (frame.sum > 2500) { if (frame.sum / frame.n > 40 && slow < 2) { slow++; fit(); } frame.sum = frame.n = 0; }
+    const s = pilot.step(ms, input()); try { world.render(s, ms); } catch (e) { console.error('[online] 御劍雲海停用', e); over.wait.hidden = false; over.wait.textContent = '這台裝置畫不出雲海，請改用平面地圖'; cancelAnimationFrame(raf); return; }
     world.lift = !over.card.hidden && r.width < 720 ? 0.24 : 0; place(r); const at = s.speed < 45 && s.mode !== 'auto' ? s.near || '' : ''; if (at !== near) { near = at; card(near); } if (pick && s.mode !== 'auto') { pick = null; world.mark(hereZone(), null); }
     over.hint.textContent = s.mode === 'auto' ? '自動飛行中・拖曳可接手' : s.mode === 'hover' ? '拖曳畫面起飛・點島自動飛去' : '';
   }

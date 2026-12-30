@@ -95,6 +95,15 @@
 | 43 座島的立體浮雕 | 本專案的地圖原畫，放大後估計深度 | Real-ESRGAN（BSD-3）、Depth Anything V2 Small（Apache 2.0） | `art/tools/fly.py` |
 | 飛劍、光橋、光柱、雲面起伏 | 自製程式即時繪製 | 無 | `online/flight/world.js` |
 
+## 洞府
+
+| 素材 | 製作方式 | 模型或工具與授權 | 種子與提示詞 |
+| --- | --- | --- | --- |
+| 十間房的地面與牆面、三界洞天遠景、岩石與石板 | 只用文字描述。裁邊、去大塊明暗為自製程式 | FLUX.2 [klein] 4B（Apache 2.0） | `art/jobs/make_cave.py` → `cave.json`、`art/tools/paint.py`、`art/tools/cave.py` |
+| 36 件陳設（丹爐、玉台、寶箱、陣旗、石獅等）與月洞門、石門 | 只用文字描述。去背、去影子、收邊為自製程式 | FLUX.2 [klein] 4B（Apache 2.0）、BiRefNet（MIT） | 同上 |
+| 牆面與陳設的立體浮雕 | 由上述原畫放大後估計深度 | Real-ESRGAN（BSD-3）、Depth Anything V2 Small（Apache 2.0） | `art/tools/cave.py` |
+| 山體、走道、地脈流光、雲霧、微粒 | 自製程式即時產生 | 無 | `online/cave/world.js` |
+
 量測工具：YuNet 人臉偵測（MIT），只用於校準比例，不隨遊戲發行。
 
 程式相依：Three.js 0.188.0（MIT）、esbuild 0.25.0（MIT，僅建置用）。
