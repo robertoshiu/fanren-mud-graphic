@@ -85,7 +85,7 @@ dialog.cx .cx-item { flex: 0 0 84px; min-height: 0; padding: 0; border: 0; borde
 }
 @media (max-width: 480px) {
   .cx-top { gap: 6px; padding-left: 8px; padding-right: 8px; } .cx-tabs { flex: 1; min-width: 0; gap: 4px; padding: 4px; margin: -4px 0; overflow-x: auto; scrollbar-width: none; } .cx-tabs button, .cx-close { flex: none; padding: 0 9px !important; white-space: nowrap; }
-  .cx-bar { flex-wrap: wrap; } .cx-bar .cx-opts { flex: 1; justify-content: center; gap: 4px; } .cx-opts button { padding: 0 9px !important; } dialog.cx .cx-step { padding: 0 8px 4px; }
+  .cx-bar { flex-wrap: wrap; } .cx-bar .cx-opts { flex: 1; justify-content: center; gap: 4px; } .cx-opts button { padding: 0 9px !important; white-space: nowrap; } .cx-bar .cx-opts { flex-wrap: wrap; } dialog.cx .cx-opts .cx-arm { flex: 1 1 100%; max-width: none; order: 1; } dialog.cx .cx-step { padding: 0 8px 4px; }
 }
 @media (prefers-reduced-motion: reduce) { .cx-face { transition: none; } }
 /* 上方工具列：按鈕不折行；寬度不夠時先收起副標，標題要完整 */
