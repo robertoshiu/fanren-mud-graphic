@@ -65,7 +65,7 @@ export function createRelic3({ renderer, base, noise, lite = false, still = fals
       const stone = vec3(luminance(c)).mul(0.16).add(0.02).mul(l.mul(1.1).add(0.35)).add(U.c.mul(fres).mul(0.30)); // 還沒取得：只看得出輪廓
       return vec4(mix(lit, stone, U.lock), 1);
     })();
-    const ink = basic({ side: THREE.BackSide }); ink.colorNode = vec4(0.012, 0.016, 0.022, 1); ink.positionNode = shape().add(attribute('normal', 'vec3').mul(copy ? 0.02 : 0.0085));
+    const ink = basic({ side: THREE.BackSide }); ink.colorNode = vec4(0.012, 0.016, 0.022, 1); ink.positionNode = shape().add(attribute('normal', 'vec3').mul(mix(float(copy ? 0.02 : 0.0085), float(0.0015), smoothstep(1.4, 1.6, attribute('aRound', 'float')))));
     return { m, ink, holderN };
   }
   const file = (id) => fetch(`${base}relic/${id}.json`).then((r) => { if (!r.ok) throw new Error(`${id} ${r.status}`); return r.json(); }), solid = (j) => { const D = unpack(j), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(D.P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(D.N, 3)); g.setAttribute('aMap', new THREE.BufferAttribute(D.A, 4)); g.setAttribute('aRound', new THREE.BufferAttribute(D.S, 1)); g.setIndex(new THREE.BufferAttribute(D.I, 1)); trash.push(g); return g; };

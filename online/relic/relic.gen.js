@@ -2,7 +2,7 @@
 export const RELIC = {
   "baling-chi": [244, 960, 480, 0.064],
   "fenglei-chi": [960, 864, 432, 0.063],
-  "ganlan-bingyan": [734, 960, 480, 0.666],
+  "ganlan-bingyan": [734, 960, 480, 0.661],
   "jinfuzi-mu-ren": [574, 960, 480, 0.055],
   "jiugong-tiangan-tu": [960, 950, 475, 0.117],
   "liudao-lunhui-pan": [958, 960, 480, 0.083],
