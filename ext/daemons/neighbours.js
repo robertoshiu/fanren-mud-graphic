@@ -7,5 +7,5 @@ export const neighboursOf = (w, room) => [...new Set(Object.values(room?.exits |
 
 export function withNeighbours(w) {
   const view = w.d.view;
-  return Object.assign(Object.create(view), { scene(p) { const s = view.scene.call(this, p); return s && { ...s, me: { ...s.me, wear: wornOf(p).wear }, near: neighboursOf(w, p.room?.()) }; } });
+  return Object.assign(Object.create(view), { scene(p) { const s = view.scene.call(this, p); return s && { ...s, me: { ...s.me, ...((q) => ({ wear: q.wear, arm: q.arm }))(wornOf(p)) }, near: neighboursOf(w, p.room?.()) }; } });
 }

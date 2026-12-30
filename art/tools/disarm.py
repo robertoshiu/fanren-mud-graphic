@@ -1,0 +1,73 @@
+"""把主角動作圖上的劍拿掉，記下握點與方向，遊戲裡才能換上任何兵器。
+用法：python disarm.py <切圖 art/cast> <布衣定稿資料夾> <衣裝原圖資料夾> <輸出資料夾> <輸出.gen.js> [代號 …]
+做法：找出翠玉色的劍身，連同護手、握把一起抹掉；被遮住的衣服以周圍補上，剪影以收合推估；手指記在法線圖的透明度裡（254＝手），兵器才會被手指蓋住。"""
+import json, os, re, sys
+import cv2, numpy as np
+from PIL import Image
+from scipy import ndimage as nd
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from grip import BACK, EXTRA, FIST, G, GUARD, TIP
+SRC, BASE, SUIT, OUT, GEN = sys.argv[1:6]; ONLY = set(sys.argv[6:]); os.makedirs(OUT, exist_ok=True); data = json.load(open(f'{SRC}/cast.json')); box = json.load(open(f'{SRC}/dress.json')); book = f'{OUT}/grip.json'; done = json.load(open(book)) if os.path.exists(book) else {}
+FLIP = {'hero_hurt', 'hera_hurt'}; unit = lambda v: np.array(v, float) / np.hypot(*v)
+def green(a): r, g, b = (a[..., i].astype(int) for i in range(3)); return (a[..., 3] > 110) & (g > r + 14) & (g > b + 3)
+def line(m, near=None):                                                      # 最像劍身的一塊：細長、夠大；near 給預期位置時只看附近
+    lab, n = nd.label(nd.binary_closing(m, iterations=3)); best = None
+    for k in range(1, n + 1):
+        ys, xs = np.where(lab == k)
+        if len(ys) < 60: continue
+        p = np.c_[xs, ys].astype(float); c = p.mean(0); v = np.linalg.svd(p - c, full_matrices=False)[2][0]; t = (p - c) @ v; w = np.abs((p - c) @ np.array([-v[1], v[0]])); L = np.percentile(t, 99.5) - np.percentile(t, .5); q = L * min(1, L / (np.percentile(w, 95) * 2 + 1) / 5)
+        if best is None or q > best[0]: best = (q, c + v * np.percentile(t, .5), c + v * np.percentile(t, 99.5), lab == k)
+    return best
+def crop_of(im, src, flip):                                                   # 切圖當初取自原圖的哪一塊
+    S = Image.open(src).convert('RGB'); S = S.transpose(Image.FLIP_LEFT_RIGHT) if flip else S; s = np.asarray(S, np.uint8); return s
+def place(cutim, px, src, flip):
+    s = crop_of(None, src, flip); k = px / cutim.height; w = round(cutim.width * k); t = cutim.resize((w, px), Image.BICUBIC); a = np.asarray(t); al = (a[..., 3] > 200).astype(np.uint8); f = .5; S2, T2, M2 = (cv2.resize(x, None, fx=f, fy=f, interpolation=cv2.INTER_AREA) for x in (s, a[..., :3].copy(), al * 255)); pad = 12; S2 = cv2.copyMakeBorder(S2, pad, pad, pad, pad, cv2.BORDER_REPLICATE)
+    r = cv2.matchTemplate(S2, T2, cv2.TM_SQDIFF, mask=(M2 > 200).astype(np.uint8)); _, _, loc, _ = cv2.minMaxLoc(r); x, y = round((loc[0] - pad) / f), round((loc[1] - pad) / f)
+    S1 = cv2.copyMakeBorder(s, 40, 40, 40, 40, cv2.BORDER_REPLICATE)[y + 36:y + 44 + px, x + 36:x + 44 + w]; r = cv2.matchTemplate(S1, a[..., :3].copy(), cv2.TM_SQDIFF, mask=al); _, _, loc, _ = cv2.minMaxLoc(r); x, y = x + loc[0] - 4, y + loc[1] - 4
+    raw = cv2.copyMakeBorder(s, 40, 40, 40, 40, cv2.BORDER_REPLICATE)[y + 40:y + 40 + px, x + 40:x + 40 + w]; return x, y, k, np.asarray(Image.fromarray(raw).resize(cutim.size, Image.LANCZOS))
+def patch(c, keep, hole, back):                                                # 補布料：取附近偏亮的顏色由近到遠平均，不吃到墨線
+    c = c.astype(np.float32); w = keep * (c.max(2) / 255 + .04) ** 1.6; out = np.zeros_like(c); have = np.zeros(hole.shape, np.float32)
+    for sg in (5, 11, 24, 50):
+        g = nd.gaussian_filter(w, sg); q = np.stack([nd.gaussian_filter(c[..., i] * w, sg) for i in range(3)], -1) / np.maximum(g, 1e-6)[..., None]; k = np.clip(g / .02, 0, 1) * (1 - have); out += q * k[..., None]; have += k
+    out = np.where(have[..., None] > .05, out / np.maximum(have, .05)[..., None], back); f = nd.gaussian_filter(hole.astype(np.float32), 1.2)[..., None] * hole[..., None]; return np.where(hole[..., None], out * np.maximum(f, .6) + back * (1 - np.maximum(f, .6)), back).clip(0, 255).astype(np.uint8)
+NB = {}                                                                        # 布衣上護手、握把的範圍：其他衣裝照著換算，不受衣服顏色影響
+k_down = lambda me, pose: pose == 'down'
+def long_thin(q): ys, xs = np.where(q); p = np.c_[xs, ys].astype(float); p -= p.mean(0); sv = np.linalg.svd(p, compute_uv=False) if len(p) > 80 else [0, 1]; return sv[0] > sv[1] * 5
+def work(me, pose):
+    who, _, look = me.partition('_'); im = Image.open(f'{SRC}/{me}.{pose}.webp').convert('RGBA'); nm = Image.open(f'{SRC}/{me}.{pose}.n.webp').convert('RGB'); a = np.asarray(im).copy(); n = np.asarray(nm).copy(); H, W = a.shape[:2]; g0 = G[who][pose]; bi = Image.open(f'{SRC}/{who}.{pose}.webp').convert('RGBA'); ba = np.asarray(bi); bl = line(green(ba)); tip = unit(TIP[who][pose]); P0, P1 = (np.array(p, float) for p in g0[4]) if len(g0) > 4 else (bl[1], bl[2]) if (bl[2] - bl[1]) @ tip > 0 else (bl[2], bl[1]); v = unit(g0[3]) if len(g0) > 3 else unit(P1 - P0); grip = np.array(g0[0], float); q = data[me][pose]; fist = [np.array(f[:2], float) for f in FIST[who][pose]]
+    if look:                                                                    # 換算到這一套的切圖座標
+        bx = box[f'{who}_{pose}']; kb = (bx[3] - bx[1]) / ba.shape[0]; x0, y0, k, raw = place(im, q['px'], f'{SUIT}/i_{me}_{pose}.png', f'{who}_{pose}' in FLIP); to = lambda p: (np.asarray(p) * kb + np.array([bx[0], bx[1]]) - np.array([x0, y0])) / k; grip, P0, P1 = to(grip), to(P0), to(P1); fist = [to(f) for f in fist]
+        core = nd.binary_erosion(a[..., 3] > 250, iterations=2)                      # 切圖時補過玉色，葫蘆旁也被染到：劍反正要拿掉，顏色改回原畫
+    yy, xx = np.mgrid[0:H, 0:W]; rel = np.stack([xx - P0[0], yy - P0[1]], -1); d = unit(P1 - P0); s = rel @ d; w = rel @ np.array([-d[1], d[0]]); L = np.hypot(*(P1 - P0)); u = H / 768 / (q.get('rel', q.get('h', 1)) if pose == 'down' else 1) if pose == 'down' else 1.
+    move = np.zeros(2); near = (s > -46) & (s < L + 46) & (np.abs(w) < (44 if look else 30)); m = green(a) & near; got = line(m); blade = got[3] if got is not None and got[0] > L * .3 else m
+    if len(g0) > 4: blade = near & (a[..., 3] > 60) & (np.abs(w) < 28); got = None
+    if k_down(me, pose): lab, k3 = nd.label(nd.binary_closing(green(a), iterations=2)); blade |= np.isin(lab, [i + 1 for i in range(k3) if long_thin(lab == i + 1)])      # 倒地時腰間還有一把
+    if look and got is not None and got[0] > L * .4:                            # 這一套的劍有幾像素的偏移：握點跟著走
+        e = [got[1], got[2]]; e0 = min(e, key=lambda p: np.hypot(*(p - P0))); e1 = e[0] if e0 is e[1] else e[1]; same = abs(np.hypot(*(e1 - e0)) / L - 1) < .22; move = e0 - P0; dd = unit(e1 - e0); move = move if same else move - dd * (move @ dd); move = np.clip(move, -40, 40); grip = grip + move; fist[0] = fist[0] + move
+    if look: a[..., :3] = np.where(core[..., None], raw, a[..., :3])
+    r, g, b = (a[..., i].astype(int) for i in range(3)); op = a[..., 3] > 110; skin = op & (r > 138) & (r - g > 20) & (g > 82) & (r - b > 34) & (r - g < 95) & (g - b < 62); skin = nd.binary_opening(skin, iterations=1)
+    reach = 100 if pose == 'chop' else 78 if g0[2] == 'float' else 50; hand = skin & (np.hypot(xx - grip[0], yy - grip[1]) < reach); lab, k2 = nd.label(nd.binary_closing(hand, iterations=1 if pose == 'chop' else 3)); sz = nd.sum(hand, lab, range(1, k2 + 1)) if k2 else []; hand = np.isin(lab, [i + 1 for i in range(k2) if sz[i] > 90]); hand = nd.binary_fill_holes(nd.binary_dilation(hand, iterations=2))
+    gs = (grip - P0) @ d; zone = (s > gs - BACK[who][pose]) & (s < 26) & (np.abs(w) < (17 if pose == 'chop' else 13)); guard = (s > min(-22, gs + 10)) & (s < 30) & (np.abs(w) < 54); metal = op & ~skin & (r > b + 8) & (np.abs(r - g) < 34); guard = nd.binary_dilation(nd.binary_opening(guard & metal, iterations=1), iterations=4) & guard; cloth_dark = op & (a[..., :3].max(2) < 96) & (b >= r)
+    fat = nd.binary_dilation(skin, iterations=2); stuff = op & ~fat & ~(b > r + 6) & ~(green(a) & ~blade)                        # 布衣是藏青色，不是皮膚也不是藏青的就是護手與握把
+    guard = stuff & (s > -28) & (s < 30) & (np.abs(w) < {('hera', 'guard'): 106, ('hera', 'ready'): 84}.get((who, pose), 58)) if pose in GUARD[who] else np.zeros((H, W), bool); zone = stuff & (s > gs - BACK[who][pose]) & (s < 4) & (np.abs(w) < (27 if (who, pose) == ('hero', 'walk') else 18)); guard, zone = (nd.binary_dilation(nd.binary_opening(m, iterations=1), iterations=3) & ~nd.binary_dilation(skin, iterations=1) for m in (guard, zone))
+    kill = nd.binary_dilation(blade, iterations=6) | guard | zone if not look else blade
+    if me.startswith('hera') and pose == 'ready':                               # 這張原畫的握把往上翹，另外抹掉
+        kill |= (np.hypot(xx - grip[0] + 6, yy - grip[1] + 44) < 44) & op & ~skin & (yy < grip[1] - 8) & ((a[..., :3].max(2) < 90) | metal) & (xx < grip[0] + 46)
+    if who == 'hero' and pose == 'strike':                                        # 左拳裡多畫的一截短棒
+        fx, fy = fist[1]; kill |= nd.binary_dilation((xx > fx - 95) & (xx < fx - 12) & (np.abs(yy - fy - 8) < 34) & op & ~skin & (metal | ((r > b + 3) & (a[..., :3].max(2) < 130))), iterations=3) & ~nd.binary_dilation(skin, iterations=1)
+    if (who, pose) in EXTRA: poly = np.zeros((H, W), np.uint8); cv2.fillPoly(poly, [np.array(EXTRA[who, pose], np.int32)], 1); kill |= nd.binary_dilation((poly > 0) & op & ~skin & (r >= b - 1) & (a[..., :3].max(2) < (190 if who == 'hero' else 246)), iterations=3) & (poly > 0)
+    if look:
+        M = np.array([[kb / k, 0, (bx[0] - x0) / k + move[0]], [0, kb / k, (bx[1] - y0) / k + move[1]]]); part, palm = (cv2.warpAffine(q2, M, (W, H), flags=cv2.INTER_NEAREST) > 0 for q2 in NB[f'{who}_{pose}']); kill = nd.binary_dilation(blade, iterations=6) | nd.binary_dilation(part, iterations=10 if (who, pose) == ('hera', 'cast') else 3); hand = palm | (hand & nd.binary_dilation(palm, iterations=5))
+    else: NB[f'{who}_{pose}'] = ((kill & ~nd.binary_dilation(blade, iterations=6)).astype(np.uint8), hand.astype(np.uint8))
+    kill &= ~(hand & ~nd.binary_dilation(blade, iterations=2)); keep = op & ~kill; R = {'guard': 60, 'idle': 60, 'walk': 44, 'down': 30, 'chop': 40}.get(pose, 27); solid = keep & ~nd.binary_dilation(hand, iterations=16); solid = nd.binary_opening(solid, iterations=3);   # 手不算，才不會把手和裙子之間的空隙也填滿
+    shut = cv2.morphologyEx(np.pad(solid, 140).astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (R * 2 + 1, R * 2 + 1)))[140:-140, 140:-140] > 0; shut |= cv2.morphologyEx(np.pad(keep, 40).astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (25, 25)))[40:-40, 40:-40] > 0; new = np.where(kill, np.where(shut, 255, 0), a[..., 3]).astype(np.float32); soft = nd.gaussian_filter(new, .9); new = np.where(nd.binary_dilation(kill, iterations=2), np.minimum(soft, 255), a[..., 3])
+    lab, k4 = nd.label(new > 60); sz = nd.sum(new > 60, lab, range(1, k4 + 1)); new = np.where(np.isin(lab, [i + 1 for i in range(k4) if sz[i] < max(sz) * .02]), 0, new)                       # 劍尖、火花的碎屑
+    mk = (kill * 255).astype(np.uint8); fill = nd.distance_transform_edt(~keep, return_distances=False, return_indices=True); rgb = a[..., :3][tuple(fill)]; rgb = np.where(keep[..., None] | ~op[..., None], a[..., :3], rgb).astype(np.uint8); rgb = np.where((nd.binary_erosion(cv2.morphologyEx((hand & keep).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((25, 25), np.uint8)) > 0, iterations=1) & kill)[..., None], patch(a[..., :3], keep & hand, kill, rgb), patch(a[..., :3], keep & ~nd.binary_dilation(hand | skin, iterations=5), kill, rgb))   # 手心的洞用手的顏色補，其餘用衣服的
+    nn = cv2.inpaint(n, mk, 5, cv2.INPAINT_TELEA)
+    Image.fromarray(np.dstack([rgb, new.clip(0, 255).astype(np.uint8)]), 'RGBA').save(f'{OUT}/{me}.{pose}.webp', quality=92, method=5, exact=True); Image.fromarray(np.dstack([nn, np.where(hand & (new > 60) & (g0[2] != 'float'), 254, 255).astype(np.uint8)]), 'RGBA').save(f'{OUT}/{me}.{pose}.n.webp', quality=92, method=5, exact=True)
+    h = q.get('rel', q.get('h', 1)); R1, R3 = (lambda p: [round(float(x), 1) for x in p]), (lambda p: [round(float(x), 3) for x in p]); done.setdefault(me, {})[pose] = {'at': R1(grip), 'to': R3(v), 'in': g0[2], 'u': round(H / 768 / h, 3), 'fist': [[*R1(f), *R3(unit(o[2:]))] for f, o in zip(fist, FIST[who][pose])]}
+if __name__ == '__main__':
+    for me in sorted(k for k in data if re.fullmatch(r'her[oa](_[a-z]+)?', k)):
+        if ONLY and me not in ONLY and not any(o.startswith(me + '_') for o in ONLY): continue
+        for pose in G['hero']: work(me, pose)
+        json.dump(done, open(book, 'w')); print(me, flush=True)
+    open(GEN, 'w', encoding='utf-8').write('// 由 art/tools/disarm.py 產生，請勿手改。每個姿勢：at 握點、to 兵器方向、in 圖層、u 每單位幾像素（1 單位＝站姿圖的 1 像素）、fist 兩隻拳頭的位置與方向；座標是該姿勢圖的像素\nexport const GRIP = ' + json.dumps(done, ensure_ascii=False) + ';\n')

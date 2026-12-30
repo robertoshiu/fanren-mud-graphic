@@ -2,6 +2,7 @@
 // 只接收「這一格要畫什麼」，不認得遊戲規則；任何錯誤都回報給舞台，舞台改用原本的畫法。
 import { picture, where } from './pack.js';
 import { tinted } from './dye.js';
+import { armed, compose } from './arms.js';
 import { PACK } from './cast.pack.js';
 import * as THREE from 'three/webgpu';
 import { Fn, pass, texture, uniform, uv, vec2, vec3, vec4, float, mix, smoothstep, max, dot, normalize, pow, sin, time, screenUV, screenCoordinate, saturate, luminance, positionLocal } from 'three/tsl';
@@ -69,14 +70,17 @@ export async function createPainter({ canvas, base = 'assets/', wasm = 'effeksee
   const sceneSet = (id) => need(`s:${id}`, [[`scenes/${id}.webp`, true], [`scenes/${id}.normal.webp`], [`scenes/${id}.depth.webp`]]);
   // 人物：站姿一檔、其餘動作一檔；每檔上半是顏色、下半是法線，載入後依 PACK 切開。透明處的底色要保留，所以不做預乘
   const slice = async (img, x, y, w, h, srgb) => {
-    const t = new THREE.Texture(await createImageBitmap(img, x, y, w, h, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }));
-    t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; return t;
+    return skin(await createImageBitmap(img, x, y, w, h, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), srgb);
+  };
+  const skin = (im, srgb) => { const t = new THREE.Texture(im); t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; return t;
   };
   const poseSet = (id, pose) => {
     const key = `c:${id}.${pose}`; used.set(group(key), performance.now()); if (ready.has(key)) return ready.get(key);
-    const part = pose === 'idle' ? 'idle' : 'moves', all = Object.keys(PACK[id] || {}).filter((p) => (p === 'idle') === (part === 'idle')), keys = all.map((p) => `c:${id}.${p}`); keys.forEach((k) => ready.set(k, null)); if (!all.includes(pose)) { ready.set(key, null); return null; }
+    const kit = armed(id), body = kit?.body || id, part = pose === 'idle' ? 'idle' : 'moves', all = Object.keys(PACK[body] || {}).filter((p) => (p === 'idle') === (part === 'idle')), keys = all.map((p) => `c:${id}.${p}`); keys.forEach((k) => ready.set(k, null)); if (!all.includes(pose)) { ready.set(key, null); return null; }
     (async () => {
-      const img = new Image(); img.src = `${base}cast/${id}.${part}.webp`; await img.decode();
+      const img = new Image(); img.src = `${base}cast/${body}.${part}.webp`; await img.decode();
+      if (kit) { const sets = []; for (const p of all) sets.push((await compose(id, p, img, base)).map((im, i) => skin(im, i === 0))); sets.forEach((s, i) => ready.set(keys[i], s)); stat.loaded++; api.onReady?.(keys[0]); if (part === 'idle') setTimeout(() => api.warm(id), 200); return; } // 主角拿著兵器：一個姿勢一個姿勢組好
+
       const sets = await Promise.all(all.map((p) => { const [x, ny, w, h] = PACK[id][p]; return Promise.all([slice(img, x, 0, w, h, true), slice(img, x, ny, w, h, false)]); }));
       sets.forEach((s, i) => ready.set(keys[i], s)); stat.loaded++; api.onReady?.(keys[0]); if (part === 'idle') setTimeout(() => api.warm(id), 200);
     })().catch(() => { setTimeout(() => keys.forEach((k) => ready.delete(k)), 4000); api.onFail?.(key); });

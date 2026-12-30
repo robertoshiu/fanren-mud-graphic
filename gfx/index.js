@@ -63,7 +63,7 @@ function start(client) {
   // 戰鬥敘述必須印得出來：圖形失敗時直接輸出原文
   const routes = {
     room: safe((d) => { stage.setRoom(d); if (d.scene?.me) stage.setMe(d.scene.me); }),
-    attire: safe((d) => stage.setMe({ wear: d.wear, wearing: d.name })),
+    attire: safe((d) => stage.setMe({ wear: d.wear, wearing: d.name, arm: d.arm || null })),
     actors: safe((d) => stage.setActors(d)),
     sky: safe((d) => stage.setSky(d)),
     vitals: safe((d) => stage.setVitals(d)),

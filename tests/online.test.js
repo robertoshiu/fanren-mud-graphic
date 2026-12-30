@@ -33,9 +33,13 @@ import { richData } from './browser/rich.mjs';
 import { ICONS } from '../online/items.gen.js';
 import { createWorld as createGfxWorld } from '../ext/index.js';
 import { auraOf } from '../gfx/boss.js';
+import { ARMORY, armOf } from '../online/armory.js';
+import { ARMS } from '../online/arms.gen.js';
+import { GRIP } from '../online/grip.gen.js';
+import { outfit } from '../online/arms.js';
 import { LOOKS, WEAR } from '../gfx/wear.js';
-import { ATTIRE } from '../online/attire.gen.js';
-import { list as attireList } from '../tools/attire.mjs';
+import { ATTIRE, WEAPONS } from '../online/attire.gen.js';
+import { arms as weaponList, list as attireList } from '../tools/attire.mjs';
 import { attireOf } from '../gfx/attire.js';
 import { PACK } from '../online/cast.pack.js';
 import { createWorld } from '../core/fanren-index.js';
@@ -227,9 +231,19 @@ test('主角換裝：每件身體護具都有對應，七套造型男女各九�
   const tone = (wear) => attireOf({ kind: 'player', name: '甲', tier: 1, wear }).main, some = ['qing', 'can', 'xuan', 'bing', 'jin', 'xian', 'ming', 'ziwei'].map((k) => tone(Object.keys(WEAR).find((id) => WEAR[id][0] === k))); assert.equal(new Set([tone(null), ...some]).size, 9);
 });
 test('主角換裝：穿上、換下當場通知畫面，場景資料也帶著', async () => {
-  const w = makeWorld({ seed: 5 }), { s, player: p } = await createPlayer(w, { id: 'dressa', name: '厲飛雨' }), got = []; s.conn.panels = true; s.conn.data = (t, d) => { if (t === 'attire') got.push(d); };
+  const w = makeWorld({ seed: 5 }), { s, player: p } = await createPlayer(w, { id: 'dressa', name: '厲飛雨' }), got = []; s.conn.panels = true; s.conn.data = (t, d) => { if (t === 'attire') got.push({ wear: d.wear, name: d.name }); };
   assert.equal(w.d.view.scene(p).me.wear, p.equip.body?.protoId || null); const it = w.clone('renjie/sj-rj-t1-body'); it.moveTo(p); await s.input('remove all'); got.length = 0;
   await s.input(`wear ${it.name}`); assert.deepEqual(got.at(-1), { wear: 'renjie/sj-rj-t1-body', name: '青布道袍' }); assert.equal(w.d.view.scene(p).me.wear, 'renjie/sj-rj-t1-body'); const n = got.length; await s.input('look'); assert.equal(got.length, n, '沒換就不重送'); await s.input(`remove ${it.name}`); assert.deepEqual(got.at(-1), { wear: null, name: null });
+});
+test('主角兵器：161 件都有造型、每個姿勢都有握點、組合後的畫布放得下', () => {
+  const w = createGfxWorld({ logger() {} }), all = [...w.protos].filter(([, p]) => p.weapon?.skill), hold = { sword: /^(sw_|x_zhanling)/, blade: /^(bl_|st_halberd|x_banner)/, staff: /^(st_|x_(pingtian|baling|hammer|spear))/, whip: /^wh_/, spells: /^(wa_|x_(fan|drum|gourd|wheel2?|orb|banner))/, unarmed: /^(ga_|x_ring)/ };
+  assert.equal(all.length, 161); for (const id of Object.keys(ARMORY)) assert.ok(all.some(([k]) => k === id), `${id} 不是引擎裡的兵器`); assert.deepEqual(WEAPONS, weaponList(), '兵器清單過期，請重跑 node tools/attire.mjs');
+  const seen = new Map(), used = new Set(); for (const [id, p] of all) { const a = ARMORY[id]; assert.ok(a, `${p.name}（${id}）沒有對應造型`); assert.match(a[0], hold[p.weapon.skill], `${p.name} 的造型與類別不符`); assert.ok(ARMS[a[0]], a[0]); used.add(a[0]); const k = a.join('|'), was = seen.get(k); assert.ok(!was || was === p.name, `${p.name} 和 ${was} 長得一模一樣`); seen.set(k, p.name); if (a[1]) assert.ok(a[1].every((v) => v >= 0.5 && v <= 1.6), id); }
+  assert.deepEqual(Object.keys(ARMS).filter((k) => !used.has(k)), [], '有畫了沒用到的兵器'); assert.equal(armOf(null), null); assert.deepEqual(armOf({ id: '新兵器', cat: 'staff' }), ['st_iron']); assert.equal(armOf({ id: '怪東西', cat: '沒這類' }), null);
+  const bodies = Object.keys(CAST).filter((id) => /^her[oa](_[a-z]+)?$/.test(id)); assert.equal(bodies.length, 16); assert.deepEqual(Object.keys(GRIP).sort(), bodies.sort());
+  for (const b of bodies) for (const p of Object.keys(CAST[b].poses)) { const g = GRIP[b][p], [, , W, H] = PACK[b][p]; assert.ok(g.at[0] > -10 && g.at[0] < W + 10 && g.at[1] > -10 && g.at[1] < H + 10, `${b} ${p} 握點在圖外`); assert.ok(Math.abs(Math.hypot(...g.to) - 1) < 0.01 && g.fist.length >= 1 && g.u > 0.8 && g.u < 2.2, `${b} ${p}`); }
+  for (const b of ['hero', 'hera_ziwei']) for (const look of Object.keys(ARMS)) { const id = outfit({ id: b }, [look]), c = CAST[id], o = CAST[b]; assert.equal(outfit({ id: b }, [look]), id); assert.equal(c.poses.idle.h, o.poses.idle.h, `${id} 站姿高度不能變`); assert.ok(c.face[0] >= o.face[0] - 1e-6 && c.face[1] === o.face[1]); for (const p of Object.keys(o.poses)) assert.ok(c.poses[p].h >= o.poses[p].h - 1e-6 && c.poses[p].h < o.poses[p].h * 2.6 && c.poses[p].foot > 0 && c.poses[p].foot < 1, `${id} ${p} ${c.poses[p].h}`); }
+  assert.equal(outfit({ id: 'hero' }, null), 'hero'); assert.notEqual(outfit({ id: 'hero', dye: [0.7, 1.9, 1.5] }, null), 'hero'); assert.ok(has('arms.webp'));
 });
 test('人物與場景素材不超過規格上限', () => {
   const kb = (d) => fs.readdirSync(path.join(DIR, d)).reduce((n, f) => n + fs.statSync(path.join(DIR, d, f)).size, 0) / 1024;

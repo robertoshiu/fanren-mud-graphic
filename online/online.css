@@ -66,6 +66,7 @@ dialog.cx .cx-mark[aria-pressed="true"] { background: #b23a2a; border-color: #b2
 .cx-said { margin: 0; min-height: 1.4em; font-size: 14px; color: #ffe3a0; }
 .cx-bar { grid-area: bar; display: flex; align-items: center; justify-content: center; gap: 10px 18px; flex-wrap: wrap; padding: 10px 16px; background: #12181d; }
 .cx-acts, .cx-opts { display: flex; gap: 6px; }
+dialog.cx .cx-arm { max-width: 11em; padding: 0 8px; min-height: 40px; border: 1px solid #55636b; border-radius: 6px; background: #1b252b; color: #efe9da; font: inherit; }
 dialog.cx .cx-step { font: 28px/1 var(--serif); padding: 0 16px 4px; border-color: transparent; }
 .cx-strip { grid-area: strip; display: flex; gap: 8px; overflow-x: auto; padding: 8px 16px max(12px, env(safe-area-inset-bottom)); scrollbar-width: thin; scrollbar-color: #46525b transparent; }
 dialog.cx .cx-item { flex: 0 0 84px; min-height: 0; padding: 0; border: 0; border-radius: 4px; display: grid; gap: 3px; justify-items: center; position: relative; }

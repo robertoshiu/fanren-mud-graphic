@@ -11,7 +11,8 @@ import { createAbode } from './cave/index.js';
 import { createRelics } from './relic/index.js';
 import { createRites } from './rite/index.js';
 import { createSpells, melee, wants } from './spells.js';
-import { createDress, stain } from './dress.js';
+import { createDress } from './dress.js';
+import * as Arms from './arms.js';
 import { CAST, castOf, dyeOf, EFFECTS, isLead, RAISE, sceneOf } from './catalog.js';
 
 const Q = new URLSearchParams(location.search), base = new URL('.', import.meta.url).href;
@@ -43,7 +44,7 @@ async function start() {
   };
   painter.onFail = () => { gave = true; pending(false); };
 
-  const dress = createDress({ painter, me: () => stage.view.me }), who = (a, ref) => (ref === 'me' || a.kind === 'player' ? dress.now().id : castOf(a, ref)), dyed = (a, ref, id) => stain(painter.image(id), id, ref === 'me' || a.kind === 'player' ? dress.now().dye : null);
+  const dress = createDress({ painter, me: () => stage.view.me }), who = (a, ref) => (ref === 'me' || a.kind === 'player' ? dress.now().id : castOf(a, ref));
   const layer = {
     on: false, painter, fallMs: FALL_MS,
     leave(dir) { walk = dir && !stage.settings?.still ? { dx: dir[0], dy: dir[1], t0: performance.now() } : null; },
@@ -63,7 +64,7 @@ async function start() {
       if (!painter.has(id)) { painter.warm(id); if (gave) return null; } // 剛加入的人原畫還沒到：先不畫，寧可晚一拍也不閃出程式人偶
       // 同一種妖獸：大小與前後各有不同，不像複製貼上（依代號決定，每次都一樣）
       const n = a.shape === 'beast' ? [...String(ref)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) : 0, vary = n ? ((n >> 3) % 21 - 10) / 100 : 0;
-      const scale = (a.rank === 'boss' ? 1.14 : a.rank === 'elite' ? 1.06 : 1) * (1 + vary); return { id, scale, tall: scale * CAST[id].tall + CAST[id].fly, dye: ref === 'me' ? dress.now().dye : a.look || isLead(a.name) ? null : dyeOf(a.name), near: n ? ((n >> 9) % 9) / 100 : 0 };
+      const scale = (a.rank === 'boss' ? 1.14 : a.rank === 'elite' ? 1.06 : 1) * (1 + vary); return { id, scale, tall: scale * CAST[id].tall + CAST[id].fly, dye: ref === 'me' || a.look || isLead(a.name) ? null : dyeOf(a.name), near: n ? ((n >> 9) % 9) / 100 : 0 };
     },
     render({ V, figures, sky, dim, shake, still, look }) {
       if (codex.on || flight?.on || abode?.on || relics?.on || rites?.on) return; // 畫布借給圖鑑或立體舞台了
@@ -76,20 +77,20 @@ async function start() {
     },
     // 頭像：宣紙底，裁自待機圖
     face(c, a, ref, px) {
-      const id = who(a, ref), img = id && dyed(a, ref, id); if (!img) { if (id) painter.warm(id); return false; }
-      const n = Math.round(px * Math.min(2, devicePixelRatio || 1)), key = `${id}|${ref === 'me' ? dress.now().dye || '' : ''}|${n}`; if (c.dataset.art === key) return true;
+      const id = who(a, ref), img = id && painter.image(id); if (!img) { if (id) painter.warm(id); return false; }
+      const n = Math.round(px * Math.min(2, devicePixelRatio || 1)), key = `${id}|${n}`; if (c.dataset.art === key) return true;
       c.dataset.art = key; delete c.dataset.k; c.width = c.height = n; const x = c.getContext('2d'), [fx, fy, fs] = CAST[id].face, H = img.height, s = fs * H;
       const g = x.createRadialGradient(n * 0.5, n * 0.4, 0, n * 0.5, n * 0.5, n * 0.75); g.addColorStop(0, '#e6e4db'); g.addColorStop(1, '#9fa3a2'); x.fillStyle = g; x.fillRect(0, 0, n, n);
       x.imageSmoothingQuality = 'high'; x.drawImage(img, fx * H - s / 2, fy * H - s / 2, s, s, 0, 0, n, n); return true;
     },
     // 立繪：整張人物放在所在場景前
     card(a, ref) {
-      const id = who(a, ref); let img = id && dyed(a, ref, id); if (!id || (!img && gave)) return false; if (!img) painter.warm(id);
+      const id = who(a, ref); let img = id && painter.image(id); if (!id || (!img && gave)) return false; if (!img) painter.warm(id);
       const d = document.createElement('dialog'), c = document.createElement('canvas'), h = document.createElement('h2'), s = document.createElement('p'), b = document.createElement('button'), back = painter.sceneImage(room?.art || 'yard');
       d.className = 'paint-card'; h.textContent = a.name || '你'; s.textContent = [a.title, a.level ? `Lv${a.level}` : ''].filter(Boolean).join('　'); b.type = 'button'; b.textContent = '關閉'; b.onclick = () => d.close();
       c.width = 720; c.height = 960; c.setAttribute('role', 'img'); c.setAttribute('aria-label', `${h.textContent}的立繪`); const x = c.getContext('2d'); x.fillStyle = '#dcdbd3'; x.fillRect(0, 0, 720, 960);
       if (back) { x.globalAlpha = 0.42; const k = 960 / back.height * 1.25; x.drawImage(back, 360 - back.width * k * 0.52, -60, back.width * k, back.height * k); x.globalAlpha = 1; }
-      const paint = () => { img = dyed(a, ref, id); if (!img) { if (d.isConnected) setTimeout(paint, 200); return; } const k = Math.min(880 / img.height, 680 / img.width); x.imageSmoothingQuality = 'high'; x.drawImage(img, 360 - img.width * k / 2, 930 - img.height * k, img.width * k, img.height * k); };
+      const paint = () => { img = painter.image(id); if (!img) { if (d.isConnected) setTimeout(paint, 200); return; } const k = Math.min(880 / img.height, 680 / img.width); x.imageSmoothingQuality = 'high'; x.drawImage(img, 360 - img.width * k / 2, 930 - img.height * k, img.width * k, img.height * k); };
       d.append(c, h, s, b); d.addEventListener('click', (e) => { if (e.target === d) d.close(); }); d.addEventListener('close', () => d.remove()); document.body.append(d); d.showModal(); paint(); return true;
     },
     // 出手的特效：在刀光該出現的那一刻播一次。回傳 true 表示不必再畫程式刀光
@@ -125,7 +126,7 @@ async function start() {
   // 場景以外的人物（頭像、立繪、首領登場、儀式）一律用原畫；圖沒到先留白
   stage.setSkin((ctx, a, { x, y, size, dir = 1, alpha = 1, rot = 0, pose, shadow = true, bust = false, fit = null }) => {
     const id = who(a, a.kind === 'player' ? 'me' : a.ref || '@'); if (!id) return false;
-    const img = dyed(a, a.kind === 'player' ? 'me' : a.ref, id); if (!img) { painter.warm(id); return gave ? false : 'wait'; }
+    const img = painter.image(id); if (!img) { painter.warm(id); return gave ? false : 'wait'; }
     if (fit && img.width / img.height > 0.85) {                            // 首領登場：寬的（獸、巨物）整隻放進畫面
       const k = Math.min(fit.w / img.width, fit.h / img.height); ctx.save(); ctx.globalAlpha *= alpha; ctx.imageSmoothingQuality = 'high'; ctx.translate(fit.x, fit.y); ctx.scale(dir * k, k); ctx.drawImage(img, -img.width / 2, -img.height / 2); ctx.restore(); return true;
     }
@@ -159,7 +160,7 @@ async function start() {
   relics = createRelics({ painter, client: window.FANREN_CLIENT, gfx: G, base, warm: (d) => rites.warm(d), ...lendCanvas }); G.setTreasureView?.((it) => { relics.open(it); return true; });
   { const b = Object.assign(document.createElement('button'), { type: 'button', id: 'relics-login', className: 'hero-link', textContent: '法寶與儀式' }); b.addEventListener('click', () => relics.open(null, { sample: true })); document.getElementById('abode-login')?.after(b); }
   if (location.hash === '#relics') relics.open(null, { sample: true });
-  window.FANREN_ART = { dress, layer, painter, codex, spells, flight, abode, relics, rites };
+  window.FANREN_ART = { dress, arms: { ...Arms, CAST }, layer, painter, codex, spells, flight, abode, relics, rites };
 }
 startTitle({ base, still: stage?.settings?.still });
 if (window.FANREN_GFX?.setItemSkin) startItems({ base, gfx: window.FANREN_GFX }).then(async (it) => { window.FANREN_ITEMS = it; it.panels = await startPanels({ base, items: it }); }).catch((e) => console.warn('[online] 物品原畫沒有載入，沿用原本圖示', e.message)); // 與場景繪圖層無關，沒有 WebGL 也能用

@@ -1,0 +1,363 @@
+[
+ {
+  "id": "ar_sw_wood",
+  "w": 1152,
+  "h": 320,
+  "seed": 4100,
+  "prompt": "Paint this weapon with exactly the silhouette, proportions and position of the reference sketch, turning the flat sketch into finished artwork: a Chinese jian, straight narrow double-edged blade, small cloud-shaped guard whose two lobes lean towards the blade, short slim grip and flat rounded pommel: a training sword carved from one piece of reddish peach wood, matte wood grain, no metal. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing.",
+  "ref": [
+   "../../.work/paint/sk_jian.png"
+  ],
+  "refmax": 768
+ },
+ {
+  "id": "ar_sw_steel",
+  "w": 1152,
+  "h": 320,
+  "seed": 4101,
+  "prompt": "Paint this weapon with exactly the silhouette, proportions and position of the reference sketch, turning the flat sketch into finished artwork: a Chinese jian, straight narrow double-edged blade, small cloud-shaped guard whose two lobes lean towards the blade, short slim grip and flat rounded pommel: plain polished steel blade, simple bronze guard, black wrapped grip. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing.",
+  "ref": [
+   "../../.work/paint/sk_jian.png"
+  ],
+  "refmax": 768
+ },
+ {
+  "id": "ar_sw_jade",
+  "w": 1152,
+  "h": 320,
+  "seed": 4102,
+  "prompt": "Paint this weapon with exactly the silhouette, proportions and position of the reference sketch, turning the flat sketch into finished artwork: a Chinese jian, straight narrow double-edged blade, small cloud-shaped guard whose two lobes lean towards the blade, short slim grip and flat rounded pommel: translucent jade-green blade glowing softly, grip shaped like a green bamboo stem with joints, small bronze guard. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing.",
+  "ref": [
+   "../../.work/paint/sk_jian.png"
+  ],
+  "refmax": 768
+ },
+ {
+  "id": "ar_sw_rune",
+  "w": 1152,
+  "h": 320,
+  "seed": 4103,
+  "prompt": "Paint this weapon with exactly the silhouette, proportions and position of the reference sketch, turning the flat sketch into finished artwork: a Chinese jian, straight narrow double-edged blade, small cloud-shaped guard whose two lobes lean towards the blade, short slim grip and flat rounded pommel: bright silver blade with a line of softly glowing pale blue cloud engraving along the middle, silver guard, dark blue grip. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing.",
+  "ref": [
+   "../../.work/paint/sk_jian.png"
+  ],
+  "refmax": 768
+ },
+ {
+  "id": "ar_sw_thunder",
+  "w": 1152,
+  "h": 320,
+  "seed": 4104,
+  "prompt": "Paint this weapon with exactly the silhouette, proportions and position of the reference sketch, turning the flat sketch into finished artwork: a Chinese jian, straight narrow double-edged blade, small cloud-shaped guard whose two lobes lean towards the blade, short slim grip and flat rounded pommel: golden bamboo-jointed blade with thin violet lightning crackling along it, dark gold guard, purple grip. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing.",
+  "ref": [
+   "../../.work/paint/sk_jian.png"
+  ],
+  "refmax": 768
+ },
+ {
+  "id": "ar_sw_ice",
+  "w": 1152,
+  "h": 320,
+  "seed": 4105,
+  "prompt": "Paint this weapon with exactly the silhouette, proportions and position of the reference sketch, turning the flat sketch into finished artwork: a Chinese jian, straight narrow double-edged blade, small cloud-shaped guard whose two lobes lean towards the blade, short slim grip and flat rounded pommel: blade of clear pale blue ice crystal with frosty facets, silver guard, white grip. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing.",
+  "ref": [
+   "../../.work/paint/sk_jian.png"
+  ],
+  "refmax": 768
+ },
+ {
+  "id": "ar_sw_gold",
+  "w": 1152,
+  "h": 320,
+  "seed": 4106,
+  "prompt": "Paint this weapon with exactly the silhouette, proportions and position of the reference sketch, turning the flat sketch into finished artwork: a Chinese jian, straight narrow double-edged blade, small cloud-shaped guard whose two lobes lean towards the blade, short slim grip and flat rounded pommel: radiant polished gold blade with a bright white edge, ornate gold guard, crimson grip. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing.",
+  "ref": [
+   "../../.work/paint/sk_jian.png"
+  ],
+  "refmax": 768
+ },
+ {
+  "id": "ar_sw_dark",
+  "w": 1152,
+  "h": 320,
+  "seed": 4107,
+  "prompt": "Paint this weapon with exactly the silhouette, proportions and position of the reference sketch, turning the flat sketch into finished artwork: a Chinese jian, straight narrow double-edged blade, small cloud-shaped guard whose two lobes lean towards the blade, short slim grip and flat rounded pommel: black iron blade split by one glowing crimson crack along the middle, dark bronze guard, black grip. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing.",
+  "ref": [
+   "../../.work/paint/sk_jian.png"
+  ],
+  "refmax": 768
+ },
+ {
+  "id": "ar_sw_dao",
+  "w": 1152,
+  "h": 320,
+  "seed": 4108,
+  "prompt": "Paint this weapon with exactly the silhouette, proportions and position of the reference sketch, turning the flat sketch into finished artwork: a Chinese jian, straight narrow double-edged blade, small cloud-shaped guard whose two lobes lean towards the blade, short slim grip and flat rounded pommel: white-gold blade whose surface holds a deep night sky with tiny stars, gold cloud guard, white jade grip. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing.",
+  "ref": [
+   "../../.work/paint/sk_jian.png"
+  ],
+  "refmax": 768
+ },
+ {
+  "id": "ar_bl_iron",
+  "w": 1152,
+  "h": 384,
+  "seed": 4109,
+  "prompt": "Paint this weapon with exactly the silhouette, proportions and position of the reference sketch, turning the flat sketch into finished artwork: a Chinese oxtail dao, single-edged blade that grows wider towards an upswept tip, small oval guard, short grip ending in a ring pommel: plain dark iron blade with a bright ground edge, iron guard, brown cloth grip. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing.",
+  "ref": [
+   "../../.work/paint/sk_dao.png"
+  ],
+  "refmax": 768
+ },
+ {
+  "id": "ar_bl_frost",
+  "w": 1152,
+  "h": 384,
+  "seed": 4110,
+  "prompt": "Paint this weapon with exactly the silhouette, proportions and position of the reference sketch, turning the flat sketch into finished artwork: a Chinese oxtail dao, single-edged blade that grows wider towards an upswept tip, small oval guard, short grip ending in a ring pommel: slim silver-white blade with frost pattern and a pale moonlight sheen, silver guard, blue grip. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing.",
+  "ref": [
+   "../../.work/paint/sk_dao.png"
+  ],
+  "refmax": 768
+ },
+ {
+  "id": "ar_bl_magic",
+  "w": 1152,
+  "h": 384,
+  "seed": 4111,
+  "prompt": "Paint this weapon with exactly the silhouette, proportions and position of the reference sketch, turning the flat sketch into finished artwork: a Chinese oxtail dao, single-edged blade that grows wider towards an upswept tip, small oval guard, short grip ending in a ring pommel: black iron blade with glowing violet veins, dark iron guard, black grip. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing.",
+  "ref": [
+   "../../.work/paint/sk_dao.png"
+  ],
+  "refmax": 768
+ },
+ {
+  "id": "ar_bl_blood",
+  "w": 1152,
+  "h": 384,
+  "seed": 4112,
+  "prompt": "Paint this weapon with exactly the silhouette, proportions and position of the reference sketch, turning the flat sketch into finished artwork: a Chinese oxtail dao, single-edged blade that grows wider towards an upswept tip, small oval guard, short grip ending in a ring pommel: dark red blade with a jagged back and a bright scarlet edge, bone guard, black grip. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing.",
+  "ref": [
+   "../../.work/paint/sk_dao.png"
+  ],
+  "refmax": 768
+ },
+ {
+  "id": "ar_bl_dragon",
+  "w": 1152,
+  "h": 384,
+  "seed": 4113,
+  "prompt": "Paint this weapon with exactly the silhouette, proportions and position of the reference sketch, turning the flat sketch into finished artwork: a Chinese oxtail dao, single-edged blade that grows wider towards an upswept tip, small oval guard, short grip ending in a ring pommel: heavy bluish-green steel blade with a coiling dragon engraved along it, gold dragon-mouth guard, dark green grip. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing.",
+  "ref": [
+   "../../.work/paint/sk_dao.png"
+  ],
+  "refmax": 768
+ },
+ {
+  "id": "ar_bl_gold",
+  "w": 1152,
+  "h": 384,
+  "seed": 4114,
+  "prompt": "Paint this weapon with exactly the silhouette, proportions and position of the reference sketch, turning the flat sketch into finished artwork: a Chinese oxtail dao, single-edged blade that grows wider towards an upswept tip, small oval guard, short grip ending in a ring pommel: broad shining gold blade with a white-hot edge and cloud engraving, ornate gold guard, white grip. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing.",
+  "ref": [
+   "../../.work/paint/sk_dao.png"
+  ],
+  "refmax": 768
+ },
+ {
+  "id": "ar_bl_dagger",
+  "w": 1152,
+  "h": 384,
+  "seed": 4115,
+  "prompt": "A short Chinese dagger with a straight pointed black iron blade that seems to swallow the light, a faint violet edge, small dark guard and black grip. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing."
+ },
+ {
+  "id": "ar_st_wood",
+  "w": 1408,
+  "h": 256,
+  "seed": 4116,
+  "prompt": "Paint this weapon with exactly the silhouette, proportions and position of the reference sketch, turning the flat sketch into finished artwork: a long Chinese fighting staff, one straight pole of the same thickness from end to end, symmetrical, metal bands at both ends, no handle: plain brown jujube wood, slightly worn, visible grain. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing.",
+  "ref": [
+   "../../.work/paint/sk_staff.png"
+  ],
+  "refmax": 768
+ },
+ {
+  "id": "ar_st_iron",
+  "w": 1408,
+  "h": 256,
+  "seed": 4117,
+  "prompt": "Paint this weapon with exactly the silhouette, proportions and position of the reference sketch, turning the flat sketch into finished artwork: a long Chinese fighting staff, one straight pole of the same thickness from end to end, symmetrical, metal bands at both ends, no handle: dark iron with carved rings and a steel cap on each end. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing.",
+  "ref": [
+   "../../.work/paint/sk_staff.png"
+  ],
+  "refmax": 768
+ },
+ {
+  "id": "ar_st_gold",
+  "w": 1408,
+  "h": 256,
+  "seed": 4118,
+  "prompt": "Paint this weapon with exactly the silhouette, proportions and position of the reference sketch, turning the flat sketch into finished artwork: a long Chinese fighting staff, one straight pole of the same thickness from end to end, symmetrical, metal bands at both ends, no handle: deep black lacquer with broad engraved gold bands at both ends and the middle. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing.",
+  "ref": [
+   "../../.work/paint/sk_staff.png"
+  ],
+  "refmax": 768
+ },
+ {
+  "id": "ar_st_thunder",
+  "w": 1408,
+  "h": 256,
+  "seed": 4119,
+  "prompt": "Paint this weapon with exactly the silhouette, proportions and position of the reference sketch, turning the flat sketch into finished artwork: a long Chinese fighting staff, one straight pole of the same thickness from end to end, symmetrical, metal bands at both ends, no handle: dark violet metal with silver end caps and thin blue-white lightning running along it. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing.",
+  "ref": [
+   "../../.work/paint/sk_staff.png"
+  ],
+  "refmax": 768
+ },
+ {
+  "id": "ar_st_dao",
+  "w": 1408,
+  "h": 256,
+  "seed": 4120,
+  "prompt": "Paint this weapon with exactly the silhouette, proportions and position of the reference sketch, turning the flat sketch into finished artwork: a long Chinese fighting staff, one straight pole of the same thickness from end to end, symmetrical, metal bands at both ends, no handle: white jade with gold cloud caps on both ends and faint golden light flowing inside. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing.",
+  "ref": [
+   "../../.work/paint/sk_staff.png"
+  ],
+  "refmax": 768
+ },
+ {
+  "id": "ar_st_root",
+  "w": 1408,
+  "h": 256,
+  "seed": 4121,
+  "prompt": "A long gnarled but nearly straight Daoist walking staff of living pale wood, a few small green leaves near the top at the right, rough natural bark. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing."
+ },
+ {
+  "id": "ar_st_halberd",
+  "w": 1408,
+  "h": 384,
+  "seed": 4122,
+  "prompt": "Paint this weapon with exactly the silhouette, proportions and position of the reference sketch, turning the flat sketch into finished artwork: a Chinese ji halberd, one long straight dark pole, at the right end a spear point with one crescent side blade below it, dark red and black metal with thin gold lines, a small red tassel below the blade. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing.",
+  "ref": [
+   "../../.work/paint/sk_ji.png"
+  ],
+  "refmax": 768
+ },
+ {
+  "id": "ar_wh_hemp",
+  "w": 1152,
+  "h": 512,
+  "seed": 4123,
+  "prompt": "A Chinese soft whip: a short straight handle at the far left, then a long flexible lash flowing to the right in one gentle shallow S wave and tapering to a thin end: braided tan hemp rope with a wooden handle. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing."
+ },
+ {
+  "id": "ar_wh_chain",
+  "w": 1152,
+  "h": 512,
+  "seed": 4124,
+  "prompt": "A Chinese soft whip: a short straight handle at the far left, then a long flexible lash flowing to the right in one gentle shallow S wave and tapering to a thin end: fine dark iron chain with small glowing teal links, black handle. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing."
+ },
+ {
+  "id": "ar_wh_ice",
+  "w": 1152,
+  "h": 512,
+  "seed": 4125,
+  "prompt": "Paint this weapon with exactly the silhouette, proportions and position of the reference sketch, turning the flat sketch into finished artwork: a flexible whip made of many small linked pale blue ice crystals getting smaller towards the end, short silver handle. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing.",
+  "ref": [
+   "../../.work/paint/sk_suo.png"
+  ],
+  "refmax": 768
+ },
+ {
+  "id": "ar_wh_vine",
+  "w": 1152,
+  "h": 512,
+  "seed": 4126,
+  "prompt": "A Chinese soft whip: a short straight handle at the far left, then a long flexible lash flowing to the right in one gentle shallow S wave and tapering to a thin end: a living green vine with small leaves, handle of twisted root. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing."
+ },
+ {
+  "id": "ar_wh_dragon",
+  "w": 1152,
+  "h": 512,
+  "seed": 4127,
+  "prompt": "A Chinese soft whip: a short straight handle at the far left, then a long flexible lash flowing to the right in one gentle shallow S wave and tapering to a thin end: golden scaled cord like a slender dragon tail, handle shaped like a dragon head. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing."
+ },
+ {
+  "id": "ar_wa_wood",
+  "w": 1152,
+  "h": 384,
+  "seed": 4128,
+  "prompt": "A slender Chinese Daoist sceptre staff about as long as an arm, thin straight shaft, plain end at the left and an ornate head at the right: natural brown wood, the head holds a small pale green crystal between curling roots. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing."
+ },
+ {
+  "id": "ar_wa_rune",
+  "w": 1152,
+  "h": 384,
+  "seed": 4129,
+  "prompt": "A slender Chinese Daoist sceptre staff about as long as an arm, thin straight shaft, plain end at the left and an ornate head at the right: dark blue lacquer with silver inlay, the head is a silver ring holding a floating blue crystal. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing."
+ },
+ {
+  "id": "ar_wa_fire",
+  "w": 1152,
+  "h": 384,
+  "seed": 4130,
+  "prompt": "A slender Chinese Daoist sceptre staff about as long as an arm, thin straight shaft, plain end at the left and an ornate head at the right: dark red lacquer, the head is a bronze flame shape around a glowing orange pearl. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing."
+ },
+ {
+  "id": "ar_wa_thunder",
+  "w": 1152,
+  "h": 384,
+  "seed": 4131,
+  "prompt": "A slender Chinese Daoist sceptre staff about as long as an arm, thin straight shaft, plain end at the left and an ornate head at the right: violet metal, the head is a pronged bronze thunder pestle with small blue-white sparks. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing."
+ },
+ {
+  "id": "ar_wa_dao",
+  "w": 1152,
+  "h": 384,
+  "seed": 4132,
+  "prompt": "A slender Chinese Daoist sceptre staff about as long as an arm, thin straight shaft, plain end at the left and an ornate head at the right: white jade shaft with gold rings, the head is a small golden wheel with a bright white pearl in its centre. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing."
+ },
+ {
+  "id": "ar_ga_cloth",
+  "w": 704,
+  "h": 512,
+  "seed": 4133,
+  "prompt": "A single armoured fist gauntlet, closed fist with knuckles at the right and a short forearm cuff at the left, side view, compact: grey cloth wraps with leather straps over the knuckles. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing."
+ },
+ {
+  "id": "ar_ga_iron",
+  "w": 704,
+  "h": 512,
+  "seed": 4134,
+  "prompt": "A single armoured fist gauntlet, closed fist with knuckles at the right and a short forearm cuff at the left, side view, compact: dark forged iron plates with short blunt studs on the knuckles. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing."
+ },
+ {
+  "id": "ar_ga_gold",
+  "w": 704,
+  "h": 512,
+  "seed": 4135,
+  "prompt": "A single armoured fist gauntlet, closed fist with knuckles at the right and a short forearm cuff at the left, side view, compact: polished black iron and gold plates with cloud engraving. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing."
+ },
+ {
+  "id": "ar_ga_mist",
+  "w": 704,
+  "h": 512,
+  "seed": 4136,
+  "prompt": "A single armoured fist gauntlet, closed fist with knuckles at the right and a short forearm cuff at the left, side view, compact: pale blue jade plates with silver edges and a thin wisp of white mist. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing."
+ },
+ {
+  "id": "ar_ga_dao",
+  "w": 704,
+  "h": 512,
+  "seed": 4137,
+  "prompt": "A single armoured fist gauntlet, closed fist with knuckles at the right and a short forearm cuff at the left, side view, compact: white jade and gold plates with a small glowing white gem on the back of the hand. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing."
+ },
+ {
+  "id": "ar_ga_ring",
+  "w": 704,
+  "h": 512,
+  "seed": 4138,
+  "prompt": "One thick heavy round golden bangle standing upright, seen almost from the front as a wide circular ring with a large round empty hole through the middle, engraved cloud pattern, polished gold with soft highlights. Refined Chinese ink wash and gouache game item art, crisp dark ink contour. Whole ring visible with margin, plain flat light grey background, no shadow. No text."
+ }
+]

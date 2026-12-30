@@ -92307,15 +92307,15 @@ const neighboursOf = (w, room) => [...new Set(Object.values(room?.exits || {}))]
 
 function withNeighbours(w) {
   const view = w.d.view;
-  return Object.assign(Object.create(view), { scene(p) { const s = view.scene.call(this, p); return s && { ...s, me: { ...s.me, wear: wornOf(p).wear }, near: neighboursOf(w, p.room?.()) }; } });
+  return Object.assign(Object.create(view), { scene(p) { const s = view.scene.call(this, p); return s && { ...s, me: { ...s.me, ...((q) => ({ wear: q.wear, arm: q.arm }))(wornOf(p)) }, near: neighboursOf(w, p.room?.()) }; } });
 }
 
 Object.defineProperty(__exports, "neighboursOf", { enumerable: true, get: () => neighboursOf });
 Object.defineProperty(__exports, "withNeighbours", { enumerable: true, get: () => withNeighbours });
 };
 __defs["ext/daemons/attire.js"] = function (__exports, __require) {
-// 身上穿的衣甲：線上版據此替主角換裝，離線版據此換衣色。掛在分頁資料上，引擎只在內容有變時才送。
-const wornOf = (p) => ({ wear: p?.equip?.body?.protoId || null, name: p?.equip?.body?.name || null });
+// 身上穿的衣甲與手上的兵器：線上版據此替主角換裝，離線版據此換衣色。掛在分頁資料上，引擎只在內容有變時才送。
+const wornOf = (p) => { const it = p?.weapon?.(); return { wear: p?.equip?.body?.protoId || null, name: p?.equip?.body?.name || null, arm: it?.weapon ? { id: it.protoId, cat: it.weapon.skill, name: it.name } : null }; };
 
 Object.defineProperty(__exports, "wornOf", { enumerable: true, get: () => wornOf });
 };
@@ -97454,7 +97454,7 @@ function start(client) {
 
   const routes = {
     room: safe((d) => { stage.setRoom(d); if (d.scene?.me) stage.setMe(d.scene.me); }),
-    attire: safe((d) => stage.setMe({ wear: d.wear, wearing: d.name })),
+    attire: safe((d) => stage.setMe({ wear: d.wear, wearing: d.name, arm: d.arm || null })),
     actors: safe((d) => stage.setActors(d)),
     sky: safe((d) => stage.setSky(d)),
     vitals: safe((d) => stage.setVitals(d)),
