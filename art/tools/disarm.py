@@ -5,7 +5,7 @@ import json, os, re, sys
 import cv2, numpy as np
 from PIL import Image
 from scipy import ndimage as nd
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from align import crop_of, place; from grip import BACK, EXTRA, FIST, G, GUARD, PALM, TIP, ZONE
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from align import crop_of, place; from grip import BACK, EXTRA, FIST, G, GUARD, PALM, TIP, WIPE, ZONE
 SRC, BASE, SUIT, OUT, GEN = sys.argv[1:6]; ONLY = set(sys.argv[6:]); os.makedirs(OUT, exist_ok=True); data = json.load(open(f'{SRC}/cast.json')); box = json.load(open(f'{SRC}/dress.json')); book = os.environ.get('BOOK') or f'{OUT}/grip.json'; done = json.load(open(book)) if os.path.exists(book) else {}
 FLIP = {'hero_hurt', 'hera_hurt'}; unit = lambda v: np.array(v, float) / np.hypot(*v)
 def green(a): r, g, b = (a[..., i].astype(int) for i in range(3)); return (a[..., 3] > 110) & (g > r + 14) & (g > b + 3)
@@ -96,8 +96,9 @@ def work(me, pose):
         to9 = to if look else (lambda p: np.asarray(p, float)); K9 = kb / k if look else 1
         for cx, cy, rx, ry in ZONE[who, pose]: c9 = to9((cx, cy)); r9 = np.hypot((xx - c9[0]) / (rx * K9), (yy - c9[1]) / (ry * K9)); z9 = np.maximum(z9, np.clip((1 - r9) * min(rx, ry) * K9 / 11, 0, 1).astype(np.float32))
         z9 = z9 * z9 * (3 - 2 * z9); src9, al9 = got9; s9 = src9.astype(np.float32); ring = (z9 > 0) & (z9 < .9) & op & ~kill & (al9 > .9); g9 = np.clip((rgb[ring].astype(np.float32).mean(0) + 6) / (s9[ring].mean(0) + 6), .82, 1.22) if ring.sum() > 200 else np.ones(3); core9 = al9 > .97
-        i9 = nd.distance_transform_edt(~core9, return_distances=False, return_indices=True); s9 = np.where((al9 > .5)[..., None] & ~core9[..., None], s9[tuple(i9)], s9) * g9; f9 = z9[..., None]; rgb = (rgb * (1 - f9) + s9 * f9).clip(0, 255).astype(np.uint8); new = new * (1 - z9) + np.clip((al9 - .06) / .88, 0, 1) * 255 * z9
+        i9 = nd.distance_transform_edt(~core9, return_distances=False, return_indices=True); g9 = np.where(flesh(s9)[..., None], np.clip(g9.mean(), .94, 1.06), g9); s9 = np.where((al9 > .5)[..., None] & ~core9[..., None], s9[tuple(i9)], s9) * g9; f9 = z9[..., None]; rgb = (rgb * (1 - f9) + s9 * f9).clip(0, 255).astype(np.uint8); new = new * (1 - z9) + np.clip((al9 - .06) / .88, 0, 1) * 255 * z9
         fresh = flesh(rgb.astype(np.float32)) & (new > 128) & (np.hypot(xx - grip[0], yy - grip[1]) < reach); lab, m9 = nd.label(nd.binary_closing(nd.binary_opening(fresh), iterations=3)); sz = nd.sum(fresh, lab, range(1, m9 + 1)) if m9 else []; fresh = nd.binary_fill_holes(nd.binary_dilation(np.isin(lab, [i + 1 for i in range(m9) if sz[i] > 90]), iterations=2)); hand = np.where(z9 > .5, fresh & (new > 90), hand)   # 手指換過了，遮罩重算
+    if (who, pose) in WIPE: area9 = np.zeros((H, W), np.uint8); cv2.fillPoly(area9, [np.round([to(p) if look else p for p in WIPE[who, pose]]).astype(np.int32)], 1); new = np.where((area9 > 0) & ~nd.binary_dilation(skin, iterations=3), 0, new)
     lab, k5 = nd.label(new > 6); sz = nd.sum(new > 6, lab, range(1, k5 + 1)); new = np.where(np.isin(lab, [i + 1 for i in range(k5) if sz[i] < max(sz) * .006]), 0, new)                       # 劍尖留下的淡點
     Image.fromarray(np.dstack([rgb, new.clip(0, 255).astype(np.uint8)]), 'RGBA').save(f'{OUT}/{me}.{pose}.webp', quality=92, method=5, exact=True); Image.fromarray(np.dstack([nn, np.where(hand & (new > 60) & (g0[2] != 'float'), 254, 255).astype(np.uint8)]), 'RGBA').save(f'{OUT}/{me}.{pose}.n.webp', quality=92, method=5, exact=True)
     h = q.get('rel', q.get('h', 1)); R1, R3 = (lambda p: [round(float(x), 1) for x in p]), (lambda p: [round(float(x), 3) for x in p]); done.setdefault(me, {})[pose] = {'at': R1(grip), 'to': R3(v), 'in': g0[2], 'u': round(H / 768 / h, 3), 'fist': [[*R1(f), *R3(unit(o[2:]))] for f, o in zip(fist, FIST[who][pose])]}

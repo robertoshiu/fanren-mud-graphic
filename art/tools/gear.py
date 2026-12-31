@@ -12,12 +12,18 @@ SPEC = {'cr_scarf': 52}
 FLOAT = 'mountain banner_soul cauldron feather_gold pearl_water cauldron_blue talisman feather_peacock chart bottle_jade lamp wheel_six scroll pearl_dark flame_blue umbrella'.split()
 TUNE = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gear.tune.json'))) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gear.tune.json')) else {}
 trim = lambda t: t.crop(t.getchannel('A').point(lambda v: 255 if v > 24 else 0).getbbox())
-def clean(im):
-    a = np.asarray(cut(im.convert('RGB'), True)).copy(); m = a[..., 3] > 110; m = nd.binary_fill_holes(nd.binary_closing(np.pad(m, 20), iterations=6))[20:-20, 20:-20] | m; a[..., 3] = np.maximum(a[..., 3], np.uint8(nd.gaussian_filter(m.astype(np.float32), .8) * 255)); lab, n = nd.label(a[..., 3] > 60); s = nd.sum(a[..., 3] > 60, lab, range(1, n + 1)); a[..., 3] = np.where(np.isin(lab, [i + 1 for i in range(n) if s[i] > max(s) * .03]), a[..., 3], 0); return trim(Image.fromarray(a, 'RGBA'))
+def clean(im, gaps=0):                                                          # gaps：環中間露出的底色，超過這個面積就挖空
+    a = np.asarray(cut(im.convert('RGB'), True, gaps=gaps)).copy(); m = a[..., 3] > 110; m = m if gaps else nd.binary_fill_holes(nd.binary_closing(np.pad(m, 20), iterations=6))[20:-20, 20:-20] | m; a[..., 3] = np.maximum(a[..., 3], np.uint8(nd.gaussian_filter(m.astype(np.float32), .8) * 255)); lab, n = nd.label(a[..., 3] > 60); s = nd.sum(a[..., 3] > 60, lab, range(1, n + 1)); a[..., 3] = np.where(np.isin(lab, [i + 1 for i in range(n) if s[i] > max(s) * .03]), a[..., 3], 0); return trim(Image.fromarray(a, 'RGBA'))
+def slab(t):                                                                   # 朝靴是一整片平底：鞋跟與鞋掌之間的缺口補成白底
+    a = np.asarray(t).copy(); H, W = a.shape[:2]; m = a[..., 3] > 100; band = np.zeros((H, W), bool); band[int(H * .88):] = True; left = np.maximum.accumulate(m, 1); right = np.maximum.accumulate(m[:, ::-1], 1)[:, ::-1]; gap = band & ~m & left & right & np.maximum.accumulate(m, 0); low = m & band; light = low & (a[..., :3].min(2) > 170); c = np.median(a[light][:, :3], 0) if light.sum() > 60 else np.array([224, 220, 210])
+    if gap.sum() < 12: return t
+    grow = nd.binary_dilation(gap, iterations=2); a[grow, :3] = c; a[..., 3] = np.maximum(a[..., 3], np.uint8(grow) * 255); foot = np.array([np.where(a[:, x, 3] > 100)[0].max() if (a[:, x, 3] > 100).any() else -1 for x in range(W)])
+    for x in np.where(grow.any(0))[0]: y = foot[x]; a[max(0, y - 2):y + 1, x, :3] = (38, 36, 36)                                       # 底邊的墨線接起來
+    return Image.fromarray(a, 'RGBA')
 info = {}
 for f in sorted(os.listdir(SRC)):
     if not (f.startswith('ge_') and f.endswith('.png')): continue
-    k = f[3:-4]; o = TUNE.get(k, {}); t = clean(Image.open(os.path.join(SRC, f))); t = trim(t.transpose(Image.FLIP_LEFT_RIGHT)) if o.get('flip') else t; t = trim(t.rotate(o['turn'], Image.BICUBIC, expand=True)) if o.get('turn') else t; c = k[:2]; size = o.get('size', SPEC.get(k, SIZE[c])); a = np.asarray(t.getchannel('A')) > 100; H, W = a.shape; e = {}
+    k = f[3:-4]; o = TUNE.get(k, {}); t = clean(Image.open(os.path.join(SRC, f)), o.get('gaps', 0)); t = trim(t.transpose(Image.FLIP_LEFT_RIGHT)) if o.get('flip') else t; t = trim(t.rotate(o['turn'], Image.BICUBIC, expand=True)) if o.get('turn') else t; c = k[:2]; t = slab(t) if c == 'bo' and k != 'bo_straw' else t; size = o.get('size', SPEC.get(k, SIZE[c])); a = np.asarray(t.getchannel('A')) > 100; H, W = a.shape; e = {}
     if c == 'bo':                                                              # 鞋底：最下面一成的左右兩端
         sole = np.where(a[int(H * .88):].any(0))[0]; h, q = float(sole.min()), float(np.where(a[int(H * .78):].any(0))[0].max()); L = q - h; ya = H - L * .55; row = np.where(a[int(max(0, ya))])[0]; s = size * Z / L; e['pts'] = [round(v * s, 1) for v in (h, H - 2, q, H - 2, float(row.mean()) if len(row) else W * .3, ya)]; at = (0, 0)
     else: s = size * Z / (H if c in ('pe', 'ma') else W); at = {'cr': (o.get('x', .5) * W, H * o.get('y', .93)), 'mi': (W / 2, H / 2), 'be': (W / 2, H / 2), 'pe': (W / 2, H * .02), 'ma': (W / 2, H / 2)}[c]

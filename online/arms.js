@@ -28,7 +28,7 @@ function worn(body, pose, kit) {
   const up = (at, x, y, ux, uy, kx, ky = kx) => span(at, x, y, [-uy * kx, ux * kx], 0, -ux * ky, -uy * ky); // (ux, uy) 是圖的上方向
   for (const part of ['acc', 'feet', 'hands', 'head']) {
     const [look, tint] = kit[part] || []; if (!look) continue; const kind = look.slice(0, 2), A = GEAR[look];
-    if (kind === 'gl' || kind === 'br') { out.glove = { ...out.glove, [kind]: MATS[look].map((v) => (Array.isArray(v) && tint ? v.map((c, i) => Math.min(255, c * tint[i])) : v)) }; continue; }
+    if (kind === 'gl' || kind === 'br') { out.glove = { ...out.glove, [kind]: MATS[look].map((v, n) => (n < 3 && tint ? v.map((c, i) => Math.min(255, c * tint[i])) : v)) }; continue; }
     if (!A) continue;
     if (kind === 'ho') { if (pose !== 'down') { const [x, y] = s.head; add(under, look, tint, 'back', up(A.at, x - 96 * s.k, Math.max(A.box[3] * k / 2 + 2, y + (pose === 'hurt' ? -60 : 34) * s.k), 0, -1, k), true); } }
     else if (kind === 'bo') for (const [hx0, hy0, tx0, ty0, ax, ay] of s.foot) { // 腳跟、腳尖、腳踝三點對三點；鞋底比腳大一圈

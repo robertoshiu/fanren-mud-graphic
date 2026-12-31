@@ -38,8 +38,12 @@ import { ARMS } from '../online/arms.gen.js';
 import { GRIP } from '../online/grip.gen.js';
 import { outfit } from '../online/arms.js';
 import { LOOKS, WEAR } from '../gfx/wear.js';
-import { ATTIRE, WEAPONS } from '../online/attire.gen.js';
-import { arms as weaponList, list as attireList } from '../tools/attire.mjs';
+import { ATTIRE, TRIMS, WEAPONS } from '../online/attire.gen.js';
+import { arms as weaponList, gears as gearList, list as attireList } from '../tools/attire.mjs';
+import { GEARS, MATS, PARTS, kitOf } from '../online/gears.js';
+import { GEAR } from '../online/gear.gen.js';
+import { SPOTS } from '../online/gearmap.gen.js';
+import { gearOf } from '../ext/daemons/attire.js';
 import { attireOf } from '../gfx/attire.js';
 import { PACK } from '../online/cast.pack.js';
 import { createWorld } from '../core/fanren-index.js';
@@ -242,11 +246,27 @@ test('主角兵器：161 件都有造型、每個姿勢都有握點、組合後�
   assert.deepEqual(Object.keys(ARMS).filter((k) => !used.has(k)), [], '有畫了沒用到的兵器'); assert.equal(armOf(null), null); assert.deepEqual(armOf({ id: '新兵器', cat: 'staff' }), ['st_iron']); assert.equal(armOf({ id: '怪東西', cat: '沒這類' }), null);
   const bodies = Object.keys(CAST).filter((id) => /^her[oa](_[a-z]+)?$/.test(id)); assert.equal(bodies.length, 16); assert.deepEqual(Object.keys(GRIP).sort(), bodies.sort());
   for (const b of bodies) for (const p of Object.keys(CAST[b].poses)) { const g = GRIP[b][p], [, , W, H] = PACK[b][p]; assert.ok(g.at[0] > -10 && g.at[0] < W + 10 && g.at[1] > -10 && g.at[1] < H + 10, `${b} ${p} 握點在圖外`); assert.ok(Math.abs(Math.hypot(...g.to) - 1) < 0.01 && g.fist.length >= 1 && g.u > 0.8 && g.u < 2.2, `${b} ${p}`); }
-  for (const b of ['hero', 'hera_ziwei']) for (const look of Object.keys(ARMS)) { const id = outfit({ id: b }, [look]), c = CAST[id], o = CAST[b]; assert.equal(outfit({ id: b }, [look]), id); assert.equal(c.poses.idle.h, o.poses.idle.h, `${id} 站姿高度不能變`); assert.ok(c.face[0] >= o.face[0] - 1e-6 && c.face[1] === o.face[1]); for (const p of Object.keys(o.poses)) assert.ok(c.poses[p].h >= o.poses[p].h - 1e-6 && c.poses[p].h < o.poses[p].h * 2.6 && c.poses[p].foot > 0 && c.poses[p].foot < 1, `${id} ${p} ${c.poses[p].h}`); }
+  for (const b of ['hero', 'hera_ziwei']) for (const look of Object.keys(ARMS)) { const id = outfit({ id: b }, [look]), c = CAST[id], o = CAST[b]; assert.equal(outfit({ id: b }, [look]), id); assert.equal(c.poses.idle.h, o.poses.idle.h, `${id} 站姿高度不能變`); assert.ok(c.face[0] >= o.face[0] - 1e-6 && Math.abs(c.face[1] - o.face[1]) < 1e-9); for (const p of Object.keys(o.poses)) assert.ok(c.poses[p].h >= o.poses[p].h - 1e-6 && c.poses[p].h < o.poses[p].h * 2.6 && c.poses[p].foot > 0 && c.poses[p].foot < 1, `${id} ${p} ${c.poses[p].h}`); }
   assert.equal(outfit({ id: 'hero' }, null), 'hero'); assert.notEqual(outfit({ id: 'hero', dye: [0.7, 1.9, 1.5] }, null), 'hero'); assert.ok(has('arms.webp'));
 });
 test('人物與場景素材不超過規格上限', () => {
   const kb = (d) => fs.readdirSync(path.join(DIR, d)).reduce((n, f) => n + fs.statSync(path.join(DIR, d, f)).size, 0) / 1024;
   assert.ok(kb('scenes') / ARTS.length < 1229, '場景每張 1.2 MB');
   for (const id of Object.keys(CAST)) assert.ok(fs.readdirSync(path.join(DIR, 'cast')).filter((f) => f.startsWith(`${id}.`)).reduce((n, f) => n + fs.statSync(path.join(DIR, 'cast', f)).size, 0) < 2 * 1048576, id);
+});
+
+test('主角配件：頭冠、鞋、手套、飾品 96 件都有外觀，圖集與標記齊全', () => {
+  assert.deepEqual(TRIMS, gearList(), '配件清單過期，請重跑 node tools/attire.mjs'); assert.deepEqual(TRIMS.map((x) => [x.part, x.items.length]), [['head', 20], ['feet', 20], ['hands', 19], ['acc', 37]]);
+  const all = TRIMS.flatMap((x) => x.items.map(([id]) => id)), KINDS = { head: ['cr'], feet: ['bo'], hands: ['gl'], acc: ['br', 'mi', 'be', 'pe', 'ma', 'ho'] }; assert.deepEqual([...all].sort(), Object.keys(GEARS).sort());
+  for (const { part, items } of TRIMS) for (const [id, name] of items) { const [look, tint] = GEARS[id]; assert.ok(KINDS[part].includes(look.slice(0, 2)), `${name} 的造型放錯部位`); assert.ok(GEAR[look] || MATS[look], `${name} 沒有圖`); assert.ok(!tint || (tint.length === 3 && tint.every((v) => v > 0.4 && v < 1.6)), name); }
+  for (const part of ['head', 'feet', 'hands']) { const l = TRIMS.find((x) => x.part === part).items.map(([id]) => JSON.stringify(GEARS[id])); assert.equal(new Set(l).size, l.length, `${part} 有兩件長得一樣`); }
+  for (const who of ['hero', 'hera']) for (const k of ['', '_can', '_xuan', '_bing', '_jin', '_xian', '_ming', '_ziwei']) for (const p of ['idle', 'ready', 'strike', 'cast', 'chop', 'guard', 'hurt', 'walk', 'down']) { const s = SPOTS[who + k][p]; assert.ok(s.head.length === 4 && s.face.length === 5 && s.belt.length === 5 && s.foot.length >= 1 && s.foot.every((f) => f.length === 6 && f.every(Number.isFinite)) && s.k > 0.2, `${who + k} ${p}`); }
+  for (const b of ['hero', 'hera_xuan']) for (const look of Object.keys(GEAR)) { const part = Object.keys(KINDS).find((k) => KINDS[k].includes(look.slice(0, 2))), id = outfit({ id: b }, null, { [part]: [look] }), c = CAST[id], o = CAST[b], rise = (x) => (1 - x.face[1]) * x.poses.idle.h; assert.ok(id.includes(`~${''}`) && Math.abs(rise(c) - rise(o)) < 1e-6, `${id} 臉的高度變了`); assert.ok(c.poses.idle.h < o.poses.idle.h * 1.12, id); for (const p of Object.keys(o.poses)) assert.ok(c.poses[p].h < o.poses[p].h * 1.9 && c.poses[p].foot > 0 && c.poses[p].foot < 1, `${id} ${p}`); }
+  assert.ok(has('gear.webp')); assert.equal(kitOf(null), null); assert.equal(kitOf({ head: null, feet: null }), null); assert.deepEqual(kitOf({ head: 'xian/sj-x1-head' }), { head: ['cr_star'] }); assert.equal(kitOf({ feet: '沒有這件' }).feet[0], 'bo_cloth'); assert.deepEqual(PARTS, ['head', 'feet', 'hands', 'acc']);
+});
+
+test('主角配件：穿脫當場通知，資料只有代號', async () => {
+  const w = makeWorld({ seed: 5 }), { player: p } = await createPlayer(w, { id: 'dressg', name: '厲飛雨' }); p.level = 5000; const put = (id) => { const it = w.clone(id); it.moveTo ? it.moveTo(p) : p.receive(it); p.equip[it.armor.slot] = it; };
+  p.equip.head = p.equip.feet = p.equip.hands = p.equip.accessory = null; assert.equal(gearOf(p), null); put('xian/sj-x1-head'); put('renjie/sj-rj-t2-feet'); put('renjie/huangluo-san');
+  assert.deepEqual(gearOf(p), { head: 'xian/sj-x1-head', feet: 'renjie/sj-rj-t2-feet', hands: null, acc: 'renjie/huangluo-san' }); assert.ok(JSON.stringify(gearOf(p)).length < 200);
 });

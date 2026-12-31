@@ -133,6 +133,16 @@
 | 主角動作圖拿掉原本的劍、手指遮罩、握點 | 自製程式；上面三個動作嵌入「沒有劍」版本，其餘六個動作以周圍顏色補 | 自製；OpenCV（Apache 2.0）、SciPy（BSD-3） | `art/tools/disarm.py`、`art/tools/grip.py` |
 | 同款不同階的兵器 | 執行時染色，不另外畫圖 | 無 | `online/armory.js` |
 
+## 主角配件
+
+| 素材 | 製作方式 | 模型或工具與授權 | 種子與提示詞 |
+| --- | --- | --- | --- |
+| 30 件配件原畫（冠 12、靴 10、護心鏡 4、玉帶、玉珮 2、面具） | 只用文字描述 | FLUX.2 [klein] 4B（Apache 2.0） | `art/jobs/make_gear.py` → `gear.json`；重畫的 15 件種子加 40 |
+| 16 件浮在身邊的法寶 | 沿用本專案的物品圖示 | 同「物品圖示」 | `art/tools/gear.py` 的 `FLOAT` |
+| 手套、護手、護腕 | 執行時把原畫手上的顏色換成別的材質，不另外畫圖 | 無 | `online/gears.js` 的 `MATS` |
+| 頭、胸、腰、腳的位置，鞋與手的遮罩 | 人工在布衣原型上標記，再由程式換算 | 自製；OpenCV（Apache 2.0）、SciPy（BSD-3） | `art/tools/wear.py`、`art/tools/gearmap.py` |
+| 其餘動作「沒有劍」的局部 80 張 | 以本專案同一張動作圖的局部為參考改畫，再貼回 | FLUX.2 [klein] 4B（Apache 2.0）；去背 BiRefNet（MIT） | `art/jobs/make_fix.py` → `fix.json` |
+
 量測工具：YuNet 人臉偵測（MIT），只用於校準比例，不隨遊戲發行。
 
 程式相依：Three.js 0.188.0（MIT）、esbuild 0.25.0（MIT，僅建置用）。

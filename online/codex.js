@@ -49,7 +49,7 @@ export function createCodex({ painter, borrow, giveBack, still, base, self = () 
   const again = () => { painter.warm(cast2().left.id); perform(act); }, label = ([id, name, lv]) => el('option', { value: id }, lv ? `${name}　L${lv}` : name);
   const rack = el('select', { id: 'cx-arm', on: { change: () => { arm = rack.value; again(); } } }, el('option', { value: '' }, '空手'), ...WEAPONS.map((g) => el('optgroup', { label: g.name }, ...g.items.map(label))));
   const picks = TRIMS.map((g) => { const s = el('select', { id: `cx-${g.part}`, on: { change: () => { trim[g.part] = s.value; again(); } } }, el('option', { value: '' }, '不戴'), ...g.items.map(label)); return [g, s]; });
-  const dressUp = (level) => { for (const [g, s] of picks) { const l = g.items.filter((x) => x[2] <= level); s.value = trim[g.part] = level < 0 ? '' : (l.at(-1) || g.items[0])[0]; } again(); };
+  const dressUp = (level) => { for (const [g, s] of picks) { const l = g.items.filter((x) => (level > 0 ? x[2] > 0 && x[2] <= level : x[0].includes('mortal-t0'))); s.value = trim[g.part] = level < 0 ? '' : (l.at(-1) || g.items[0])[0]; } again(); };
   const closet = el('div', { className: 'cx-closet', role: 'group', ariaLabel: '穿戴' }, ...[['兵器', rack], ...picks.map(([g, s]) => [g.name, s])].map(([t, s]) => el('label', { htmlFor: s.id }, el('span', {}, t), s)), el('div', { className: 'cx-pair' }, el('button', { type: 'button', id: 'cx-match', on: { click: () => dressUp(cur.level || 0) } }, '配成一套'), el('button', { type: 'button', id: 'cx-strip', on: { click: () => dressUp(-1) } }, '配件全部卸下')));
   const head = el('strong', {}, '首領圖鑑');
   const strip = el('div', { className: 'cx-strip', role: 'listbox', ariaLabel: '首領', tabIndex: 0 });
@@ -75,7 +75,7 @@ export function createCodex({ painter, borrow, giveBack, still, base, self = () 
   function fillText() {
     name.replaceChildren(...upright(cur.name)); name.setAttribute('aria-label', cur.name); title.replaceChildren(...upright(seal(cur))); title.setAttribute('aria-label', cur.title);
     meta.replaceChildren(...[['頭銜', cur.title], ['等級', `L${cur.level}`], ['界別', REALM_CN[cur.realm]], ['出沒', cur.place], ['地區', cur.zone]].map(([k, v]) => (cur.hero ? [{ 頭銜: '境界', 等級: '需求' }[k] || k, k === '等級' && !cur.level ? '不限' : k === '界別' ? null : v] : [k, v])).filter(([, v]) => v).flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)]));
-    story.textContent = cur.story; story.hidden = !cur.story; also.textContent = cur.also.length ? `${cur.hero === 'cloth' ? '適用' : '同一套造型也用於'}：${cur.also.join('、')}${cur.hero ? '（色調各有不同）' : ''}` : ''; review.hidden = !!cur.hero; ladies.hidden = !cur.hero; closet.hidden = !cur.hero; acts.querySelector('#cx-act-cast').hidden = !cur.hero; also.hidden = !cur.also.length;
+    story.textContent = cur.story; story.hidden = !cur.story; also.textContent = cur.also.length ? `${cur.hero === 'cloth' ? '適用' : '同一套造型也用於'}：${cur.also.join('、')}${cur.hero ? '（色調各有不同）' : ''}` : ''; review.hidden = !!cur.hero; ladies.hidden = !cur.hero; closet.hidden = !cur.hero; dialog.classList.toggle('dressing', !!cur.hero); acts.querySelector('#cx-act-cast').hidden = !cur.hero; also.hidden = !cur.also.length;
     const m = marks[cur.id] || {}; mark.textContent = m.on ? '已標記要修改' : '標記要修改'; mark.setAttribute('aria-pressed', String(!!m.on)); noteBox.hidden = !m.on; note.value = m.note || ''; sheet.hidden = true; said.textContent = '';
   }
   function toggleMark() { const m = marks[cur.id] || {}; marks[cur.id] = { ...m, on: !m.on }; store.write(marks); fillText(); lit(false); if (!m.on) note.focus(); }
