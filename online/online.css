@@ -66,7 +66,8 @@ dialog.cx .cx-mark[aria-pressed="true"] { background: #b23a2a; border-color: #b2
 .cx-said { margin: 0; min-height: 1.4em; font-size: 14px; color: #ffe3a0; }
 .cx-bar { grid-area: bar; display: flex; align-items: center; justify-content: center; gap: 10px 18px; flex-wrap: wrap; padding: 10px 16px; background: #12181d; }
 .cx-acts, .cx-opts { display: flex; gap: 6px; }
-dialog.cx .cx-arm { max-width: 11em; padding: 0 8px; min-height: 40px; border: 1px solid #55636b; border-radius: 6px; background: #1b252b; color: #efe9da; font: inherit; }
+.cx-closet { display: grid; grid-template-columns: 1fr; gap: 8px; } .cx-closet[hidden] { display: none; } .cx-closet label { display: grid; grid-template-columns: 3em minmax(0, 1fr); align-items: center; gap: 10px; color: #b9c2bd; }
+dialog.cx .cx-closet select { width: 100%; min-width: 0; padding: 0 8px; min-height: 40px; border: 1px solid #55636b; border-radius: 6px; background: #1b252b; color: #efe9da; font: inherit; text-overflow: ellipsis; } .cx-pair { display: flex; gap: 8px; } dialog.cx .cx-pair button { flex: 1; min-height: 40px; padding: 0 8px; white-space: nowrap; }
 dialog.cx .cx-step { font: 28px/1 var(--serif); padding: 0 16px 4px; border-color: transparent; }
 .cx-strip { grid-area: strip; display: flex; gap: 8px; overflow-x: auto; padding: 8px 16px max(12px, env(safe-area-inset-bottom)); scrollbar-width: thin; scrollbar-color: #46525b transparent; }
 dialog.cx .cx-item { flex: 0 0 84px; min-height: 0; padding: 0; border: 0; border-radius: 4px; display: grid; gap: 3px; justify-items: center; position: relative; }
@@ -85,7 +86,7 @@ dialog.cx .cx-item { flex: 0 0 84px; min-height: 0; padding: 0; border: 0; borde
 }
 @media (max-width: 480px) {
   .cx-top { gap: 6px; padding-left: 8px; padding-right: 8px; } .cx-tabs { flex: 1; min-width: 0; gap: 4px; padding: 4px; margin: -4px 0; overflow-x: auto; scrollbar-width: none; } .cx-tabs button, .cx-close { flex: none; padding: 0 9px !important; white-space: nowrap; }
-  .cx-bar { flex-wrap: wrap; } .cx-bar .cx-opts { flex: 1; justify-content: center; gap: 4px; } .cx-opts button { padding: 0 9px !important; white-space: nowrap; } .cx-bar .cx-opts { flex-wrap: wrap; } dialog.cx .cx-opts .cx-arm { flex: 1 1 100%; max-width: none; order: 1; } dialog.cx .cx-step { padding: 0 8px 4px; }
+  .cx-bar { flex-wrap: wrap; } .cx-bar .cx-opts { flex: 1; justify-content: center; gap: 4px; } .cx-opts button { padding: 0 9px !important; white-space: nowrap; } .cx-closet { order: -1; } dialog.cx .cx-step { padding: 0 8px 4px; }
 }
 @media (prefers-reduced-motion: reduce) { .cx-face { transition: none; } }
 /* 上方工具列：按鈕不折行；寬度不夠時先收起副標，標題要完整 */

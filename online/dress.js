@@ -1,10 +1,11 @@
-// 主角換裝與換兵器：新的原畫備妥之前先維持舊的，備妥那一刻才換，換上時身上閃一下。
+// 主角換裝、換兵器、換配件：新的原畫備妥之前先維持舊的，備妥那一刻才換，換上時身上閃一下。
 import { dressOf } from './catalog.js';
 import { outfit } from './arms.js';
 import { armOf } from './armory.js';
+import { kitOf } from './gears.js';
 
-// 衣裝＋兵器 → 原畫代號。arm 沒給（還不知道）就是空手
-export const lookOf = (v, arm = armOf(v?.arm)) => outfit(dressOf(v), arm);
+// 衣裝＋兵器＋配件 → 原畫代號。沒給（還不知道）就是空手、不戴配件
+export const lookOf = (v, arm = armOf(v?.arm), kit = kitOf(v?.gear)) => outfit(dressOf(v), arm, kit);
 
 export function createDress({ painter, me }) {
   let on = null, at = -1e9, female = null;

@@ -5,7 +5,7 @@ import json, os, re, sys
 import cv2, numpy as np
 from PIL import Image
 from scipy import ndimage as nd
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from grip import BACK, EXTRA, FIST, G, GUARD, PALM, TIP
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from align import crop_of, place; from grip import BACK, EXTRA, FIST, G, GUARD, PALM, TIP, ZONE
 SRC, BASE, SUIT, OUT, GEN = sys.argv[1:6]; ONLY = set(sys.argv[6:]); os.makedirs(OUT, exist_ok=True); data = json.load(open(f'{SRC}/cast.json')); box = json.load(open(f'{SRC}/dress.json')); book = os.environ.get('BOOK') or f'{OUT}/grip.json'; done = json.load(open(book)) if os.path.exists(book) else {}
 FLIP = {'hero_hurt', 'hera_hurt'}; unit = lambda v: np.array(v, float) / np.hypot(*v)
 def green(a): r, g, b = (a[..., i].astype(int) for i in range(3)); return (a[..., 3] > 110) & (g > r + 14) & (g > b + 3)
@@ -17,13 +17,6 @@ def line(m, near=None):                                                      # �
         p = np.c_[xs, ys].astype(float); c = p.mean(0); v = np.linalg.svd(p - c, full_matrices=False)[2][0]; t = (p - c) @ v; w = np.abs((p - c) @ np.array([-v[1], v[0]])); L = np.percentile(t, 99.5) - np.percentile(t, .5); q = L * min(1, L / (np.percentile(w, 95) * 2 + 1) / 5)
         if best is None or q > best[0]: best = (q, c + v * np.percentile(t, .5), c + v * np.percentile(t, 99.5), lab == k)
     return best
-def crop_of(im, src, flip):                                                   # 切圖當初取自原圖的哪一塊
-    S = Image.open(src).convert('RGB'); S = S.transpose(Image.FLIP_LEFT_RIGHT) if flip else S; s = np.asarray(S, np.uint8); return s
-def place(cutim, px, src, flip):
-    s = crop_of(None, src, flip); k = px / cutim.height; w = round(cutim.width * k); t = cutim.resize((w, px), Image.BICUBIC); a = np.asarray(t); al = (a[..., 3] > 200).astype(np.uint8); f = .5; S2, T2, M2 = (cv2.resize(x, None, fx=f, fy=f, interpolation=cv2.INTER_AREA) for x in (s, a[..., :3].copy(), al * 255)); pad = 12; S2 = cv2.copyMakeBorder(S2, pad, pad, pad, pad, cv2.BORDER_REPLICATE)
-    r = cv2.matchTemplate(S2, T2, cv2.TM_SQDIFF, mask=(M2 > 200).astype(np.uint8)); _, _, loc, _ = cv2.minMaxLoc(r); x, y = round((loc[0] - pad) / f), round((loc[1] - pad) / f)
-    S1 = cv2.copyMakeBorder(s, 40, 40, 40, 40, cv2.BORDER_REPLICATE)[y + 36:y + 44 + px, x + 36:x + 44 + w]; r = cv2.matchTemplate(S1, a[..., :3].copy(), cv2.TM_SQDIFF, mask=al); _, _, loc, _ = cv2.minMaxLoc(r); x, y = x + loc[0] - 4, y + loc[1] - 4
-    raw = cv2.copyMakeBorder(s, 40, 40, 40, 40, cv2.BORDER_REPLICATE)[y + 40:y + 40 + px, x + 40:x + 40 + w]; return x, y, k, np.asarray(Image.fromarray(raw).resize(cutim.size, Image.LANCZOS))
 def patch(c, keep, hole, back):                                                # 補布料：取附近明暗最常見的顏色，由近到遠平均，不吃到墨線與反光
     c = c.astype(np.float32); lum = c.mean(2); near = keep & (lum > 26) & nd.binary_dilation(hole, iterations=34); mid = np.median(lum[near]) if near.sum() > 80 else 120; w = keep * (np.exp(-((lum - mid) / 38) ** 2) + .004); out = np.zeros_like(c); have = np.zeros(hole.shape, np.float32)
     for sg in (5, 11, 24, 50):
@@ -88,14 +81,23 @@ def work(me, pose):
     shut = cv2.morphologyEx(np.pad(solid, 140).astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (R * 2 + 1, R * 2 + 1)))[140:-140, 140:-140] > 0; shut |= cv2.morphologyEx(np.pad(keep, 40).astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (25, 25)))[40:-40, 40:-40] > 0; new = np.where(kill, np.where(shut, 255, 0), a[..., 3]).astype(np.float32); soft = nd.gaussian_filter(new, .9); new = np.where(nd.binary_dilation(kill, iterations=2), np.minimum(soft, 255), a[..., 3])
     lab, k4 = nd.label(new > 60); sz = nd.sum(new > 60, lab, range(1, k4 + 1)); new = np.where(np.isin(lab, [i + 1 for i in range(k4) if sz[i] < max(sz) * .02]), 0, new)                       # 劍尖、火花的碎屑
     mk = (kill * 255).astype(np.uint8); fill = nd.distance_transform_edt(~keep, return_distances=False, return_indices=True); rgb = a[..., :3][tuple(fill)]; rgb = np.where(keep[..., None] | ~op[..., None], a[..., :3], rgb).astype(np.uint8); rgb = np.where((nd.binary_erosion(cv2.morphologyEx((hand & keep).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((25, 25), np.uint8)) > 0, iterations=1) & kill)[..., None], patch(a[..., :3], keep & hand, kill, rgb), patch(a[..., :3], keep & ~nd.binary_dilation(hand | skin, iterations=5), kill, rgb))   # 手心的洞用手的顏色補，其餘用衣服的
-    swap = np.zeros((H, W), bool)
+    swap = np.zeros((H, W), bool); nearz = np.zeros((H, W), bool)
+    if (who, pose) in ZONE:
+        for cx, cy, rx, ry in ZONE[who, pose]: c9 = to((cx, cy)) if look else (cx, cy); nearz |= np.hypot((xx - c9[0]) / rx, (yy - c9[1]) / ry) < 1.1
     if got9 and (who, pose) == ('hero', 'guard'):                                # 新畫的手形不同：手腕以上整隻換
         fx, fy = fist[1]; zone9 = (xx > fx - 74) & (xx < fx + 125) & (yy < fy + 30) & (yy > fy - 150)
         for c, o in ((got9[0], got9[1] > .5), (a[..., :3], op)):
             lab, m = nd.label(nd.binary_opening(zone9 & o & flesh(c.astype(np.float32)))); swap |= np.isin(lab, [i + 1 for i in range(m) if (lab == i + 1).sum() > 40 and np.where(lab == i + 1)[1].mean() > fx - 36])
         swap = nd.binary_dilation(nd.binary_closing(np.pad(swap, 12), iterations=6)[12:-12, 12:-12], iterations=7) & zone9; swap &= ~((yy > fy + 2) & op & ~nd.binary_dilation(flesh(a[..., :3].astype(np.float32)), iterations=3))      # 袖口留原本的
-    nn = cv2.inpaint(n, np.maximum(mk, ((swap & ~op) * 255).astype(np.uint8)), 5, cv2.INPAINT_TELEA)
-    if got9: rgb, new = graft(rgb, new, kill, hand, got9, keep, swap)
+    nn = cv2.inpaint(n, np.maximum(mk, (((swap | nearz) & ~op) * 255).astype(np.uint8)), 5, cv2.INPAINT_TELEA)
+    whole = pose in ('idle', 'guard', 'chop'); z9 = np.zeros((H, W), np.float32)                                    # 這三個動作整張重畫過，其餘只重畫了一小塊
+    if got9 and whole: rgb, new = graft(rgb, new, kill, hand, got9, keep, swap)
+    if got9 and (who, pose) in ZONE:
+        to9 = to if look else (lambda p: np.asarray(p, float)); K9 = kb / k if look else 1
+        for cx, cy, rx, ry in ZONE[who, pose]: c9 = to9((cx, cy)); r9 = np.hypot((xx - c9[0]) / (rx * K9), (yy - c9[1]) / (ry * K9)); z9 = np.maximum(z9, np.clip((1 - r9) * min(rx, ry) * K9 / 11, 0, 1).astype(np.float32))
+        z9 = z9 * z9 * (3 - 2 * z9); src9, al9 = got9; s9 = src9.astype(np.float32); ring = (z9 > 0) & (z9 < .9) & op & ~kill & (al9 > .9); g9 = np.clip((rgb[ring].astype(np.float32).mean(0) + 6) / (s9[ring].mean(0) + 6), .82, 1.22) if ring.sum() > 200 else np.ones(3); core9 = al9 > .97
+        i9 = nd.distance_transform_edt(~core9, return_distances=False, return_indices=True); s9 = np.where((al9 > .5)[..., None] & ~core9[..., None], s9[tuple(i9)], s9) * g9; f9 = z9[..., None]; rgb = (rgb * (1 - f9) + s9 * f9).clip(0, 255).astype(np.uint8); new = new * (1 - z9) + np.clip((al9 - .06) / .88, 0, 1) * 255 * z9
+        fresh = flesh(rgb.astype(np.float32)) & (new > 128) & (np.hypot(xx - grip[0], yy - grip[1]) < reach); lab, m9 = nd.label(nd.binary_closing(nd.binary_opening(fresh), iterations=3)); sz = nd.sum(fresh, lab, range(1, m9 + 1)) if m9 else []; fresh = nd.binary_fill_holes(nd.binary_dilation(np.isin(lab, [i + 1 for i in range(m9) if sz[i] > 90]), iterations=2)); hand = np.where(z9 > .5, fresh & (new > 90), hand)   # 手指換過了，遮罩重算
     lab, k5 = nd.label(new > 6); sz = nd.sum(new > 6, lab, range(1, k5 + 1)); new = np.where(np.isin(lab, [i + 1 for i in range(k5) if sz[i] < max(sz) * .006]), 0, new)                       # 劍尖留下的淡點
     Image.fromarray(np.dstack([rgb, new.clip(0, 255).astype(np.uint8)]), 'RGBA').save(f'{OUT}/{me}.{pose}.webp', quality=92, method=5, exact=True); Image.fromarray(np.dstack([nn, np.where(hand & (new > 60) & (g0[2] != 'float'), 254, 255).astype(np.uint8)]), 'RGBA').save(f'{OUT}/{me}.{pose}.n.webp', quality=92, method=5, exact=True)
     h = q.get('rel', q.get('h', 1)); R1, R3 = (lambda p: [round(float(x), 1) for x in p]), (lambda p: [round(float(x), 3) for x in p]); done.setdefault(me, {})[pose] = {'at': R1(grip), 'to': R3(v), 'in': g0[2], 'u': round(H / 768 / h, 3), 'fist': [[*R1(f), *R3(unit(o[2:]))] for f, o in zip(fist, FIST[who][pose])]}
