@@ -2,13 +2,14 @@
 import * as THREE from 'three/webgpu';
 import { dressOf } from '../catalog.js';
 import { RITE } from './rite.gen.js';
+import { picture } from '../pack.js';
 import { createRiteWorld, NEED } from './world.js';
 
 const FILES = new Proxy({ storm: 'rite/sky-storm', dawn: 'rite/sky-dawn', altar: 'rite/altar', wheel: 'rite/wheel', lotus: 'rite/lotus', gate: 'rite/gate', hero_sit: 'rite/hero_sit', hera_sit: 'rite/hera_sit', hero_rise: 'rite/hero_rise', hera_rise: 'rite/hera_rise', cloud: 'fly/cloud', 'sky-lingjie': 'fly/sky-lingjie', 'sky-xianjie': 'fly/sky-xianjie', ...Object.fromEntries(['xianjie-zhongtu', 'xianjie-beihan', 'xianjie-manhuang', 'lingjie-tianyuan', 'lingjie-lingzu', 'lingjie-feiling'].map((k) => [k, `fly/${k}`])) }, { get: (o, k) => o[k] || `rite/${String(k)}` }); // 各套衣裝的人物直接以代號為檔名
 const PANO = /^(storm|dawn|sky-)/;
 export function createRites({ painter, gfx, base, borrow, giveBack, clear }) {
   const loader = new THREE.TextureLoader(), got = {}, asked = new Map(); let cur = null, heavy = false;
-  const fetchOne = (k) => { if (!asked.has(k)) asked.set(k, loader.loadAsync(`${base}assets/${FILES[k]}.webp`).then((t) => { t.colorSpace = THREE.SRGBColorSpace; if (PANO.test(k)) { t.wrapS = THREE.MirroredRepeatWrapping; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; } else { t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; } got[k] = t; return t; }).catch((e) => { asked.delete(k); throw e; })); return asked.get(k); };
+  const fetchOne = (k) => { if (!asked.has(k)) asked.set(k, picture(`${base}assets/`, FILES[k]).then((u) => loader.loadAsync(u)).then((t) => { t.colorSpace = THREE.SRGBColorSpace; if (PANO.test(k)) { t.wrapS = THREE.MirroredRepeatWrapping; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; } else { t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; } got[k] = t; return t; }).catch((e) => { asked.delete(k); throw e; })); return asked.get(k); };
   // 穿著的那一套有打坐與飛昇的原畫就用，沒有就是布衣
   const dress = () => { const d = dressOf(gfx.stage.view.me); return RITE[`${d.id}_sit`] && RITE[`${d.id}_rise`] ? d : { id: d.id.split('_')[0], dye: null }; }, looks = () => dress().id;
   const need = (d, look = looks()) => { const up = d.kind === 'ascend', p = d.plane === 'lingjie' ? 'lingjie' : 'xianjie'; return [...NEED[up ? 'ascend' : 'breakthrough'], `${look}_${up ? 'rise' : 'sit'}`, ...(up ? [`sky-${p}`, ...Object.keys(FILES).filter((k) => k.startsWith(`${p}-`))] : [])]; };

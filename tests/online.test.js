@@ -46,6 +46,7 @@ import { SPOTS } from '../online/gearmap.gen.js';
 import { gearOf } from '../ext/daemons/attire.js';
 import { attireOf } from '../gfx/attire.js';
 import { PACK } from '../online/cast.pack.js';
+import { PACK as BAGS } from '../online/pack.gen.js';
 import { createWorld } from '../core/fanren-index.js';
 import { shapeOf } from '../core/content/shapes.js';
 import { lookOf } from '../core/content/looks.js';
@@ -269,4 +270,10 @@ test('主角配件：穿脫當場通知，資料只有代號', async () => {
   const w = makeWorld({ seed: 5 }), { player: p } = await createPlayer(w, { id: 'dressg', name: '厲飛雨' }); p.level = 5000; const put = (id) => { const it = w.clone(id); it.moveTo ? it.moveTo(p) : p.receive(it); p.equip[it.armor.slot] = it; };
   p.equip.head = p.equip.feet = p.equip.hands = p.equip.accessory = null; assert.equal(gearOf(p), null); put('xian/sj-x1-head'); put('renjie/sj-rj-t2-feet'); put('renjie/huangluo-san');
   assert.deepEqual(gearOf(p), { head: 'xian/sj-x1-head', feet: 'renjie/sj-rj-t2-feet', hands: null, acc: 'renjie/huangluo-san' }); assert.ok(JSON.stringify(gearOf(p)).length < 200);
+});
+
+test('併包：併進包裡的素材，程式不可以直接用原路徑讀', () => {
+  const ROOT = path.join(DIR, '..'), walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.name === 'node_modules' || e.name === 'assets' ? [] : e.isDirectory() ? walk(path.join(d, e.name)) : /\.js$/.test(e.name) && !/\.gen\.js$/.test(e.name) ? [path.join(d, e.name)] : []));
+  const dirs = new Set(Object.keys(BAGS).map((k) => k.split('/')[0])); assert.ok(dirs.has('rite') && dirs.has('scenes') && dirs.has('fly') && dirs.has('relic'));
+  for (const f of walk(ROOT)) { if (!dirs.has('cave') && path.relative(ROOT, f).startsWith('cave')) continue; /* 洞府素材目前沒有併包 */ const s = fs.readFileSync(f, 'utf8'); for (const m of s.matchAll(/loadAsync\(\s*`[^`]*\.webp`/g)) assert.fail(`${path.relative(ROOT, f)} 直接讀檔，要改走 pack.js 的 picture：${m[0]}`); }
 });

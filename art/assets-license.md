@@ -143,6 +143,15 @@
 | 頭、胸、腰、腳的位置，鞋與手的遮罩 | 人工在布衣原型上標記，再由程式換算 | 自製；OpenCV（Apache 2.0）、SciPy（BSD-3） | `art/tools/wear.py`、`art/tools/gearmap.py` |
 | 其餘動作「沒有劍」的局部 80 張 | 以本專案同一張動作圖的局部為參考改畫，再貼回 | FLUX.2 [klein] 4B（Apache 2.0）；去背 BiRefNet（MIT） | `art/jobs/make_fix.py` → `fix.json` |
 
+## 引擎 v157 的新內容
+
+| 素材 | 製作方式 | 模型或工具與授權 | 種子與提示詞 |
+| --- | --- | --- | --- |
+| 八位新人物共 29 個姿勢 | 站姿只用文字描述；動作以同一人的站姿為參考（暗獸除外） | FLUX.2 [klein] 4B（Apache 2.0）；去背 BiRefNet（MIT） | `art/jobs/make_boss3.py` → `boss3.json` |
+| 九件新物品圖示 | 只用文字描述 | FLUX.2 [klein] 4B（Apache 2.0） | `art/jobs/make_items.py` 的 `v157` |
+| 青竹靈棍、烏龍奪、天狐化血刀、萬劍圖 | 只用文字描述；棍與刀以自製輪廓草圖定形 | FLUX.2 [klein] 4B（Apache 2.0） | `art/jobs/make_arms.py` 的 `LATE`；萬劍圖種子 4320 |
+| 其餘新兵器、飾品、衣甲與 30 多位人物 | 沿用本專案既有原畫，部分換色 | 無 | `online/armory.js`、`online/gears.js`、`gfx/wear.js`、`online/catalog.js` |
+
 量測工具：YuNet 人臉偵測（MIT），只用於校準比例，不隨遊戲發行。
 
 程式相依：Three.js 0.188.0（MIT）、esbuild 0.25.0（MIT，僅建置用）。
