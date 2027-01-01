@@ -782,7 +782,7 @@ export const V153_XIANJIE_ROOMS = Object.freeze([
   R('w-xianjie-beihan', 'zhulong-fire-vein-cave', '燭龍道真火靈脈洞', 'zhulong-pill-pavilion', 'east', ['indoor'],
     '燭龍道核心真火靈脈洞窟，赤紅真火如潮奔湧。',
     'zhulong-elder-feng', '馮長老', 2620, 'male', '燭龍道丹脈長老', ['friendly'], 'spells',
-    { 真火: '道主煉製重水真輪便曾借這條真火脈淬火七七四十九日。' }),
+    { 真火: '道主參悟真言光陰陣時，便曾借這條真火脈淬鍊時間陣盤七七四十九日。' }),
   R('w-xianjie-beihan', 'zhulong-ancestor-hall', '燭龍道真仙祖師殿', 'zhulong-inner-gate', 'east', ['indoor'],
     '供奉燭龍道開派祖師靈位之肅穆大殿，時間真言壁畫流光溢彩。',
     'zhulong-hall-keeper', '祖師殿守殿長老', 2680, 'male', '燭龍道宿老', ['friendly'], 'spells',
@@ -1356,33 +1356,69 @@ export function applyV153Canon(w, existingNpcNames = new Set()) {
   }
   // 2) 建立 257 間新房與 NPC（人 +58、靈 +90、仙 +109）
   const allRooms = [...V153_RENJIE_ROOMS, ...V153_LINGJIE_ROOMS, ...V153_XIANJIE_ROOMS];
+  const topo = { total: 0, exitLinked: 0, portalLinked: 0, anchorFallbacks: 0, verticalDrifts: 0, portalPairs: [] };
+  w._v153Topology = topo;
+  stats.topology = topo;
   for (const [zoneId, localId, name, anchorLocal, dir, flags, desc, nk, nn, lv, g, title, nf, cat, askObj, extraDrops] of allRooms) {
     const zone = w.zones.get(zoneId);
     if (!zone) continue;
     const fullId = `${zoneId}/${localId}`;
     if (w.rooms.has(fullId)) continue;
-    const preferredDirs = zoneId === 'w-lingjie-guanghan'
-      ? [dir, 'east', 'west', 'north', 'south'].filter((d) => d !== 'up' && d !== 'down')
-      : [dir, 'east', 'west', 'north', 'south', 'up', 'down'];
-    const hasFreeDir = (rm) => rm && !PROTECTED_ANCHORS.has(rm.id) && preferredDirs.some((d) => !rm.exits?.[d]);
-    const preferred = w.room(`${zoneId}/${anchorLocal}`);
-    const anchor = hasFreeDir(preferred) ? preferred : zone.rooms.find(hasFreeDir) || preferred || zone.rooms[0];
+    // 嚴格鎖定原定錨點：絕不跳掛他房或降級成 up/down 垂直出口，不足時改以雙向區內 portals（秘徑／陣台）連接。
+    const anchor = w.room(`${zoneId}/${anchorLocal}`);
     if (!anchor) continue;
-    const freeDir = preferredDirs.find((d) => !anchor.exits?.[d]);
-    if (!freeDir) continue;
-    const opp = OPP_DIR[freeDir] || 'west';
+    const isVerticalWant = dir === 'up' || dir === 'down';
+    let freeDir = null;
+    if (!PROTECTED_ANCHORS.has(anchor.id)) {
+      if (isVerticalWant) {
+        freeDir = !anchor.exits?.[dir] ? dir : null;
+      } else {
+        const flatDirs = [...new Set([dir, 'east', 'west', 'north', 'south'])];
+        freeDir = flatDirs.find((d) => !anchor.exits?.[d]) || null;
+      }
+    }
     const plane = zoneId.startsWith('w-xianjie-') ? 'xianjie' : zoneId.startsWith('w-lingjie-') ? 'lingjie' : 'renjie';
     const auraFlag = plane === 'xianjie' ? 'xian_qi' : plane === 'lingjie' ? 'spirit_rich' : 'mortal_thin';
     const roomFlags = [...new Set([...flags, auraFlag, ...(plane === 'xianjie' ? ['spirit_rich'] : [])])];
     const room = new Room(w, { id: fullId, zone: zoneId, name, flags: roomFlags, exits: {}, spawns: [], desc });
     room.aura = zone.aura || auraFlag;
-    room.exits[opp] = anchor.id;
-    anchor.exits[freeDir] = room.id;
     const baseZ = Number.isFinite(anchor.z) ? anchor.z : 0;
-    room.z = zoneId === 'w-lingjie-guanghan' ? 1 : (freeDir === 'up' ? baseZ + 1 : freeDir === 'down' ? baseZ - 1 : baseZ);
+    if (freeDir) {
+      const opp = OPP_DIR[freeDir] || 'west';
+      room.exits[opp] = anchor.id;
+      anchor.exits[freeDir] = room.id;
+      room.z = zoneId === 'w-lingjie-guanghan' ? 1 : (freeDir === 'up' ? baseZ + 1 : freeDir === 'down' ? baseZ - 1 : baseZ);
+      topo.exitLinked++;
+    } else {
+      anchor.portals ||= [];
+      room.portals ||= [];
+      const kindLabel = isVerticalWant ? '陣台' : '秘徑';
+      if (!anchor.portals.some((po) => po.to === room.id)) {
+        anchor.portals.push({
+          to: room.id,
+          label: `${kindLabel}：前往【${room.name}】`,
+          intraZone: true,
+          aliases: [room.name, localId],
+        });
+      }
+      if (!room.portals.some((po) => po.to === anchor.id)) {
+        room.portals.push({
+          to: anchor.id,
+          label: `${kindLabel}：返回【${anchor.name}】`,
+          intraZone: true,
+          aliases: [anchor.name, anchorLocal],
+        });
+      }
+      anchor.flags.add('teleport');
+      room.flags.add('teleport');
+      room.z = zoneId === 'w-lingjie-guanghan' ? 1 : (isVerticalWant ? (dir === 'up' ? baseZ + 1 : baseZ - 1) : baseZ);
+      topo.portalLinked++;
+      topo.portalPairs.push([anchor.id, room.id, dir]);
+    }
     w.rooms.set(fullId, room);
     zone.rooms.push(room);
     stats.roomsAdded++;
+    topo.total++;
 
     // 確保 NPC 名稱零撞名
     let npcName = nn;

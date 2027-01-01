@@ -1791,7 +1791,10 @@ const lingjieDaemon = {
         const st = stOf[s.id] || [];
         const done = st.filter(Boolean).length;
         const num = { zhenmo: '①', tianyuan: '②', minghe: '③', biying: '④' }[s.id];
-        return `   ${num} ${s.name}（${s.levels}）${done}/${s.steps.length}：${s.steps.map((t, i) => `${mark(st[i])}${t}`).join('　')}`;
+        const nextIdx = st.findIndex((x) => !x);
+        const obj = nextIdx >= 0 && Array.isArray(s.objectives) ? s.objectives[nextIdx] : null;
+        const head = `   ${num} ${s.name}（${s.levels}）${done}/${s.steps.length}：${s.steps.map((t, i) => `${mark(st[i])}${t}`).join('　')}`;
+        return obj ? `${head}\n      ↳ 下一步：${obj.room}｜目標：${obj.npc}｜${obj.action}` : head;
       }),
       '  【奇寶與秘術】',
       `   鎮魔鎖 ${mark(a.zhenmo || this._abyssInvHas(p, 'zhenmo-suo'))}｜混沌二氣 ${mark(a.huntun || this._abyssInvHas(p, 'huntun-erqi'))}｜紫言鼎 ${mark(a.ziyan || this._abyssInvHas(p, 'ziyan-ding'))}｜木生珠 ${mark(a.musheng)}（${a.mushengUsed ? '已觸發' : '待觸發'}）`,
@@ -2326,11 +2329,17 @@ const lingjieDaemon = {
     const from = String(p.room()?.zone || '').match(/^w-(renjie|lingjie|xianjie)-/)?.[1];
     w.d.move.teleport(p, dest);
     if (from && rank[target] > rank[from]) w.d.view?.ceremony(p, { kind: 'ascend', plane: target, result: 'success', from: null, to: { lingjie: '靈界', xianjie: '仙界' }[target], level: L });
+    let petNote = '';
+    if ((target === 'lingjie' || target === 'xianjie') && p.renjiePetActive) {
+      p.renjiePetActive = null;
+      petNote = '｜人界出戰靈寵已轉為「常駐被動／洞府護法」（不再雙重出擊，可 cave guard pet <靈寵> 派駐守洞）';
+      try { w.d?.ui?.push?.(p, 'puppet'); } catch {}
+    }
     const ps = planeSuppressionFor(p, target);
     const sup = ps.tag
       ? `｜{HIY}${ps.tag}{NOR}真實等級 L${ps.realLevel} 暫壓為實戰有效 L${ps.effectiveLevel}`
       : `｜真實等級 L${ps.realLevel}（在此位面無額外壓制）`;
-    return `已循${via}跨界抵達【${dest.name}】（${({ renjie: '人界', lingjie: '靈界', xianjie: '仙界' })[target]}）${sup}。`;
+    return `已循${via}跨界抵達【${dest.name}】（${({ renjie: '人界', lingjie: '靈界', xianjie: '仙界' })[target]}）${sup}${petNote}。`;
   },
   renjieText(p) {
     const w = this.world;
