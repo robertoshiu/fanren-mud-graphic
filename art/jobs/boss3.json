@@ -59,8 +59,8 @@
   "id": "i_babi_strike",
   "w": 1088,
   "h": 832,
-  "seed": 7009,
-  "prompt": "Explosive attack pose with full body commitment: a very deep forward lunge to the right, front knee strongly bent, back leg stretched far behind, torso thrown forward over the front foot, clothes and hair blown backwards. The character drives all eight arms forward to the right at once, shields in front, blades and halberd striking over them in a fan. Not standing upright. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood. The whole figure and every weapon stay completely inside the picture with a wide empty margin.",
+  "seed": 7201,
+  "prompt": "Explosive attack pose with full body commitment: a very deep forward lunge to the right, front knee strongly bent, back leg stretched far behind, torso thrown forward over the front foot, clothes and hair blown backwards. The character drives all eight arms forward to the right at once, shields in front, blades and halberd striking over them in a fan. Not standing upright. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Exactly eight separate muscular arms are clearly visible, four on each side growing from the shoulders and upper back, spread out like a fan: two front hands hold round bronze shields, the other hands each hold one weapon. No cape.",
   "ref": [
    "../../.work/paint/i_babi_idle.png"
   ],
@@ -81,8 +81,8 @@
   "id": "i_babi_down",
   "w": 1088,
   "h": 576,
-  "seed": 7011,
-  "prompt": "The character lies defeated and unconscious on the ground, body stretched out horizontally on the back and side, head at the left, feet at the right, eyes closed, one arm spread out, clothes spread around. Seen from the side at ground level. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood. The whole figure and every weapon stay completely inside the picture with a wide empty margin.",
+  "seed": 7202,
+  "prompt": "The character lies defeated and unconscious on the ground, body stretched out horizontally on the back and side, head at the left, feet at the right, eyes closed, one arm spread out, clothes spread around. Seen from the side at ground level. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Several of his eight muscular arms are spread out limp on the ground on both sides of the body, bronze shield lying beside him.",
   "ref": [
    "../../.work/paint/i_babi_idle.png"
   ],
@@ -92,8 +92,8 @@
   "id": "i_duoyan_strike",
   "w": 1088,
   "h": 832,
-  "seed": 7012,
-  "prompt": "Explosive attack pose with full body commitment: a very deep forward lunge to the right, front knee strongly bent, back leg stretched far behind, torso thrown forward over the front foot, clothes and hair blown backwards. The character thrusts both open palms forward to the right, every eye on its arms and face blazing green, a fan of thin green light beams shooting ahead. Not standing upright. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood. The whole figure and every weapon stay completely inside the picture with a wide empty margin.",
+  "seed": 7206,
+  "prompt": "Explosive attack pose with full body commitment: a very deep forward lunge to the right, front knee strongly bent, back leg stretched far behind, torso thrown forward over the front foot, torn robe blown backwards. The character thrusts both open palms forward to the right, every eye on its arms and face blazing green. Not standing upright. Keep exactly the same character, face, bald head, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood. The whole figure and every weapon stay completely inside the picture with a wide empty margin. The demon is completely bald with a smooth hairless scalp covered in green eyes. Only one compact round burst of green light glows right in front of the two palms.",
   "ref": [
    "../../.work/paint/i_duoyan_idle.png"
   ],
@@ -103,8 +103,8 @@
   "id": "i_duoyan_hurt",
   "w": 832,
   "h": 1024,
-  "seed": 7013,
-  "prompt": "Fighting pose: the character has just been struck hard from the right and recoils: upper body bent sharply backwards and twisted away to the left, head thrown back with a pained grimace, front foot lifted off the ground, left arm flung up, clothes and hair whipping forward to the right. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood. The whole figure and every weapon stay completely inside the picture with a wide empty margin.",
+  "seed": 7207,
+  "prompt": "Fighting pose: the character has just been struck hard from the right and recoils: upper body bent sharply backwards and twisted away to the left, head thrown back with a pained grimace, front foot lifted off the ground, left arm flung up, torn robe whipping forward to the right. Keep exactly the same character, face, bald head, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood. The whole figure and every weapon stay completely inside the picture with a wide empty margin. The demon is completely bald with a smooth hairless scalp covered in green eyes, no hair anywhere.",
   "ref": [
    "../../.work/paint/i_duoyan_idle.png"
   ],
@@ -114,8 +114,8 @@
   "id": "i_duoyan_down",
   "w": 1088,
   "h": 576,
-  "seed": 7014,
-  "prompt": "The character lies defeated and unconscious on the ground, body stretched out horizontally on the back and side, head at the left, feet at the right, eyes closed, one arm spread out, clothes spread around. Seen from the side at ground level. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood. The whole figure and every weapon stay completely inside the picture with a wide empty margin.",
+  "seed": 7208,
+  "prompt": "The character lies defeated and unconscious on the ground, body stretched out horizontally on the back and side, head at the left, feet at the right, eyes closed, one arm spread out, clothes spread around. Seen from the side at ground level. Keep exactly the same character, face, bald head, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood. The whole figure and every weapon stay completely inside the picture with a wide empty margin. The demon is completely bald, empty hands, no weapon and no objects on the ground.",
   "ref": [
    "../../.work/paint/i_duoyan_idle.png"
   ],
@@ -158,8 +158,8 @@
   "id": "i_jingyi_strike",
   "w": 1088,
   "h": 832,
-  "seed": 7018,
-  "prompt": "Explosive attack pose with full body commitment: a very deep forward lunge to the right, front knee strongly bent, back leg stretched far behind, torso thrown forward over the front foot, clothes and hair blown backwards. The character sweeps one sleeve forward to the right, a fan of sharp clear turquoise crystal shards and a glowing round array disc flying ahead, robes streaming. Not standing upright. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood. The whole figure and every weapon stay completely inside the picture with a wide empty margin.",
+  "seed": 7203,
+  "prompt": "Explosive attack pose with full body commitment: a very deep forward lunge to the right, front knee strongly bent, back leg stretched far behind, torso thrown forward over the front foot, clothes and hair blown backwards. The character sweeps one sleeve forward to the right, a fan of sharp clear turquoise crystal shards and a glowing round array disc flying ahead, robes streaming. Not standing upright. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood. The whole figure and every weapon stay completely inside the picture with a wide empty margin. She is a dignified mature lady with her hair in the same high bun with crystal hairpins; her long wide floor-length skirt completely covers her legs and streams behind her, white cloth shoes, no trousers, nothing at her waist.",
   "ref": [
    "../../.work/paint/i_jingyi_idle.png"
   ],
@@ -169,8 +169,8 @@
   "id": "i_jingyi_hurt",
   "w": 832,
   "h": 1024,
-  "seed": 7019,
-  "prompt": "Fighting pose: the character has just been struck hard from the right and recoils: upper body bent sharply backwards and twisted away to the left, head thrown back with a pained grimace, front foot lifted off the ground, left arm flung up, clothes and hair whipping forward to the right. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood. The whole figure and every weapon stay completely inside the picture with a wide empty margin.",
+  "seed": 7204,
+  "prompt": "Fighting pose: the character has just been struck hard from the right and recoils: upper body bent sharply backwards and twisted away to the left, head thrown back with a pained grimace, front foot lifted off the ground, left arm flung up, clothes and hair whipping forward to the right. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Her long wide floor-length skirt completely covers her legs, pointed white cloth shoes, no trousers, no sandals.",
   "ref": [
    "../../.work/paint/i_jingyi_idle.png"
   ],
@@ -180,8 +180,8 @@
   "id": "i_jingyi_down",
   "w": 1088,
   "h": 576,
-  "seed": 7020,
-  "prompt": "The character lies defeated and unconscious on the ground, body stretched out horizontally on the back and side, head at the left, feet at the right, eyes closed, one arm spread out, clothes spread around. Seen from the side at ground level. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood. The whole figure and every weapon stay completely inside the picture with a wide empty margin.",
+  "seed": 7205,
+  "prompt": "The character lies defeated and unconscious on the ground, body stretched out horizontally on the back and side, head at the left, feet at the right, eyes closed, one arm spread out, clothes spread around. Seen from the side at ground level. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood. The whole figure and every weapon stay completely inside the picture with a wide empty margin. Her long floor-length skirt covers her legs down to white cloth shoes.",
   "ref": [
    "../../.work/paint/i_jingyi_idle.png"
   ],
@@ -268,22 +268,14 @@
   "id": "i_anshou_strike",
   "w": 1024,
   "h": 704,
-  "seed": 7028,
-  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A large lean pitch-black beast of darkness with glowing silver-white eyes leaps forward to the right, jaws wide open with silver fangs, claws stretched out, trails of black shadow streaming behind. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood. The whole figure and every weapon stay completely inside the picture with a wide empty margin.",
-  "ref": [
-   "../../.work/paint/i_anshou_idle.png"
-  ],
-  "refmax": 768
+  "seed": 7225,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A large lean pitch-black beast of darkness with glowing silver-white eyes leaps forward to the right, jaws wide open with silver fangs, claws stretched out, trails of black shadow streaming behind. Exactly one single animal, four legs, sleek smooth short black hide, a ridge of short bone spines along the back. Side view, head at the right. Entire creature visible with wide margin, even soft light, no cast shadow, plain flat light grey background. No text, no seal stamps, no blood."
  },
  {
   "id": "i_anshou_down",
   "w": 1024,
   "h": 576,
-  "seed": 7029,
-  "prompt": "A large lean pitch-black beast of darkness with silver fangs lies collapsed on its side on the ground, eyes closed, shadow wisps fading. Keep exactly the same character, face, hairstyle, clothing design, colours and ink wash painting style as the reference image. Even soft light, no cast shadow, plain flat light grey background, the whole figure visible with empty margin on every side. No text. No blood. The whole figure and every weapon stay completely inside the picture with a wide empty margin.",
-  "ref": [
-   "../../.work/paint/i_anshou_idle.png"
-  ],
-  "refmax": 768
+  "seed": 7223,
+  "prompt": "Refined Chinese ink wash and gouache animal painting for a cinematic xianxia game, wet ink washes with dry-brush texture. A large lean pitch-black beast of darkness with silver fangs lies collapsed on its side on the ground, eyes closed, shadow wisps fading. Exactly one single animal, four legs, sleek smooth short black hide, a ridge of short bone spines along the back. Side view, head at the right. Entire creature visible with wide margin, even soft light, no cast shadow, plain flat light grey background. No text, no seal stamps, no blood."
  }
 ]

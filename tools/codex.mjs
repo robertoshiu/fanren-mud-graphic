@@ -19,7 +19,7 @@ const LEAD = {
 };
 const w = await createWorld({}), at = new Map(); for (const r of w.rooms.values()) for (const s of r.spawns || []) if (s.id && !at.has(s.id)) at.set(s.id, r);
 const share = {}, rankOf = (p) => ((p.flags || []).includes('boss') ? 'boss' : (p.flags || []).includes('elite') ? 'elite' : null);
-for (const p of w.protos.values()) if (!p.type) { const rank = rankOf(p), look = lookOf(p); if (rank || look) (share[castOf({ name: p.name, shape: shapeOf(p), look, female: p.gender === 'female', rank }, '@1')] ??= []).push(p); }
+for (const p of w.protos.values()) if (!p.type) { const rank = rankOf(p), look = lookOf(p); if (rank || look || Object.values(LEAD).includes(p.name)) (share[castOf({ name: p.name, shape: shapeOf(p), look, female: p.gender === 'female', rank }, '@1')] ??= []).push(p); }
 const zones = Object.fromEntries((w.zones ? [...w.zones.values()] : []).map((z) => [z.id, z.name])), tidy = (s) => String(s || '').replace(/（?[^（）]*L\d{2,}[^（）]*）?/g, '').replace(/^[・\s]+|[・\s]+$/g, '');
 // 制式套語（「他熟知本地掌故…」「常在此地巡守…」）沒有資訊，拿掉
 const story = (p) => { const s = String(p.desc || '').replace(/他熟知本地掌故.*$/, '').replace(/，?常在此地巡守.*$/, '').replace(/，?坐鎮[^，。]*。?$/, '').replace(/，?修為約 L\d+（[^）]*）。?/, '').replace(/（L\d+）/g, '').trim().replace(/[；，][^。；！？」]*$/, (m) => (/[。！？」]$/.test(m) ? m : '。')); return s.length > 24 && !/\+\d+%|傳授基本功|盡得真傳/.test(s) ? s.replace(/^[^：，。]{2,14}：.*?(?:L\d+[^。]*。)+/, '') : ''; };
