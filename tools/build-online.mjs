@@ -13,6 +13,7 @@ await fs.writeFile(path.join(SRC, 'scenes.gen.js'), `// 由 tools/build-online.m
 const ls = async (d) => (await fs.readdir(path.join(SRC, 'assets', d))).sort(), alone = new Set((await fs.readFile(path.join(SRC, 'rite/index.js'), 'utf8')).match(/'(?:ling|xian)jie-[a-z-]+'/g).map((s) => s.slice(1, -1))), packs = {};
 for (const f of await ls('fly')) { const m = f.match(/^((ren|ling|xian)jie)-.+\.webp$/); if (m && !alone.has(f.slice(0, -5))) (packs[`fly/isles-${m[1]}`] ??= []).push(`fly/${f}`); }
 for (const f of await ls('relic')) { const m = f.match(/^(.+?)(-lo)?\.json$/); if (m) (packs[`relic/${m[1]}.pack`] ??= [`relic/${m[1]}.webp`]).push(`relic/${f}`); }
+for (const f of await ls('rite')) { const m = f.match(/^(her[oa](?:_[a-z]+)?)_(?:sit|rise)\.webp$/); if (m) (packs[`rite/${m[1]}.pair`] ??= []).push(`rite/${f}`); } // 主角每套衣裝的打坐與飛昇
 for (const f of await ls('scenes')) { const m = f.match(/^(\w+)\.(normal|depth)\.webp$/); if (m) (packs[`scenes/${m[1]}.relief`] ??= []).push(`scenes/${f}`); }
 const key = (f) => f.replace(/\.webp$/, ''), index = Object.fromEntries(Object.entries(packs).flatMap(([p, l]) => l.map((f) => [key(f), p])));
 await fs.writeFile(path.join(SRC, 'pack.gen.js'), `// 由 tools/build-online.mjs 產生：哪個素材併在哪一包\nexport const PACK = ${JSON.stringify(index)};\n`);

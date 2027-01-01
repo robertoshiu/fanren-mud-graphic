@@ -21,6 +21,8 @@ export const GEARS = {
   // 飾品：浮在身邊的法寶
   [`${L}yuanhe-wuji-shan`]: ['ho_mountain'], [`${L}heifeng-qi`]: ['ho_banner_soul'], [`${L}xutian-ding-qianlan`]: ['ho_cauldron', [0.82, 1.00, 1.24]], [`${C}qianlan-ding`]: ['ho_cauldron_blue'], 'w-lingjie-fengyuan-clans/tianpeng-feather': ['ho_feather_gold'], [`${C}wuse-kongque-yu`]: ['ho_feather_peacock'],
   [`${C}shanhe-zhu`]: ['ho_pearl_water'], [`${S}pojie-zhu`]: ['ho_pearl_dark'], [`${C}tiange-fu`]: ['ho_talisman'], [`${C}jiugong-tiangan-tu`]: ['ho_chart'], [`${S}hundun-wanling-bang`]: ['ho_scroll'], [`${S}zhangtian-ping-full`]: ['ho_bottle_jade'], [`${S}suiyue-shendeng`]: ['ho_lamp'],
+  'renjie/qingning-jing': ['ho_mirror', [0.72, 1.20, 0.95]], [`${S}xingyue-baojing`]: ['ho_mirror', [0.90, 1.02, 1.38]], 'renjie/hunyuan-bo': ['ho_bowl'], [`${C}guanghan-yi`]: ['ho_armillary'], [`${C}musheng-zhu`]: ['ho_pearl_white', [0.60, 1.20, 0.68]], [`${S}taiyi-danlu`]: ['ho_furnace'],
+  [`${C}bikong-san`]: ['ho_umbrella_jade'], [`${C}tiangang-yin`]: ['ho_seal_jade'], [`${C}jinglin-dun`]: ['ho_shield_scale'], [`${C}taiyi-qingshan`]: ['ho_mountain_jade'], [`${C}jindu-jinling-pan`]: ['ho_disc'],
   [`${S}liudao-lunhui-pan`]: ['ho_wheel_six'], [`${C}wuse-bingyan-fabao`]: ['ho_flame_blue'], 'renjie/huangluo-san': ['ho_umbrella'],
 };
 const BASIC = { head: 'cr_wood', feet: 'bo_cloth', hands: 'gl_cloth', acc: 'pe_xuan' };

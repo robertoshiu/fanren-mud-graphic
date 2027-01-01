@@ -10,7 +10,7 @@ SRC, OUT, GEN = sys.argv[1:4]; Z = 1.5
 # 類別預設：(拿法, 全長, 握點在全長的幾成；None＝找護手)
 KIND = {'sw': ('hold', 240, None), 'bl': ('hold', 236, None), 'st': ('hold', 430, .38), 'wh': ('hold', 330, .055), 'wa': ('hold', 285, .30), 'ga': ('fist', 74, .62)}
 # 沿用法寶原畫：檔名, 轉幾度（逆時針）讓握把在左, 拿法, 全長, 握點
-RELIC = {'x_zhanling': ('zhanling-jian', -90, 'hold', 246, None), 'x_hammer': ('potian-chui', -90, 'hold', 230, .22), 'x_pingtian': ('pingtian-chi', -90, 'hold', 226, .12), 'x_baling': ('baling-chi2', -90, 'hold', 226, .13), 'x_spear': ('tianpeng-spear', -90, 'hold', 430, .36),
+RELIC = {'x_wanjian': ('wanjian-tu', 0, 'hover', 128, .5), 'x_zhanling': ('zhanling-jian', -90, 'hold', 246, None), 'x_hammer': ('potian-chui', -90, 'hold', 230, .22), 'x_pingtian': ('pingtian-chi', -90, 'hold', 226, .12), 'x_baling': ('baling-chi2', -90, 'hold', 226, .13), 'x_spear': ('tianpeng-spear', -90, 'hold', 430, .36),
          'x_fan': ('qiyan-shan2', -90, 'hold', 170, .16), 'x_banner': ('liuji-banner', 0, 'up', 390, .15), 'x_drum': ('zhenlei-gu', 0, 'hover', 118, .5), 'x_gourd': ('xuantian-hulu2', 0, 'hover', 112, .5), 'x_wheel': ('zhongshui-zhenlun', 0, 'hover', 118, .5), 'x_wheel2': ('liudao-lunhui-pan2', 0, 'hover', 118, .5), 'x_orb': ('miejianzhu', 0, 'hover', 92, .5), 'x_ring': ('zhuque-huan', 0, 'hover', 104, .5)}
 FAT = {'sw': 1.3, 'wh': 1.35, 'wa': 1.15}                                       # 遠看太細的類別，粗細放寬一些
 SPEC = {'st_halberd': dict(size=440, at=.36), 'st_root': dict(size=400, at=.40), 'bl_dagger': dict(size=150), 'ga_ring': dict(size=60, at=.5)}
@@ -30,7 +30,7 @@ items, info = [], {}
 for f in sorted(os.listdir(SRC)):
     if not (f.startswith('ar_') and f.endswith('.png')): continue
     k = f[3:-4]; way, size, at = KIND[k[:2]]; o = {**SPEC.get(k, {}), **TUNE.get(k, {})}; t = clean(Image.open(os.path.join(SRC, f)), k[:2] in ('sw', 'bl', 'st', 'wa', 'ga') and k != 'ga_ring', .001 if k[:2] == 'wh' else .02); t = t.transpose(Image.FLIP_LEFT_RIGHT) if o.get('flip') else t; t = trim(level(t) if k[:2] in ('sw', 'bl', 'st', 'wa') else t); items.append((k, t, o.get('way', way), o.get('size', size), o.get('at', at)))
-for k, (n, rot, way, size, at) in RELIC.items(): t = clean(Image.open(os.path.join(SRC, f'tr_{n}.png'))); t = trim(level(trim(t.rotate(rot, Image.BICUBIC, expand=True))) if way == 'hold' and rot else t); o = TUNE.get(k, {}); items.append((k, t, way, o.get('size', size), o.get('at', at)))
+for k, (n, rot, way, size, at) in RELIC.items(): t = clean(Image.open(os.path.join(SRC, f'tr_{n}.png')), k == 'x_wanjian'); t = trim(level(trim(t.rotate(rot, Image.BICUBIC, expand=True))) if way == 'hold' and rot else t); o = TUNE.get(k, {}); items.append((k, t, way, o.get('size', size), o.get('at', at)))
 for k, t, way, size, at in items:
     long = t.height if way == 'up' else max(t.size) if way == 'hover' else t.width; s = size * Z / long; q = t.resize((max(2, round(t.width * s)), max(2, round(t.height * s * FAT.get(k[:2], 1)))), Image.LANCZOS)
     if at is None: at = max(.05, guard(t) - 22 / size)

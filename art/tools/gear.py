@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from matte impor
 SRC, ITEMS, IGEN, OUT, GEN = sys.argv[1:6]; Z = 1.5
 SIZE = {'cr': 74, 'bo': 118, 'mi': 60, 'be': 150, 'pe': 118, 'ma': 104, 'ho': 74}     # 冠寬、靴的腳長、鏡徑、帶長、珮長、面具高、法寶
 SPEC = {'cr_scarf': 52}
-FLOAT = 'mountain banner_soul cauldron feather_gold pearl_water cauldron_blue talisman feather_peacock chart bottle_jade lamp wheel_six scroll pearl_dark flame_blue umbrella'.split()
+FLOAT = 'mountain banner_soul cauldron feather_gold pearl_water cauldron_blue talisman feather_peacock chart bottle_jade lamp wheel_six scroll pearl_dark flame_blue umbrella mirror furnace seal_jade disc pearl_white bowl armillary umbrella_jade shield_scale mountain_jade'.split()
 TUNE = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gear.tune.json'))) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gear.tune.json')) else {}
 trim = lambda t: t.crop(t.getchannel('A').point(lambda v: 255 if v > 24 else 0).getbbox())
 def clean(im, gaps=0):                                                          # gaps：環中間露出的底色，超過這個面積就挖空

@@ -239,9 +239,9 @@ test('主角換裝：穿上、換下當場通知畫面，場景資料也帶著',
   assert.equal(w.d.view.scene(p).me.wear, p.equip.body?.protoId || null); const it = w.clone('renjie/sj-rj-t1-body'); it.moveTo(p); await s.input('remove all'); got.length = 0;
   await s.input(`wear ${it.name}`); assert.deepEqual(got.at(-1), { wear: 'renjie/sj-rj-t1-body', name: '青布道袍' }); assert.equal(w.d.view.scene(p).me.wear, 'renjie/sj-rj-t1-body'); const n = got.length; await s.input('look'); assert.equal(got.length, n, '沒換就不重送'); await s.input(`remove ${it.name}`); assert.deepEqual(got.at(-1), { wear: null, name: null });
 });
-test('主角兵器：161 件都有造型、每個姿勢都有握點、組合後的畫布放得下', () => {
-  const w = createGfxWorld({ logger() {} }), all = [...w.protos].filter(([, p]) => p.weapon?.skill), hold = { sword: /^(sw_|x_zhanling)/, blade: /^(bl_|st_halberd|x_banner)/, staff: /^(st_|x_(pingtian|baling|hammer|spear))/, whip: /^wh_/, spells: /^(wa_|x_(fan|drum|gourd|wheel2?|orb|banner))/, unarmed: /^(ga_|x_ring)/ };
-  assert.equal(all.length, 161); for (const id of Object.keys(ARMORY)) assert.ok(all.some(([k]) => k === id), `${id} 不是引擎裡的兵器`); assert.deepEqual(WEAPONS, weaponList(), '兵器清單過期，請重跑 node tools/attire.mjs');
+test('主角兵器：170 件都有造型、每個姿勢都有握點、組合後的畫布放得下', () => {
+  const w = createGfxWorld({ logger() {} }), all = [...w.protos].filter(([, p]) => p.weapon?.skill), hold = { sword: /^(sw_|x_zhanling|x_wanjian)/, blade: /^(bl_|st_halberd|x_banner)/, staff: /^(st_|x_(pingtian|baling|hammer|spear))/, whip: /^wh_/, spells: /^(wa_|x_(fan|drum|gourd|wheel2?|orb|banner))/, unarmed: /^(ga_|x_ring)/ };
+  assert.equal(all.length, 170); for (const id of Object.keys(ARMORY)) assert.ok(all.some(([k]) => k === id), `${id} 不是引擎裡的兵器`); assert.deepEqual(WEAPONS, weaponList(), '兵器清單過期，請重跑 node tools/attire.mjs');
   const seen = new Map(), used = new Set(); for (const [id, p] of all) { const a = ARMORY[id]; assert.ok(a, `${p.name}（${id}）沒有對應造型`); assert.match(a[0], hold[p.weapon.skill], `${p.name} 的造型與類別不符`); assert.ok(ARMS[a[0]], a[0]); used.add(a[0]); const k = a.join('|'), was = seen.get(k); assert.ok(!was || was === p.name, `${p.name} 和 ${was} 長得一模一樣`); seen.set(k, p.name); if (a[1]) assert.ok(a[1].every((v) => v >= 0.5 && v <= 1.6), id); }
   assert.deepEqual(Object.keys(ARMS).filter((k) => !used.has(k)), [], '有畫了沒用到的兵器'); assert.equal(armOf(null), null); assert.deepEqual(armOf({ id: '新兵器', cat: 'staff' }), ['st_iron']); assert.equal(armOf({ id: '怪東西', cat: '沒這類' }), null);
   const bodies = Object.keys(CAST).filter((id) => /^her[oa](_[a-z]+)?$/.test(id)); assert.equal(bodies.length, 16); assert.deepEqual(Object.keys(GRIP).sort(), bodies.sort());
@@ -255,8 +255,8 @@ test('人物與場景素材不超過規格上限', () => {
   for (const id of Object.keys(CAST)) assert.ok(fs.readdirSync(path.join(DIR, 'cast')).filter((f) => f.startsWith(`${id}.`)).reduce((n, f) => n + fs.statSync(path.join(DIR, 'cast', f)).size, 0) < 2 * 1048576, id);
 });
 
-test('主角配件：頭冠、鞋、手套、飾品 96 件都有外觀，圖集與標記齊全', () => {
-  assert.deepEqual(TRIMS, gearList(), '配件清單過期，請重跑 node tools/attire.mjs'); assert.deepEqual(TRIMS.map((x) => [x.part, x.items.length]), [['head', 20], ['feet', 20], ['hands', 19], ['acc', 37]]);
+test('主角配件：頭冠、鞋、手套、飾品 107 件都有外觀，圖集與標記齊全', () => {
+  assert.deepEqual(TRIMS, gearList(), '配件清單過期，請重跑 node tools/attire.mjs'); assert.deepEqual(TRIMS.map((x) => [x.part, x.items.length]), [['head', 20], ['feet', 20], ['hands', 19], ['acc', 48]]);
   const all = TRIMS.flatMap((x) => x.items.map(([id]) => id)), KINDS = { head: ['cr'], feet: ['bo'], hands: ['gl'], acc: ['br', 'mi', 'be', 'pe', 'ma', 'ho'] }; assert.deepEqual([...all].sort(), Object.keys(GEARS).sort());
   for (const { part, items } of TRIMS) for (const [id, name] of items) { const [look, tint] = GEARS[id]; assert.ok(KINDS[part].includes(look.slice(0, 2)), `${name} 的造型放錯部位`); assert.ok(GEAR[look] || MATS[look], `${name} 沒有圖`); assert.ok(!tint || (tint.length === 3 && tint.every((v) => v > 0.4 && v < 1.6)), name); }
   for (const part of ['head', 'feet', 'hands']) { const l = TRIMS.find((x) => x.part === part).items.map(([id]) => JSON.stringify(GEARS[id])); assert.equal(new Set(l).size, l.length, `${part} 有兩件長得一樣`); }

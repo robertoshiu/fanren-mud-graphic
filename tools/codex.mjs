@@ -14,6 +14,7 @@ const LEAD = {
   yanzun: '百里炎', xuehou: '血滴侯', huajing: '花鏡', shijin: '曲鱗', guhuang: '骨皇', yinzun: '陰丞全', shuizun: '馮清水', baize: '白澤', hanli: '輪迴殿主（前世韓立）', mozhu: '魔主',
   qiaoqian: '陳巧倩', chengtian: '程天坤', wangtian: '王天古', dongxuan: '董萱兒', yuanyao: '元瑤', leshang: '樂上師', lingyu: '凌玉靈', bingfeng: '冰鳳', yecha: '銀翅夜叉', tianlan: '天瀾聖獸分身', laozu: '令狐老祖', jinjiao: '金蛟王', jinkui: '鎮塔金剛法傀',
   qiling: '上古星鏡殘靈', heifeng: '黑鳳妖王', jiaochi: '角蚩族主', guimu: '黃泉鬼母', shiling: '陰靈石王', sanshou: '三首魔蛟王', xiongshan: '熊山', xiaojin: '蕭晉寒', guqian: '骨千尋', ekuai: '厄膾', shichuan: '石穿空', husan: '狐三', xuankui: '古洞玄煞傀王', xingmo: '古星舟星魔', heidao: '黑刀',
+  mukui: '木魁', moyuan: '合體魔猿', duoyan: '多眼魔', tiechi: '鐵翅魔化身', anshou: '王級暗獸', babi: '多手族戰將八臂尊', jingyi: '彩流罌', xianxian: '纖纖',
   jinyuan: '金元子', tianjiang: '封天都', ganjiu: '甘九真', guhuo: '古或今',
 };
 const w = await createWorld({}), at = new Map(); for (const r of w.rooms.values()) for (const s of r.spawns || []) if (s.id && !at.has(s.id)) at.set(s.id, r);

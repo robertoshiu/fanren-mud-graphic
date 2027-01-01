@@ -245,6 +245,35 @@
   "refmax": 768
  },
  {
+  "id": "ar_st_bamboo",
+  "w": 1408,
+  "h": 256,
+  "seed": 4300,
+  "prompt": "Paint this weapon with exactly the silhouette, proportions and position of the reference sketch, turning the flat sketch into finished artwork: a long Chinese fighting staff, one straight pole of the same thickness from end to end, symmetrical, evenly spaced bamboo joints along the whole pole, no handle: one pole of polished dark green bamboo with a soft oil sheen. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing.",
+  "ref": [
+   "../../.work/paint/sk_staff.png"
+  ],
+  "refmax": 768
+ },
+ {
+  "id": "ar_bl_duo",
+  "w": 896,
+  "h": 448,
+  "seed": 4301,
+  "prompt": "An ancient Chinese exotic hooked weapon called a duo, black iron, one forward-curving hooked blade like a raven beak at the right, a crescent hand guard, a short straight wrapped grip at the left with a small dragon-head pommel. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing."
+ },
+ {
+  "id": "ar_bl_fox",
+  "w": 1152,
+  "h": 384,
+  "seed": 4302,
+  "prompt": "Paint this weapon with exactly the silhouette, proportions and position of the reference sketch, turning the flat sketch into finished artwork: a Chinese oxtail dao, single-edged blade that grows wider towards an upswept tip, small oval guard, short grip ending in a ring pommel: long slender blood-crimson blade with flowing fox-fire pattern and a bright white edge, silver fox-head guard, white grip with a small tuft of white fox fur at the pommel. Refined Chinese ink wash and gouache game weapon art, crisp dark ink contour, rich but restrained mineral colour, subtle dry-brush texture. One single weapon only, exact flat side view, lying perfectly horizontal across the picture, the grip end at the left, the tip at the right, whole object visible with empty margin all around, plain flat light grey background, no shadow, no hands, no person. Ancient Chinese design, nothing Japanese or European. No text, no writing.",
+  "ref": [
+   "../../.work/paint/sk_dao.png"
+  ],
+  "refmax": 768
+ },
+ {
   "id": "ar_wh_hemp",
   "w": 1152,
   "h": 512,
