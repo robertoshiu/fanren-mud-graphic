@@ -1,14 +1,28 @@
 #!/usr/bin/env python3
 """Single-pass SDXL-Lightning 8-step generator for HD xianxia ink-wash portraits & scenes.
-Runs exclusively on a CUDA GPU (L4/T4), writes WebP outputs, and archives them into one tar.
+Uses meta-device zero-copy UNet loading and full CUDA VRAM residency (no System RAM OOM on T4).
 """
 import argparse
+import gc
 import json
-import os
 import sys
 import tarfile
 import time
 from pathlib import Path
+
+
+def _is_valid_image(img) -> bool:
+    from PIL import ImageStat
+    extrema = img.getextrema()
+    max_val = max(hi for _, hi in extrema)
+    max_std = max(ImageStat.Stat(img).stddev)
+    return max_val > 10 and max_std > 3.0
+
+
+def _mem_info(prefix: str) -> None:
+    import torch
+    free_b, tot_b = torch.cuda.mem_get_info()
+    print(f"[gen] {prefix} VRAM free={free_b / 1e9:.2f}GB / total={tot_b / 1e9:.2f}GB", flush=True)
 
 
 def main() -> int:
@@ -18,51 +32,98 @@ def main() -> int:
     parser.add_argument("--archive", default="/content/hd_assets_out.tar")
     parser.add_argument("--skip-existing", action="store_true")
     parser.add_argument("--limit", type=int, default=0)
-    args = parser.parse_args()
+    args, _ = parser.parse_known_args()
 
     import torch
     if not torch.cuda.is_available():
-        print(json.dumps({"ok": False, "error": "CUDA GPU not available; aborting immediately"}), file=sys.stderr)
+        print(json.dumps({"ok": False, "error": "CUDA GPU not available; aborting immediately"}), file=sys.stderr, flush=True)
         return 2
 
     gpu_name = torch.cuda.get_device_name(0)
     vram_gb = torch.cuda.get_device_properties(0).total_memory / (1024 ** 3)
     t_start = time.time()
 
-    from diffusers import EulerDiscreteScheduler, StableDiffusionXLPipeline, UNet2DConditionModel
-    from huggingface_hub import hf_hub_download
+    jobs_path = Path(args.jobs)
+    if not jobs_path.exists():
+        alt = Path("./jobs.json")
+        if alt.exists():
+            jobs_path = alt
+        else:
+            print(json.dumps({"ok": False, "error": f"jobs.json not found at {args.jobs} or ./jobs.json"}), file=sys.stderr, flush=True)
+            return 2
+
+    from PIL import Image
+    from diffusers import AutoencoderKL, EulerDiscreteScheduler, StableDiffusionXLPipeline, UNet2DConditionModel
+    from huggingface_hub import hf_hub_download, snapshot_download
     from safetensors.torch import load_file
 
     base_repo = "stabilityai/stable-diffusion-xl-base-1.0"
     lightning_repo = "ByteDance/SDXL-Lightning"
     ckpt = "sdxl_lightning_8step_unet.safetensors"
+    vae_repo = "madebyollin/sdxl-vae-fp16-fix"
 
-    print(f"[gen] GPU={gpu_name} VRAM={vram_gb:.1f}GB — loading SDXL-Lightning 8-step...", flush=True)
-    unet = UNet2DConditionModel.from_config(base_repo, subfolder="unet").to("cuda", torch.float16)
-    unet.load_state_dict(load_file(hf_hub_download(lightning_repo, ckpt), device="cuda"))
-    pipe = StableDiffusionXLPipeline.from_pretrained(
-        base_repo, unet=unet, torch_dtype=torch.float16, variant="fp16"
+    print(f"[gen] GPU={gpu_name} VRAM={vram_gb:.1f}GB — downloading minimal SDXL base parts...", flush=True)
+    parts_dir = snapshot_download(
+        base_repo,
+        allow_patterns=[
+            "model_index.json",
+            "scheduler/*",
+            "tokenizer/*",
+            "tokenizer_2/*",
+            "text_encoder/config.json",
+            "text_encoder/model.fp16.safetensors",
+            "text_encoder_2/config.json",
+            "text_encoder_2/model.fp16.safetensors",
+            "unet/config.json",
+        ],
     )
+    print("[gen] Loading fp16-fix VAE directly to CUDA...", flush=True)
+    vae = AutoencoderKL.from_pretrained(vae_repo, torch_dtype=torch.float16).to("cuda")
+    print("[gen] Loading SDXL-Lightning 8-step UNet via meta device straight to CUDA...", flush=True)
+    unet_cfg = UNet2DConditionModel.load_config(parts_dir, subfolder="unet")
+    with torch.device("meta"):
+        unet = UNet2DConditionModel.from_config(unet_cfg)
+    sd = load_file(hf_hub_download(lightning_repo, ckpt), device="cuda")
+    unet.load_state_dict(sd, strict=True, assign=True)
+    del sd
+    for name, buf in unet.named_buffers():
+        if buf.device.type == "meta":
+            raise RuntimeError(f"Unmaterialized meta buffer: {name}")
+    unet = unet.to(device="cuda", dtype=torch.float16)
+    gc.collect()
+    torch.cuda.empty_cache()
+
+    print("[gen] Assembling pipeline fully resident in CUDA VRAM...", flush=True)
+    pipe = StableDiffusionXLPipeline.from_pretrained(
+        parts_dir, unet=unet, vae=vae, torch_dtype=torch.float16, variant="fp16", low_cpu_mem_usage=True
+    ).to("cuda")
     pipe.scheduler = EulerDiscreteScheduler.from_config(pipe.scheduler.config, timestep_spacing="trailing")
+    pipe.set_progress_bar_config(disable=True)
+
+    for opt_name, fn in [
+        ("attention_slicing", getattr(pipe, "enable_attention_slicing", None)),
+        ("vae.enable_tiling", getattr(pipe.vae, "enable_tiling", None)),
+        ("vae.enable_slicing", getattr(pipe.vae, "enable_slicing", None)),
+    ]:
+        if callable(fn):
+            try:
+                fn()
+            except Exception as exc:
+                print(f"[gen] skipped {opt_name}: {exc}", flush=True)
 
     if vram_gb >= 20.0:
-        # L4 (24GB): keep full pipeline in VRAM for max throughput
-        pipe = pipe.to("cuda")
         try:
             pipe.unet.to(memory_format=torch.channels_last)
         except Exception:
             pass
-    else:
-        # T4 (16GB): safe memory settings
-        pipe.enable_attention_slicing()
-        pipe.enable_vae_tiling()
-        pipe.enable_model_cpu_offload()
+    gc.collect()
+    torch.cuda.empty_cache()
+    _mem_info("ready")
 
-    jobs_doc = json.loads(Path(args.jobs).read_text(encoding="utf-8"))
+    jobs_doc = json.loads(jobs_path.read_text(encoding="utf-8"))
     jobs = list(jobs_doc.get("jobs", []))
     if args.limit > 0:
         jobs = jobs[: args.limit]
-    neg_default = jobs_doc.get("negativePrompt", "")
     out_root = Path(args.out)
     (out_root / "portraits").mkdir(parents=True, exist_ok=True)
     (out_root / "scenes").mkdir(parents=True, exist_ok=True)
@@ -70,32 +131,47 @@ def main() -> int:
     done = 0
     skipped = 0
     total_bytes = 0
-    for idx, job in enumerate(jobs, 1):
-        sub = "portraits" if job["kind"] == "portrait" else "scenes"
-        dest = out_root / sub / f"{job['key']}.webp"
-        if args.skip_existing and dest.exists() and dest.stat().st_size > 0:
-            skipped += 1
-            total_bytes += dest.stat().st_size
-            continue
-        gen = torch.Generator(device="cuda").manual_seed(int(job.get("seed", 42)))
-        w = int(job["genWidth"])
-        h = int(job["genHeight"])
-        img = pipe(
-            prompt=job["prompt"],
-            negative_prompt=job.get("negativePrompt", neg_default),
-            width=w,
-            height=h,
-            num_inference_steps=8,
-            guidance_scale=0.0,
-            generator=gen,
-        ).images[0]
-        tw, th = int(job["targetWidth"]), int(job["targetHeight"])
-        img = img.resize((tw, th))
-        img.save(dest, "WEBP", quality=80, method=4)
-        sz = dest.stat().st_size
-        total_bytes += sz
-        done += 1
-        print(f"[gen] {idx}/{len(jobs)} {sub}/{job['key']}.webp ({sz // 1024} KB)", flush=True)
+    first_checked = False
+    prev_kind = None
+    with torch.inference_mode():
+        for idx, job in enumerate(jobs, 1):
+            sub = "portraits" if job["kind"] == "portrait" else "scenes"
+            if prev_kind and prev_kind != job["kind"]:
+                torch.cuda.empty_cache()
+                _mem_info(f"switch->{job['kind']}")
+            prev_kind = job["kind"]
+            dest = out_root / sub / f"{job['key']}.webp"
+            if args.skip_existing and dest.exists() and dest.stat().st_size > 0:
+                skipped += 1
+                total_bytes += dest.stat().st_size
+                continue
+            gen = torch.Generator(device="cuda").manual_seed(int(job.get("seed", 42)))
+            w = int(job["genWidth"])
+            h = int(job["genHeight"])
+            img = pipe(
+                prompt=job["prompt"],
+                width=w,
+                height=h,
+                num_inference_steps=8,
+                guidance_scale=0.0,
+                generator=gen,
+            ).images[0]
+            if not first_checked:
+                if not _is_valid_image(img):
+                    raise RuntimeError(f"First image {sub}/{job['key']} failed blank/corrupt sanity check; aborting batch.")
+                first_checked = True
+                print(f"[gen] First image sanity check PASSED ({sub}/{job['key']}).", flush=True)
+                _mem_info("after-1")
+            tw, th = int(job["targetWidth"]), int(job["targetHeight"])
+            resized = img.resize((tw, th), Image.Resampling.LANCZOS)
+            resized.save(dest, "WEBP", quality=80, method=4)
+            del img, resized
+            sz = dest.stat().st_size
+            total_bytes += sz
+            done += 1
+            print(f"[gen] {idx}/{len(jobs)} {sub}/{job['key']}.webp ({sz // 1024} KB)", flush=True)
+            if done % 10 == 0:
+                torch.cuda.empty_cache()
 
     archive_path = Path(args.archive)
     with tarfile.open(archive_path, "w") as tf:

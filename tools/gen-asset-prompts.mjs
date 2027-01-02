@@ -14,8 +14,8 @@ const DEFAULT_JOBS_OUT = '/home/antigravity/.gemini/jetski/brain/v1/default/jets
 const outArg = process.argv.indexOf('--out');
 const JOBS_OUT = outArg >= 0 ? path.resolve(process.argv[outArg + 1]) : DEFAULT_JOBS_OUT;
 
-const PORTRAIT_STYLE = 'Chinese xianxia ink-wash gongbi portrait painting, ethereal misty background, delicate silk brushwork, gold leaf accents, upper-body vertical composition, refined serene lighting, museum-grade guofeng digital painting, soft xuan paper texture, masterwork';
-const SCENE_STYLE = 'Chinese xianxia panoramic shanshui ink-wash landscape painting, sweeping atmospheric perspective, layered misty mountains, delicate gold and mineral pigments, xuan paper texture, dramatic sky depth, no characters, no text, wide scenic vista';
+const PORTRAIT_STYLE = 'Chinese xianxia ink-wash gongbi portrait, guofeng painting, xuan paper, upper-body';
+const SCENE_STYLE = 'Chinese xianxia shanshui ink-wash panorama, misty mineral ink, xuan paper, no people';
 const NEG_PROMPT = 'modern clothing, western fantasy, anime chibi, 3d render, plastic skin, blurry, distorted face, extra limbs, extra fingers, watermark, text, signature, logo, frame, border, split screen, photo';
 
 const seedOf = (s) => {
@@ -136,7 +136,7 @@ for (const key of LOOKS) {
     targetHeight: 768,
     focusY: 0.24,
     seed: seedOf(`portrait:${key}`),
-    prompt: `${meta.en}, ${PORTRAIT_STYLE}`,
+    prompt: `${PORTRAIT_STYLE}, ${meta.en}`,
     negativePrompt: NEG_PROMPT,
   });
 }
@@ -169,7 +169,7 @@ for (const p of PARTNER_WOMEN) {
     targetHeight: 768,
     focusY: 0.24,
     seed: seedOf(`portrait:${key}`),
-    prompt: `${extra.en}, ${PORTRAIT_STYLE}`,
+    prompt: `${PORTRAIT_STYLE}, ${extra.en}`,
     negativePrompt: NEG_PROMPT,
   });
 }
@@ -186,7 +186,7 @@ for (const s of SCENE_DEFS) {
     targetWidth: 1280,
     targetHeight: 480,
     seed: seedOf(`scene:${s.key}`),
-    prompt: `${s.en}, ${SCENE_STYLE}`,
+    prompt: `${SCENE_STYLE}, ${s.en}`,
     negativePrompt: NEG_PROMPT,
   });
 }

@@ -185,6 +185,509 @@
       "key": "biome-void"
     }
   ],
-  "portraits": {},
-  "scenes": {}
+  "portraits": {
+    "baohua": {
+      "file": "portraits/baohua.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 37274,
+      "focusY": 0.24
+    },
+    "bingfeng": {
+      "file": "portraits/bingfeng.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 34306,
+      "focusY": 0.24
+    },
+    "dayan": {
+      "file": "portraits/dayan.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 37060,
+      "focusY": 0.24
+    },
+    "guhuojin": {
+      "file": "portraits/guhuojin.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 37096,
+      "focusY": 0.24
+    },
+    "hanli": {
+      "file": "portraits/hanli.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 22680,
+      "focusY": 0.24
+    },
+    "lihuayuan": {
+      "file": "portraits/lihuayuan.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 30528,
+      "focusY": 0.24
+    },
+    "lingyuling": {
+      "file": "portraits/lingyuling.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 28602,
+      "focusY": 0.24
+    },
+    "lj-bingpo-xianzi": {
+      "file": "portraits/lj-bingpo-xianzi.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 34248,
+      "focusY": 0.24
+    },
+    "lj-lan-yao": {
+      "file": "portraits/lj-lan-yao.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 33380,
+      "focusY": 0.24
+    },
+    "lj-lei-lan": {
+      "file": "portraits/lj-lei-lan.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 34304,
+      "focusY": 0.24
+    },
+    "lj-liu-shuier": {
+      "file": "portraits/lj-liu-shuier.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 34622,
+      "focusY": 0.24
+    },
+    "lj-ye-ying": {
+      "file": "portraits/lj-ye-ying.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 35816,
+      "focusY": 0.24
+    },
+    "lj-ying-xianzi": {
+      "file": "portraits/lj-ying-xianzi.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 36382,
+      "focusY": 0.24
+    },
+    "lj-zhu-guoer": {
+      "file": "portraits/lj-zhu-guoer.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 34322,
+      "focusY": 0.24
+    },
+    "maliang": {
+      "file": "portraits/maliang.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 47694,
+      "focusY": 0.24
+    },
+    "mojuren": {
+      "file": "portraits/mojuren.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 25874,
+      "focusY": 0.24
+    },
+    "nangongwan": {
+      "file": "portraits/nangongwan.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 34470,
+      "focusY": 0.24
+    },
+    "quhun": {
+      "file": "portraits/quhun.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 41380,
+      "focusY": 0.24
+    },
+    "rj-chen-qiaoqian": {
+      "file": "portraits/rj-chen-qiaoqian.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 29448,
+      "focusY": 0.24
+    },
+    "rj-dong-xuaner": {
+      "file": "portraits/rj-dong-xuaner.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 37828,
+      "focusY": 0.24
+    },
+    "rj-hanyunzhi": {
+      "file": "portraits/rj-hanyunzhi.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 25130,
+      "focusY": 0.24
+    },
+    "rj-leshangshi": {
+      "file": "portraits/rj-leshangshi.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 27390,
+      "focusY": 0.24
+    },
+    "rj-lin-yinping": {
+      "file": "portraits/rj-lin-yinping.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 31920,
+      "focusY": 0.24
+    },
+    "rj-liumei": {
+      "file": "portraits/rj-liumei.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 30462,
+      "focusY": 0.24
+    },
+    "rj-meining": {
+      "file": "portraits/rj-meining.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 34618,
+      "focusY": 0.24
+    },
+    "rj-mingxin": {
+      "file": "portraits/rj-mingxin.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 34620,
+      "focusY": 0.24
+    },
+    "rj-mo-caihuan": {
+      "file": "portraits/rj-mo-caihuan.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 32492,
+      "focusY": 0.24
+    },
+    "rj-mo-fengwu": {
+      "file": "portraits/rj-mo-fengwu.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 43274,
+      "focusY": 0.24
+    },
+    "rj-mo-yuzhu": {
+      "file": "portraits/rj-mo-yuzhu.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 26602,
+      "focusY": 0.24
+    },
+    "rj-mupeiling": {
+      "file": "portraits/rj-mupeiling.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 27686,
+      "focusY": 0.24
+    },
+    "rj-nie-ying": {
+      "file": "portraits/rj-nie-ying.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 30980,
+      "focusY": 0.24
+    },
+    "rj-songyu": {
+      "file": "portraits/rj-songyu.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 42574,
+      "focusY": 0.24
+    },
+    "rj-wensiyue": {
+      "file": "portraits/rj-wensiyue.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 32484,
+      "focusY": 0.24
+    },
+    "rj-xin-ruyin": {
+      "file": "portraits/rj-xin-ruyin.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 29742,
+      "focusY": 0.24
+    },
+    "rj-yan-ruyan": {
+      "file": "portraits/rj-yan-ruyan.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 33192,
+      "focusY": 0.24
+    },
+    "rj-yanli": {
+      "file": "portraits/rj-yanli.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 32112,
+      "focusY": 0.24
+    },
+    "rj-zhong-weiniang": {
+      "file": "portraits/rj-zhong-weiniang.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 33302,
+      "focusY": 0.24
+    },
+    "xiangzhili": {
+      "file": "portraits/xiangzhili.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 26936,
+      "focusY": 0.24
+    },
+    "xiedaoren": {
+      "file": "portraits/xiedaoren.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 29966,
+      "focusY": 0.24
+    },
+    "xj-bai-suyuan": {
+      "file": "portraits/xj-bai-suyuan.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 50742,
+      "focusY": 0.24
+    },
+    "xj-chimeng": {
+      "file": "portraits/xj-chimeng.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 51894,
+      "focusY": 0.24
+    },
+    "xj-ganjiuzhen": {
+      "file": "portraits/xj-ganjiuzhen.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 29598,
+      "focusY": 0.24
+    },
+    "xj-lanyan": {
+      "file": "portraits/xj-lanyan.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 29742,
+      "focusY": 0.24
+    },
+    "xj-luyuqing": {
+      "file": "portraits/xj-luyuqing.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 29252,
+      "focusY": 0.24
+    },
+    "xj-miaofa-xianzun": {
+      "file": "portraits/xj-miaofa-xianzun.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 30886,
+      "focusY": 0.24
+    },
+    "xj-yunni": {
+      "file": "portraits/xj-yunni.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 35550,
+      "focusY": 0.24
+    },
+    "yinyue": {
+      "file": "portraits/yinyue.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 41404,
+      "focusY": 0.24
+    },
+    "yuancha": {
+      "file": "portraits/yuancha.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 44558,
+      "focusY": 0.24
+    },
+    "yuanyao": {
+      "file": "portraits/yuanyao.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 30878,
+      "focusY": 0.24
+    },
+    "yudianzhu": {
+      "file": "portraits/yudianzhu.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 41468,
+      "focusY": 0.24
+    },
+    "ziling": {
+      "file": "portraits/ziling.webp",
+      "w": 512,
+      "h": 768,
+      "bytes": 36060,
+      "focusY": 0.24
+    }
+  },
+  "scenes": {
+    "biome-altar": {
+      "file": "scenes/biome-altar.webp",
+      "w": 1280,
+      "h": 480,
+      "bytes": 46252
+    },
+    "biome-cave": {
+      "file": "scenes/biome-cave.webp",
+      "w": 1280,
+      "h": 480,
+      "bytes": 54478
+    },
+    "biome-demon": {
+      "file": "scenes/biome-demon.webp",
+      "w": 1280,
+      "h": 480,
+      "bytes": 60842
+    },
+    "biome-grove": {
+      "file": "scenes/biome-grove.webp",
+      "w": 1280,
+      "h": 480,
+      "bytes": 82550
+    },
+    "biome-ice": {
+      "file": "scenes/biome-ice.webp",
+      "w": 1280,
+      "h": 480,
+      "bytes": 52808
+    },
+    "biome-mountain": {
+      "file": "scenes/biome-mountain.webp",
+      "w": 1280,
+      "h": 480,
+      "bytes": 71076
+    },
+    "biome-sect": {
+      "file": "scenes/biome-sect.webp",
+      "w": 1280,
+      "h": 480,
+      "bytes": 88834
+    },
+    "biome-steppe": {
+      "file": "scenes/biome-steppe.webp",
+      "w": 1280,
+      "h": 480,
+      "bytes": 73238
+    },
+    "biome-town": {
+      "file": "scenes/biome-town.webp",
+      "w": 1280,
+      "h": 480,
+      "bytes": 50354
+    },
+    "biome-void": {
+      "file": "scenes/biome-void.webp",
+      "w": 1280,
+      "h": 480,
+      "bytes": 97352
+    },
+    "biome-volcano": {
+      "file": "scenes/biome-volcano.webp",
+      "w": 1280,
+      "h": 480,
+      "bytes": 77118
+    },
+    "biome-water": {
+      "file": "scenes/biome-water.webp",
+      "w": 1280,
+      "h": 480,
+      "bytes": 49296
+    },
+    "scene-guanghan": {
+      "file": "scenes/scene-guanghan.webp",
+      "w": 1280,
+      "h": 480,
+      "bytes": 76974
+    },
+    "scene-kunwu": {
+      "file": "scenes/scene-kunwu.webp",
+      "w": 1280,
+      "h": 480,
+      "bytes": 59346
+    },
+    "scene-lunhui": {
+      "file": "scenes/scene-lunhui.webp",
+      "w": 1280,
+      "h": 480,
+      "bytes": 44218
+    },
+    "scene-minghan": {
+      "file": "scenes/scene-minghan.webp",
+      "w": 1280,
+      "h": 480,
+      "bytes": 59452
+    },
+    "scene-minghe": {
+      "file": "scenes/scene-minghe.webp",
+      "w": 1280,
+      "h": 480,
+      "bytes": 53832
+    },
+    "scene-mojie": {
+      "file": "scenes/scene-mojie.webp",
+      "w": 1280,
+      "h": 480,
+      "bytes": 65628
+    },
+    "scene-qixuan": {
+      "file": "scenes/scene-qixuan.webp",
+      "w": 1280,
+      "h": 480,
+      "bytes": 71572
+    },
+    "scene-tianting": {
+      "file": "scenes/scene-tianting.webp",
+      "w": 1280,
+      "h": 480,
+      "bytes": 59726
+    },
+    "scene-tianxing": {
+      "file": "scenes/scene-tianxing.webp",
+      "w": 1280,
+      "h": 480,
+      "bytes": 51284
+    },
+    "scene-tianyuan": {
+      "file": "scenes/scene-tianyuan.webp",
+      "w": 1280,
+      "h": 480,
+      "bytes": 58822
+    },
+    "scene-xuese": {
+      "file": "scenes/scene-xuese.webp",
+      "w": 1280,
+      "h": 480,
+      "bytes": 79344
+    },
+    "scene-xutian": {
+      "file": "scenes/scene-xutian.webp",
+      "w": 1280,
+      "h": 480,
+      "bytes": 61466
+    }
+  }
 }

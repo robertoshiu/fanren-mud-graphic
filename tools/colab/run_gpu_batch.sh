@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # L4 -> T4 輪詢配置、單趟連續生成並下載、保證結束立刻 colab stop 釋放 GPU。
 set -euo pipefail
+export PATH="$HOME/.local/bin:$PATH"
 
 JOBS_FILE="${1:-}"
 OUT_TAR="${2:-hd_assets_out.tar}"
@@ -33,11 +34,12 @@ echo "[colab-batch] Checking existing sessions..." >&2
 colab --auth=oauth2 sessions >&2 || true
 
 for ((attempt=1; attempt<=POLL_RETRIES; attempt++)); do
-  for gpu in L4 T4; do
-    echo "[colab-batch] Attempt $attempt/$POLL_RETRIES: requesting $gpu ($SESSION)..." >&2
-    if colab --auth=oauth2 new -s "$SESSION" --gpu "$gpu" >&2; then
+  for spec in "L4" "T4 --high-mem" "T4"; do
+    echo "[colab-batch] Attempt $attempt/$POLL_RETRIES: requesting $spec ($SESSION)..." >&2
+    # shellcheck disable=SC2086
+    if colab --auth=oauth2 new -s "$SESSION" --gpu $spec >&2; then
       ALLOCATED="$SESSION"
-      echo "[colab-batch] Allocated $gpu as $SESSION" >&2
+      echo "[colab-batch] Allocated $spec as $SESSION" >&2
       break 2
     fi
   done
@@ -54,6 +56,16 @@ fi
 
 colab --auth=oauth2 upload -s "$SESSION" "$JOBS_FILE" /content/jobs.json
 colab --auth=oauth2 install -s "$SESSION" diffusers accelerate safetensors huggingface_hub Pillow
-colab --auth=oauth2 exec -s "$SESSION" -f "$SCRIPT_DIR/generate_hd_assets.py"
-colab --auth=oauth2 download -s "$SESSION" /content/hd_assets_out.tar "$OUT_TAR"
-echo "[colab-batch] Downloaded $OUT_TAR; trap will release GPU now." >&2
+colab --auth=oauth2 exec -s "$SESSION" --timeout 600 -f "$SCRIPT_DIR/generate_hd_assets.py"
+
+if ! colab --auth=oauth2 download -s "$SESSION" /content/hd_assets_out.tar "$OUT_TAR" || [ ! -s "$OUT_TAR" ]; then
+  echo "[colab-batch] colab download failed or empty; attempting SSH base64 rescue..." >&2
+  colab --auth=oauth2 ssh -s "$SESSION" -- 'base64 /content/hd_assets_out.tar' </dev/null | base64 -d > "$OUT_TAR"
+fi
+
+if [ ! -s "$OUT_TAR" ]; then
+  echo "[colab-batch] ERROR: $OUT_TAR is missing or empty after rescue." >&2
+  exit 4
+fi
+
+echo "[colab-batch] Downloaded $OUT_TAR ($(wc -c < "$OUT_TAR") bytes); trap will release GPU now." >&2
