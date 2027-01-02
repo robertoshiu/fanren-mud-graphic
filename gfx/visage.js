@@ -78,7 +78,13 @@ export const VISAGES = {
   ziling: { ...F0, cheek: 36, jaw: 24, chin: 6.4, cy: 50.6, ew: 10.2, eh: 11.4, tilt: -1.7, peak: 0, by: 3, arch: 1.2, bt: -1.8, mw: 6.6, my: 34.8, ll: 1.4, blush: 1.4, fringe: 'bangs', mole: [21, 16] },
   dayan: { cheek: 32, jaw: 21, jy: 39, chin: 8, cy: 61, hollow: 0.5, ew: 9.8, eh: 5, tilt: -0.4, bw: 4.4, bk: 'long', by: 2.6, bt: -3, nw: 0.95, ny: 3.4, nk: 'long', mw: 7, my: 42, bag: 0.6, wrinkle: 1, fringe: 'back', whisk: 2 },
   baohua: { ...F0, cheek: 35.6, jaw: 23.6, jy: 35, chin: 6.6, cy: 54, ew: 11.4, eh: 7.8, tilt: 1.8, bw: 2.2, by: 2.6, arch: 2.6, bt: 0.6, mw: 9, my: 36.8, lu: 1.5, ll: 1.8, blush: 0.8, fringe: 'side', paint: 'petal' },
-  maliang: { cheek: 36, jaw: 24.6, jy: 33, chin: 7.6, cy: 50.6, ew: 9.8, eh: 10.6, ey: 6, bw: 4, by: 1.2, arch: 1, bt: 1, nk: 'button', nw: 1, mw: 11, my: 35, blush: 0.8, fringe: 'messy', up: true, freckle: true, smudge: true },
+  maliang: { cheek: 34.4, jaw: 20.5, jy: 36, chin: 5.8, cy: 56.6, hollow: 0.65, ew: 10.6, eh: 6.4, tilt: 3, peak: 0.6, kind: 'slit', bw: 3.6, by: -0.6, arch: 1.2, bt: 3.4, bk: 'flame', nw: 0.92, ny: 1.8, nk: 'hook', mw: 8.8, my: 38.6, lu: 0.65, ll: 0.75, fringe: 'back', paint: 'streak' },
+  guhuojin: { cheek: 36.8, jaw: 29.4, jy: 37, chin: 11.6, cy: 57, square: 0.85, ew: 10, eh: 6.4, tilt: 1.4, bw: 4.8, by: -0.8, arch: 0.8, bt: 2.2, bk: 'sword', nw: 1.05, ny: 1.6, nk: 'straight', mw: 9, my: 39.2, lu: 0.65, ll: 0.75, bag: 0.4, wrinkle: 0.5, fringe: 'back', whisk: 5 },
+  yudianzhu: { cheek: 36.6, jaw: 24, jy: 36, chin: 7.4, cy: 56, hollow: 0.45, ew: 11, eh: 7.4, tilt: 3.4, peak: 0.6, kind: 'slit', bw: 4.2, by: -0.8, arch: 1.4, bt: 3.8, bk: 'flame', nw: 0.96, ny: 2, nk: 'hook', mw: 10.4, my: 39, lu: 0.7, ll: 0.85, fangs: 0.8, ear: 'point', fringe: 'back', paint: 'wing' },
+  yuanyao: { ...F0, cheek: 34, jaw: 20.6, jy: 34, chin: 5.4, cy: 52.8, ew: 10.2, eh: 10.6, tilt: -1.1, peak: 0.1, by: 2.4, arch: 0.9, bt: -1.2, mw: 6.6, my: 35.6, ll: 1.25, blush: 0.9, fringe: 'part' },
+  bingfeng: { ...F0, cheek: 33.4, jaw: 19.6, jy: 36, chin: 5, cy: 55.2, ew: 11.2, eh: 7.4, tilt: 3, peak: 0.65, kind: 'slit', bw: 2.2, by: 1, arch: 0.2, bt: 2.8, ny: 1.4, mw: 6.6, my: 37.4, lu: 0.8, ll: 0.9, blush: 0.15, fringe: 'back' },
+  lingyuling: { ...F0, cheek: 34.4, jaw: 23.6, jy: 35, chin: 6.8, cy: 53.6, ew: 10.4, eh: 8.6, tilt: 1.6, bw: 3.2, by: 0.8, arch: 0.6, bt: 2.4, bk: 'sword', nw: 0.9, ny: 0.8, mw: 7.8, my: 36.4, ll: 1, blush: 0.35, fringe: 'back' },
+  xiedaoren: { cheek: 38.2, jaw: 32, jy: 38, chin: 13.6, cy: 57, square: 1, ew: 9.4, eh: 6, ex: 18.2, bw: 5.6, by: -1.6, arch: -0.4, bt: 1.4, bk: 'ridge', nw: 1.15, ny: 1, nk: 'flat', mw: 9.2, my: 39.8, lu: 0.5, ll: 0.65, fringe: 'back', up: true },
 };
 // 各行各業可能出現的骨相
 const POOL = {

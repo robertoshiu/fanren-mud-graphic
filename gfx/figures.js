@@ -159,7 +159,7 @@ function kindOf(a) {
   const key = `${a.shape}|${a.name}`;
   let k = kinds.get(key);
   if (!k) {
-    const odd = a.shape === 'beast' && !/獸/.test(a.name || '') ? (/鬼|魄|叉|魂/.test(a.name) ? spirit : /樁|骨衛|石靈|石魔|鱗衛|仙衛|血衛|芝仙|貓/.test(a.name) ? golem : null) : null;
+    const odd = a.shape === 'beast' && !/獸/.test(a.name || '') ? (/鬼|魄|叉|魂/.test(a.name) ? spirit : /樁|骨衛|石靈|石魔|鱗衛|仙衛|血衛/.test(a.name) ? golem : null) : null;
     kinds.set(key, (k = { species: odd ? null : speciesOf(a), human: !odd && !DRAW[a.shape], draw: odd || DRAW[a.shape] }));
   }
   return k;

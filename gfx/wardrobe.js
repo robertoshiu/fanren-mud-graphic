@@ -8,8 +8,8 @@ const hash = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.char
 
 // 身分判斷：第一個命中為準
 const ROLES = [
-  ['corpse', /(?<!善|惡|自我)屍|僵/], ['child', /童|小兒|幼/], ['monk', /僧|佛|禪|羅漢|和尚|方丈|梵/], ['boatman', /船夫|艄公|渡者|漁|擺渡/], ['robber', /匪|劫修|盜|截胡|私販|刺客|殺手|死士|暗/],
-  ['guard', /(?<!^)衛|將|卒|兵(?!.*(?:坊|掌櫃))|騎|甲士|統領|武師|驛|巡|守將|元帥/], ['smith', /匠|爐|鑄|煉器/], ['merchant', /掌櫃|商|販|店|拍賣|行商|管事/], ['demon', /魔|煞|鬼|妖|冥|幽|修羅|陰|血|羅剎|夜叉|邪|始祖|聖祖/],
+  ['corpse', /(?<!善|惡|自我)屍|僵/], ['child', /童|小兒|幼|芝仙/], ['monk', /僧|佛|禪|羅漢|和尚|方丈|梵(?!.*魔)/], ['boatman', /船夫|艄公|渡者|漁|擺渡/], ['robber', /匪|劫修|盜|截胡|私販|刺客|殺手|死士|暗/],
+  ['guard', /(?<!^)衛(?!娘|修士)|將|卒|兵(?!.*(?:坊|掌櫃))|騎|甲士|統領|武師|驛|巡(?!.*(?:修士|女修))|守將|元帥/], ['smith', /匠|爐|鑄|煉器/], ['merchant', /掌櫃|商|販|店(?!.*(?:偽大乘|雷獸|孔雀|魔))|拍賣|行商|管事/], ['demon', /魔|煞|鬼|妖|冥|幽|修羅|陰|血|羅剎|夜叉|邪|始祖|聖祖/],
   ['elder', /老|祖|翁|叟|婆|尊者|道祖|太上|真君|天君/], ['clerk', /執事|判官|說書|教習|教頭|先生|書生|塾/], ['fairy', /仙子|仙姑|聖女|宮主|娘|夫人/], ['daoist', /道人|真人|上人|散人|子$/],
 ];
 const cache = new Map();
@@ -26,7 +26,7 @@ export function outfitOf(a) {
     youth: { hat: h % 3 ? 'knot' : 'band' }, hero: { silk: ['#3f6d92', '#35699a', '#2f6fa3', '#5a63a8', '#efe6d2'][Math.min(4, a.tier || 0)], trim: ['#cfe0ec', '#dbe8f0', '#e6c36a', '#f0dca0', '#fff4d0'][Math.min(4, a.tier || 0)], hat: (a.tier || 0) >= 2 ? 'crown' : 'knot', cape: (a.tier || 0) >= 1 } }[role];
   Object.assign(o, set);
   if (a.female && !['monk', 'corpse', 'guard', 'robber'].includes(role)) { o.beard = 0; if (o.hat === 'cap' || o.hat === 'knot' || o.hat === 'band') o.hat = 'pins'; o.ribbon = true; }
-  if (/冰|雪|寒|霜/.test(a.name)) o.silk = mix(o.silk, '#a9cfe6', 0.5); else if (/火|炎|焰|赤|朱/.test(a.name)) o.silk = mix(o.silk, '#b8452e', 0.5); else if (/金/.test(a.name)) o.silk = mix(o.silk, '#c9a04a', 0.35); else if (/白/.test(a.name)) o.silk = mix(o.silk, '#e6e6e2', 0.55); else if (/黑|墨|玄/.test(a.name)) o.silk = mix(o.silk, '#22242e', 0.55); else if (/青|碧/.test(a.name)) o.silk = mix(o.silk, '#3f8f78', 0.4);
+  if (/冰|雪|寒|霜/.test(a.name)) o.silk = mix(o.silk, '#a9cfe6', 0.5); else if (/火|炎|焰|赤|朱/.test(a.name)) o.silk = mix(o.silk, '#b8452e', 0.5); else if (/金/.test(a.name)) o.silk = mix(o.silk, '#c9a04a', 0.35); else if (/白/.test(a.name)) o.silk = mix(o.silk, '#e6e6e2', 0.55); else if (/黑|墨|玄/.test(a.name)) o.silk = mix(o.silk, '#22242e', 0.55); else if (/青|碧|翠|芝/.test(a.name)) o.silk = mix(o.silk, '#3f8f78', 0.4);
   cache.set(key, o);
   return o;
 }

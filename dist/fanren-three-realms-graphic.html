@@ -70078,12 +70078,13 @@ __exports.default = {
   actor(l, p) {
     const look = lookOf(l);
     const shape = l.isPuppet && !l.isAvatar ? 'golem' : shapeOf(l);
+    const rank = l.rank || (l.has?.('boss') ? 'boss' : l.has?.('elite') ? 'elite' : null);
     return {
       ref: this.refOf(l, p), name: l.name, shape, female: l.gender === 'female',
       ...(shape === 'human' ? { arm: this.world.d.skills.attackCat(l) } : {}), // 慣用的武功類別，畫面據此決定手持兵器與架式
       ...(look ? { look } : {}),
-      ...(l.rank && l.title ? { title: String(l.title).slice(0, 24) } : {}), // 首領與菁英的頭銜，登場時使用
-      rank: l.rank || null, level: l.level || null, kind: l.isPlayer ? 'player' : l.isPuppet ? 'puppet' : l.isPartner ? 'partner' : l.sim ? 'sim' : 'npc',
+      ...(rank && l.title ? { title: String(l.title).slice(0, 24) } : {}), // 首領與菁英的頭銜，登場時使用
+      rank, level: l.level || null, kind: l.isPlayer ? 'player' : l.isPuppet ? 'puppet' : l.isPartner ? 'partner' : l.sim ? 'sim' : 'npc',
       hostile: !!(l.targets?.includes(p) || l.has?.('aggressive')), cmd: `look @${l.uid}`,
     };
   },
@@ -70313,7 +70314,7 @@ const RULES = [
   ['bird', /雀|鷹|鵬|鳥|雕|禽|鳳|蝠|鶴|梟/],
   ['insect', /蜂|蟲|蛛|蠍|蟻|蝶|蚣|蟹/],
   ['beast', /狼|熊|豹|虎|兔|鼬|猴|猿|獸|豬|犬|鼠|狐|蜥|鱷|龜|蟾|猊|麒麟|獅|舟|蚌|山魈/],
-  ['human', /匪|修|將|卒|徒|騎|聖祖|始祖|鬼將|刺客|統領|先鋒|海尊|妖尊|羅剎|屍|護衛|使者|引魂使|魔僕|妖王|小妖/],
+  ['human', /匪|修|將|卒|徒|騎|聖祖|始祖|鬼將|刺客|統領|先鋒|海尊|妖尊|羅剎|屍|護衛|使者|引魂使|魔僕|妖王|小妖|芝仙/],
   ['spirit', /靈|魂|影|煞|精|怨|魅|霧|魔|妖/],
 ];
 
@@ -70332,24 +70333,34 @@ Object.defineProperty(__exports, "shapeOf", { enumerable: true, get: () => shape
 };
 __defs["core/content/looks.js"] = function (__exports, __require) {
 // 要角外觀（圖形版專屬剪影用）。以原型代號或道侶代號指定，不用名稱比對。
-const LOOKS = Object.freeze(['hanli', 'nangongwan', 'mojuren', 'quhun', 'lihuayuan', 'xiangzhili', 'yuancha', 'yinyue', 'ziling', 'dayan', 'baohua', 'maliang']);
+const LOOKS = Object.freeze(['hanli', 'nangongwan', 'mojuren', 'quhun', 'lihuayuan', 'xiangzhili', 'yuancha', 'yinyue', 'ziling', 'dayan', 'baohua', 'maliang', 'guhuojin', 'yudianzhu', 'yuanyao', 'bingfeng', 'lingyuling', 'xiedaoren']);
 
 const BY_PROTO = {
-  'w-lingjie-mojie/han-li-dacheng': 'hanli', 'w-xianjie-lunhui/lunhui-dianzhu': 'hanli',
+  'w-lingjie-mojie/han-li-dacheng': 'hanli', 'w-xianjie-lunhui/lunhui-dianzhu': 'hanli', 'w-xianjie-lunhui/lunhui-lord': 'hanli',
   'w-lingjie-mojie/nangong-wan': 'nangongwan', 'w-renjie-yueguo/woman-nangong-wan': 'nangongwan', 'w-xianjie-jinyuan/bond-xj-nangong-wan': 'nangongwan',
   'w-renjie-jingzhou/rj-qixuan-rank1-1': 'mojuren', 'w-renjie-jingzhou/duoshe-mojuren': 'mojuren',
   'w-renjie-jingzhou/quhun-guard': 'quhun',
   'w-renjie-yueguo/rj-huangfeng-leader': 'lihuayuan',
   'w-renjie-dajin/xiang-zhili': 'xiangzhili',
-  'w-lingjie-mojie/yuansha-huashen': 'yuancha', 'w-renjie-kunwu/yuancha-fenhun': 'yuancha', 'w-lingjie-mojie/yuancha-saint-remnant': 'yuancha',
+  'w-lingjie-mojie/yuansha-huashen': 'yuancha', 'w-renjie-kunwu/yuancha-fenhun': 'yuancha', 'w-lingjie-mojie/yuancha-saint-remnant': 'yuancha', 'w-lingjie-mojie/yuansha-shengzu': 'yuancha', 'w-lingjie-mojie/yuansha-shengzu-huashen': 'yuancha',
   'w-lingjie-wilds/yinyue': 'yinyue',
   'w-lingjie-mojie/ziling': 'ziling', 'w-renjie-neixinghai/woman-ziling': 'ziling', 'w-xianjie-jinyuan/ziling': 'ziling',
   'w-renjie-dajin/rj-dayan-master': 'dayan',
-  'w-lingjie-mojie/baohua-shizu': 'baohua', 'w-lingjie-mojie/bond-lj-baohua-avatar': 'baohua',
+  'w-lingjie-mojie/baohua-shizu': 'baohua', 'w-lingjie-mojie/bond-lj-baohua-avatar': 'baohua', 'w-lingjie-mojie/baohua-huashen': 'baohua',
   'w-lingjie-mojie/maliang': 'maliang',
+  'w-xianjie-tianting/gu-huojin': 'guhuojin', 'w-xianjie-tianting/guhuojin': 'guhuojin',
+  'w-lingjie-minghe/yu-dianzhu-thunder-peacock': 'yudianzhu',
+  'w-renjie-neixinghai/woman-yuanyao': 'yuanyao', 'w-lingjie-tianyuan/yuanyao': 'yuanyao',
+  'w-renjie-beiji/woman-bingfeng': 'bingfeng', 'w-lingjie-tianling/bond-lj-bingfeng-true': 'bingfeng',
+  'w-renjie-neixinghai/woman-ling-yuling': 'lingyuling',
+  'w-lingjie-mojie/xiedaoren': 'xiedaoren', 'w-xianjie-jinyuan/xiedaoren-immortal': 'xiedaoren',
 };
 const BY_PARTNER = {
-  'rj-nangong-wan': 'nangongwan', 'xj-nangong-wan': 'nangongwan', 'rj-ziling': 'ziling', 'lj-ziling': 'ziling', 'lj-yinyue': 'yinyue', 'lj-baohua-avatar': 'baohua',
+  'rj-nangong-wan': 'nangongwan', 'xj-nangong-wan': 'nangongwan', 'rj-ziling': 'ziling', 'lj-ziling': 'ziling', 'lj-yinyue': 'yinyue',
+  'lj-baohua-avatar': 'baohua', 'lj-baohua-shizu': 'baohua',
+  'rj-yuanyao': 'yuanyao', 'lj-yuanyao': 'yuanyao',
+  'rj-bingfeng': 'bingfeng', 'lj-bingfeng-true': 'bingfeng',
+  'rj-ling-yuling': 'lingyuling',
 };
 const LOOK_PROTOS = Object.freeze(Object.keys(BY_PROTO));
 const LOOK_PARTNERS = Object.freeze(Object.keys(BY_PARTNER));
@@ -97061,14 +97072,19 @@ function worldPulses(world) {
 
 const FURNACE_MIN_LEVEL = 459;
 const FURNACE_PITY = 10;
+const FURNACE_MAX_AFFIXES = 4;
+const FURNACE_RESET_GOLD = 200;
 const FURNACE_MATERIALS = Object.freeze(['common/lingxi-crystal', 'common/rare-hide', 'common/fine-hide']);
+const FURNACE_STAT_CAPS = Object.freeze({ pierce: 35, dmgPct: 40, hp: 600, ward: 20, crit: 24, dodge: 30, leech: 16 });
 
 const FURNACE_FLAMES = Object.freeze([
   { id: 'mortal', name: '凡火', tier: 1, minLevel: 1, desc: '煉丹鑄器之凡火，溫養溫和。' },
   { id: 'ganlan', name: '乾藍冰焰', tier: 2, minLevel: 459, desc: '乾藍冰晶凝成的至寒異火，溫養法寶可添破魔之威。' },
   { id: 'wuse', name: '五色寒焰', tier: 3, minLevel: 666, desc: '五色流轉的寒焰（五行本源異火），可淬出神識與法體共鳴詞綴。' },
   { id: 'ziluo', name: '紫羅極火', tier: 3, minLevel: 987, desc: '紫羅極焰至陽至烈，溫養法寶可添雷抗與劍陣威力。' },
-  { id: 'taiyang', name: '太陽精火', tier: 4, minLevel: 2027, desc: '仙界太陽真火，煉寶詞綴品階最高。' },
+  { id: 'taiyang', name: '太陽精火', tier: 4, minLevel: 2027, desc: '仙界太陽真火，煉寶詞綴品階極高。' },
+  { id: 'taiyin', name: '太陰真火', tier: 3, minLevel: 1200, desc: '太陰本源真火，至陰至冷，溫養法寶精純持久。' },
+  { id: 'shiling', name: '噬靈天火', tier: 5, minLevel: 2600, desc: '仙界至高異火，威能蓋世，可淬出頂階詞綴。' },
 ]);
 
 // 詞綴池：key 對應 items.js 既有 mods 詞綴鍵（dmgPct／crit／leech／pierce／ac／hp／dodge／ward）。
@@ -97083,6 +97099,7 @@ const FURNACE_AFFIX_POOL = Object.freeze([
 ]);
 
 const int = (v, d = 0) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? n : d; };
+const affixSum = (it, key) => (it?.furnaceAffixes || []).filter((x) => x.key === key).reduce((s, x) => s + (Number(x.value) || 0), 0);
 
 __exports.default = {
   init(world) {
@@ -97105,25 +97122,42 @@ __exports.default = {
     return int(this.world?.d?.leveling?.levelOf?.(p) ?? p?.level ?? 1, 1);
   },
 
-  // 目前可駕馭的異火（依等級與已煉化異火解鎖）。
+  flameDisplayName(p, fl) {
+    if (!fl) return '凡火';
+    return fl.id === 'wuse' && p?.wuziColdNourished ? '五色冰焰' : fl.name;
+  },
+
+  // 目前可駕馭的異火（依等級與 core/daemons/flame.js 已煉化狀態解鎖）。
   flamesFor(p) {
     const L = this.levelOf(p);
-    const owned = new Set(Array.isArray(p?.fanren?.flames) ? p.fanren.flames.map(String) : []);
-    return FURNACE_FLAMES.filter((fl) => L >= fl.minLevel || (fl.id !== 'mortal' && owned.has(fl.id)));
+    const legacy = new Set(Array.isArray(p?.fanren?.flames) ? p.fanren.flames.map(String) : []);
+    const has = p?.flames?.has || {};
+    const cold = Array.isArray(p?.coldFlames) ? p.coldFlames : [];
+    const unlocked = (id) => {
+      if (legacy.has(id)) return true;
+      if (id === 'ganlan') return cold.includes('qianlan') || !!has.qianlan;
+      if (id === 'wuse') return cold.length >= 5 || !!p?.wuziUpgraded || !!p?.wuziColdNourished;
+      if (id === 'ziluo') return !!has.puluo;
+      if (id === 'taiyin') return !!has.taiyin;
+      if (id === 'taiyang') return !!has.taiyang;
+      if (id === 'shiling') return !!has.shiling;
+      return false;
+    };
+    return FURNACE_FLAMES.filter((fl) => L >= fl.minLevel || (fl.id !== 'mortal' && unlocked(fl.id)));
   },
 
   flameById(id) {
-    return FURNACE_FLAMES.find((fl) => fl.id === id || fl.name === id) || null;
+    return FURNACE_FLAMES.find((fl) => fl.id === id || fl.name === id || (id === '五色冰焰' && fl.id === 'wuse')) || null;
   },
 
   open(p) {
     const f = this.ensure(p);
-    if (f.opened) return `天火煉寶爐已開爐（爐火：${this.flameById(f.activeFlame)?.name || '凡火'}）。\n`;
+    if (f.opened) return `天火煉寶爐已開爐（爐火：${this.flameDisplayName(p, this.flameById(f.activeFlame))}）。\n`;
     if (this.levelOf(p) < FURNACE_MIN_LEVEL) return `{YEL}開爐煉寶需結丹境界（L459）；你目前 L${this.levelOf(p)}。{NOR}\n`;
     f.opened = true;
     f.activeFlame = 'mortal';
     this.push(p);
-    return '{HIG}【天火煉寶爐】{NOR}丹火升騰，爐門洞開。投入法寶胚體（furnace target <物品>）、選定異火（furnace flame <id>）、添入靈材（furnace add <靈材>），再輸入 furnace fire 溫養詞綴。\n煉寶失敗只損耗靈石與靈材，絕不碎寶；連續淬鍊 10 次必成一次（保底）。\n';
+    return '{HIG}【天火煉寶爐】{NOR}丹火升騰，爐門洞開。投入法寶胚體（furnace target <物品>）、選定異火（furnace flame <id>）、添入靈材（furnace add <靈材>），再輸入 furnace fire 溫養詞綴。\n煉寶失敗只損耗靈石與靈材，絕不碎寶；連續淬鍊 10 次必成一次（保底）；每件最多 4 條詞綴，可 furnace reset 洗去重煉。\n';
   },
 
   targetOf(p) {
@@ -97151,11 +97185,11 @@ __exports.default = {
     const f = this.ensure(p);
     if (!f.opened) return '尚未開爐；先輸入 furnace open。\n';
     const fl = this.flameById(String(idOrName || '').trim());
-    if (!fl) return `沒有這種異火；已煉化爐火：${this.flamesFor(p).map((x) => `${x.name}(${x.id})`).join('、')}。\n`;
-    if (!this.flamesFor(p).some((x) => x.id === fl.id)) return `尚未煉化或駕馭不了${fl.name}（需 L${fl.minLevel}）。\n`;
+    if (!fl) return `沒有這種異火；已煉化爐火：${this.flamesFor(p).map((x) => `${this.flameDisplayName(p, x)}(${x.id})`).join('、')}。\n`;
+    if (!this.flamesFor(p).some((x) => x.id === fl.id)) return `尚未煉化或駕馭不了${this.flameDisplayName(p, fl)}（需 L${fl.minLevel}）。\n`;
     f.activeFlame = fl.id;
     this.push(p);
-    return `爐火已換為{ORANGE1}${fl.name}{NOR}（tier ${fl.tier}）：${fl.desc}\n`;
+    return `爐火已換為{ORANGE1}${this.flameDisplayName(p, fl)}{NOR}（tier ${fl.tier}）：${fl.desc}\n`;
   },
 
   addMaterial(p, word) {
@@ -97169,7 +97203,7 @@ __exports.default = {
     it.moveTo(null);
     f.materials.push(it.protoId);
     this.push(p);
-    return `已投入靈材：${it.name}（爐中 ${f.materials.length}/3 件，可提升詞綴品階）。\n`;
+    return `已投入靈材：${it.name}（爐中 ${f.materials.length}/3 件，成功率 +${f.materials.length * 6}%、詞綴 +${f.materials.length * 15}%）。\n`;
   },
 
   manaCost(p) {
@@ -97193,7 +97227,13 @@ __exports.default = {
   successChance(p) {
     const f = this.ensure(p);
     const fl = this.flameById(f.activeFlame) || FURNACE_FLAMES[0];
-    return Math.min(0.95, 0.55 + fl.tier * 0.08 + f.materials.length * 0.05 + (this.willGuarantee(p) ? 1 : 0));
+    if (this.willGuarantee(p)) return 1;
+    return Math.min(0.95, 0.55 + fl.tier * 0.08 + f.materials.length * 0.06);
+  },
+
+  _affixValue(a, fl, matCount, nourished) {
+    const matMul = 1 + matCount * 0.15 + (fl.id === 'wuse' && nourished ? 0.15 : 0);
+    return Math.max(1, Math.round(a.base * (1 + (fl.tier - 1) * 0.4) * matMul));
   },
 
   fire(p) {
@@ -97202,37 +97242,67 @@ __exports.default = {
     if (!f.opened) return '尚未開爐；先輸入 furnace open。\n';
     const it = this.targetOf(p);
     if (!it) return '尚未選定法寶胚體；輸入 furnace target <物品>。\n';
+    if ((it.furnaceAffixes?.length || 0) >= FURNACE_MAX_AFFIXES) {
+      return `${it.name}已滿 ${FURNACE_MAX_AFFIXES} 條煉寶詞綴；若想重新淬鍊，請先輸入 furnace reset 洗去重煉。\n`;
+    }
     const fl = this.flameById(f.activeFlame) || FURNACE_FLAMES[0];
+    const flName = this.flameDisplayName(p, fl);
+    const pool = FURNACE_AFFIX_POOL.filter((a) => fl.tier >= a.minTier && affixSum(it, a.key) < FURNACE_STAT_CAPS[a.key]);
+    if (!pool.length) return `${it.name}的可淬詞綴均已達上限；請先輸入 furnace reset 洗去重煉。\n`;
     const manaCost = this.manaCost(p);
     const goldCost = this.goldCost(p);
-    if ((p.neili || 0) < manaCost) return `法力不足：催動${fl.name}需法力 ${manaCost}，你目前 ${p.neili || 0}（先 dazuo 打坐調息）。\n`;
+    if ((p.neili || 0) < manaCost) return `法力不足：催動${flName}需法力 ${manaCost}，你目前 ${p.neili || 0}（先 dazuo 打坐調息）。\n`;
     if ((p.gold || 0) < goldCost) return `靈石不足：煉寶需 ${goldCost} 靈石，你身上 ${p.gold || 0}。\n`;
+    const matCount = f.materials.length;
+    const guarantee = this.willGuarantee(p);
+    const chance = this.successChance(p);
     p.neili -= manaCost;
     p.gold -= goldCost;
     f.attempts++;
     f.materials = [];
-    const guarantee = this.willGuarantee(p);
-    const chance = Math.min(1, 0.55 + fl.tier * 0.08 + (guarantee ? 1 : 0));
     const success = guarantee || w.rng.chance(chance);
     if (!success) {
       f.pity++;
-      f.lastResult = { ok: false, pity: f.pity, flame: fl.name };
+      f.lastResult = { ok: false, pity: f.pity, flame: flName };
       this.push(p);
       return `{YEL}爐火漸熄，詞綴未成（淬鍊保底 ${f.pity}/${FURNACE_PITY}）。${it.name}安然無損，僅損耗 ${goldCost} 靈石與 ${manaCost} 法力。{NOR}\n`;
     }
-    const pool = FURNACE_AFFIX_POOL.filter((a) => fl.tier >= a.minTier);
     const pick = w.rng.pick(pool);
-    const value = Math.max(1, Math.round(pick.base * (1 + (fl.tier - 1) * 0.4)));
+    const capLeft = FURNACE_STAT_CAPS[pick.key] - affixSum(it, pick.key);
+    const value = Math.max(1, Math.min(capLeft, this._affixValue(pick, fl, matCount, !!p.wuziColdNourished)));
     it.mods ||= {};
     it.mods[pick.key] = (Number(it.mods[pick.key]) || 0) + value;
     it.furnaceAffixes ||= [];
-    it.furnaceAffixes.push({ name: pick.name, key: pick.key, value, flame: fl.name, text: pick.text(value) });
+    it.furnaceAffixes.push({ name: pick.name, key: pick.key, value, flame: flName, text: pick.text(value) });
     w.d.items?.rename?.(it);
     f.pity = 0;
     f.successes++;
-    f.lastResult = { ok: true, affix: pick.name, value, flame: fl.name };
+    f.lastResult = { ok: true, affix: pick.name, value, flame: flName };
     this.push(p);
-    return `{HIG}【煉寶大成】{NOR}${fl.name}溫養之下，${it.name}添得詞綴 {HIY}${pick.name}{NOR}：${pick.text(value)}。\n（已附詞綴 ${it.furnaceAffixes.length} 條；可再次 furnace fire 繼續淬鍊。）\n`;
+    return `{HIG}【煉寶大成】{NOR}${flName}溫養之下，${it.name}添得詞綴 {HIY}${pick.name}{NOR}：${pick.text(value)}。\n（已附詞綴 ${it.furnaceAffixes.length}/${FURNACE_MAX_AFFIXES} 條；可再次 furnace fire 繼續淬鍊。）\n`;
+  },
+
+  resetAffixes(p) {
+    const f = this.ensure(p);
+    if (!f.opened) return '尚未開爐；先輸入 furnace open。\n';
+    const it = this.targetOf(p);
+    if (!it) return '尚未選定法寶胚體；輸入 furnace target <物品>。\n';
+    const affixes = it.furnaceAffixes || [];
+    if (!affixes.length) return `${it.name}目前沒有任何煉寶詞綴可洗去。\n`;
+    if ((p.gold || 0) < FURNACE_RESET_GOLD) return `靈石不足：洗去重煉需 ${FURNACE_RESET_GOLD} 靈石，你身上 ${p.gold || 0}。\n`;
+    p.gold -= FURNACE_RESET_GOLD;
+    if (it.mods) {
+      for (const a of affixes) {
+        const next = (Number(it.mods[a.key]) || 0) - (Number(a.value) || 0);
+        if (next <= 0) delete it.mods[a.key];
+        else it.mods[a.key] = next;
+      }
+    }
+    it.furnaceAffixes = [];
+    this.world.d.items?.rename?.(it);
+    f.lastResult = { ok: true, reset: true };
+    this.push(p);
+    return `耗費 ${FURNACE_RESET_GOLD} 靈石，已洗去${it.name}的 ${affixes.length} 條煉寶詞綴，法寶安然無損，可重新淬鍊。\n`;
   },
 
   take(p) {
@@ -97242,7 +97312,7 @@ __exports.default = {
     const affixes = it.furnaceAffixes || [];
     f.targetUid = null;
     this.push(p);
-    return `已自爐中取出${it.name}（詞綴 ${affixes.length} 條：${affixes.map((a) => a.name).join('、') || '無'}）。\n`;
+    return `已自爐中取出${it.name}（詞綴 ${affixes.length}/${FURNACE_MAX_AFFIXES} 條：${affixes.map((a) => a.name).join('、') || '無'}）。\n`;
   },
 
   // 給圖形面板／WS 的狀態快照（furnace_ui 封包）。
@@ -97250,17 +97320,28 @@ __exports.default = {
     const f = this.ensure(p);
     const fl = this.flameById(f.activeFlame) || FURNACE_FLAMES[0];
     const it = this.targetOf(p);
+    const I = this.world.d.items;
     const pool = FURNACE_AFFIX_POOL.filter((a) => fl.tier >= a.minTier);
+    const matMap = new Map();
+    for (const o of p.inv || []) {
+      if (!FURNACE_MATERIALS.includes(o.protoId)) continue;
+      matMap.set(o.name, (matMap.get(o.name) || 0) + 1);
+    }
     return {
       targetUid: f.targetUid,
       targetName: it?.name || null,
-      flames: this.flamesFor(p).map((x) => ({ id: x.id, name: x.name, tier: x.tier, active: x.id === fl.id })),
+      targetAffixes: (it?.furnaceAffixes || []).map((a) => ({ name: a.name, key: a.key, value: a.value, flame: a.flame, text: a.text })),
+      maxAffixes: FURNACE_MAX_AFFIXES,
+      matBonusPct: f.materials.length * 15,
+      gearChoices: (p.inv || []).filter((o) => I?.isGear?.(o) || o.type === 'treasure' || o.weapon || o.armor).slice(0, 16).map((o) => ({ uid: o.uid || o.id, name: o.name, affixes: (o.furnaceAffixes || []).length })),
+      matChoices: [...matMap.entries()].map(([name, count]) => ({ name, count })),
+      flames: this.flamesFor(p).map((x) => ({ id: x.id, name: this.flameDisplayName(p, x), tier: x.tier, active: x.id === fl.id })),
       activeFlame: fl.id,
       materials: f.materials.map((id) => this.world.protos.get(id)?.name || id),
       manaCost: this.manaCost(p),
       goldCost: this.goldCost(p),
-      chance: Math.round(Math.min(1, 0.55 + fl.tier * 0.08 + (this.willGuarantee(p) ? 1 : 0)) * 100),
-      previewAffixes: pool.map((a) => ({ name: a.name, key: a.key, text: a.text(Math.max(1, Math.round(a.base * (1 + (fl.tier - 1) * 0.4)))) })),
+      chance: Math.round(this.successChance(p) * 100),
+      previewAffixes: pool.map((a) => ({ name: a.name, key: a.key, text: a.text(this._affixValue(a, fl, f.materials.length, !!p.wuziColdNourished)) })),
       pityCount: f.pity,
       pityLimit: FURNACE_PITY,
       opened: f.opened,
@@ -97279,10 +97360,10 @@ __exports.default = {
       return lines.join('\n') + '\n';
     }
     lines.push(`{HIC}◎ 天火煉寶爐 ◎{NOR}爐火：${s.flames.find((x) => x.active)?.name || '凡火'}（${s.flames.map((x) => x.name).join('／')}）`);
-    lines.push(`  胚體：${s.targetName || '未選定（furnace target <物品>）'}｜靈材：${s.materials.join('、') || '無'}｜加成後成功率 ${s.chance}%`);
+    lines.push(`  胚體：${s.targetName || '未選定（furnace target <物品>）'}（${s.targetAffixes.length}/${s.maxAffixes}）｜靈材：${s.materials.join('、') || '無'}｜加成後成功率 ${s.chance}%`);
     lines.push(`  消耗：${s.goldCost} 靈石 + ${s.manaCost} 法力｜淬鍊保底 ${s.pityCount}/${s.pityLimit}`);
     lines.push(`  可煉詞綴：${s.previewAffixes.map((a) => a.name).join('、')}`);
-    lines.push('  指令：furnace flame <id>｜furnace target <物品>｜furnace add <靈材>｜furnace fire｜furnace take');
+    lines.push('  指令：furnace flame <id>｜furnace target <物品>｜furnace add <靈材>｜furnace fire｜furnace reset｜furnace take');
     return lines.join('\n') + '\n';
   },
 };
@@ -97290,17 +97371,20 @@ __exports.default = {
 Object.defineProperty(__exports, "worldPulses", { enumerable: true, get: () => worldPulses });
 Object.defineProperty(__exports, "FURNACE_MIN_LEVEL", { enumerable: true, get: () => FURNACE_MIN_LEVEL });
 Object.defineProperty(__exports, "FURNACE_PITY", { enumerable: true, get: () => FURNACE_PITY });
+Object.defineProperty(__exports, "FURNACE_MAX_AFFIXES", { enumerable: true, get: () => FURNACE_MAX_AFFIXES });
+Object.defineProperty(__exports, "FURNACE_RESET_GOLD", { enumerable: true, get: () => FURNACE_RESET_GOLD });
 Object.defineProperty(__exports, "FURNACE_MATERIALS", { enumerable: true, get: () => FURNACE_MATERIALS });
+Object.defineProperty(__exports, "FURNACE_STAT_CAPS", { enumerable: true, get: () => FURNACE_STAT_CAPS });
 Object.defineProperty(__exports, "FURNACE_FLAMES", { enumerable: true, get: () => FURNACE_FLAMES });
 Object.defineProperty(__exports, "FURNACE_AFFIX_POOL", { enumerable: true, get: () => FURNACE_AFFIX_POOL });
 };
 __defs["ext/commands/furnace.js"] = function (__exports, __require) {
-// 天火煉寶爐指令：furnace open／target／flame／add／fire／take。
+// 天火煉寶爐指令：furnace open／target／flame／add／fire／reset／take。
 __exports.default = [
   {
     name: 'furnace', aliases: ['煉寶爐', '天火煉寶爐', 'lianbao'],
-    usage: 'furnace [open|target <物品>|flame <異火>|add <靈材>|fire|take]',
-    help: '天火煉寶爐：結丹 L459 起 furnace open 開爐；furnace target <物品> 投入法寶胚體；furnace flame <mortal|ganlan|wuse|ziluo|taiyang> 選定異火；furnace add <靈材> 添靈材提升詞綴品階；furnace fire 溫養詞綴（失敗不碎寶，10 次保底必成）；furnace take 取出法寶。',
+    usage: 'furnace [open|target <物品>|flame <異火>|add <靈材>|fire|reset|take]',
+    help: '天火煉寶爐：結丹 L459 起 furnace open 開爐；furnace target <物品> 投入法寶胚體；furnace flame <mortal|ganlan|wuse|ziluo|taiyang|taiyin|shiling> 選定異火；furnace add <靈材> 添靈材提升成功率與詞綴強度；furnace fire 溫養詞綴（最多 4 條，失敗不碎寶，10 次保底必成）；furnace reset 洗去重煉；furnace take 取出法寶。',
     fn(me, arg, w) {
       const F = w.d.furnace;
       const parts = String(arg || '').trim().split(/\s+/).filter(Boolean);
@@ -97312,6 +97396,7 @@ __exports.default = [
       else if (sub === 'flame' || sub === '異火' || sub === '炉火') out = F.setFlame(me, parts[1] || '');
       else if (sub === 'add' || sub === '靈材' || sub === '加料') out = F.addMaterial(me, parts.slice(1).join(' '));
       else if (sub === 'fire' || sub === '煉製' || sub === '温养') out = F.fire(me);
+      else if (sub === 'reset' || sub === '重煉' || sub === '洗煉') out = F.resetAffixes(me);
       else if (sub === 'take' || sub === '取出') out = F.take(me);
       else out = '未知煉寶爐子指令。\n' + F.statusText(me);
       if (out) me.tell(out);
@@ -103549,7 +103634,7 @@ function kindOf(a) {
   const key = `${a.shape}|${a.name}`;
   let k = kinds.get(key);
   if (!k) {
-    const odd = a.shape === 'beast' && !/獸/.test(a.name || '') ? (/鬼|魄|叉|魂/.test(a.name) ? spirit : /樁|骨衛|石靈|石魔|鱗衛|仙衛|血衛|芝仙|貓/.test(a.name) ? golem : null) : null;
+    const odd = a.shape === 'beast' && !/獸/.test(a.name || '') ? (/鬼|魄|叉|魂/.test(a.name) ? spirit : /樁|骨衛|石靈|石魔|鱗衛|仙衛|血衛/.test(a.name) ? golem : null) : null;
     kinds.set(key, (k = { species: odd ? null : speciesOf(a), human: !odd && !DRAW[a.shape], draw: odd || DRAW[a.shape] }));
   }
   return k;
@@ -104327,7 +104412,13 @@ const VISAGES = {
   ziling: { ...F0, cheek: 36, jaw: 24, chin: 6.4, cy: 50.6, ew: 10.2, eh: 11.4, tilt: -1.7, peak: 0, by: 3, arch: 1.2, bt: -1.8, mw: 6.6, my: 34.8, ll: 1.4, blush: 1.4, fringe: 'bangs', mole: [21, 16] },
   dayan: { cheek: 32, jaw: 21, jy: 39, chin: 8, cy: 61, hollow: 0.5, ew: 9.8, eh: 5, tilt: -0.4, bw: 4.4, bk: 'long', by: 2.6, bt: -3, nw: 0.95, ny: 3.4, nk: 'long', mw: 7, my: 42, bag: 0.6, wrinkle: 1, fringe: 'back', whisk: 2 },
   baohua: { ...F0, cheek: 35.6, jaw: 23.6, jy: 35, chin: 6.6, cy: 54, ew: 11.4, eh: 7.8, tilt: 1.8, bw: 2.2, by: 2.6, arch: 2.6, bt: 0.6, mw: 9, my: 36.8, lu: 1.5, ll: 1.8, blush: 0.8, fringe: 'side', paint: 'petal' },
-  maliang: { cheek: 36, jaw: 24.6, jy: 33, chin: 7.6, cy: 50.6, ew: 9.8, eh: 10.6, ey: 6, bw: 4, by: 1.2, arch: 1, bt: 1, nk: 'button', nw: 1, mw: 11, my: 35, blush: 0.8, fringe: 'messy', up: true, freckle: true, smudge: true },
+  maliang: { cheek: 34.4, jaw: 20.5, jy: 36, chin: 5.8, cy: 56.6, hollow: 0.65, ew: 10.6, eh: 6.4, tilt: 3, peak: 0.6, kind: 'slit', bw: 3.6, by: -0.6, arch: 1.2, bt: 3.4, bk: 'flame', nw: 0.92, ny: 1.8, nk: 'hook', mw: 8.8, my: 38.6, lu: 0.65, ll: 0.75, fringe: 'back', paint: 'streak' },
+  guhuojin: { cheek: 36.8, jaw: 29.4, jy: 37, chin: 11.6, cy: 57, square: 0.85, ew: 10, eh: 6.4, tilt: 1.4, bw: 4.8, by: -0.8, arch: 0.8, bt: 2.2, bk: 'sword', nw: 1.05, ny: 1.6, nk: 'straight', mw: 9, my: 39.2, lu: 0.65, ll: 0.75, bag: 0.4, wrinkle: 0.5, fringe: 'back', whisk: 5 },
+  yudianzhu: { cheek: 36.6, jaw: 24, jy: 36, chin: 7.4, cy: 56, hollow: 0.45, ew: 11, eh: 7.4, tilt: 3.4, peak: 0.6, kind: 'slit', bw: 4.2, by: -0.8, arch: 1.4, bt: 3.8, bk: 'flame', nw: 0.96, ny: 2, nk: 'hook', mw: 10.4, my: 39, lu: 0.7, ll: 0.85, fangs: 0.8, ear: 'point', fringe: 'back', paint: 'wing' },
+  yuanyao: { ...F0, cheek: 34, jaw: 20.6, jy: 34, chin: 5.4, cy: 52.8, ew: 10.2, eh: 10.6, tilt: -1.1, peak: 0.1, by: 2.4, arch: 0.9, bt: -1.2, mw: 6.6, my: 35.6, ll: 1.25, blush: 0.9, fringe: 'part' },
+  bingfeng: { ...F0, cheek: 33.4, jaw: 19.6, jy: 36, chin: 5, cy: 55.2, ew: 11.2, eh: 7.4, tilt: 3, peak: 0.65, kind: 'slit', bw: 2.2, by: 1, arch: 0.2, bt: 2.8, ny: 1.4, mw: 6.6, my: 37.4, lu: 0.8, ll: 0.9, blush: 0.15, fringe: 'back' },
+  lingyuling: { ...F0, cheek: 34.4, jaw: 23.6, jy: 35, chin: 6.8, cy: 53.6, ew: 10.4, eh: 8.6, tilt: 1.6, bw: 3.2, by: 0.8, arch: 0.6, bt: 2.4, bk: 'sword', nw: 0.9, ny: 0.8, mw: 7.8, my: 36.4, ll: 1, blush: 0.35, fringe: 'back' },
+  xiedaoren: { cheek: 38.2, jaw: 32, jy: 38, chin: 13.6, cy: 57, square: 1, ew: 9.4, eh: 6, ex: 18.2, bw: 5.6, by: -1.6, arch: -0.4, bt: 1.4, bk: 'ridge', nw: 1.15, ny: 1, nk: 'flat', mw: 9.2, my: 39.8, lu: 0.5, ll: 0.65, fringe: 'back', up: true },
 };
 const POOL = {
   child: ['boy'], monk: ['round', 'broad', 'long', 'honest'], boatman: ['honest', 'rough', 'plain'], robber: ['sly', 'rough', 'stern'], guard: ['broad', 'stern', 'honest', 'plain'], smith: ['rough', 'broad'], merchant: ['round', 'sly', 'jolly'], elder: ['gaunt', 'dignified', 'sageLong', 'jolly'], clerk: ['scholar', 'long', 'stern'], daoist: ['noble', 'scholar', 'long', 'dignified'], youth: ['hero', 'scholar', 'noble', 'plain', 'broad', 'round', 'long', 'honest', 'dashing', 'weary', 'stern'],
@@ -104444,8 +104535,8 @@ const SILK = [['#3f6f8f', '#d8c48a'], ['#5a7d5c', '#e2d7b0'], ['#7a5b86', '#d9c7
 const hash = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 
 const ROLES = [
-  ['corpse', /(?<!善|惡|自我)屍|僵/], ['child', /童|小兒|幼/], ['monk', /僧|佛|禪|羅漢|和尚|方丈|梵/], ['boatman', /船夫|艄公|渡者|漁|擺渡/], ['robber', /匪|劫修|盜|截胡|私販|刺客|殺手|死士|暗/],
-  ['guard', /(?<!^)衛|將|卒|兵(?!.*(?:坊|掌櫃))|騎|甲士|統領|武師|驛|巡|守將|元帥/], ['smith', /匠|爐|鑄|煉器/], ['merchant', /掌櫃|商|販|店|拍賣|行商|管事/], ['demon', /魔|煞|鬼|妖|冥|幽|修羅|陰|血|羅剎|夜叉|邪|始祖|聖祖/],
+  ['corpse', /(?<!善|惡|自我)屍|僵/], ['child', /童|小兒|幼|芝仙/], ['monk', /僧|佛|禪|羅漢|和尚|方丈|梵(?!.*魔)/], ['boatman', /船夫|艄公|渡者|漁|擺渡/], ['robber', /匪|劫修|盜|截胡|私販|刺客|殺手|死士|暗/],
+  ['guard', /(?<!^)衛(?!娘|修士)|將|卒|兵(?!.*(?:坊|掌櫃))|騎|甲士|統領|武師|驛|巡(?!.*(?:修士|女修))|守將|元帥/], ['smith', /匠|爐|鑄|煉器/], ['merchant', /掌櫃|商|販|店(?!.*(?:偽大乘|雷獸|孔雀|魔))|拍賣|行商|管事/], ['demon', /魔|煞|鬼|妖|冥|幽|修羅|陰|血|羅剎|夜叉|邪|始祖|聖祖/],
   ['elder', /老|祖|翁|叟|婆|尊者|道祖|太上|真君|天君/], ['clerk', /執事|判官|說書|教習|教頭|先生|書生|塾/], ['fairy', /仙子|仙姑|聖女|宮主|娘|夫人/], ['daoist', /道人|真人|上人|散人|子$/],
 ];
 const cache = new Map();
@@ -104462,7 +104553,7 @@ function outfitOf(a) {
     youth: { hat: h % 3 ? 'knot' : 'band' }, hero: { silk: ['#3f6d92', '#35699a', '#2f6fa3', '#5a63a8', '#efe6d2'][Math.min(4, a.tier || 0)], trim: ['#cfe0ec', '#dbe8f0', '#e6c36a', '#f0dca0', '#fff4d0'][Math.min(4, a.tier || 0)], hat: (a.tier || 0) >= 2 ? 'crown' : 'knot', cape: (a.tier || 0) >= 1 } }[role];
   Object.assign(o, set);
   if (a.female && !['monk', 'corpse', 'guard', 'robber'].includes(role)) { o.beard = 0; if (o.hat === 'cap' || o.hat === 'knot' || o.hat === 'band') o.hat = 'pins'; o.ribbon = true; }
-  if (/冰|雪|寒|霜/.test(a.name)) o.silk = mix(o.silk, '#a9cfe6', 0.5); else if (/火|炎|焰|赤|朱/.test(a.name)) o.silk = mix(o.silk, '#b8452e', 0.5); else if (/金/.test(a.name)) o.silk = mix(o.silk, '#c9a04a', 0.35); else if (/白/.test(a.name)) o.silk = mix(o.silk, '#e6e6e2', 0.55); else if (/黑|墨|玄/.test(a.name)) o.silk = mix(o.silk, '#22242e', 0.55); else if (/青|碧/.test(a.name)) o.silk = mix(o.silk, '#3f8f78', 0.4);
+  if (/冰|雪|寒|霜/.test(a.name)) o.silk = mix(o.silk, '#a9cfe6', 0.5); else if (/火|炎|焰|赤|朱/.test(a.name)) o.silk = mix(o.silk, '#b8452e', 0.5); else if (/金/.test(a.name)) o.silk = mix(o.silk, '#c9a04a', 0.35); else if (/白/.test(a.name)) o.silk = mix(o.silk, '#e6e6e2', 0.55); else if (/黑|墨|玄/.test(a.name)) o.silk = mix(o.silk, '#22242e', 0.55); else if (/青|碧|翠|芝/.test(a.name)) o.silk = mix(o.silk, '#3f8f78', 0.4);
   cache.set(key, o);
   return o;
 }
@@ -104505,11 +104596,23 @@ const LOOK_ATTIRE = {
     prop(ctx, { x, y, t }) { ctx.save(); ctx.translate(x - 8, y - 3); ctx.rotate(-0.62); plate(ctx, (c) => { c.moveTo(-3, -6); c.bezierCurveTo(-13, 4, -10, 22, 0, 23); c.bezierCurveTo(10, 22, 13, 4, 3, -6); c.closePath(); }, { hi: '#ffe0b0', light: '#d89a5a', fill: '#9a5a2e', dark: '#4a2412' }, -8, 0, 10, 20, 0.5); plate(ctx, (c) => { c.rect(-1.8, -27, 3.6, 22); }, metal('#5a2e16'), -2, 0, 2, 0, 0.3); lock(ctx, curve([0, -26, -2, -33, 4, -38, 7, -32]), 3.4, hairTone('#c89a4a'), { root: 1 }); for (const k of [-1.1, -0.4, 0.4, 1.1]) taper(ctx, [[k, -26], [k * 1.4, 0], [k * 2, 17]], 0.35, '#fff4d8'); for (const k of [-24, -20, -16]) taper(ctx, [[-4.4, k], [0, k + 0.4], [4.4, k]], 0.9, '#d8b060'); flower(ctx, 0, 9, 3.2, '#d8a8f8'); ctx.restore(); orb(ctx, x + 4, y - 6, 12, '#c08aff', 0.35 + 0.15 * sin(t * 0.0039269908)); } },
   dayan: { mood: 'sage', gesture: 'aloof', main: '#175a58', inner: '#bfeee4', trim: '#5fd0bc', gold: '#c8b070', hair: '#e8f4f2', brow: '#d0e4e0', eye: '#3fd0b8', skin: 'jade', age: true, beard: 2, style: 'loose', crown: 'high', gem: '#5fffe0', sleeves: 'wide', tabard: '#a8e8dc', ribbons: '#5fd8c4', cape: '#1f7a74', halo: '#5fe8d0', glow: '#7ff0dc', fancy: true, volume: 14, hairLen: 1.4,
     front(ctx, { t }) { const x = 32, y = -44 + sin(t * 0.0019634954) * 2; ctx.strokeStyle = 'rgba(160,255,236,.6)'; ctx.lineWidth = 0.35; for (const k of [-4, 0, 4]) { ctx.beginPath(); ctx.moveTo(16, -50); ctx.lineTo(x + k, y); ctx.stroke(); } const m = metal('#b8944e'); plate(ctx, (c) => { c.arc(x, y - 6, 3.6, 0, TAU); }, m, x - 3, y - 9, x + 3, y - 3, 0.3); plate(ctx, (c) => { c.moveTo(x - 4, y - 2); c.lineTo(x + 4, y - 2); c.lineTo(x + 3, y + 9); c.lineTo(x - 3, y + 9); c.closePath(); }, m, x - 4, y, x + 4, y + 8, 0.3); for (const [a, b, c, d] of [[-4, -1, -8, 7], [4, -1, 8, 6], [-2, 9, -3, 18], [2, 9, 4, 18]]) taper(ctx, [[x + a, y + b], [x + (a + c) / 2, y + (b + d) / 2], [x + c, y + d]], 2.6, '#a8854a'); gem(ctx, x, y + 3, 1.6, '#5fffe0'); gem(ctx, x + 1.4, y - 6, 0.9, '#5fffe0'); } },
-  baohua: { mood: 'proud', gesture: 'orb', female: true, main: '#6a1a48', inner: '#ffe4ee', trim: '#e07aa4', gold: '#e8c070', hair: '#1c1018', eye: '#e04a80', style: 'loose', crown: 'pins', flower: '#ffb0cc', mark: '#ff4a86', gem: '#ff8ab4', sleeves: 'wide', tabard: '#ffd4e4', ribbons: '#f094b8', cape: '#8a2458', glow: '#ff9ac0', fancy: true, volume: 14, hairLen: 1.3,
-    back(ctx, { t }) { orb(ctx, 0, -60, 52, '#ff7aa8', 0.35); for (const [n, l, w, al] of [[9, 62, 13, 0.75], [8, 46, 11, 0.9]]) for (let i = 0; i < n; i++) petal(ctx, 0, -46, (i - (n - 1) / 2) * (2.7 / n) + sin(t * 0.0019634954 + i) * 0.02, l, w, i % 2 ? '#e8739e' : '#f08cb2', al); },
-    mid(ctx, { wy }) { for (let i = 0; i < 5; i++) petal(ctx, 0, wy + 1, PI + (i - 2) * 0.36, 19 - Math.abs(i - 2) * 2, 5.4, '#f08cb2'); }, front(ctx, { t, hx, hy }) { flower(ctx, hx + 3, hy - 7 + sin(t * 0.0019634954), 5.4, '#ffc0d6', 6); } },
-  maliang: { mood: 'merry', gesture: 'hold', main: '#7a2a1c', inner: '#f0e2cc', trim: '#e08a5a', gold: '#d8a850', hair: '#2a1a18', eye: '#a8502a', skin: 'warm', style: 'tail', crown: 'cord', cord: '#e07040', band: true, gem: '#ff8a4a', sleeves: 'bracer', tabard: '#f2e6d2', ribbons: '#e07040', cape: '#5a1e16', glow: '#ff9a6a', wild: true, fancy: true,
-    prop(ctx, { x, y, t }) { ctx.save(); ctx.translate(x, y); ctx.rotate(-1.12); plate(ctx, (c) => { c.rect(-40, -1.7, 72, 3.4); }, { hi: '#f6d8a0', light: '#c8985a', fill: '#8a5a2e', dark: '#3e2210' }, 0, -2, 0, 2, 0.3); for (const k of [-38, -8, 24]) plate(ctx, (c) => { c.rect(k, -2.3, 4, 4.6); }, metal('#d8a850'), 0, -2.4, 0, 2.4, 0.2); plate(ctx, (c) => { c.moveTo(32, -3.4); c.quadraticCurveTo(40, -8, 50, -4); c.quadraticCurveTo(56, -2, 63, 1.4); c.quadraticCurveTo(52, 6, 44, 5.6); c.quadraticCurveTo(36, 5.4, 32, 3.4); c.closePath(); }, { hi: '#ffffff', light: '#efe8dc', fill: '#b8b0a8', dark: '#12121a' }, 32, 0, 62, 2, 0.3); ctx.restore(); const q = wind(curve([x + 26, y - 56, x + 42, y - 74, x - 20, y - 84, x - 58, y - 54], 14), t, 0, 4); const [L, R] = strip(q, 6, 0.4, 4); ctx.save(); ctx.globalAlpha = 0.55; ctx.fillStyle = '#14141e'; ctx.beginPath(); smooth(ctx, L); smooth(ctx, [...R].reverse(), false); ctx.closePath(); ctx.fill(); ctx.restore(); taper(ctx, q, 1.4, '#ff9a5a', 0.8); } },
+  baohua: { mood: 'proud', gesture: 'orb', female: true, main: '#eef1f6', inner: '#ffffff', trim: '#e6a8c0', gold: '#e8c070', hair: '#12131c', eye: '#d95888', style: 'loose', crown: 'pins', flower: '#ffc4da', mark: '#ff6a9e', gem: '#ff9ac0', sleeves: 'wide', tabard: '#f8f0f4', ribbons: '#f4c8da', cape: '#e4e8f2', glow: '#ffc2dc', fancy: true, volume: 14, hairLen: 1.35,
+    back(ctx, { t }) { orb(ctx, 0, -60, 52, '#ffc2dc', 0.3); for (const [n, l, w, al] of [[9, 60, 12, 0.72], [8, 44, 10, 0.88]]) for (let i = 0; i < n; i++) petal(ctx, 0, -46, (i - (n - 1) / 2) * (2.7 / n) + sin(t * 0.0019634954 + i) * 0.02, l, w, i % 2 ? '#f4b0c8' : '#ffdce8', al); },
+    mid(ctx, { wy }) { for (let i = 0; i < 5; i++) petal(ctx, 0, wy + 1, PI + (i - 2) * 0.36, 18 - Math.abs(i - 2) * 2, 5, '#f6c2d6'); }, front(ctx, { t, hx, hy }) { flower(ctx, hx + 3, hy - 7 + sin(t * 0.0019634954), 5.2, '#ffd0e2', 6); } },
+  maliang: { mood: 'cold', gesture: 'orb', main: '#1e162c', inner: '#e8dce0', trim: '#c89a4a', gold: '#e0b862', hair: '#16121e', eye: '#ff6a4a', tattoo: '#a82038', style: 'tail', crown: 'high', gem: '#ff5a4a', sleeves: 'wide', shoulder: 2, tabard: '#3a1426', ribbons: '#b83244', cape: '#2a1224', halo: '#ff7a5a', glow: '#ff6a5a', wild: true, fancy: true,
+    back(ctx, { t }) { const a = t * 0.0007; orb(ctx, 0, -60, 44, '#c8283c', 0.34); ctx.save(); ctx.translate(0, -60); ctx.rotate(a); ctx.strokeStyle = 'rgba(224,184,98,.75)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(0, 0, 34, 0, TAU); ctx.stroke(); for (let i = 0; i < 6; i++) { const r = i * TAU / 6; taper(ctx, [[cos(r) * 26, sin(r) * 26], [cos(r + 0.5) * 38, sin(r + 0.5) * 38]], 1.4, '#e84848', 0.7); } ctx.restore(); plate(ctx, (c) => { c.moveTo(22, -16); c.quadraticCurveTo(36, -56, 26, -98); c.quadraticCurveTo(18, -70, 14, -18); c.closePath(); }, { hi: '#ffe0b0', light: '#d89a58', fill: '#3a1622', dark: '#140812' }, 18, -96, 32, -18, 0.3); } },
+  guhuojin: { mood: 'cold', gesture: 'orb', main: '#1c1824', inner: '#f4ebd4', trim: '#e0b858', gold: '#f0ca6c', hair: '#d8d4cc', brow: '#c8c4bc', eye: '#ffd86a', beard: 2, style: 'loose', crown: 'high', gem: '#ffd86a', sleeves: 'wide', shoulder: 2, tabard: '#3a2e18', ribbons: '#e6c068', cape: '#241e2e', halo: '#ffd87a', glow: '#ffe08a', fancy: true, volume: 14, hairLen: 1.3,
+    back(ctx, { t }) { const a = t * 0.0005; ctx.save(); ctx.translate(0, -64); ctx.rotate(a); orb(ctx, 0, 0, 48, '#ffd87a', 0.25); ctx.strokeStyle = 'rgba(240,202,108,.85)'; ctx.lineWidth = 1.4; for (const r of [38, 30]) { ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.stroke(); } for (let i = 0; i < 12; i++) { const q = i * TAU / 12; taper(ctx, [[cos(q) * 30, sin(q) * 30], [cos(q) * 38, sin(q) * 38]], i % 3 ? 1 : 2.1, '#ffe89a', 0.9); } ctx.restore(); } },
+  yudianzhu: { mood: 'fierce', gesture: 'menace', main: '#1e2840', inner: '#dce6f4', trim: '#b894f0', gold: '#e4be64', hair: '#181e30', eye: '#ffd45a', horns: '#a884f0', style: 'loose', crown: 'none', gem: '#b88aff', sleeves: 'bracer', bracer: 'gold', shoulder: 2, tabard: '#2c3a62', cape: '#261e44', ribbons: '#8fd0f0', wild: true, glow: '#c8a0ff', fancy: true,
+    back(ctx, { t }) { const cs = ['#f0d060', '#5fc88a', '#58b0f0', '#f06a4a', '#a87af0']; for (let i = 0; i < 7; i++) { const a = -2.4 + i * 0.28 + sin(t * 0.0019634954 + i) * 0.03, ex = cos(a) * 58, ey = -56 + sin(a) * 58; taper(ctx, [[-4, -54], [ex * 0.6, -54 + (ey + 54) * 0.6], [ex, ey]], 7, cs[i % 5], 0.85); gem(ctx, ex * 0.88, -54 + (ey + 54) * 0.88, 3.2, i % 2 ? '#ffe690' : '#a0f0ff'); } taper(ctx, curve([-34, -84, -18, -68, -28, -52, -12, -34], 8), 1.8, '#e8d8ff', 0.9); } },
+  yuanyao: { mood: 'gentle', gesture: 'grace', female: true, main: '#245864', inner: '#e8f6f4', trim: '#7fd4c8', gold: '#d8be78', hair: '#171a26', eye: '#4a9aa8', style: 'loose', crown: 'pins', flower: '#b8f0e6', mark: '#5fd8c8', gem: '#7ff0e0', sleeves: 'wide', tabard: '#d8f0ec', ribbons: '#9ae6dc', cape: '#1c4450', glow: '#8ef0e0', fancy: true, volume: 13, hairLen: 1.25,
+    front(ctx, { t, hx, hy }) { orb(ctx, hx + 6, hy - 8 + sin(t * 0.0019634954) * 2, 13, '#68f0dc', 0.5); gem(ctx, hx + 6, hy - 8 + sin(t * 0.0019634954) * 2, 3, '#c8fff6'); } },
+  bingfeng: { mood: 'cold', gesture: 'aloof', female: true, main: '#c8dff2', inner: '#ffffff', trim: '#6fa8dc', gold: '#d6e4f4', hair: '#e8f0fa', eye: '#58b4f0', skin: 'pale', style: 'loose', crown: 'pins', flower: '#d6eeff', mark: '#7fd0ff', gem: '#9ee0ff', sleeves: 'wide', tabard: '#eef6ff', ribbons: '#a8d8ff', cape: '#b8d4ee', glow: '#a8e4ff', fancy: true, volume: 14, hairLen: 1.3,
+    back(ctx, { t }) { const f = 1 + sin(t * 0.0019634954) * 0.04; for (const s of [-1, 1]) { ctx.save(); ctx.translate(-2, -68); ctx.scale(s * f * (s > 0 ? 0.72 : 1), f); plate(ctx, (c) => { c.moveTo(0, 0); c.quadraticCurveTo(22, -32, 54, -38); c.lineTo(44, -14); c.lineTo(52, 0); c.lineTo(34, 8); c.lineTo(36, 22); c.quadraticCurveTo(14, 14, 0, 8); c.closePath(); }, { hi: '#ffffff', light: '#d6efff', fill: '#7cb8e8', dark: '#2a5888' }, 0, -34, 52, 16, 0.7); ctx.restore(); } } },
+  lingyuling: { mood: 'proud', gesture: 'seal', female: true, main: '#e4e8f0', inner: '#ffffff', trim: '#6b94c8', gold: '#d8be74', hair: '#191c28', eye: '#4a72a8', style: 'tail', crown: 'guan', gem: '#88c0ff', sleeves: 'wide', tabard: '#cfdcf0', ribbons: '#9ec0e8', cape: '#dce4f2', glow: '#a0c8ff', fancy: true,
+    front(ctx, { t, hx, hy }) { orb(ctx, hx + 8, hy - 6, 11, '#88b8ff', 0.45); for (let i = 0; i < 3; i++) { const a = t * 0.002 + i * 2.09; gem(ctx, hx + 8 + cos(a) * 9, hy - 6 + sin(a) * 4, 1.3, '#e8f4ff'); } } },
+  xiedaoren: { mood: 'cold', gesture: 'akimbo', main: '#3d3018', inner: '#d4b46c', trim: '#d8a842', gold: '#f0c858', plateTone: '#b88e3a', hair: '#2a2218', eye: '#ffe066', skin: 'tan', bulk: 1.28, shoulder: 2, sleeves: 'bracer', bracer: 'gold', style: 'loose', crown: 'none', tabard: '#6a5020', cape: '#2a2012', glow: '#ffe06a', fancy: true,
+    back(ctx, { t }) { const j = sin(t * 0.008) * 3; orb(ctx, 0, -64, 42, '#ffd860', 0.25); for (const s of [-1, 1]) taper(ctx, [[s * 14, -84], [s * 28 + j, -66], [s * 18, -50], [s * 32 - j, -34]], 1.8, '#fff0a0', 0.9); } },
 };
 for (const [k, v] of Object.entries(LOOK_ATTIRE)) v.name = k;
 
@@ -104622,10 +104725,12 @@ const TAU = Math.PI * 2;
 const { sin, cos, max, abs, PI } = Math;
 
 const RULES = [
+  ['tree', /木魁|古木妖|靈樹|樹妖/], ['boneboat', /骨舟/],
+  ['raptor', /獅禽|鷹|雕|鵬|鷲|鳶|梟|雷公|禽|羽妖|羽衛/],
   ['rabbit', /兔/], ['ape', /猿|猴|山魈|狒/], ['cat', /虎|豹|獅|猊|犼|金睛/], ['bear', /熊/], ['fox', /狐|九尾/], ['boar', /豬/], ['ox', /牛|犀|金角/], ['elephant', /象/],
   ['rodent', /鼠|鼬/], ['lizard', /蜥|鱷/], ['turtle', /龜|鱉|玄武/], ['toad', /蟾|蛙/], ['kirin', /麒麟|玉麟|仙獸|劫雲/],
   ['whale', /鯨|鯤|吞舟/], ['fish', /魚|鯊|鯉|鰭/], ['squid', /章|水母/], ['clam', /蚌/],
-  ['bat', /蝠/], ['crane', /鶴|鷺/], ['phoenix', /鳳|鸞|孔雀|朱雀|火雀/], ['raptor', /鷹|雕|鵬|鷲|鳶|梟|雷公|禽|羽妖|羽衛/], ['crow', /鴉|雀|鳥/],
+  ['bat', /蝠/], ['crane', /鶴|鷺/], ['phoenix', /鳳|鸞|孔雀|朱雀|火雀/], ['crow', /鴉|雀|鳥/],
   ['centipede', /蜈|蚣/], ['dragon', /蛟|龍/], ['snake', /蛇|蟒/], ['spider', /蛛/], ['scorpion', /蠍/], ['crab', /蟹/], ['moth', /蝶|蛾|蟬|螟/], ['beetle', /蟲|蟻|蝗|蚯/],
   ['wolf', /狼|犬/],
 ];
@@ -104637,10 +104742,10 @@ function speciesOf(a) {
 }
 
 const COATS = [[/赤|火|炎|朱|紅|焰/, '#b8492f'], [/血/, '#8f2632'], [/金/, '#c99a3c'], [/銀|霜|雪|白|月/, '#c9d3de'], [/冰|寒/, '#8dbbd6'], [/雷|紫|電/, '#7d63b8'], [/青|碧|翠|木|藤|竹/, '#4f8f6a'], [/黑|墨|玄|影|陰|冥|煞|魔/, '#3a3550'], [/灰|石|岩|礦|鐵/, '#7d8288'], [/黃|土|沙|砂|荒/, '#a8834d'], [/星|虛空|晶|時/, '#5d74b8']];
-const NATURAL = { rabbit: '#a99a88', ape: '#6d5138', cat: '#b98139', bear: '#5a4232', fox: '#b8683a', boar: '#5b4a40', ox: '#5f5148', elephant: '#7b7c80', rodent: '#7a6a5a', lizard: '#66774a', turtle: '#55705a', toad: '#6d7f46', kirin: '#b99b4a', whale: '#46607f', fish: '#5c86a0', squid: '#94566a', clam: '#8a93a4', bat: '#4b3b52', crane: '#dfe4e8', phoenix: '#d0603a', raptor: '#6b5236', crow: '#2f3140', centipede: '#7d3a2c', dragon: '#3f7f78', spider: '#46394d', scorpion: '#6e4630', crab: '#a5533a', moth: '#8f83b8', beetle: '#4f5b3f', snake: '#4f7a4a', wolf: '#6e7178' };
+const NATURAL = { tree: '#4b5d3f', boneboat: '#c4bda8', rabbit: '#a99a88', ape: '#6d5138', cat: '#b98139', bear: '#5a4232', fox: '#b8683a', boar: '#5b4a40', ox: '#5f5148', elephant: '#7b7c80', rodent: '#7a6a5a', lizard: '#66774a', turtle: '#55705a', toad: '#6d7f46', kirin: '#b99b4a', whale: '#46607f', fish: '#5c86a0', squid: '#94566a', clam: '#8a93a4', bat: '#4b3b52', crane: '#dfe4e8', phoenix: '#d0603a', raptor: '#6b5236', crow: '#2f3140', centipede: '#7d3a2c', dragon: '#3f7f78', spider: '#46394d', scorpion: '#6e4630', crab: '#a5533a', moth: '#8f83b8', beetle: '#4f5b3f', snake: '#4f7a4a', wolf: '#6e7178' };
 const coatOf = (name, species) => { const own = NATURAL[species] || '#6e7178', dye = COATS.find(([re]) => re.test(name || ''))?.[1]; return dye ? mix(own, dye, 0.78) : own; };
 
-const SPECIES_HEIGHT = { snake: 0.8, rabbit: 0.42, ape: 0.82, cat: 0.72, bear: 0.86, fox: 0.7, boar: 0.62, ox: 0.86, elephant: 1.12, rodent: 0.38, lizard: 0.44, turtle: 0.54, toad: 0.5, kirin: 0.98, whale: 0.98, fish: 0.74, squid: 0.88, clam: 0.46, bat: 0.96, crane: 0.98, phoenix: 1.05, raptor: 0.98, crow: 0.72, centipede: 0.74, dragon: 1.02, spider: 0.6, scorpion: 0.68, crab: 0.5, moth: 0.88, beetle: 0.5, wolf: 0.74 };
+const SPECIES_HEIGHT = { tree: 1.12, boneboat: 0.78, snake: 0.8, rabbit: 0.42, ape: 0.82, cat: 0.72, bear: 0.86, fox: 0.7, boar: 0.62, ox: 0.86, elephant: 1.12, rodent: 0.38, lizard: 0.44, turtle: 0.54, toad: 0.5, kirin: 0.98, whale: 0.98, fish: 0.74, squid: 0.88, clam: 0.46, bat: 0.96, crane: 0.98, phoenix: 1.05, raptor: 0.98, crow: 0.72, centipede: 0.74, dragon: 1.02, spider: 0.6, scorpion: 0.68, crab: 0.5, moth: 0.88, beetle: 0.5, wolf: 0.74 };
 
 const lit = (C, v, k) => (C.lit ? mix(v, C.lit.color, C.lit.k * k) : v);
 const coat = (C, c) => ({ ...C, light: lit(C, mix(c, '#ffffff', 0.12), 0.58), fill: lit(C, mix(C.fill, c, 0.68), 0.24), dark: mix(C.dark, c, 0.3) });
@@ -104799,6 +104904,30 @@ const DRAW = {
     const y = -20 + p.crouch * 3, t = o.t || 0; for (let i = 0; i < 3; i++) for (const K of [C.dark, C.fill]) { const d = K === C.dark ? 4 : 0; hair(ctx, K, 2.6, [[-12 + i * 12 + d, y + 4], [-19 + i * 17 + d, y - 3], [-22 + i * 20 + d + p.step * 5 + sin(t * 0.0058904862 + i) * 1.2, 0]]); }
     blob(ctx, C, -9, y - 3, 24, 16.5, -0.06, 45); hair(ctx, rgba('#0a0c0a', 0.7), 1.6, [[-30, y - 7], [-8, y - 13, 13, y - 4]]); for (const x of [-22, -12, -2]) hair(ctx, rgba('#ffffff', 0.2), 1.4, [[x, y - 15], [x + 5, y - 10, x + 4, y - 4]]); blob(ctx, dim(C), 14, y - 1, 9.6, 9); blob(ctx, C, 23 + p.arm * 3, y + 1, 7, 6.4);
     hair(ctx, C.gold, 3, [[25, y - 3], [36 + p.arm * 4, y - 14, 42 + p.arm * 6, y - 22]]); hair(ctx, C.gold, 2.4, [[28 + p.arm * 3, y + 4], [37 + p.arm * 4, y + 4, 38 + p.arm * 4, y - 3]]); eye(ctx, C, 25 + p.arm * 3, y - 1, 1.8);
+  },
+  tree(ctx, C, p, o) {
+    const cr = p.crouch * 5, sw = sin((o.t || 0) * 0.002) * 2, arm = p.arm * 24, leaf = coat(C, '#3b6d43');
+    for (const [x, w] of [[-24, 9], [-10, 7], [14, 7], [26, 8]]) hair(ctx, C.dark, w, [[x * 0.4, -18], [x * 0.8, -6, x, 0]]);
+    hair(ctx, C.dark, 9, [[-6, -58 + cr], [-26 - sw, -66 + cr - arm * 0.3], [-40 - sw, -48 + cr - arm * 0.6]]);
+    body(ctx, C, (c) => { c.moveTo(-22, 0); c.quadraticCurveTo(-18, -36 + cr, -13, -72 + cr); c.quadraticCurveTo(0, -82 + cr, 14, -72 + cr); c.quadraticCurveTo(18, -36 + cr, 22, 0); c.closePath(); }, 60);
+    for (const x of [-9, -1, 7]) hair(ctx, rgba('#1b1812', 0.55), 1.6, [[x, -8], [x + sin(x) * 3, -38 + cr, x - 1, -68 + cr]]);
+    for (const [x, y, rx, ry, K] of [[-22, -84, 21, 15, dim(leaf)], [20, -82, 20, 14, dim(leaf)], [-2, -94, 29, 19, leaf], [10, -88, 17, 13, leaf]]) blob(ctx, K, x + sw * 0.5, y + cr, rx, ry);
+    hair(ctx, C.fill, 8.5, [[10, -56 + cr], [28 + arm * 0.5, -62 + cr - arm * 0.4], [42 + arm, -44 + cr - arm * 0.9]]);
+    for (const d of [-6, 0, 6]) hair(ctx, C.dark, 2.2, [[42 + arm, -44 + cr - arm * 0.9], [49 + arm, -46 + cr - arm * 0.9 + d]]);
+    for (const [x, y] of [[-3, -62 + cr], [8, -61 + cr]]) { ctx.fillStyle = C.eye; ctx.beginPath(); ctx.ellipse(x, y, 2.8, 1.9, 0.1, 0, TAU); ctx.fill(); }
+    hair(ctx, '#120f0b', 2.6, [[-2, -48 + cr], [4, -46 + cr + p.arm * 4, 11, -49 + cr]]);
+  },
+  boneboat(ctx, C, p, o) {
+    const t = o.t || 0, y = -28 + sin(t * 0.0022) * 3 - p.lean * 6, roll = sin(t * 0.0017) * 0.04;
+    ctx.save(); ctx.translate(0, y); ctx.rotate(roll);
+    for (let i = -3; i <= 3; i++) { const rx = i * 11; hair(ctx, C.dark, 3, [[rx, 8], [rx - 3, -10 - (3 - abs(i)) * 2, rx + 2, -22 + abs(i) * 2]]); }
+    body(ctx, C, (c) => { c.moveTo(-50, -14); c.quadraticCurveTo(-40, 14, 0, 14); c.quadraticCurveTo(40, 14, 54, -22); c.quadraticCurveTo(38, 2, 0, 2); c.quadraticCurveTo(-36, 2, -50, -14); c.closePath(); }, 55);
+    hair(ctx, C.light, 2.6, [[-48, -12], [0, -1, 52, -20]]);
+    for (let i = -2; i <= 2; i++) { const rx = i * 12; hair(ctx, C.light, 2.2, [[rx, 10], [rx + 1, -8, rx + 3, -18]]); }
+    const lx = 48, ly = -24 + sin(t * 0.004) * 1.5; hair(ctx, C.dark, 2.2, [[42, -14], [lx, -34], [lx + 4, ly]]);
+    const g = ctx.createRadialGradient(lx + 4, ly, 0, lx + 4, ly, 16); g.addColorStop(0, '#c8fff0'); g.addColorStop(0.4, rgba(C.eye, 0.5)); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(lx - 12, ly - 16, 32, 32);
+    ctx.fillStyle = '#e8fff8'; ctx.beginPath(); ctx.arc(lx + 4, ly, 2.8, 0, TAU); ctx.fill();
+    ctx.restore();
   },
 };
 
@@ -108096,9 +108225,14 @@ const { LOOK_ATTIRE } = __require("gfx/attire-looks.js");
 const LOOK = LOOK_ATTIRE;
 const LOOK_WASH = {
   hanli: '#5fae78', nangongwan: '#7fb4e0', mojuren: '#a8874f', quhun: '#8f86ad', lihuayuan: '#4f8fc4', xiangzhili: '#c98d48',
-  yuancha: '#c0485c', yinyue: '#8b9fe0', ziling: '#a46cd0', dayan: '#5cc4b4', baohua: '#dc7396', maliang: '#d06e48',
+  yuancha: '#c0485c', yinyue: '#8b9fe0', ziling: '#a46cd0', dayan: '#5cc4b4', baohua: '#f2b8cc', maliang: '#d84a4a',
+  guhuojin: '#f0ca6c', yudianzhu: '#b88aff', yuanyao: '#7fd4c8', bingfeng: '#a8d8ff', lingyuling: '#8ab8ea', xiedaoren: '#d8a842',
 };
-const LOOK_HEIGHT = { hanli: 1.1, nangongwan: 1.22, mojuren: 1.04, quhun: 1.12, lihuayuan: 1.1, xiangzhili: 1.06, yuancha: 1.24, yinyue: 1.12, ziling: 1.08, dayan: 1.12, baohua: 1.12, maliang: 1.1 };
+const LOOK_HEIGHT = {
+  hanli: 1.1, nangongwan: 1.22, mojuren: 1.04, quhun: 1.12, lihuayuan: 1.1, xiangzhili: 1.06,
+  yuancha: 1.24, yinyue: 1.12, ziling: 1.08, dayan: 1.12, baohua: 1.12, maliang: 1.14,
+  guhuojin: 1.18, yudianzhu: 1.18, yuanyao: 1.08, bingfeng: 1.12, lingyuling: 1.1, xiedaoren: 1.14,
+};
 
 Object.defineProperty(__exports, "LOOK", { enumerable: true, get: () => LOOK });
 Object.defineProperty(__exports, "LOOK_WASH", { enumerable: true, get: () => LOOK_WASH });
@@ -108463,11 +108597,15 @@ function installPanels(client) {
     render(d) {
       if (!d) return h('p', { class: 'empty' }, '尚未取得煉寶爐資料。');
       if (!d.opened) return h('div', { class: 'card' }, h('p', { class: 'empty' }, '結丹（L459）後可以開爐，為兵器與防具淬煉詞綴；失敗不會損毀。'), btn('開爐', 'furnace open'));
+      const aff = d.targetAffixes || [], maxA = d.maxAffixes || 4, gears = d.gearChoices || [], mats = d.matChoices || [];
       return [
         h('div', { class: 'card' },
           h('div', { class: 'row-main' }, h('span', { class: 'name' }, d.targetName || '尚未放入法寶'), h('span', { class: 'tag slot' }, `成功率 ${d.chance}%`)),
-          h('p', { class: 'note' }, `每次 ${d.goldCost} 靈石、${d.manaCost} 內力｜保底 ${d.pityCount}／${d.pityLimit}｜靈材 ${d.materials.length}／3${d.materials.length ? `（${d.materials.join('、')}）` : ''}`),
-          h('div', { class: 'btns' }, btn('淬煉', 'furnace fire', { class: 'primary', disabled: !d.targetName }), btn('取出', 'furnace take', { disabled: !d.targetName }), h('button', { type: 'button', class: 'mini-btn', onclick: () => client.fill('furnace target ') }, '放入法寶…'), h('button', { type: 'button', class: 'mini-btn', onclick: () => client.fill('furnace add ') }, '加入靈材…'))),
+          h('p', { class: 'note' }, `詞綴 ${aff.length}／${maxA}｜每次 ${d.goldCost} 靈石、${d.manaCost} 內力｜保底 ${d.pityCount}／${d.pityLimit}｜靈材 ${d.materials.length}／3${d.matBonusPct ? `（+${d.matBonusPct}%）` : ''}${d.materials.length ? `（${d.materials.join('、')}）` : ''}`),
+          aff.length ? h('p', { class: 'note' }, aff.map((a) => `${a.name}（${a.text}）`).join('｜')) : null,
+          h('div', { class: 'btns' }, btn('淬煉', 'furnace fire', { class: 'primary', disabled: !d.targetName || aff.length >= maxA }), btn('洗去重煉', 'furnace reset', { disabled: !d.targetName || !aff.length }), btn('取出', 'furnace take', { disabled: !d.targetName }))),
+        gears.length ? [sec('點選放入法寶'), h('div', { class: 'btns' }, gears.map((g) => btn(`${g.name}（${g.affixes}/${maxA}）`, `furnace target ${g.uid}`)))] : null,
+        mats.length ? [sec('點選加入靈材'), h('div', { class: 'btns' }, mats.map((m) => btn(`${m.name}×${m.count}`, `furnace add ${m.name}`)))] : null,
         sec('爐火'),
         h('div', { class: 'inv-tabs' }, d.flames.map((f) => h('button', { type: 'button', class: f.active ? 'on' : '', 'aria-pressed': String(f.active), 'data-fk': `fl:${f.id}`, onclick: () => act(`furnace flame ${f.id}`) }, f.name))),
         sec('可能淬出的詞綴'),

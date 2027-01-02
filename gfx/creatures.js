@@ -10,10 +10,12 @@ const { sin, cos, max, abs, PI } = Math;
 
 // 名字 → 物種；依序比對，專指的排前面
 const RULES = [
+  ['tree', /木魁|古木妖|靈樹|樹妖/], ['boneboat', /骨舟/],
+  ['raptor', /獅禽|鷹|雕|鵬|鷲|鳶|梟|雷公|禽|羽妖|羽衛/],
   ['rabbit', /兔/], ['ape', /猿|猴|山魈|狒/], ['cat', /虎|豹|獅|猊|犼|金睛/], ['bear', /熊/], ['fox', /狐|九尾/], ['boar', /豬/], ['ox', /牛|犀|金角/], ['elephant', /象/],
   ['rodent', /鼠|鼬/], ['lizard', /蜥|鱷/], ['turtle', /龜|鱉|玄武/], ['toad', /蟾|蛙/], ['kirin', /麒麟|玉麟|仙獸|劫雲/],
   ['whale', /鯨|鯤|吞舟/], ['fish', /魚|鯊|鯉|鰭/], ['squid', /章|水母/], ['clam', /蚌/],
-  ['bat', /蝠/], ['crane', /鶴|鷺/], ['phoenix', /鳳|鸞|孔雀|朱雀|火雀/], ['raptor', /鷹|雕|鵬|鷲|鳶|梟|雷公|禽|羽妖|羽衛/], ['crow', /鴉|雀|鳥/],
+  ['bat', /蝠/], ['crane', /鶴|鷺/], ['phoenix', /鳳|鸞|孔雀|朱雀|火雀/], ['crow', /鴉|雀|鳥/],
   ['centipede', /蜈|蚣/], ['dragon', /蛟|龍/], ['snake', /蛇|蟒/], ['spider', /蛛/], ['scorpion', /蠍/], ['crab', /蟹/], ['moth', /蝶|蛾|蟬|螟/], ['beetle', /蟲|蟻|蝗|蚯/],
   ['wolf', /狼|犬/],
 ];
@@ -27,11 +29,11 @@ export function speciesOf(a) {
 
 // 毛色：名字裡的顏色字；沒有就用物種的本色
 const COATS = [[/赤|火|炎|朱|紅|焰/, '#b8492f'], [/血/, '#8f2632'], [/金/, '#c99a3c'], [/銀|霜|雪|白|月/, '#c9d3de'], [/冰|寒/, '#8dbbd6'], [/雷|紫|電/, '#7d63b8'], [/青|碧|翠|木|藤|竹/, '#4f8f6a'], [/黑|墨|玄|影|陰|冥|煞|魔/, '#3a3550'], [/灰|石|岩|礦|鐵/, '#7d8288'], [/黃|土|沙|砂|荒/, '#a8834d'], [/星|虛空|晶|時/, '#5d74b8']];
-const NATURAL = { rabbit: '#a99a88', ape: '#6d5138', cat: '#b98139', bear: '#5a4232', fox: '#b8683a', boar: '#5b4a40', ox: '#5f5148', elephant: '#7b7c80', rodent: '#7a6a5a', lizard: '#66774a', turtle: '#55705a', toad: '#6d7f46', kirin: '#b99b4a', whale: '#46607f', fish: '#5c86a0', squid: '#94566a', clam: '#8a93a4', bat: '#4b3b52', crane: '#dfe4e8', phoenix: '#d0603a', raptor: '#6b5236', crow: '#2f3140', centipede: '#7d3a2c', dragon: '#3f7f78', spider: '#46394d', scorpion: '#6e4630', crab: '#a5533a', moth: '#8f83b8', beetle: '#4f5b3f', snake: '#4f7a4a', wolf: '#6e7178' };
+const NATURAL = { tree: '#4b5d3f', boneboat: '#c4bda8', rabbit: '#a99a88', ape: '#6d5138', cat: '#b98139', bear: '#5a4232', fox: '#b8683a', boar: '#5b4a40', ox: '#5f5148', elephant: '#7b7c80', rodent: '#7a6a5a', lizard: '#66774a', turtle: '#55705a', toad: '#6d7f46', kirin: '#b99b4a', whale: '#46607f', fish: '#5c86a0', squid: '#94566a', clam: '#8a93a4', bat: '#4b3b52', crane: '#dfe4e8', phoenix: '#d0603a', raptor: '#6b5236', crow: '#2f3140', centipede: '#7d3a2c', dragon: '#3f7f78', spider: '#46394d', scorpion: '#6e4630', crab: '#a5533a', moth: '#8f83b8', beetle: '#4f5b3f', snake: '#4f7a4a', wolf: '#6e7178' };
 export const coatOf = (name, species) => { const own = NATURAL[species] || '#6e7178', dye = COATS.find(([re]) => re.test(name || ''))?.[1]; return dye ? mix(own, dye, 0.78) : own; };
 
 // 站立時的相對高度（人形為 1），排名牌用
-export const SPECIES_HEIGHT = { snake: 0.8, rabbit: 0.42, ape: 0.82, cat: 0.72, bear: 0.86, fox: 0.7, boar: 0.62, ox: 0.86, elephant: 1.12, rodent: 0.38, lizard: 0.44, turtle: 0.54, toad: 0.5, kirin: 0.98, whale: 0.98, fish: 0.74, squid: 0.88, clam: 0.46, bat: 0.96, crane: 0.98, phoenix: 1.05, raptor: 0.98, crow: 0.72, centipede: 0.74, dragon: 1.02, spider: 0.6, scorpion: 0.68, crab: 0.5, moth: 0.88, beetle: 0.5, wolf: 0.74 };
+export const SPECIES_HEIGHT = { tree: 1.12, boneboat: 0.78, snake: 0.8, rabbit: 0.42, ape: 0.82, cat: 0.72, bear: 0.86, fox: 0.7, boar: 0.62, ox: 0.86, elephant: 1.12, rodent: 0.38, lizard: 0.44, turtle: 0.54, toad: 0.5, kirin: 0.98, whale: 0.98, fish: 0.74, squid: 0.88, clam: 0.46, bat: 0.96, crane: 0.98, phoenix: 1.05, raptor: 0.98, crow: 0.72, centipede: 0.74, dragon: 1.02, spider: 0.6, scorpion: 0.68, crab: 0.5, moth: 0.88, beetle: 0.5, wolf: 0.74 };
 
 const lit = (C, v, k) => (C.lit ? mix(v, C.lit.color, C.lit.k * k) : v);
 const coat = (C, c) => ({ ...C, light: lit(C, mix(c, '#ffffff', 0.12), 0.58), fill: lit(C, mix(C.fill, c, 0.68), 0.24), dark: mix(C.dark, c, 0.3) });
@@ -199,6 +201,32 @@ const DRAW = {
     const y = -20 + p.crouch * 3, t = o.t || 0; for (let i = 0; i < 3; i++) for (const K of [C.dark, C.fill]) { const d = K === C.dark ? 4 : 0; hair(ctx, K, 2.6, [[-12 + i * 12 + d, y + 4], [-19 + i * 17 + d, y - 3], [-22 + i * 20 + d + p.step * 5 + sin(t * 0.0058904862 + i) * 1.2, 0]]); }
     blob(ctx, C, -9, y - 3, 24, 16.5, -0.06, 45); hair(ctx, rgba('#0a0c0a', 0.7), 1.6, [[-30, y - 7], [-8, y - 13, 13, y - 4]]); for (const x of [-22, -12, -2]) hair(ctx, rgba('#ffffff', 0.2), 1.4, [[x, y - 15], [x + 5, y - 10, x + 4, y - 4]]); blob(ctx, dim(C), 14, y - 1, 9.6, 9); blob(ctx, C, 23 + p.arm * 3, y + 1, 7, 6.4);
     hair(ctx, C.gold, 3, [[25, y - 3], [36 + p.arm * 4, y - 14, 42 + p.arm * 6, y - 22]]); hair(ctx, C.gold, 2.4, [[28 + p.arm * 3, y + 4], [37 + p.arm * 4, y + 4, 38 + p.arm * 4, y - 3]]); eye(ctx, C, 25 + p.arm * 3, y - 1, 1.8);
+  },
+  // 木魁：盤根巨幹、枝臂揮舞、幽洞雙目、樹冠葉簇
+  tree(ctx, C, p, o) {
+    const cr = p.crouch * 5, sw = sin((o.t || 0) * 0.002) * 2, arm = p.arm * 24, leaf = coat(C, '#3b6d43');
+    for (const [x, w] of [[-24, 9], [-10, 7], [14, 7], [26, 8]]) hair(ctx, C.dark, w, [[x * 0.4, -18], [x * 0.8, -6, x, 0]]);
+    hair(ctx, C.dark, 9, [[-6, -58 + cr], [-26 - sw, -66 + cr - arm * 0.3], [-40 - sw, -48 + cr - arm * 0.6]]);
+    body(ctx, C, (c) => { c.moveTo(-22, 0); c.quadraticCurveTo(-18, -36 + cr, -13, -72 + cr); c.quadraticCurveTo(0, -82 + cr, 14, -72 + cr); c.quadraticCurveTo(18, -36 + cr, 22, 0); c.closePath(); }, 60);
+    for (const x of [-9, -1, 7]) hair(ctx, rgba('#1b1812', 0.55), 1.6, [[x, -8], [x + sin(x) * 3, -38 + cr, x - 1, -68 + cr]]);
+    for (const [x, y, rx, ry, K] of [[-22, -84, 21, 15, dim(leaf)], [20, -82, 20, 14, dim(leaf)], [-2, -94, 29, 19, leaf], [10, -88, 17, 13, leaf]]) blob(ctx, K, x + sw * 0.5, y + cr, rx, ry);
+    hair(ctx, C.fill, 8.5, [[10, -56 + cr], [28 + arm * 0.5, -62 + cr - arm * 0.4], [42 + arm, -44 + cr - arm * 0.9]]);
+    for (const d of [-6, 0, 6]) hair(ctx, C.dark, 2.2, [[42 + arm, -44 + cr - arm * 0.9], [49 + arm, -46 + cr - arm * 0.9 + d]]);
+    for (const [x, y] of [[-3, -62 + cr], [8, -61 + cr]]) { ctx.fillStyle = C.eye; ctx.beginPath(); ctx.ellipse(x, y, 2.8, 1.9, 0.1, 0, TAU); ctx.fill(); }
+    hair(ctx, '#120f0b', 2.6, [[-2, -48 + cr], [4, -46 + cr + p.arm * 4, 11, -49 + cr]]);
+  },
+  // 冥河骨舟：浮空骨艦、肋骨舟舷、船首幽燈
+  boneboat(ctx, C, p, o) {
+    const t = o.t || 0, y = -28 + sin(t * 0.0022) * 3 - p.lean * 6, roll = sin(t * 0.0017) * 0.04;
+    ctx.save(); ctx.translate(0, y); ctx.rotate(roll);
+    for (let i = -3; i <= 3; i++) { const rx = i * 11; hair(ctx, C.dark, 3, [[rx, 8], [rx - 3, -10 - (3 - abs(i)) * 2, rx + 2, -22 + abs(i) * 2]]); }
+    body(ctx, C, (c) => { c.moveTo(-50, -14); c.quadraticCurveTo(-40, 14, 0, 14); c.quadraticCurveTo(40, 14, 54, -22); c.quadraticCurveTo(38, 2, 0, 2); c.quadraticCurveTo(-36, 2, -50, -14); c.closePath(); }, 55);
+    hair(ctx, C.light, 2.6, [[-48, -12], [0, -1, 52, -20]]);
+    for (let i = -2; i <= 2; i++) { const rx = i * 12; hair(ctx, C.light, 2.2, [[rx, 10], [rx + 1, -8, rx + 3, -18]]); }
+    const lx = 48, ly = -24 + sin(t * 0.004) * 1.5; hair(ctx, C.dark, 2.2, [[42, -14], [lx, -34], [lx + 4, ly]]);
+    const g = ctx.createRadialGradient(lx + 4, ly, 0, lx + 4, ly, 16); g.addColorStop(0, '#c8fff0'); g.addColorStop(0.4, rgba(C.eye, 0.5)); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(lx - 12, ly - 16, 32, 32);
+    ctx.fillStyle = '#e8fff8'; ctx.beginPath(); ctx.arc(lx + 4, ly, 2.8, 0, TAU); ctx.fill();
+    ctx.restore();
   },
 };
 

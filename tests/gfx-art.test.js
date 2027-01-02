@@ -70,10 +70,29 @@ test('影格庫滿了淘汰舊影格時，不銷毀還有人在用的那一張',
   } finally { globalThis.document = had; }
 });
 
-test('臉有辨識度：要角一人一張臉，魔、鬼、屍不套人臉，同行不撞臉', () => {
+test('臉有辨識度與原著考據：18 位要角一人一張臉，錯形與身分修正回歸測試', async () => {
+  const { LOOKS } = await import('../core/content/looks.js');
+  const { LOOK_ATTIRE } = await import('../gfx/attire-looks.js');
   const face = (a) => attireOf({ shape: 'human', ...a }).vis;
-  const looks = ['hanli', 'nangongwan', 'mojuren', 'quhun', 'lihuayuan', 'xiangzhili', 'yuancha', 'yinyue', 'ziling', 'dayan', 'baohua', 'maliang'];
-  for (const look of looks) { assert.ok(VISAGES[look], look); assert.equal(face({ name: look, look }).key, look); }
+  assert.equal(LOOKS.length, 18);
+  for (const look of LOOKS) {
+    assert.ok(VISAGES[look], `VISAGES 缺 ${look}`);
+    assert.equal(face({ name: look, look }).key, look);
+    const A = attireOf({ name: look, look });
+    assert.ok(MOODS[A.mood] && GESTURES[A.gesture], look);
+  }
+  assert.ok(!VISAGES.maliang.freckle && !VISAGES.maliang.smudge, '馬良不得有雀斑或灰痕');
+  const hex = LOOK_ATTIRE.baohua.main.slice(1);
+  const lum = 0.2126 * parseInt(hex.slice(0, 2), 16) + 0.7152 * parseInt(hex.slice(2, 4), 16) + 0.0722 * parseInt(hex.slice(4, 6), 16);
+  assert.ok(lum > 200, `寶花素雅白裙亮度應 > 200，實得 ${lum.toFixed(1)}`);
+  assert.equal(outfitOf({ name: '鍾衛娘' }).role, 'fairy');
+  assert.equal(outfitOf({ name: '梵聖護壇魔像' }).role, 'demon');
+  assert.notEqual(outfitOf({ name: '魚店主（五光雷獸偽大乘）' }).role, 'merchant');
+  assert.equal(outfitOf({ name: '芝仙' }).role, 'child');
+  assert.equal(speciesOf({ name: '木魁', shape: 'beast' }), 'tree');
+  assert.equal(speciesOf({ name: '獅禽獸', shape: 'bird' }), 'raptor');
+  assert.equal(speciesOf({ name: '獅禽獸', shape: 'beast' }), 'raptor');
+  assert.equal(speciesOf({ name: '冥河骨舟', shape: 'beast' }), 'boneboat');
   for (const [name, kinds] of [['血骨魔君', ['demon', 'void']], ['血影魔尊', ['demon', 'void']], ['夜叉鬼將', ['demon']], ['陰冥渡口鬼卒', ['void']], ['玄黑甲屍', ['void']], ['官道運糧屍傀', ['dead']], ['妖林遊屍', ['dead']]]) assert.ok(kinds.includes(face({ name }).kind), `${name} ${face({ name }).kind}`);
   for (const name of ['衛青羽', '玄冥子', '善屍', '王青石', '鬼靈門死士']) assert.ok(['human', 'slit'].includes(face({ name }).kind), name);
   // 兩百個普通名字：五官組合幾乎不重複，同一個名字每次都一樣

@@ -37,11 +37,11 @@ test('定點野外大洞府（引擎）：L230 門檻、仙界三階 10 房、�
   assert.equal(old.cave.list.length, 0);
 });
 
-test('天火煉寶爐：異火品階（凡火→太陽精火）、詞綴池依爐火、10 次保底、失敗絕不碎寶', async () => {
+test('天火煉寶爐：異火品階（凡火→噬靈天火）、詞綴池依爐火、10 次保底、失敗絕不碎寶、上限與洗煉', async () => {
   const w = makeWorld({ seed: 43 });
   const f = w.d.furnace;
-  assert.deepEqual(FURNACE_FLAMES.map((x) => x.id), ['mortal', 'ganlan', 'wuse', 'ziluo', 'taiyang']);
-  assert.deepEqual(FURNACE_FLAMES.map((x) => x.tier), [1, 2, 3, 3, 4]);
+  assert.deepEqual(FURNACE_FLAMES.map((x) => x.id), ['mortal', 'ganlan', 'wuse', 'ziluo', 'taiyang', 'taiyin', 'shiling']);
+  assert.deepEqual(FURNACE_FLAMES.map((x) => x.tier), [1, 2, 3, 3, 4, 3, 5]);
   assert.equal(FURNACE_MIN_LEVEL, 459);
   assert.equal(FURNACE_PITY, 10);
 
@@ -49,6 +49,14 @@ test('天火煉寶爐：異火品階（凡火→太陽精火）、詞綴池依�
   const { player: mortal } = await createPlayer(w, { id: 'furnlow', name: '張鐵', origin: '1' });
   assert.match(f.open(mortal), /L459/);
   assert.equal(f.snapshot(mortal).opened, false);
+
+  // L459 整合 core/daemons/flame.js 異火旗標與五色冰焰顯示名稱
+  const { player: mid } = await createPlayer(w, { id: 'furnmid', name: '結丹修', origin: '1' });
+  mid.level = 459;
+  mid.flames = { stage: 4, has: { qianlan: false, puluo: false, taiyin: false, taiyang: true, shiling: false }, taiyinBoosted: false, infuse: null };
+  mid.wuziColdNourished = true;
+  assert.ok(f.flamesFor(mid).some((x) => x.id === 'taiyang'), 'p.flames.has.taiyang 應解鎖太陽精火');
+  assert.equal(f.snapshot(mid).flames.find((x) => x.id === 'wuse')?.name, '五色冰焰', '五色寒焰滋養後應顯示五色冰焰');
 
   const { player: p } = await createPlayer(w, { id: 'furnone', name: '韓天尊', origin: '4' });
   p.gold = 200000; p.neili = 50000;
@@ -64,7 +72,7 @@ test('天火煉寶爐：異火品階（凡火→太陽精火）、詞綴池依�
   assert.equal(f.snapshot(p).targetUid, targetUid);
   assert.match(f.setTarget(p, '不存在的法寶'), /找不到/);
 
-  // 異火品階決定詞綴池：乾藍冰焰（tier2）無「劍陣威力」；太陽精火（tier4）有；未煉化異火不可用（凡火玩家不可用太陽精火）
+  // 異火品階決定詞綴池：乾藍冰焰（tier2）無「劍陣威力」；太陽精火（tier4）有；未煉化異火不可用
   const { player: low } = await createPlayer(w, { id: 'furnlowb', name: '張鐵', origin: '1' });
   assert.match(f.setFlame(low, 'taiyang'), /尚未煉化|駕馭不了|尚未開爐/);
 
@@ -80,8 +88,17 @@ test('天火煉寶爐：異火品階（凡火→太陽精火）、詞綴池依�
   assert.ok(sTaiyang.manaCost > 0 && sTaiyang.goldCost > 0);
   assert.match(f.setFlame(p, 'ziluo'), /紫羅極火/);
   assert.match(f.setFlame(p, 'wuse'), /五色寒焰/);
-  // 太陽精火爐火下進行保底驗證（不需材料，失敗只扣靈石與法力）
   assert.match(f.setFlame(p, 'taiyang'), /太陽精火/);
+
+  // 靈材加成：加入靈材應實際提高 snapshot.chance 與預覽詞綴數值
+  const baseChance = f.snapshot(p).chance;
+  const baseDmgPreview = f.snapshot(p).previewAffixes.find((a) => a.key === 'dmgPct').text;
+  const mat = w.clone('common/lingxi-crystal');
+  mat.moveTo(p);
+  assert.match(f.addMaterial(p, mat.name), /成功率 \+6%/);
+  assert.ok(f.snapshot(p).chance > baseChance, '投入靈材應提高成功率');
+  assert.notEqual(f.snapshot(p).previewAffixes.find((a) => a.key === 'dmgPct').text, baseDmgPreview, '投入靈材應提高詞綴數值');
+  assert.equal(f.snapshot(p).matBonusPct, 15);
 
   const origChance = w.rng.chance;
   w.rng.chance = () => false; // 強制失敗，驗證保底與不碎寶
@@ -99,6 +116,7 @@ test('天火煉寶爐：異火品階（凡火→太陽精火）、詞綴池依�
       assert.equal(p.inv.length, invCount);
     }
     assert.equal(f.willGuarantee(p), true, '連續失敗 9 次後第 10 次應為保底必成');
+    assert.equal(f.successChance(p), 1, '保底時成功率應為 100%');
     p.neili = 50000; p.gold = 200000;
     const win = f.fire(p);
     assert.match(win, /煉寶大成/);
@@ -121,12 +139,54 @@ test('天火煉寶爐：異火品階（凡火→太陽精火）、詞綴池依�
     w.rng.chance = origChance;
   }
 
-  // 取出胚體：物品仍在背包且保留詞綴；爐心淨空
+  // 滿 4 條詞綴上限阻擋，且不扣除資源；resetAffixes 洗去重煉不損毀裝備
+  w.rng.chance = () => true;
+  try {
+    for (let i = 0; i < 3; i++) {
+      p.neili = 50000; p.gold = 200000;
+      assert.match(f.fire(p), /煉寶大成/);
+    }
+    assert.equal(target.furnaceAffixes.length, 4);
+    const goldBefore = p.gold, neiliBefore = p.neili;
+    assert.match(f.fire(p), /已滿 4 條/);
+    assert.equal(p.gold, goldBefore);
+    assert.equal(p.neili, neiliBefore);
+
+    const modsBefore = { ...target.mods };
+    assert.match(f.resetAffixes(p), /洗去/);
+    assert.equal(target.furnaceAffixes.length, 0);
+    assert.ok(p.inv.includes(target), '洗煉後裝備仍應保留');
+    assert.notDeepEqual(target.mods, modsBefore);
+  } finally {
+    w.rng.chance = origChance;
+  }
+
+  // 靈材加成實測寫入詞綴數值（失敗前清 materials 修正）
+  w.rng.chance = () => true;
+  try {
+    const m2 = w.clone('common/lingxi-crystal'); m2.moveTo(p);
+    f.addMaterial(p, m2.name);
+    const pickOrig = w.rng.pick;
+    w.rng.pick = (pool) => pool.find((x) => x.key === 'dmgPct') || pool[0];
+    try {
+      p.neili = 50000; p.gold = 200000;
+      f.fire(p);
+      assert.ok(target.furnaceAffixes[0].value > Math.round(4 * (1 + (4 - 1) * 0.4)), '靈材應實際放大淬出詞綴數值');
+    } finally {
+      w.rng.pick = pickOrig;
+    }
+  } finally {
+    w.rng.chance = origChance;
+  }
+
+  // 取出胚體：物品仍在背包且保留詞綴；爐心淨空；快照含新欄位
+  const snapBeforeTake = f.snapshot(p);
+  for (const key of ['targetUid', 'targetAffixes', 'maxAffixes', 'matBonusPct', 'gearChoices', 'matChoices', 'flames', 'activeFlame', 'materials', 'manaCost', 'previewAffixes', 'pityCount']) {
+    assert.ok(key in snapBeforeTake, `furnace snapshot 缺少 ${key}`);
+  }
+  assert.ok(snapBeforeTake.gearChoices.length >= 1);
+  assert.equal(snapBeforeTake.targetAffixes.length, 1);
   assert.match(f.take(p), /取出/);
   assert.equal(f.snapshot(p).targetUid, null);
   assert.ok(p.inv.includes(target));
-  assert.equal(target.furnaceAffixes.length, 1);
-  for (const key of ['targetUid', 'flames', 'activeFlame', 'materials', 'manaCost', 'previewAffixes', 'pityCount']) {
-    assert.ok(key in f.snapshot(p), `furnace snapshot 缺少 ${key}`);
-  }
 });

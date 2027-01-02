@@ -65,7 +65,7 @@ test('圖示 64 個、路徑合法；姿態參數一致；偽亂數可重現', (
   for (let x = -3; x < 140; x += 0.7) assert.ok(n(x) >= 0 && n(x) <= 1);
 });
 
-test('要角與特效登錄完整：12 位要角、九靈根火花各不同、飛劍不影響血量', async () => {
+test('要角與特效登錄完整：18 位要角、九靈根火花各不同、飛劍不影響血量', async () => {
   const { LOOK, LOOK_WASH, LOOK_HEIGHT } = await import('../gfx/looks.js');
   const { LOOKS } = await import('../core/content/looks.js');
   const { SPARKS, sparkOf } = await import('../gfx/effects.js');
