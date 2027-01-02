@@ -4,3 +4,5 @@ data/
 .DS_Store
 Thumbs.db
 .pi/
+__pycache__/
+*.pyc
