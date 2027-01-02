@@ -14,6 +14,7 @@ import { newBudget, spritesReady } from './finish.js';
 import { paintPortrait } from './portrait.js';
 import { outfitOf, tierOf } from './wardrobe.js';
 import { LOOK_WASH } from './looks.js';
+import { getSceneAsset } from './assets.js';
 
 const DIR_CN = { north: '北', south: '南', east: '東', west: '西', northeast: '東北', northwest: '西北', southeast: '東南', southwest: '西南', up: '上', down: '下', enter: '進', out: '出' };
 const EDGE = { west: 'l', northwest: 'l', southwest: 'l', east: 'r', northeast: 'r', southeast: 'r' };
@@ -51,7 +52,7 @@ export function createStage({ client, settings, sound = null }) {
   const weather = createWeather();
   const ambience = createAmbience();
   const lights = createLights();
-  const intro = createBossIntro();
+  const intro = createBossIntro({ settings });
   const sparks = createSparks(() => (settings.level === 'rich' ? 600 : settings.lite ? 60 : 120));
   const battle = createBattle({ settings, sparks });
 
@@ -93,7 +94,8 @@ export function createStage({ client, settings, sound = null }) {
   function repaint(transition) {
     if (!visible() || !V.scene) return;
     if (transition === true) snapshot(null);
-    V.land = paintLandscape({ w: V.w, h: V.h, dpr: V.dpr, scene: V.scene, sky: V.sky });
+    const backdrop = getSceneAsset(V.room, V.scene, () => repaint(false), settings);
+    V.land = paintLandscape({ w: V.w, h: V.h, dpr: V.dpr, scene: V.scene, sky: V.sky, backdrop });
     // 只有華麗畫質有視差；其餘把三層背景合成一張，每格少畫兩張全幅圖
     if (settings.level !== 'rich') {
       const [base, ...rest] = V.land.layers.splice(0, 3);
@@ -236,7 +238,7 @@ export function createStage({ client, settings, sound = null }) {
         cols[x.side].append(n.root);
         barEls.set(x.ref, n);
       }
-      if (x.ref === 'me') paintPortrait(n.face, player(), WASH.player, narrow() ? 30 : 44); else paintPortrait(n.face, x, hashWash(x), narrow() ? 30 : 44);
+      if (x.ref === 'me') paintPortrait(n.face, player(), WASH.player, narrow() ? 30 : 44, settings); else paintPortrait(n.face, x, hashWash(x), narrow() ? 30 : 44, settings);
       const hp = x.ref === 'me' && V.me ? Math.min(100, Math.round((V.me.hp / Math.max(1, V.me.maxHp)) * 100)) : battle.unit(x.ref).shown;
       n.fill.style.transform = `scaleX(${clamp(hp / 100, 0, 1).toFixed(3)})`;
       const t = `${Math.round(hp)}%`;
@@ -426,7 +428,7 @@ export function createStage({ client, settings, sound = null }) {
 
   // 側欄名字前的頭像，與場景裡的主角同一身打扮
   const face = el('canvas', { class: 'who-face', 'aria-hidden': 'true' });
-    function avatar() { if (V.me?.name) paintPortrait(face, player(), WASH.player, 58); }
+    function avatar() { if (V.me?.name) paintPortrait(face, player(), WASH.player, 58, settings); }
   // 立繪：點自己的頭像，或場景人物選單裡的「立繪」
   const cards = createCards({ settings });
   const faceBtn = el('button', { type: 'button', class: 'who-btn', 'aria-label': '看自己的立繪', title: '立繪' }, face);
@@ -505,6 +507,7 @@ export function createStage({ client, settings, sound = null }) {
   return {
     root, battle, view: V,
     applyOpen,
+    refreshAssets() { repaint(false); avatar(); },
     setRoom(d) {
       const moved = d.scene && d.scene.seed !== V.scene?.seed;
       const from = V.room, dir = d.num ? Object.entries(from?.exitMap || {}).find(([, n]) => n === d.num)?.[0] : null;

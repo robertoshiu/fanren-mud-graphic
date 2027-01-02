@@ -1,0 +1,190 @@
+{
+  "version": 1,
+  "style": "xianxia-ink-wash",
+  "portraitAliases": {
+    "韓立": "hanli",
+    "韓天尊": "hanli",
+    "韓老魔": "hanli",
+    "輪迴殿主": "hanli",
+    "南宮婉": "nangongwan",
+    "墨居仁": "mojuren",
+    "墨大夫": "mojuren",
+    "曲魂": "quhun",
+    "李化元": "lihuayuan",
+    "向之禮": "xiangzhili",
+    "元剎": "yuancha",
+    "元剎聖祖": "yuancha",
+    "銀月": "yinyue",
+    "紫靈": "ziling",
+    "汪凝": "ziling",
+    "大衍神君": "dayan",
+    "寶花": "baohua",
+    "寶花始祖": "baohua",
+    "寶花分身": "baohua",
+    "馬良": "maliang",
+    "古或今": "guhuojin",
+    "魚店主": "yudianzhu",
+    "魚店主（五光雷獸偽大乘）": "yudianzhu",
+    "元瑤": "yuanyao",
+    "冰鳳": "bingfeng",
+    "凌玉靈": "lingyuling",
+    "蟹道人": "xiedaoren",
+    "樂上師": "rj-leshangshi",
+    "梅凝": "rj-meining",
+    "陳巧倩": "rj-chen-qiaoqian",
+    "董萱兒": "rj-dong-xuaner",
+    "妍麗": "rj-yanli",
+    "文思月": "rj-wensiyue",
+    "慕沛靈": "rj-mupeiling",
+    "宋玉": "rj-songyu",
+    "柳眉": "rj-liumei",
+    "菡雲芝": "rj-hanyunzhi",
+    "明馨仙子": "rj-mingxin",
+    "燕如嫣": "rj-yan-ruyan",
+    "墨彩環": "rj-mo-caihuan",
+    "墨玉珠": "rj-mo-yuzhu",
+    "墨鳳舞": "rj-mo-fengwu",
+    "辛如音": "rj-xin-ruyin",
+    "林銀屏": "rj-lin-yinping",
+    "聶盈": "rj-nie-ying",
+    "鍾衛娘": "rj-zhong-weiniang",
+    "冰魄仙子": "lj-bingpo-xianzi",
+    "櫻仙子": "lj-ying-xianzi",
+    "藍藥": "lj-lan-yao",
+    "柳水兒": "lj-liu-shuier",
+    "雷蘭": "lj-lei-lan",
+    "葉穎": "lj-ye-ying",
+    "朱果兒": "lj-zhu-guoer",
+    "甘九真": "xj-ganjiuzhen",
+    "陸雨晴": "xj-luyuqing",
+    "妙法仙尊": "xj-miaofa-xianzun",
+    "赤夢": "xj-chimeng",
+    "雲霓": "xj-yunni",
+    "藍顏": "xj-lanyan",
+    "白素媛": "xj-bai-suyuan"
+  },
+  "sceneRules": [
+    {
+      "match": "room",
+      "pattern": "qixuan|shenshou",
+      "key": "scene-qixuan"
+    },
+    {
+      "match": "room",
+      "pattern": "xuese",
+      "key": "scene-xuese"
+    },
+    {
+      "match": "room",
+      "pattern": "tianxing",
+      "key": "scene-tianxing"
+    },
+    {
+      "match": "room",
+      "pattern": "xutian",
+      "key": "scene-xutian"
+    },
+    {
+      "match": "room",
+      "pattern": "kunwu",
+      "key": "scene-kunwu"
+    },
+    {
+      "match": "room",
+      "pattern": "tianyuan",
+      "key": "scene-tianyuan"
+    },
+    {
+      "match": "room",
+      "pattern": "guanghan",
+      "key": "scene-guanghan"
+    },
+    {
+      "match": "room",
+      "pattern": "minghe|kuling",
+      "key": "scene-minghe"
+    },
+    {
+      "match": "room",
+      "pattern": "baohua|mojie-ancestor|liuji|yuanyan",
+      "key": "scene-mojie"
+    },
+    {
+      "match": "room",
+      "pattern": "minghan|suiyue",
+      "key": "scene-minghan"
+    },
+    {
+      "match": "room",
+      "pattern": "lunhui|liudao",
+      "key": "scene-lunhui"
+    },
+    {
+      "match": "room",
+      "pattern": "tianting|time-sea|time-origin|lingxiao",
+      "key": "scene-tianting"
+    },
+    {
+      "match": "biome",
+      "pattern": "^mountain$",
+      "key": "biome-mountain"
+    },
+    {
+      "match": "biome",
+      "pattern": "^sect$",
+      "key": "biome-sect"
+    },
+    {
+      "match": "biome",
+      "pattern": "^town$",
+      "key": "biome-town"
+    },
+    {
+      "match": "biome",
+      "pattern": "^water$",
+      "key": "biome-water"
+    },
+    {
+      "match": "biome",
+      "pattern": "^grove$",
+      "key": "biome-grove"
+    },
+    {
+      "match": "biome",
+      "pattern": "^ice$",
+      "key": "biome-ice"
+    },
+    {
+      "match": "biome",
+      "pattern": "^steppe$",
+      "key": "biome-steppe"
+    },
+    {
+      "match": "biome",
+      "pattern": "^volcano$",
+      "key": "biome-volcano"
+    },
+    {
+      "match": "biome",
+      "pattern": "^demon$",
+      "key": "biome-demon"
+    },
+    {
+      "match": "biome",
+      "pattern": "^altar$",
+      "key": "biome-altar"
+    },
+    {
+      "match": "biome",
+      "pattern": "^cave$",
+      "key": "biome-cave"
+    },
+    {
+      "match": "biome",
+      "pattern": "^void$",
+      "key": "biome-void"
+    }
+  ],
+  "portraits": {},
+  "scenes": {}
+}

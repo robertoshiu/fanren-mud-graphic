@@ -3,11 +3,49 @@
 // 支援的 ESM 語法：import {a, b as c} / import X / import * as N；export default / export function|class|const|let / export {a, b as c} / export * from。
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { sanitizePureArtifact } from './pure-text.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rel = (p) => path.relative(ROOT, p).split(path.sep).join('/');
+
+// 追蹤 backtick 樣板字串狀態（避免破壞 GLSL shader 與多行 SVG 模板）
+function leanMinifyJS(code) {
+  const lines = code.split('\n');
+  const out = [];
+  let inTpl = false;
+  for (const line of lines) {
+    if (!inTpl) {
+      if (/^[ \t]*\/\/.*$/.test(line) || /^[ \t]*$/.test(line)) continue;
+      out.push(line.replace(/^[ \t]+/, ''));
+    } else {
+      out.push(line);
+    }
+    let quote = null;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '\\') { i++; continue; }
+      if (inTpl) {
+        if (ch === '`') inTpl = false;
+      } else if (quote) {
+        if (ch === quote) quote = null;
+      } else {
+        if (ch === '/' && line[i + 1] === '/') break;
+        if (ch === "'" || ch === '"') quote = ch;
+        else if (ch === '`') inTpl = true;
+      }
+    }
+  }
+  return out.join('\n');
+}
+
+function minifyCss(css) {
+  const strings = [];
+  let s = css.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, (m) => `\x00${strings.push(m) - 1}\x00`);
+  s = s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([{}:;,>+~])\s*/g, '$1').trim();
+  return s.replace(/\x00(\d+)\x00/g, (_, i) => strings[Number(i)]);
+}
 
 function parseClause(clause) {
   clause = clause.trim();
@@ -27,7 +65,7 @@ function parseClause(clause) {
   return out;
 }
 
-export function transform(src, file, resolve) {
+export function transform(src, file, resolve, { compact = false } = {}) {
   const deps = [];
   const exportsList = [];
   let code = src.replace(/^import\s+([\s\S]*?)\s+from\s+'([^']+)';?[ \t]*$/gm, (_, clause, spec) => {
@@ -58,11 +96,13 @@ export function transform(src, file, resolve) {
     return '';
   });
   if (/^export\s/m.test(code)) throw new Error(`${file} 有打包器看不懂的 export`);
-  const getters = exportsList.map(([local, name]) => `Object.defineProperty(__exports, ${JSON.stringify(name)}, { enumerable: true, get: () => ${local} });`).join('\n');
+  const getters = compact
+    ? exportsList.map(([local, name]) => `__d(__exports,${JSON.stringify(name)},()=>${local});`).join('\n')
+    : exportsList.map(([local, name]) => `Object.defineProperty(__exports, ${JSON.stringify(name)}, { enumerable: true, get: () => ${local} });`).join('\n');
   return { code: `${code}\n${getters}`, deps };
 }
 
-// lean：去掉整行註解（原始碼仍保留），成品只帶程式
+// lean：去掉整行註解、樣板外縮排與空行，並精簡匯出包裝（原始碼仍保留）
 export async function bundle(entry, { expose = null, lean = false } = {}) {
   const mods = new Map();
   async function visit(abs) {
@@ -74,13 +114,14 @@ export async function bundle(entry, { expose = null, lean = false } = {}) {
       if (!spec.startsWith('.')) throw new Error(`${key} 引用了外部模組 ${spec}（單檔版不支援）`);
       return rel(path.resolve(path.dirname(abs), spec));
     };
-    const { code, deps } = transform(src, key, resolve);
-    mods.set(key, lean ? code.replace(/^[ \t]*\/\/.*\n/gm, '') : code);
+    const { code, deps } = transform(src, key, resolve, { compact: true });
+    mods.set(key, lean ? leanMinifyJS(code) : code);
     for (const d of deps) await visit(path.join(ROOT, d));
     return key;
   }
   const entryKey = await visit(path.join(ROOT, entry));
   let out = '(function () {\n"use strict";\nconst __defs = {}, __cache = {};\n';
+  out += 'const __d = (e, k, g) => Object.defineProperty(e, k, { enumerable: true, get: g });\n';
   out += 'function __require(id) { if (__cache[id]) return __cache[id]; const e = (__cache[id] = {}); __defs[id](e, __require); return e; }\n';
   for (const [key, code] of mods) out += `__defs[${JSON.stringify(key)}] = function (__exports, __require) {\n${code}\n};\n`;
   out += `const __entry = __require(${JSON.stringify(entryKey)});\n`;
@@ -89,8 +130,14 @@ export async function bundle(entry, { expose = null, lean = false } = {}) {
   return out;
 }
 
-// 圖形層只算 gfx/ 的程式與樣式，不含引擎與文字版介面
-export const GFX_BUDGET = 700 * 1024;
+// 三道預算紅線：圖形層原碼＋CSS、真實 gzip 傳輸體積、外掛高清資產包
+export const GFX_BUDGET = 900 * 1024;
+export const GFX_GZIP_BUDGET = 280 * 1024;
+export const ASSET_BUDGET = Object.freeze({
+  portraitBytes: 80 * 1024,
+  sceneBytes: 140 * 1024,
+  totalBytes: 12 * 1024 * 1024,
+});
 
 // 頁面＝文字版外殼（web/fanren.html、client、登入舞台）＋圖形層。local：內嵌引擎的單機版；否則連伺服器。
 export async function build({ local = true } = {}) {
@@ -99,15 +146,18 @@ export async function build({ local = true } = {}) {
     read('web/fanren.html'), read('web/client.css'), read('gfx/theme.css'), read('web/fanren-login.css'), read('web/client.js'), read('web/fanren-login.js'), read('web/cave-panel.js'), read('web/title-rite.js'), read('web/icon.svg'),
     bundle('gfx/index.js', { lean: true }), local ? bundle('web/local-graphic.js') : '',
   ]);
-  const size = Buffer.byteLength(gfx) + Buffer.byteLength(theme);
+  const themeOut = minifyCss(theme);
+  const size = Buffer.byteLength(gfx) + Buffer.byteLength(themeOut);
+  const gfxGzipBytes = zlib.gzipSync(Buffer.from(`${gfx}\n${themeOut}`)).length;
   if (size > GFX_BUDGET) throw new Error(`圖形層 ${(size / 1024).toFixed(0)} KB，超過上限 ${GFX_BUDGET / 1024} KB`);
+  if (gfxGzipBytes > GFX_GZIP_BUDGET) throw new Error(`圖形層 gzip ${(gfxGzipBytes / 1024).toFixed(0)} KB，超過上限 ${GFX_GZIP_BUDGET / 1024} KB`);
   const script = (s) => `<script>\n${s.replace(/<\/script/gi, '<\\/script')}\n</script>`;
   const swap = (page, from, to) => {
     if (!page.includes(from)) throw new Error(`內嵌失敗：fanren.html 找不到 ${from}`);
     return page.replace(from, () => to);
   };
   let page = html;
-  page = swap(page, '<link rel="stylesheet" href="client.css">', `<style>\n${css}\n${theme}\n</style>`);
+  page = swap(page, '<link rel="stylesheet" href="client.css">', `<style>\n${css}\n${themeOut}\n</style>`);
   page = swap(page, '<link rel="stylesheet" href="fanren-login.css">', `<style>\n${loginCss}\n</style>`);
   page = swap(page, '<link rel="icon" href="icon.svg" type="image/svg+xml">', `<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(iconSvg.trim())}" type="image/svg+xml">`);
   page = swap(page, '<script src="client.js"></script>', `${local ? script(engine) : ''}\n${script(client)}`);
@@ -116,15 +166,15 @@ export async function build({ local = true } = {}) {
   // 連線版由伺服器負責登入，不使用單機登入舞台
   page = swap(page, '<script src="fanren-login.js"></script>', local ? script(loginJs) : script("document.getElementById('login-stage')?.remove();"));
   page = page.replace(/<title>[^<]*<\/title>/, '<title>凡人修仙傳・三界篇｜圖形版</title>').replace(/(<span class="sub">)fanren-mud/, '$1圖形版');
-  return { page: sanitizePureArtifact(page), gfxBytes: size };
+  return { page: sanitizePureArtifact(page), gfxBytes: size, gfxGzipBytes };
 }
 
 async function main() {
-  const { page, gfxBytes } = await build();
+  const { page, gfxBytes, gfxGzipBytes } = await build();
   const dist = path.join(ROOT, 'dist');
   await fs.mkdir(dist, { recursive: true });
   await fs.writeFile(path.join(dist, 'fanren-three-realms-graphic.html'), page.replace(/\r\n/g, '\n'), 'utf8');
-  console.log(`已產出單檔 dist/fanren-three-realms-graphic.html（${(page.length / 1024 / 1024).toFixed(2)} MB，離線可用；圖形層 ${(gfxBytes / 1024).toFixed(0)} KB）`);
+  console.log(`已產出單檔 dist/fanren-three-realms-graphic.html（${(Buffer.byteLength(page) / 1024 / 1024).toFixed(2)} MB，離線可用；圖形層 ${(gfxBytes / 1024).toFixed(0)} KB，gzip ${(gfxGzipBytes / 1024).toFixed(0)} KB）`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

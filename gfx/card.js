@@ -8,12 +8,13 @@ import { newBudget } from './finish.js';
 import { skyPalette } from './palette.js';
 import { cloud, heavens, qi } from './scenery.js';
 import { rng } from './util.js';
+import { getPortraitAsset } from './assets.js';
 
 const NIGHT = skyPalette({ shichen: 0, night: true, weather: 'clear' }, {}), DUSK = skyPalette({ shichen: 9, night: false, weather: 'clear' }, {});
 // 牌框內側輪廓：上緣如意形
 const inner = (c, w, h, m) => { const L = m, R = w - m, T = m + 26, B = h - m - 16; c.moveTo(L, T + 26); c.quadraticCurveTo(L + 6, T + 10, L + 26, T + 6); c.quadraticCurveTo(w * 0.3, T - 2, w * 0.36, T - 14); c.quadraticCurveTo(w * 0.5, T - 32, w * 0.64, T - 14); c.quadraticCurveTo(w * 0.7, T - 2, R - 26, T + 6); c.quadraticCurveTo(R - 6, T + 10, R, T + 26); c.lineTo(R, B - 22); c.quadraticCurveTo(R - 4, B - 4, R - 24, B); c.quadraticCurveTo(w * 0.62, B + 2, w * 0.5, B + 14); c.quadraticCurveTo(w * 0.38, B + 2, L + 24, B); c.quadraticCurveTo(L + 4, B - 4, L, B - 22); c.closePath(); };
 
-export function paintCard(ctx, w, h, a, { t = 0, wash = '#7fc4ff', back = null } = {}) {
+export function paintCard(ctx, w, h, a, { t = 0, wash = '#7fc4ff', back = null, hd = null } = {}) {
   const human = (a.shape || 'human') === 'human' || a.look, A = human ? attireOf(a) : null, glow = A?.glow || wash, P = a.hostile ? DUSK : NIGHT, M = 16;
   ctx.save(); ctx.beginPath(); inner(ctx, w, h, M); ctx.save(); ctx.clip();
   if (back) ctx.drawImage(back, 0, 0, w, h);
@@ -21,9 +22,20 @@ export function paintCard(ctx, w, h, a, { t = 0, wash = '#7fc4ff', back = null }
   ctx.globalCompositeOperation = 'lighter'; for (const [r, k] of [[w * 0.62, 0.17], [w * 0.3, 0.15]]) { const g = ctx.createRadialGradient(w * 0.5, h * 0.36, 0, w * 0.5, h * 0.36, r); g.addColorStop(0, rgba(glow, k)); g.addColorStop(1, rgba(glow, 0)); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); }
   for (let i = 0; i < 3; i++) { const q = wind(curve([-w * 0.1, h * (0.75 - i * 0.2), w * 0.35, h * (0.2 + i * 0.12), w * 0.55, h * (0.95 - i * 0.18), w * 1.1, h * (0.28 + i * 0.16)], 22), t, i * 2, 22); for (const [W, k] of [[26, 0.07], [9, 0.13], [2, 0.5]]) taper(ctx, q, W, i === 1 ? '#ffdc9a' : glow, k); }
   ctx.globalCompositeOperation = 'source-over';
-  // 立繪取到腰下，把手勢、神情都放進畫面；鏡頭隨呼吸微微推移
-  const tall = topOf({ ...a, rank: null }), push = 1 + Math.sin(t * 0.0006) * 0.012, size = (human ? h * 1.1 : Math.min(h * 0.62 / Math.max(0.6, tall), w * 0.84)) * push, y = human ? h * 1.268 : h * 0.62 + size * tall * 0.5;
-  drawFigure(ctx, { ...a, rank: null, weapon: human ? a.weapon || null : null, ref: `card:${a.name}` }, { x: w * (human ? 0.47 : 0.47), y, size, t, shadow: false, max: 20, view: human ? { x: -36, y: -128, w: 76, h: 112 } : null, pose: human ? POSES.idle : { ...POSES.idle, step: 0.35 }, gesture: human ? A.gesture : null, colors: figureColors({ ...P, night: false, low: P.low }, wash, { hostile: a.hostile, lit: { color: glow, k: 0.34 } }) });
+  const push = 1 + Math.sin(t * 0.0006) * 0.012;
+  if (hd?.img) {
+    const im = hd.img, iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
+    const sc = Math.max(w / iw, h / ih) * push, dw = iw * sc, dh = ih * sc, fy = hd.meta?.focusY ?? 0.25;
+    const dx = (w - dw) * 0.5, dy = clamp(h * 0.26 - dh * fy, h - dh, 0);
+    ctx.drawImage(im, dx, dy, dw, dh);
+    const edge = ctx.createRadialGradient(w * 0.5, h * 0.42, w * 0.22, w * 0.5, h * 0.48, h * 0.62);
+    edge.addColorStop(0, 'rgba(6,12,24,0)'); edge.addColorStop(1, 'rgba(6,12,24,0.42)');
+    ctx.fillStyle = edge; ctx.fillRect(0, 0, w, h);
+  } else {
+    // 立繪取到腰下，把手勢、神情都放進畫面；鏡頭隨呼吸微微推移
+    const tall = topOf({ ...a, rank: null }), size = (human ? h * 1.1 : Math.min(h * 0.62 / Math.max(0.6, tall), w * 0.84)) * push, y = human ? h * 1.268 : h * 0.62 + size * tall * 0.5;
+    drawFigure(ctx, { ...a, rank: null, weapon: human ? a.weapon || null : null, ref: `card:${a.name}` }, { x: w * 0.47, y, size, t, shadow: false, max: 20, view: human ? { x: -36, y: -128, w: 76, h: 112 } : null, pose: human ? POSES.idle : { ...POSES.idle, step: 0.35 }, gesture: human ? A.gesture : null, colors: figureColors({ ...P, night: false, low: P.low }, wash, { hostile: a.hostile, lit: { color: glow, k: 0.34 } }) });
+  }
   const R = rng(9); for (let i = 0; i < 46; i++) { const s = t * 0.00002 * (6 + (i % 5) * 3), x = (R() + Math.sin(t * 0.0004 + i) * 0.02) * w, yy = ((R() - s) % 1 + 1) % 1 * h; ctx.globalAlpha = 0.25 + 0.6 * Math.abs(Math.sin(t * 0.0012 + i)); ctx.fillStyle = i % 3 ? '#ffe2a0' : glow; ctx.beginPath(); ctx.arc(x, yy, 0.6 + (i % 4) * 0.5, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
   let g = ctx.createLinearGradient(0, h * 0.66, 0, h); g.addColorStop(0, 'rgba(6,12,30,0)'); g.addColorStop(1, 'rgba(6,12,30,.92)'); ctx.fillStyle = g; ctx.fillRect(0, h * 0.6, w, h * 0.4);
   ctx.restore();
@@ -46,7 +58,8 @@ export function createCards({ settings }) {
     open(a, wash) {
       const h = Math.min(innerHeight * 0.9, 820), w = Math.min(innerWidth * 0.92, h * 0.62), H = Math.min(h, w / 0.62), dpr = Math.min(2, window.devicePixelRatio || 1);
       canvas.width = w * dpr; canvas.height = H * dpr; canvas.style.width = `${w}px`; canvas.style.height = `${H}px`; const ctx = canvas.getContext('2d'), back = cardBack(Math.round(w), Math.round(H), a, wash), t0 = performance.now(); cur = a; let last = 0;
-      const frame = (ts) => { if (cur !== a) return; if (!settings.still) raf = requestAnimationFrame(frame); if (ts - last < 32) return; last = ts; newBudget(innerWidth < 640); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, H); paintCard(ctx, w, H, a, { t: settings.still ? 0 : ts - t0 + 900, wash, back }); };
+      let hd = getPortraitAsset(a, (loaded) => { if (cur === a) { hd = loaded; if (settings.still) frame(performance.now()); } }, settings);
+      const frame = (ts) => { if (cur !== a) return; if (!settings.still) raf = requestAnimationFrame(frame); if (ts - last < 32 && !(settings.still && hd)) return; last = ts; newBudget(innerWidth < 640); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, H); paintCard(ctx, w, H, a, { t: settings.still ? 0 : ts - t0 + 900, wash, back, hd }); };
       if (!d.open) d.showModal(); frame(performance.now()); close.focus();
     },
     get on() { return d.open; },

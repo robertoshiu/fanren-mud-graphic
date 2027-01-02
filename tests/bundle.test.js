@@ -3,17 +3,18 @@ import test, { before } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import { build, bundle, GFX_BUDGET } from '../tools/bundle.mjs';
+import { build, bundle, GFX_BUDGET, GFX_GZIP_BUDGET } from '../tools/bundle.mjs';
 import { sanitizePureArtifact } from '../tools/pure-text.mjs';
 
-let page = '', gfxBytes = 0;
-before(async () => { ({ page, gfxBytes } = await build()); });
+let page = '', gfxBytes = 0, gfxGzipBytes = 0;
+before(async () => { ({ page, gfxBytes, gfxGzipBytes } = await build()); });
 
 test('單檔不引用外部資源；圖形層在預算內；顯示用字已整理', () => {
   assert.ok(page.startsWith('<!DOCTYPE html>'));
   for (const s of page.matchAll(/<script\b[^>]*>/gi)) assert.doesNotMatch(s[0], /\bsrc\s*=/);
   for (const l of page.matchAll(/<link\b[^>]*>/gi)) assert.match(l[0], /href="data:/);
-  assert.ok(gfxBytes < GFX_BUDGET, `圖形層 ${gfxBytes}`);
+  assert.ok(gfxBytes <= GFX_BUDGET, `圖形層 ${gfxBytes} > ${GFX_BUDGET}`);
+  assert.ok(gfxGzipBytes <= GFX_GZIP_BUDGET, `圖形層 gzip ${gfxGzipBytes} > ${GFX_GZIP_BUDGET}`);
   assert.equal(sanitizePureArtifact(page), page);
   assert.match(page, /<title>凡人修仙傳・三界篇｜圖形版<\/title>/);
 });

@@ -14,6 +14,7 @@ import { createSound } from './sound.js';
 import { installShowcase } from './showcase.js';
 import { createCeremony } from './ceremony.js';
 import { installMap } from './map-skin.js';
+import { initAssets, assetStats } from './assets.js';
 
 function start(client) {
   const settings = createSettings();
@@ -57,6 +58,7 @@ function start(client) {
   more?.insertBefore(mute, open);
 
   client.mount(stage.root);
+  initAssets({ settings, onReady: () => stage.refreshAssets?.() });
   safe(stage.applyOpen)();
   detectQuality(stage, settings, client);
 
@@ -77,7 +79,7 @@ function start(client) {
   const open1 = () => { try { opening = createOpening({ settings }); } catch (e) { console.error('[gfx] 開場畫無法顯示', e); document.querySelector('.gfx-opening')?.remove(); window.FANREN_LOGIN?.sky.start(); } };
   if (window.FANREN_LOGIN) open1(); else document.addEventListener('DOMContentLoaded', open1, { once: true });
   // 測試與除錯用
-  window.FANREN_GFX = { sprites: spriteStats, settings, stage, sound, get opening() { return opening; }, ceremony, showcase, get failed() { return failed; } };
+  window.FANREN_GFX = { sprites: spriteStats, assets: assetStats, settings, stage, sound, get opening() { return opening; }, ceremony, showcase, get failed() { return failed; } };
 }
 
 // 自動畫質：入場後量一秒的實際耗時，夠快才開華麗；之後連續 3 秒低於 30 格就降檔
@@ -135,6 +137,9 @@ function settingsDialog(settings) {
   const rite = el('select', {}, [['auto', '首次完整，之後短版'], ['full', '每次完整'], ['short', '短版'], ['off', '關閉']].map(([v, t]) => el('option', { value: v }, t)));
   rite.value = settings.get('rite');
   rite.addEventListener('change', () => settings.set('rite', rite.value));
+  const hdSel = el('select', {}, [['auto', '自動（線上載入）'], ['off', '純水墨程序繪圖']].map(([v, t]) => el('option', { value: v }, t)));
+  hdSel.value = settings.get('hdAssets');
+  hdSel.addEventListener('change', () => settings.set('hdAssets', hdSel.value));
   const vol = el('input', { type: 'range', min: '0.1', max: '1', step: '0.05', 'aria-label': '音量' });
   vol.value = settings.get('volume');
   vol.addEventListener('input', () => settings.set('volume', Number(vol.value)));
@@ -142,6 +147,7 @@ function settingsDialog(settings) {
   const d = el('dialog', { class: 'gfx-dialog', 'aria-labelledby': 'gfx-dlg-title' },
     el('h2', { id: 'gfx-dlg-title' }, '畫面設定'),
     row('畫質', '純文字會完全關閉場景', sel),
+    row('高清立繪與場景', '離線單檔會自動改用純水墨程序繪圖', hdSel),
     row('顯示場景', '也可以用場景右下角的按鈕收合', check('open')),
     row('合併普通攻擊文字', '每回合收成一行，可點開看細節', check('merge')),
     row('破境、飛昇、敕封與首領登場', '隨時可按任意鍵跳過；華麗畫質的破境與飛昇為 3D', rite),

@@ -1,14 +1,39 @@
 // HTTP 外殼：提供圖形版頁面，並在 /ws 升級成 WebSocket。訊息格式與文字版相同，另帶圖形資料。
 import http from 'node:http';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Session } from '../core/session.js';
 import { build } from '../tools/bundle.mjs';
 import { acceptKey, wrapSocket } from './ws.js';
 
+const ASSETS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'assets');
+const MIME = { '.json': 'application/json; charset=utf-8', '.webp': 'image/webp', '.png': 'image/png', '.avif': 'image/avif' };
+
 export async function startHttp(world, { port, host }, log = console.log) {
   const { page } = await build({ local: false });
   const perIp = new Map();
-  const server = http.createServer((req, res) => {
+  const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x');
+    if (req.method === 'GET' && url.pathname.startsWith('/assets/')) {
+      let relPath;
+      try { relPath = decodeURIComponent(url.pathname.slice('/assets/'.length)); } catch { res.writeHead(400); return res.end(); }
+      const ext = path.extname(relPath).toLowerCase();
+      const target = path.resolve(ASSETS_DIR, relPath);
+      if (!relPath || !MIME[ext] || (!target.startsWith(ASSETS_DIR + path.sep))) {
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+        return res.end('找不到資產');
+      }
+      try {
+        const buf = await fs.readFile(target);
+        const cc = ext === '.json' ? 'no-cache' : 'public, max-age=86400';
+        res.writeHead(200, { 'Content-Type': MIME[ext], 'Cache-Control': cc, 'X-Content-Type-Options': 'nosniff' });
+        return res.end(buf);
+      } catch {
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+        return res.end('找不到資產');
+      }
+    }
     if (req.method !== 'GET' || !['/', '/index.html'].includes(url.pathname)) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
       return res.end('找不到頁面');

@@ -11,7 +11,7 @@ export const GROUND = 0.8; // 地面高度（占場景高）
 
 let paper = null;
 
-export function paintLandscape({ w, h, dpr, scene, sky }) {
+export function paintLandscape({ w, h, dpr, scene, sky, backdrop = null }) {
   const W = w + MARGIN * 2;
   const make = (draw) => {
     const c = document.createElement('canvas');
@@ -31,7 +31,34 @@ export function paintLandscape({ w, h, dpr, scene, sky }) {
   const open = !scene?.indoor && !['cave', 'void'].includes(scene?.biome), I = rng(seed + 77);
   const isles = (x) => { if (!['mountain', 'sect', 'altar', 'grove', 'water', 'steppe', 'ice'].includes(scene?.biome)) return; for (const [u, v, s, f] of [[I.range(0.04, 0.24), I.range(0.24, 0.36), 0.3, 0.45], [I.range(0.7, 0.94), I.range(0.2, 0.3), 0.36, 0.34], [I.range(0.42, 0.6), I.range(0.16, 0.26), 0.17, 0.62]]) isle(x, W * u, h * v, h * s * 1.25, P, I, f); };
   let layers;
-  const raw = collectLights(() => { layers = [
+  const raw = collectLights(() => {
+    if (backdrop?.img) {
+      const im = backdrop.img, iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
+      const dusk = !P.night && (sky?.shichen === 9 || sky?.shichen === 10 || sky?.shichen === 2 || sky?.shichen === 3);
+      layers = [
+        make((x) => { paintSky(x, W, h, P); }),
+        make((x) => {
+          const sc = Math.max(W / iw, h / ih), dw = iw * sc, dh = ih * sc;
+          x.drawImage(im, (W - dw) * 0.5, (h - dh) * 0.5, dw, dh);
+          x.save();
+          x.globalCompositeOperation = P.night ? 'multiply' : 'source-atop';
+          x.fillStyle = P.night ? 'rgba(18,28,62,0.42)' : dusk ? 'rgba(218,136,74,0.22)' : 'rgba(24,36,48,0.14)';
+          x.fillRect(0, 0, W, h);
+          x.restore();
+          mist(x, W, gy - h * 0.12, h * 0.2, P.low, P.night ? 0.36 : 0.42, kit(2).R, 6);
+        }),
+        make((x) => {
+          const k = kit(3);
+          const fg = x.createLinearGradient(0, gy - h * 0.04, 0, h);
+          fg.addColorStop(0, 'rgba(10,14,22,0)'); fg.addColorStop(1, 'rgba(10,14,22,0.72)');
+          x.fillStyle = fg; x.fillRect(0, gy - h * 0.04, W, h - gy + h * 0.04);
+          mist(x, W, gy - h * 0.04, h * 0.12, P.low, P.night ? 0.18 : 0.26, k.R, 4);
+        }),
+        make((x) => { (FRONT[scene?.biome] || foreground)(x, W, h, kit(4)); }),
+      ];
+      return;
+    }
+    layers = [
     make((x) => { const k = kit(1); paintSky(x, W, h, P); if (open) { heavens(x, W, h, P, k.R, orbAt(W, h, P, sky?.shichen ?? 6)); qi(x, W, h, P, rng(seed + 31)); } }),
     make((x) => {
       const k = kit(2);
@@ -45,7 +72,7 @@ export function paintLandscape({ w, h, dpr, scene, sky }) {
     make((x) => {
       const k = kit(3);
       painterOf(scene?.biome)(x, W, h, k);
-      if (FLOOR[scene?.biome]) FLOOR[scene.biome](x, W, h, k);
+      if (FLOOR[scene?.biome]) FLOOR[scene?.biome](x, W, h, k);
       else ground(x, W, h, gy, P, k.R, k.noise);
       const f = FEATURES[scene?.feature];
       if (f) f(x, W, h, k, k.R() < 0.5 ? 0.13 : 0.87);

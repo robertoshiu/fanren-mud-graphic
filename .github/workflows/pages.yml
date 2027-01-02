@@ -33,6 +33,7 @@ jobs:
       - name: 準備 Pages 目錄
         run: |
           cp dist/fanren-three-realms-graphic.html dist/index.html
+          if [ -d assets ]; then cp -r assets dist/assets; fi
           ls -lh dist
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
